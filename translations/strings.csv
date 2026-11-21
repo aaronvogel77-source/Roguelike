@@ -883,3 +883,21 @@ UI_CROWN_SLOT_DESC,Dein Team bekommt einen 7. Platz.,Your team gains a 7th place
 UI_CROWN_RELIC,Weiterer Reliktplatz,Another relic place
 UI_CROWN_RELIC_DESC,Du kannst ein 4. Relikt tragen.,You can carry a 4th relic.
 UI_IMPRINT,Prägung +1/+1,Imprint +1/+1
+BOSS_THE_TOWER,Der Turm,The Tower
+BOSS_THE_TOWER_P2,Die Stürzenden,The Falling
+BOSS_THE_TOWER_RULE,"Blitzschlag: Alle 3 Züge 12 Schaden an deine hinterste Figur. Fällt das Bollwerk, stürzt der Turm ein: 10 Schaden an alle deine Figuren – dann kämpfen Die Stürzenden.","Lightning: every 3 turns 12 damage to your rearmost figure. When the bulwark falls, the tower collapses: 10 damage to all your figures – then The Falling fight on."
+ENEMY_BOSS_THE_TOWER,Der Turm,The Tower
+ABIL_BOSS_THE_TOWER,Kampfbeginn: alle Verbündeten Schild {v}. Wenn getroffen: Schild +2.,Battle start: all allies {v} shield. When hit: +2 shield.
+SPECIAL_BOSS_THE_TOWER,Blitzschlag,Lightning
+UI_PHASE_TWO,Zweite Phase,Second phase
+UI_FINAL_BOSS,Finalboss,Final boss
+UI_ENDLESS,Endlos weiter,Play on (endless)
+UI_BEST_ANTE,Bestwert: Ante %d,Best: ante %d
+UI_OMEN,Omen: %s,Omen: %s
+OMEN_GOLD_ZERO,Im Kampf gilt dein Gold als 0.,In battle your gold counts as 0.
+OMEN_BURNING_FLOOR,Zugbeginn: Die vorderste Figur beider Seiten erhält Brennen 1.,Turn start: the front figure of both sides gains 1 burn.
+OMEN_MELTING_SHIELDS,Zugbeginn: Die Schilde deiner Figuren halbieren sich.,Turn start: your figures' shields are halved.
+ENEMY_GILDED_REAPER,Vergoldeter Schnitter,Gilded Reaper
+ABIL_GILDED_REAPER,Treffer: Ziel unter {v} Leben stirbt sofort.,Hit: a target below {v} health dies.
+ENEMY_ASH_PHOENIX,Aschenphönix,Ash Phoenix
+ABIL_ASH_PHOENIX,Stirbt er: steht einmal mit halbem Leben wieder auf.,When it dies: rises once with half its health.

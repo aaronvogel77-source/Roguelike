@@ -56,7 +56,15 @@ static var EARLY_BOSS := [Vector2(0.7, 0.55), Vector2(0.65, 0.5)]
 static func ante_scale(ante: int) -> Vector2:
 	if ante <= 2:
 		return Vector2.ONE
-	return Vector2(pow(ANTE_ATTACK, ante - 2), pow(ANTE_HEALTH, ante - 2))
+	var base := Vector2(pow(ANTE_ATTACK, mini(ante, FINAL_ANTE) - 2), pow(ANTE_HEALTH, mini(ante, FINAL_ANTE) - 2))
+	if ante > FINAL_ANTE:  # endless: a steep climb that ends every run
+		base = Vector2(base.x * pow(ENDLESS_ATTACK, ante - FINAL_ANTE), base.y * pow(ENDLESS_HEALTH, ante - FINAL_ANTE))
+	return base
+
+
+## Whether an ante's boss is the final boss (ante 8, then every 4th ante).
+static func is_final_ante(ante: int) -> bool:
+	return ante == FINAL_ANTE or (ante > FINAL_ANTE and ante % 4 == 0)
 
 
 ## An enemy entry's definition with its ante factor applied ({"def_id",
@@ -71,6 +79,13 @@ static func unit_def(db: ContentDb, unit: Dictionary) -> Dictionary:
 	scaled["health"] = maxi(int(round(int(definition["health"]) * float(scale[1]))), 1)
 	scaled["scaled"] = true
 	return scaled
+
+
+## The last ante's boss is the final boss (bosses of region "final").
+const FINAL_ANTE := 8
+## Endless antes: extra factor per ante beyond the final one.
+static var ENDLESS_ATTACK := 1.25
+static var ENDLESS_HEALTH := 1.5
 
 
 ## Boss type of an ante: act-1 types in odd antes, act-2 types in even ones.
@@ -98,6 +113,8 @@ static func budget(act: int, fight: int, difficulty: int) -> int:
 static func options(db: ContentDb, region: String, act: int, fight: int, rng: RandomNumberGenerator) -> Array:
 	if fight == 2:
 		var boss := _pick_boss(db, region, boss_tier(act), rng)
+		if is_final_ante(act) and not db.bosses_for("final", FINAL_ANTE).is_empty():
+			boss = _pick_boss(db, "final", FINAL_ANTE, rng)
 		var capacity := 7 if boss.get("rule", "") == "seven_slots" else MAX_TEAM
 		var theme := _pick_theme(db, region, rng)
 		var team: Array = []
@@ -106,6 +123,11 @@ static func options(db: ContentDb, region: String, act: int, fight: int, rng: Ra
 			team.append({"def_id": boss["unit"]["id"], "level": 1})
 		team.append_array(generate(db, budget(act, fight, 2), rng, theme, capacity, [], false, act, region))
 		_apply_ante_scale(team, act, boss.get("unit", {}).get("id", ""), boss_tier(act) == 1 and act >= 3)
+		if boss.get("no_scale", false) and not team.is_empty():
+			team[0].erase("scale")  # the final boss has its own fixed values
+			if act > FINAL_ANTE:  # ... but grows in the endless antes
+				var f := ante_scale(act) / ante_scale(FINAL_ANTE)
+				team[0]["scale"] = [f.x, f.y]
 		return [{"kind": "boss", "difficulty": 2, "bonus": BOSS_BONUS, "theme": theme,
 			"boss_id": boss.get("id", ""), "rule": boss.get("rule", ""), "team": team}]
 	var teams: Array = []

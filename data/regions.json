@@ -149,6 +149,97 @@
           ]
         }
       }
+    },
+    {
+      "id": "the_tower",
+      "region": "final",
+      "act": 8,
+      "rule": "lightning",
+      "no_scale": true,
+      "unit": {
+        "id": "boss_the_tower",
+        "boss": true,
+        "region": "final",
+        "cost": 0,
+        "attack": 10,
+        "health": 200,
+        "width": 3,
+        "role": "front",
+        "themes": [],
+        "ability": {
+          "trigger": "battle_start",
+          "target": "all_allies",
+          "effect": "gain_shield",
+          "values": [
+            8,
+            8,
+            8
+          ]
+        },
+        "extra_abilities": [
+          {
+            "trigger": "on_hit",
+            "target": "self",
+            "effect": "gain_shield",
+            "values": [
+              2,
+              2,
+              2
+            ]
+          },
+          {
+            "trigger": "turn_start",
+            "every": 3,
+            "target": "back_enemy",
+            "effect": "damage",
+            "values": [
+              12,
+              12,
+              12
+            ],
+            "rule": true
+          }
+        ],
+        "phase2": {
+          "name_key": "BOSS_THE_TOWER_P2",
+          "attack": 24,
+          "health": 90,
+          "on_phase": {
+            "trigger": "on_phase",
+            "target": "all_enemies",
+            "effect": "damage",
+            "values": [
+              10,
+              10,
+              10
+            ]
+          },
+          "abilities": [
+            {
+              "trigger": "on_attack",
+              "target": "attack_target",
+              "effect": "execute_below",
+              "values": [
+                0.25,
+                0.25,
+                0.25
+              ]
+            },
+            {
+              "trigger": "turn_start",
+              "every": 3,
+              "target": "back_enemy",
+              "effect": "damage",
+              "values": [
+                12,
+                12,
+                12
+              ],
+              "rule": true
+            }
+          ]
+        }
+      }
     }
   ]
 }

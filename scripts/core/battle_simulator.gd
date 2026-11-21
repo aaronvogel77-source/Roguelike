@@ -69,10 +69,13 @@ static func decay_damage(turn_number: int) -> int:
 
 ## The battle options (boss rules read per turn).
 var _options: Dictionary = {}
+## Turn the darkness starts (earlier in the endless antes).
+var _decay_start := DECAY_START_TURN
 
 
 func _run(player_team: Array, enemy_team: Array, player_gold: int, options: Dictionary = {}) -> Dictionary:
 	_options = options
+	_decay_start = int(options.get("decay_start", DECAY_START_TURN))
 	real_gold = player_gold
 	_gold_hidden = options.get("gold_zero", false)
 	status_bonus = options.get("status_bonus", {})
@@ -118,7 +121,7 @@ func _run(player_team: Array, enemy_team: Array, player_gold: int, options: Dict
 		_clash()
 		_process_deaths()
 		_tick_curses()
-		if turn >= DECAY_START_TURN and not _battle_over():
+		if turn >= _decay_start and not _battle_over():
 			_apply_decay()
 			_process_deaths()
 
@@ -288,7 +291,7 @@ func _tick_curses() -> void:
 
 
 func _apply_decay() -> void:
-	var amount := decay_damage(turn)
+	var amount := decay_damage(turn - _decay_start + DECAY_START_TURN)
 	events.append({"type": "decay", "turn": turn, "amount": amount})
 	for side in [PLAYER, ENEMY]:
 		for unit: BattleUnit in rows[side]:
@@ -378,6 +381,9 @@ func _process_deaths() -> void:
 		if dying.is_empty():
 			return
 		for unit: BattleUnit in dying:
+			if unit.flags.has("phase2") and not unit.flags.get("phased", false):
+				_enter_phase_two(unit)
+				continue
 			unit.flags["death_resolved"] = true
 			events.append({"type": "dying", "uid": unit.uid})
 			_fire_death_abilities(unit)
@@ -388,6 +394,23 @@ func _process_deaths() -> void:
 			else:
 				rows[unit.side].erase(unit)
 				events.append({"type": "removed", "uid": unit.uid, "side": unit.side})
+
+
+## Final boss: instead of dying it rises in its second form (new values and
+## abilities, statuses gone) and fires its phase ability once.
+func _enter_phase_two(unit: BattleUnit) -> void:
+	var phase: Dictionary = unit.flags["phase2"]
+	unit.flags["phased"] = true
+	unit.statuses.clear()
+	unit.attack = int(phase["attack"])
+	unit.max_health = int(phase["health"])
+	unit.health = unit.max_health
+	unit.abilities = (phase.get("abilities", []) as Array).duplicate(true)
+	unit.flags.erase("killed_by")
+	events.append({"type": "phase", "uid": unit.uid, "name_key": phase.get("name_key", "")})
+	_emit_update(unit)
+	if phase.has("on_phase"):
+		_execute(unit, phase["on_phase"], {})
 
 
 ## Pacts: burning enemies pass their burn on; team revives for the player.

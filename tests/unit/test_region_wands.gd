@@ -134,3 +134,42 @@ func test_glut_cap_grows_with_the_ante() -> void:
 	assert_eq(MetaState.glut_cap(3), 12)
 	assert_eq(MetaState.glut_cap(8), 22)
 	assert_eq(MetaState.glut_cap(20), 30)
+
+
+func test_final_ante_brings_the_tower_with_two_phases() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1
+	var option: Dictionary = EnemyGenerator.options(_db, "coins", EnemyGenerator.FINAL_ANTE, 2, rng)[0]
+	assert_eq(option["boss_id"], "the_tower")
+	assert_false(option["team"][0].has("scale"), "the final boss keeps its own values")
+	var tower: Dictionary = _db.enemies["boss_the_tower"].duplicate(true)
+	tower["health"] = 5  # phase 1 falls fast
+	var hitter := {"def": {"id": "h", "attack": 30, "health": 400}, "level": 1}
+	var result := BattleSimulator.simulate([hitter], [{"def": tower, "level": 1}], 0)
+	var phases: Array = result["events"].filter(func(e: Dictionary) -> bool: return e["type"] == "phase")
+	assert_eq(phases.size(), 1, "the tower rises once in its second form")
+	var collapse: Array = result["events"].filter(func(e: Dictionary) -> bool:
+		return e["type"] == "damage" and e["uid"] == 1 and int(e["amount"]) == 10)
+	assert_false(collapse.is_empty(), "the collapse hits the player")
+
+
+func test_endless_mode_after_the_final() -> void:
+	var run := RunState.new_run(_db, 8)
+	run.act = RunState.ACTS + 1
+	run.stage = RunState.Stage.WON
+	assert_true(run.continue_endless())
+	assert_true(run.endless)
+	assert_has(RunState.OMENS, run.omen)
+	assert_eq(run.stage, RunState.Stage.REWARD)
+	assert_ne(run.region, "", "a region for the endless ante")
+	var options := run.battle_options()
+	assert_true(options.get(run.omen, false), "the omen holds")
+	assert_lt(int(options["decay_start"]), BattleSimulator.DECAY_START_TURN, "the darkness comes earlier")
+	assert_gt(EnemyGenerator.ante_scale(10).y, EnemyGenerator.ante_scale(8).y * 2.0, "endless antes climb steeply")
+	assert_true(EnemyGenerator.is_final_ante(12), "the tower returns every 4 antes")
+	var meta := MetaState.new()
+	run.souls = 40
+	run.act = 11
+	var first := meta.finish_endless(run)
+	assert_eq(meta.best_ante, 11)
+	assert_lte(int(first["glut"]), MetaState.glut_cap(11))

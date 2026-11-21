@@ -156,6 +156,10 @@ func _autosave() -> void:
 			_run.flags["meta_done"] = true
 			_run_summary = _meta.finish_run(_run)
 			_meta.save()
+		elif _run.endless and not _run.flags.get("endless_done", false):
+			_run.flags["endless_done"] = true
+			_run_summary = _meta.finish_endless(_run)
+			_meta.save()
 		if FileAccess.file_exists(RUN_SAVE):
 			DirAccess.remove_absolute(RUN_SAVE)
 		return
@@ -355,7 +359,7 @@ func _show_title_card() -> void:
 			subtitle = tr(STAGE_NAMES[_run.fight])
 			emblem = "sword"
 			if _run.is_boss_fight():
-				title = tr("UI_TITLE_BOSS")
+				title = tr("UI_FINAL_BOSS") if EnemyGenerator.is_final_ante(_run.act) else tr("UI_TITLE_BOSS")
 				subtitle = tr("UI_TITLE_ACT") % _run.act
 				color = Palette.DANGER
 				emblem = "skull"
@@ -955,10 +959,13 @@ func _boss_name() -> String:
 
 
 func _rule_text() -> String:
+	var parts: Array = []
+	if _run.endless and _run.omen != "":
+		parts.append(tr("UI_OMEN") % tr("OMEN_" + _run.omen.to_upper()))
 	var boss_id: String = _run.chosen_enemy.get("boss_id", "")
-	if boss_id == "":
-		return ""
-	return tr("UI_BOSS_RULE") % tr("BOSS_" + boss_id.to_upper() + "_RULE")
+	if boss_id != "":
+		parts.append(tr("UI_BOSS_RULE") % tr("BOSS_" + boss_id.to_upper() + "_RULE"))
+	return "   ·   ".join(parts)
 
 
 ## Centered one-line text with colored keywords.
@@ -3125,7 +3132,7 @@ func _build_run_end() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
 	for line in [
-		tr("UI_RUN_REACHED") % [_run.act if not won else RunState.ACTS, _stage_name_at_end(won)],
+		tr("UI_RUN_REACHED") % [_run.act if not won else mini(_run.act, RunState.ACTS), _stage_name_at_end(won)],
 		tr("UI_RUN_WINS") % _run.battles_won,
 		tr("UI_GOLD") % _run.gold,
 		tr("UI_SEED") % _run.rng.master_seed,
@@ -3142,9 +3149,21 @@ func _build_run_end() -> void:
 		for id in _run_summary.get("occultists", []):
 			glut_text += "\n" + tr("UI_RUN_NEW_OCCULTIST") % tr("OCC_" + String(id).to_upper())
 		column.add_child(_rich_line(glut_text, 24))
+	column.add_child(_label(tr("UI_BEST_ANTE") % _meta.best_ante, 20, Palette.MUTED))
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 24)
+	if won and not _run.endless:
+		var endless_button := _button(tr("UI_ENDLESS"), Vector2(300, 72), func() -> void:
+			if _run.continue_endless():
+				_run_summary = {}
+				Sound.play("bell")
+				_show_stage())
+		endless_button.add_theme_color_override("font_color", Palette.DANGER)
+		buttons.add_child(endless_button)
 	var again := _button(tr("UI_TO_MENU"), Vector2(280, 72), _show_menu)
-	again.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	column.add_child(again)
+	buttons.add_child(again)
+	column.add_child(buttons)
 
 
 func _stage_name_at_end(won: bool) -> String:

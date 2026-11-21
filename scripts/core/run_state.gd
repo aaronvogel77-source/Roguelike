@@ -96,7 +96,12 @@ var stash: Array = []
 var relic_slots := MAX_RELICS
 ## Crown choice after the bosses of antes 4 and 6: +1 team place (up to 7)
 ## or +1 relic place (up to 4). Open while true.
-var crown_offer := false  # equipment items waiting for a figure, max MAX_STASH
+var crown_offer := false
+## Endless mode (after the final boss): antes beyond 8, each with an omen.
+var endless := false
+var omen := ""
+## Omens of the endless antes: known boss rules that hold for a whole ante.
+const OMENS := ["gold_zero", "burning_floor", "melting_shields"]  # equipment items waiting for a figure, max MAX_STASH
 var tarots: Array = []  # tarot ids, max 2
 var pacts: Array = []  # pact ids, max 3
 var souls := 0
@@ -1171,6 +1176,12 @@ func battle_options() -> Dictionary:
 		options["gold_zero"] = true
 	if boss_rule() in ["burning_floor", "melting_shields"]:
 		options[boss_rule()] = true
+	if boss_rule() == "lightning":
+		pass  # the tower's lightning is one of its abilities
+	if endless and omen != "":
+		options[omen] = true
+	if act > ACTS:  # endless: the darkness comes earlier
+		options["decay_start"] = maxi(8, BattleSimulator.DECAY_START_TURN - (act - ACTS))
 	var status_bonus := TeamBuilder.status_bonus(self)
 	if not status_bonus.is_empty():
 		options["status_bonus"] = status_bonus
@@ -1224,9 +1235,11 @@ func apply_battle_result(result: Dictionary) -> Stage:
 		fight = 0
 		act += 1
 		_enter_act_region()
-	if act > ACTS:
+	if act > ACTS and not endless:
 		stage = Stage.WON
 		return stage
+	if endless and fight == 0:
+		_roll_omen()
 	stage = Stage.REWARD
 	_roll_rewards()
 	if loot:
@@ -1339,6 +1352,27 @@ func _place(def_id: String, row_index: int) -> void:
 		row[row_index]["xp"] = mini(int(row[row_index]["xp"]) + XP_PER_DUPLICATE, XP_FOR_LEVEL[2])
 
 
+## After the won final: play on into the endless antes (the win already counts).
+func continue_endless() -> bool:
+	if stage != Stage.WON or endless:
+		return false
+	endless = true
+	while region_order.size() < act + ANTES_PER_REGION:
+		region_order.append_array(region_order.slice(region_order.size() - 2 * ANTES_PER_REGION, region_order.size() - ANTES_PER_REGION))
+	_enter_act_region()
+	_roll_omen()
+	stage = Stage.REWARD
+	_roll_rewards()
+	return true
+
+
+func _roll_omen() -> void:
+	omen = OMENS[rng.stream("omen").randi_range(0, OMENS.size() - 1)]
+	while region_order.size() < act:
+		region_order.append_array(region_order.slice(region_order.size() - 2 * ANTES_PER_REGION, region_order.size() - ANTES_PER_REGION))
+	_enter_act_region()
+
+
 ## Takes the crown choice: "slot" (+1 team place) or "relic" (+1 relic place).
 func take_crown(choice: String) -> bool:
 	if not crown_offer:
@@ -1438,7 +1472,7 @@ func to_dict() -> Dictionary:
 	return {
 		"rng": rng.to_dict(), "stage": stage, "region": region, "region_order": region_order.duplicate(), "act": act, "fight": fight, "gold": gold,
 		"row": row.duplicate(true), "shop": shop.duplicate(), "packs": packs.duplicate(true),
-		"open_pack": open_pack.duplicate(true), "relics": relics.duplicate(), "relic_slots": relic_slots, "crown_offer": crown_offer, "stash": stash.duplicate(true), "tarots": tarots.duplicate(),
+		"open_pack": open_pack.duplicate(true), "relics": relics.duplicate(), "relic_slots": relic_slots, "crown_offer": crown_offer, "endless": endless, "omen": omen, "stash": stash.duplicate(true), "tarots": tarots.duplicate(),
 		"pacts": pacts.duplicate(), "souls": souls, "next_shop": next_shop.duplicate(), "flags": flags.duplicate(),
 		"event": event.duplicate(true), "fights_since_event": fights_since_event,
 		"reroll_count": reroll_count, "free_rerolls": free_rerolls, "enemy_options": enemy_options.duplicate(true), "choice_step": choice_step,
@@ -1465,6 +1499,8 @@ static func from_dict(content: ContentDb, data: Dictionary) -> RunState:
 	run.stash = data.get("stash", []).duplicate(true)
 	run.relic_slots = int(data.get("relic_slots", MAX_RELICS))
 	run.crown_offer = bool(data.get("crown_offer", false))
+	run.endless = bool(data.get("endless", false))
+	run.omen = String(data.get("omen", ""))
 	run.tarots = data.get("tarots", []).duplicate()
 	run.pacts = data.get("pacts", []).duplicate()
 	run.souls = int(data.get("souls", 0))

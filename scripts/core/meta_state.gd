@@ -19,6 +19,8 @@ var challenges: Array = []
 var discovered: Dictionary = {}  # kind -> [ids]
 var runs := 0
 var wins := 0
+## Local best value: the furthest ante reached (endless included).
+var best_ante := 0
 
 
 # --- Seelenglut ------------------------------------------------------------------
@@ -45,8 +47,10 @@ static func glut_for_souls(db: ContentDb, souls: int, reached_ante: int = -1) ->
 ## Returns {"glut", "occultists": [newly unlocked]}.
 func finish_run(run: RunState) -> Dictionary:
 	discover_from_run(run)
-	var earned := glut_for_souls(run.db, run.souls, mini(run.act, RunState.ACTS + 99))
+	var earned := glut_for_souls(run.db, run.souls, run.act)
 	glut += earned
+	run.flags["glut_paid"] = earned
+	best_ante = maxi(best_ante, mini(run.act, RunState.ACTS) if run.stage == RunState.Stage.WON else run.act)
 	runs += 1
 	var won := run.stage == RunState.Stage.WON
 	if won:
@@ -61,6 +65,19 @@ func finish_run(run: RunState) -> Dictionary:
 			occultists.append(entry["id"])
 			fresh.append(entry["id"])
 	return {"glut": earned, "occultists": fresh}
+
+
+## The end of an endless run (the win was counted before): the souls left
+## pay what the higher cap still allows; the furthest ante is kept.
+func finish_endless(run: RunState) -> Dictionary:
+	var paid := int(run.flags.get("glut_paid", 0))
+	var earned := maxi(mini(glut_for_souls(run.db, run.souls, run.act), glut_cap(run.act) - paid), 0)
+	glut += earned
+	run.flags["glut_paid"] = paid + earned
+	best_ante = maxi(best_ante, run.act)
+	if run.act >= 10:
+		_complete("reach_ante_10")
+	return {"glut": earned, "occultists": [], "endless": true}
 
 
 func _complete(challenge: String) -> void:
@@ -260,7 +277,7 @@ func discover_from_run(run: RunState) -> void:
 func to_dict() -> Dictionary:
 	return {"glut": glut, "unlocked": unlocked, "upgrades": upgrades, "occultists": occultists,
 		"cosmetics": cosmetics, "equipped": equipped, "challenges": challenges, "discovered": discovered,
-		"runs": runs, "wins": wins}
+		"runs": runs, "wins": wins, "best_ante": best_ante}
 
 
 static func from_dict(data: Dictionary) -> MetaState:
@@ -277,6 +294,7 @@ static func from_dict(data: Dictionary) -> MetaState:
 	meta.discovered = data.get("discovered", {}).duplicate(true)
 	meta.runs = int(data.get("runs", 0))
 	meta.wins = int(data.get("wins", 0))
+	meta.best_ante = int(data.get("best_ante", 0))
 	return meta
 
 

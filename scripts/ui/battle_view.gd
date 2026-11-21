@@ -465,6 +465,14 @@ func _play_events(token: int) -> void:
 			"revive":
 				Sound.play("revive")
 				await _animate_revive(event)
+			"phase":
+				# Final boss: its second form.
+				Sound.play("boom")
+				var actor := _stage.actor(event["uid"])
+				if actor != null and not _skipping:
+					actor.shake(0.5 / _stage_speed())
+					_show_special_banner(tr(String(event.get("name_key", ""))), tr("UI_PHASE_TWO"), Palette.DANGER)
+				await _wait(1.0)
 			"removed":
 				await _animate_removed(event)
 			"end":
