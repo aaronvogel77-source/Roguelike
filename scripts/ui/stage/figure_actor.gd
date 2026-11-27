@@ -86,7 +86,14 @@ func setup(unit_definition: Dictionary, unit_snapshot: Dictionary, enemy: bool) 
 	ranged = FigureArt.is_ranged(String(unit_definition.get("id", "")))
 	var id := String(unit_definition.get("id", ""))
 	var look := {}
-	if enemy and CreatureArt.has_art(id):
+	var trial := _trial_sprite(id)
+	_trial = trial != null
+	if trial != null:  # style trial: one finished sprite instead of the hand-made parts
+		var w := trial.get_width()
+		var h := trial.get_height()
+		_parts = {"ghost": {"tex": trial, "pivot": Vector2i(w / 2, h)}, "dim": {"H": h, "tw": w, "leg": 0}}
+		_creature_hand = Vector2(w * 0.35, -h * 0.5)
+	elif enemy and CreatureArt.has_art(id):
 		var art := CreatureArt.build(id)
 		_parts = {"ghost": art["body"], "dim": {"H": art["H"], "tw": art["W"], "leg": 0}}
 		_creature_hand = art["hand"]
@@ -164,6 +171,23 @@ func setup(unit_definition: Dictionary, unit_snapshot: Dictionary, enemy: bool) 
 	_pose()
 
 
+## Style trial ("?sprites=1" in the web address): finished sprites from
+## res://assets/sprites_test replace the hand-made art where one exists.
+static var _trial_on := -1
+var _trial := false
+
+
+static func _trial_sprite(id: String) -> Texture2D:
+	if _trial_on < 0:
+		_trial_on = 0
+		if OS.has_feature("web"):
+			_trial_on = 1 if str(JavaScriptBridge.eval("window.location.search", true)).contains("sprites=1") else 0
+	var path := "res://assets/sprites_test/%s.png" % id
+	if _trial_on == 1 and ResourceLoader.exists(path):
+		return load(path)
+	return null
+
+
 func _process(delta: float) -> void:
 	_time += delta
 	_material.set_shader_parameter("time", _time)
@@ -228,6 +252,8 @@ func hand_position() -> Vector2:
 
 ## How much room the figure needs in its row (wide creatures need more).
 func footprint() -> float:
+	if _trial:  # finished trial sprites are wider than the hand-made figures
+		return float(_parts["dim"]["tw"]) * 0.85
 	return maxf(24.0, float(_parts["dim"]["tw"]) * 0.62) if _ghost else 24.0
 
 
