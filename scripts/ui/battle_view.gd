@@ -9,6 +9,7 @@ extends Control
 signal finished(result: Dictionary)
 
 const SPEEDS := [1.0, 2.0, 3.0]
+const DEFAULT_SPEED := 2.0
 ## Chosen speed, kept between battles (and saved to the settings file).
 static var saved_speed := 0.0
 const SETTINGS_PATH := "user://settings.cfg"
@@ -383,8 +384,9 @@ func _set_speed(speed: float, save := false) -> void:
 func _load_speed() -> float:
 	if saved_speed <= 0.0:
 		var config := ConfigFile.new()
-		saved_speed = float(config.get_value("battle", "speed", 1.0)) if config.load(SETTINGS_PATH) == OK else 1.0
-	return saved_speed if saved_speed in SPEEDS else 1.0
+		# 2x is the default pace; a chosen speed is remembered.
+		saved_speed = float(config.get_value("battle", "speed", DEFAULT_SPEED)) if config.load(SETTINGS_PATH) == OK else DEFAULT_SPEED
+	return saved_speed if saved_speed in SPEEDS else DEFAULT_SPEED
 
 
 ## Playback speed for the stage (skipping makes everything near-instant).
@@ -530,7 +532,9 @@ func _special_name(source: FigureActor, effect: String) -> String:
 			if ability["effect"] == effect:
 				return tr("MASTER_" + master.to_upper())
 	var rank := String(definition.get("rank", ""))
-	if definition.get("boss", false) or rank in ["king", "legend"]:
+	# Special scenes are kept for the big moments: bosses and legends (plus
+	# master abilities and legendary skins above), not every king.
+	if definition.get("boss", false) or rank == "legend":
 		var key := "SPECIAL_" + String(definition.get("id", "")).to_upper()
 		return tr(key) if tr(key) != key else ContentDb.display_name(definition)
 	return ""
