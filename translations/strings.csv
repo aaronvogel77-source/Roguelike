@@ -936,149 +936,149 @@ UI_WHEEL_GOLD_RESULT,Ergebnis: %+d Gold,Result: %+d gold
 UI_WHEEL_RESULT_LOSE,Die Figur ist verloren.,The figure is lost.
 UI_WHEEL_RESULT_LEVEL,Die Figur steigt eine Stufe auf!,The figure levels up!
 UI_WHEEL_RESULT_LEGEND,Jackpot! Die Figur wird zum Ass ihrer Familie!,Jackpot! The figure becomes the ace of its family!
-TALENT_NOV_TOUGH,Abgehärtet,Hardened
+TALENT_NOV_TOUGH,Dicke Haut,Thick Skin
 TALENT_NOV_TOUGH_DESC,"Held: +0 Angriff, +6 Leben","Hero: +0 attack, +6 health"
-TALENT_NOV_SHARP,Abgehärtet,Hardened
+TALENT_NOV_SHARP,Erste Klinge,First Blade
 TALENT_NOV_SHARP_DESC,"Held: +3 Angriff, +0 Leben","Hero: +3 attack, +0 health"
-TALENT_NOV_GUARD,Neue Kraft,New power
+TALENT_NOV_GUARD,Schützende Hand,Guarding Hand
 TALENT_NOV_GUARD_DESC,Held – Kampfbeginn: alle Verbündeten: Schild 2,Hero – Battle start: all allies: shield 2
-TALENT_NOV_RALLY,Neue Kraft,New power
+TALENT_NOV_RALLY,Trotz,Defiance
 TALENT_NOV_RALLY_DESC,Held – Stirbt ein Verbündeter: sich selbst: +2/+2,Hero – When an ally dies: itself: +2/+2
-TALENT_NOV_COINS,Banner der Familie,Family banner
+TALENT_NOV_COINS,Münzschwur,Coin Oath
 TALENT_NOV_COINS_DESC,Münz-Figuren: +1/+2,coin figures: +1/+2
-TALENT_NOV_CUPS,Banner der Familie,Family banner
-TALENT_NOV_CUPS_DESC,Becher-Figuren: +1/+2,cup figures: +1/+2
-TALENT_NOV_WANDS,Banner der Familie,Family banner
+TALENT_NOV_CUPS,Kelchschwur,Cup Oath
+TALENT_NOV_CUPS_DESC,Kelch-Figuren: +1/+2,cup figures: +1/+2
+TALENT_NOV_WANDS,Stabschwur,Wand Oath
 TALENT_NOV_WANDS_DESC,Stab-Figuren: +1/+2,wand figures: +1/+2
-TALENT_NOV_SWORDS,Banner der Familie,Family banner
+TALENT_NOV_SWORDS,Schwertschwur,Sword Oath
 TALENT_NOV_SWORDS_DESC,Schwert-Figuren: +1/+2,sword figures: +1/+2
-TALENT_NOV_PURSE,Beute,Spoils
+TALENT_NOV_PURSE,Taschengeld,Pocket Money
 TALENT_NOV_PURSE_DESC,+1 Gold nach jedem Sieg,+1 gold after every win
-TALENT_USU_CAP,Schatzmeister,Treasurer
+TALENT_USU_CAP,Zinseszins,Compound Interest
 TALENT_USU_CAP_DESC,Zinsgrenze +2,Interest cap +2
-TALENT_USU_CAP2,Schatzmeister,Treasurer
+TALENT_USU_CAP2,Wucherzins,Usurious Rate
 TALENT_USU_CAP2_DESC,Zinsgrenze +3,Interest cap +3
-TALENT_USU_WIN,Beute,Spoils
+TALENT_USU_WIN,Schuldeneintreiber,Debt Collector
 TALENT_USU_WIN_DESC,+2 Gold nach jedem Sieg,+2 gold after every win
-TALENT_USU_SHIELD,Lehre,Teaching
+TALENT_USU_SHIELD,Goldene Deckung,Golden Cover
 TALENT_USU_SHIELD_DESC,Münz-Figuren – Kampfbeginn: sich selbst: Schild 3,coin figures – Battle start: itself: shield 3
-TALENT_USU_HEAVY,Abgehärtet,Hardened
+TALENT_USU_HEAVY,Prall gefüllt,Well-Fed
 TALENT_USU_HEAVY_DESC,"Held: +2 Angriff, +5 Leben","Hero: +2 attack, +5 health"
-TALENT_USU_MULT,Zorn,Wrath
+TALENT_USU_MULT,Pfandrecht,Lien
 TALENT_USU_MULT_DESC,"Held: Schaden ×1,5",Hero: damage ×1.5
-TALENT_USU_CHEST,Erbstück,Heirloom
+TALENT_USU_CHEST,Eiserne Reserve,Iron Reserve
 TALENT_USU_CHEST_DESC,Erhalte das Relikt Kriegskasse,Gain the relic War Chest
-TALENT_USU_PURSE,Erbstück,Heirloom
+TALENT_USU_PURSE,Geizhals,Miser
 TALENT_USU_PURSE_DESC,Erhalte das Relikt Geizhals-Beutel,Gain the relic Miser's Purse
-TALENT_USU_TAXES,Neue Kraft,New power
+TALENT_USU_TAXES,Strafzoll,Penalty Toll
 TALENT_USU_TAXES_DESC,Held – Wenn getroffen: der Angreifer: 2 Schaden,Hero – When hit: the attacker: 2 damage
-TALENT_FEN_BLEED,Neue Kraft,New power
+TALENT_FEN_BLEED,Erster Schnitt,First Cut
 TALENT_FEN_BLEED_DESC,Held – Kampfbeginn: alle Gegner: Blutung 1,Hero – Battle start: all enemies: bleed 1
-TALENT_FEN_RIPOSTE,Neue Kraft,New power
+TALENT_FEN_RIPOSTE,Riposte,Riposte
 TALENT_FEN_RIPOSTE_DESC,Held – Wenn getroffen: der Angreifer: Blutung 2,Hero – When hit: the attacker: bleed 2
-TALENT_FEN_EDGE,Abgehärtet,Hardened
+TALENT_FEN_EDGE,Feinschliff,Honed Edge
 TALENT_FEN_EDGE_DESC,"Held: +4 Angriff, +0 Leben","Hero: +4 attack, +0 health"
-TALENT_FEN_MULT,Zorn,Wrath
+TALENT_FEN_MULT,Todesstoß,Deathblow
 TALENT_FEN_MULT_DESC,"Held: Schaden ×1,4",Hero: damage ×1.4
-TALENT_FEN_SQUAD,Lehre,Teaching
+TALENT_FEN_SQUAD,Fechtschule,Fencing School
 TALENT_FEN_SQUAD_DESC,Schwert-Figuren – Nach dem Angriff: das Ziel: Blutung 1,sword figures – After attacking: the target: bleed 1
-TALENT_FEN_WHET,Erbstück,Heirloom
+TALENT_FEN_WHET,Klingenpflege,Blade Care
 TALENT_FEN_WHET_DESC,Erhalte das Relikt Wetzstein,Gain the relic Whetstone
-TALENT_FEN_SEAL,Erbstück,Heirloom
+TALENT_FEN_SEAL,Blutschwur,Blood Oath
 TALENT_FEN_SEAL_DESC,Erhalte das Relikt Blutsiegel,Gain the relic Blood Seal
-TALENT_FEN_RITE,Erbstück,Heirloom
+TALENT_FEN_RITE,Rote Ernte,Red Harvest
 TALENT_FEN_RITE_DESC,Erhalte das Relikt Blutritus,Gain the relic Blood Rite
-TALENT_FEN_GUARD,Abgehärtet,Hardened
+TALENT_FEN_GUARD,Parade,Parry
 TALENT_FEN_GUARD_DESC,"Held: +0 Angriff, +8 Leben","Hero: +0 attack, +8 health"
-TALENT_EMB_WAVE,Neue Kraft,New power
+TALENT_EMB_WAVE,Feuersturm,Firestorm
 TALENT_EMB_WAVE_DESC,Held – Kampfbeginn: alle Gegner: Brennen 2,Hero – Battle start: all enemies: burn 2
-TALENT_EMB_PYRE,Neue Kraft,New power
+TALENT_EMB_PYRE,Scheiterhaufen,Pyre
 TALENT_EMB_PYRE_DESC,Held – Zugbeginn: vorderster Gegner: Brennen 1,Hero – Turn start: front enemy: burn 1
-TALENT_EMB_COALS,Abgehärtet,Hardened
+TALENT_EMB_COALS,Glühende Kohlen,Glowing Coals
 TALENT_EMB_COALS_DESC,"Held: +2 Angriff, +4 Leben","Hero: +2 attack, +4 health"
-TALENT_EMB_MULT,Zorn,Wrath
+TALENT_EMB_MULT,Mutterglut,Mother's Blaze
 TALENT_EMB_MULT_DESC,"Held: Schaden ×1,4",Hero: damage ×1.4
-TALENT_EMB_CHOIR,Lehre,Teaching
+TALENT_EMB_CHOIR,Funkenkinder,Spark Children
 TALENT_EMB_CHOIR_DESC,Stab-Figuren – Kampfbeginn: vorderster Gegner: Brennen 1,wand figures – Battle start: front enemy: burn 1
-TALENT_EMB_EMBER,Erbstück,Heirloom
+TALENT_EMB_EMBER,Ewige Flamme,Undying Flame
 TALENT_EMB_EMBER_DESC,Erhalte das Relikt Ewige Glut,Gain the relic Eternal Ember
-TALENT_EMB_COLL,Erbstück,Heirloom
+TALENT_EMB_COLL,Aschensammler,Ash Gatherer
 TALENT_EMB_COLL_DESC,Erhalte das Relikt Glutsammler,Gain the relic Ember Collector
-TALENT_EMB_FUSE,Erbstück,Heirloom
+TALENT_EMB_FUSE,Lunte,Fuse
 TALENT_EMB_FUSE_DESC,Erhalte das Relikt Zündschnur,Gain the relic Fuse Cord
-TALENT_EMB_HEART,Neue Kraft,New power
+TALENT_EMB_HEART,Flammenherz,Heart of Flame
 TALENT_EMB_HEART_DESC,Held – Verteilt ein Verbündeter Brand: sich selbst: +1 Angriff,Hero – When an ally applies burn: itself: +1 attack
-TALENT_TID_WAVE,Neue Kraft,New power
+TALENT_TID_WAVE,Gezeitenhauch,Tidal Breath
 TALENT_TID_WAVE_DESC,Held – Zugbeginn: alle Verbündeten: heilt 1,Hero – Turn start: all allies: heals 1
-TALENT_TID_SHELL,Neue Kraft,New power
+TALENT_TID_SHELL,Muschelpanzer,Shell Armor
 TALENT_TID_SHELL_DESC,Held – Kampfbeginn: alle Verbündeten: Schild 3,Hero – Battle start: all allies: shield 3
-TALENT_TID_DEEP,Abgehärtet,Hardened
+TALENT_TID_DEEP,Tiefsee,Deep Sea
 TALENT_TID_DEEP_DESC,"Held: +1 Angriff, +10 Leben","Hero: +1 attack, +10 health"
-TALENT_TID_MULT,Zorn,Wrath
+TALENT_TID_MULT,Sturmflut,Storm Surge
 TALENT_TID_MULT_DESC,"Held: Schaden ×1,3",Hero: damage ×1.3
-TALENT_TID_FONT,Lehre,Teaching
-TALENT_TID_FONT_DESC,Becher-Figuren – Zugbeginn: sich selbst: heilt 1,cup figures – Turn start: itself: heals 1
-TALENT_TID_CHALICE,Erbstück,Heirloom
+TALENT_TID_FONT,Taufe,Baptism
+TALENT_TID_FONT_DESC,Kelch-Figuren – Zugbeginn: sich selbst: heilt 1,cup figures – Turn start: itself: heals 1
+TALENT_TID_CHALICE,Opferkelch,Offering Cup
 TALENT_TID_CHALICE_DESC,Erhalte das Relikt Blutkelch,Gain the relic Blood Chalice
-TALENT_TID_WELL,Erbstück,Heirloom
+TALENT_TID_WELL,Urquelle,First Spring
 TALENT_TID_WELL_DESC,Erhalte das Relikt Lebensquell,Gain the relic Wellspring
-TALENT_TID_CHOIR,Erbstück,Heirloom
+TALENT_TID_CHOIR,Quellgesang,Spring Song
 TALENT_TID_CHOIR_DESC,Erhalte das Relikt Quellchor,Gain the relic Spring Choir
-TALENT_TID_TIDE,Neue Kraft,New power
+TALENT_TID_TIDE,Steigende Flut,Rising Tide
 TALENT_TID_TIDE_DESC,Held – Wird ein Verbündeter geheilt: sich selbst: +1 Angriff,Hero – When an ally is healed: itself: +1 attack
-TALENT_GRA_BELL,Erbstück,Heirloom
+TALENT_GRA_BELL,Letztes Geläut,Final Toll
 TALENT_GRA_BELL_DESC,Erhalte das Relikt Totenglocke,Gain the relic Death Bell
-TALENT_GRA_BOOK,Erbstück,Heirloom
+TALENT_GRA_BOOK,Grabinschrift,Epitaph
 TALENT_GRA_BOOK_DESC,Erhalte das Relikt Totenbuch,Gain the relic Book of the Dead
-TALENT_GRA_BONES,Erbstück,Heirloom
+TALENT_GRA_BONES,Knochenlese,Bone Gathering
 TALENT_GRA_BONES_DESC,Erhalte das Relikt Knochenzähler,Gain the relic Bone Counter
-TALENT_GRA_RETURN,Neue Kraft,New power
+TALENT_GRA_RETURN,Ausgegraben,Unearthed
 TALENT_GRA_RETURN_DESC,Held – Stirbt ein Verbündeter: kehrt einmal mit halbem Leben zurück,Hero – When an ally dies: returns once with half health
-TALENT_GRA_GRIEF,Neue Kraft,New power
+TALENT_GRA_GRIEF,Totenklage,Lament
 TALENT_GRA_GRIEF_DESC,Held – Stirbt ein Verbündeter: alle Gegner: 2 Schaden,Hero – When an ally dies: all enemies: 2 damage
-TALENT_GRA_SHOVEL,Abgehärtet,Hardened
+TALENT_GRA_SHOVEL,Spatenhieb,Spade Strike
 TALENT_GRA_SHOVEL_DESC,"Held: +3 Angriff, +3 Leben","Hero: +3 attack, +3 health"
-TALENT_GRA_MULT,Zorn,Wrath
+TALENT_GRA_MULT,Letzte Ruhe,Final Rest
 TALENT_GRA_MULT_DESC,"Held: Schaden ×1,4",Hero: damage ×1.4
-TALENT_GRA_HARVEST,Neue Kraft,New power
+TALENT_GRA_HARVEST,Leichenfledderer,Grave Robber
 TALENT_GRA_HARVEST_DESC,Held – Stirbt ein Gegner: sich selbst: +1/+1,Hero – When an enemy dies: itself: +1/+1
-TALENT_GRA_GRAVE,Abgehärtet,Hardened
+TALENT_GRA_GRAVE,Grabeskälte,Grave Chill
 TALENT_GRA_GRAVE_DESC,"Held: +0 Angriff, +8 Leben","Hero: +0 attack, +8 health"
-TALENT_FOR_ANVIL,Abgehärtet,Hardened
+TALENT_FOR_ANVIL,Amboss,Anvil
 TALENT_FOR_ANVIL_DESC,"Held: +2 Angriff, +6 Leben","Hero: +2 attack, +6 health"
-TALENT_FOR_TEMPER,Geschmiedet,Forged
+TALENT_FOR_TEMPER,Gehärteter Stahl,Tempered Steel
 TALENT_FOR_TEMPER_DESC,Fusionen: +2/+2,Fusions: +2/+2
-TALENT_FOR_MULT,Zorn,Wrath
+TALENT_FOR_MULT,Meisterstück,Masterpiece
 TALENT_FOR_MULT_DESC,"Held: Schaden ×1,4",Hero: damage ×1.4
-TALENT_FOR_SPARKS,Neue Kraft,New power
+TALENT_FOR_SPARKS,Funkenflug,Flying Sparks
 TALENT_FOR_SPARKS_DESC,Held – Nach dem Angriff: alle Gegner: 1 Schaden,Hero – After attacking: all enemies: 1 damage
-TALENT_FOR_PLATE,Neue Kraft,New power
+TALENT_FOR_PLATE,Plattenpanzer,Plate Armor
 TALENT_FOR_PLATE_DESC,Held – Kampfbeginn: alle Verbündeten: Schild 2,Hero – Battle start: all allies: shield 2
-TALENT_FOR_JEWEL,Erbstück,Heirloom
+TALENT_FOR_JEWEL,Kronschmied,Crownsmith
 TALENT_FOR_JEWEL_DESC,Erhalte das Relikt Kronjuwel,Gain the relic Crown Jewel
-TALENT_FOR_BANNER,Erbstück,Heirloom
+TALENT_FOR_BANNER,Fahnenschmied,Bannersmith
 TALENT_FOR_BANNER_DESC,Erhalte das Relikt Vorhut-Banner,Gain the relic Vanguard Banner
-TALENT_FOR_HAMMER,Neue Kraft,New power
+TALENT_FOR_HAMMER,Hammerschlag,Hammer Blow
 TALENT_FOR_HAMMER_DESC,Held – Wenn getroffen: sich selbst: +1 Angriff,Hero – When hit: itself: +1 attack
-TALENT_FOR_PURSE,Beute,Spoils
+TALENT_FOR_PURSE,Auftragslohn,Commission
 TALENT_FOR_PURSE_DESC,+1 Gold nach jedem Sieg,+1 gold after every win
-TALENT_LUCK_LUCK,Beute,Spoils
+TALENT_LUCK_LUCK,Glückspilz,Lucky Devil
 TALENT_LUCK_LUCK_DESC,+2 Gold nach jedem Sieg,+2 gold after every win
-TALENT_LUCK_BOWL,Erbstück,Heirloom
+TALENT_LUCK_BOWL,Bettlerglück,Beggar's Luck
 TALENT_LUCK_BOWL_DESC,Erhalte das Relikt Bettelschale,Gain the relic Beggar's Bowl
-TALENT_LUCK_MASK,Erbstück,Heirloom
+TALENT_LUCK_MASK,Narrenfreiheit,Fool's License
 TALENT_LUCK_MASK_DESC,Erhalte das Relikt Narrenmaske,Gain the relic Fool's Mask
-TALENT_LUCK_DICE,Zorn,Wrath
+TALENT_LUCK_DICE,Doppelsechs,Double Six
 TALENT_LUCK_DICE_DESC,"Held: Schaden ×1,5",Hero: damage ×1.5
-TALENT_LUCK_COIN,Neue Kraft,New power
+TALENT_LUCK_COIN,Kopf oder Zahl,Heads or Tails
 TALENT_LUCK_COIN_DESC,Held – Stirbt ein Gegner: sich selbst: +1 Angriff,Hero – When an enemy dies: itself: +1 attack
-TALENT_LUCK_RICH,Schatzmeister,Treasurer
+TALENT_LUCK_RICH,Hoher Einsatz,High Stakes
 TALENT_LUCK_RICH_DESC,Zinsgrenze +2,Interest cap +2
-TALENT_LUCK_BOLD,Abgehärtet,Hardened
+TALENT_LUCK_BOLD,Tollkühn,Reckless
 TALENT_LUCK_BOLD_DESC,"Held: +4 Angriff, +0 Leben","Hero: +4 attack, +0 health"
-TALENT_LUCK_CHARM,Neue Kraft,New power
+TALENT_LUCK_CHARM,Glücksbringer,Lucky Charm
 TALENT_LUCK_CHARM_DESC,Held – Kampfbeginn: alle Verbündeten: Schild 2,Hero – Battle start: all allies: shield 2
-TALENT_LUCK_TOUGH,Abgehärtet,Hardened
+TALENT_LUCK_TOUGH,Zähes Glück,Stubborn Luck
 TALENT_LUCK_TOUGH_DESC,"Held: +0 Angriff, +8 Leben","Hero: +0 attack, +8 health"
 OCC_NOVICE,Der Novize,The Novice
 OCC_NOVICE_RULE,"Kämpft mit, für alle Familien offen: seine Talente stärken jede Familie.","Fights along, open to every family: his talents strengthen any family."
