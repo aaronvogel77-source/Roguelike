@@ -141,6 +141,10 @@ static func _figure_entry(run: RunState, figure: Dictionary) -> Dictionary:
 	return entry
 
 
+## Kronjuwel: damage factor per owned relic.
+const CROWN_JEWEL_STEP := 0.15
+
+
 static func _apply_relics(run: RunState, team: Array) -> void:
 	var royals := team.filter(func(e: Dictionary) -> bool: return e["def"]["rank"] in ["queen", "king", "legend"]).size()
 	for relic in run.relics:
@@ -172,6 +176,34 @@ static func _apply_relics(run: RunState, team: Array) -> void:
 					affected = "wands" in entry["suits"] and _applies(entry, "apply_burn")
 				"whetstone":
 					affected = "swords" in entry["suits"] and _applies(entry, "apply_bleed")
+				# Growing relics (their bonus is the number of growth steps).
+				"ember_collector":
+					affected = "wands" in entry["suits"] and run.growth_steps(relic) > 0
+					entry["bonus_attack"] += run.growth_steps(relic) if affected else 0
+				"bone_counter":
+					affected = i == 0 and run.growth_steps(relic) > 0
+					if affected:
+						entry["bonus_attack"] += run.growth_steps(relic)
+						entry["bonus_health"] += run.growth_steps(relic)
+				"book_of_dead":
+					affected = run.growth_steps(relic) > 0
+					entry["bonus_attack"] += run.growth_steps(relic)
+				"wellspring":
+					affected = "cups" in entry["suits"] and run.growth_steps(relic) > 0
+					entry["bonus_health"] += run.growth_steps(relic) if affected else 0
+				"misers_purse":
+					affected = run.growth_steps(relic) > 0
+					entry["bonus_health"] += run.growth_steps(relic)
+				"blood_seal":
+					affected = "swords" in entry["suits"] and _applies(entry, "apply_bleed")
+				# Multipliers: builds escalate.
+				"fools_mask":  # the front figure hits twice as hard, with half its health
+					affected = i == 0
+					if affected:
+						entry["multipliers"].append(2.0)
+						entry["bonus_health"] -= (int(entry["def"]["health"]) + int(entry["bonus_health"])) / 2
+				"crown_jewel":  # x1.15 damage per relic owned (itself included)
+					entry["multipliers"].append(1.0 + CROWN_JEWEL_STEP * run.relics.size())
 				_:
 					affected = false
 			if affected:
@@ -196,6 +228,10 @@ static func status_bonus(run: RunState) -> Dictionary:
 		bonus["burn"] = {"wands": 1}
 	if "whetstone" in run.relics:
 		bonus["bleed"] = {"swords": 2}
+	if "blood_seal" in run.relics and run.growth_steps("blood_seal") > 0:
+		var rule: Dictionary = bonus.get("bleed", {})
+		rule["swords"] = int(rule.get("swords", 0)) + run.growth_steps("blood_seal")
+		bonus["bleed"] = rule
 	return bonus
 
 

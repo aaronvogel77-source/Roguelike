@@ -93,6 +93,19 @@ var packs: Array = []
 ## The pack being opened: {"pack", "items", "picks_left"} or {}.
 var open_pack: Dictionary = {}
 var relics: Array = []  # relic ids, max 3
+## Growing relics: what each has counted so far this run (relic id -> amount).
+## The bonus grows by one step per GROWTH[id]["per"] counted.
+var relic_growth: Dictionary = {}
+## Growing relics: which battle statistic (or run event) feeds each, and how
+## much of it makes one step of growth.
+const GROWTH := {
+	"ember_collector": {"stat": "burn", "per": 12},
+	"bone_counter": {"stat": "kills", "per": 4},
+	"book_of_dead": {"stat": "sold", "per": 1},
+	"blood_seal": {"stat": "bleed", "per": 15},
+	"wellspring": {"stat": "heal", "per": 10},
+	"misers_purse": {"stat": "interest", "per": 4},
+}
 var stash: Array = []
 ## Relic places (3; a crown choice can raise it to 4).
 var relic_slots := MAX_RELICS
@@ -391,12 +404,37 @@ func buy(shop_index: int, row_index: int) -> bool:
 	return true
 
 
+## Feeds every owned growing relic that counts this statistic.
+func _grow(stat: String, amount: int) -> void:
+	if amount <= 0:
+		return
+	for id in relics:
+		if GROWTH.has(id) and GROWTH[id]["stat"] == stat:
+			relic_growth[id] = int(relic_growth.get(id, 0)) + amount
+
+
+## Growth steps a growing relic has reached (0 for other relics).
+func growth_steps(relic_id: String) -> int:
+	if not GROWTH.has(relic_id):
+		return 0
+	return int(relic_growth.get(relic_id, 0)) / int(GROWTH[relic_id]["per"])
+
+
+func growth_steps_all() -> Dictionary:
+	var result := {}
+	for id in relics:
+		if GROWTH.has(id):
+			result[id] = growth_steps(id)
+	return result
+
+
 ## Selling works while planning and on the reward screen (to make room).
 func sell(row_index: int) -> bool:
 	if stage not in [Stage.PLANNING, Stage.REWARD, Stage.EVENT] or row_index < 0 or row_index >= row.size() or row[row_index] == null:
 		return false
 	gold += sell_value(row[row_index])
 	row[row_index] = null
+	_grow("sold", 1)
 	return true
 
 
@@ -1049,6 +1087,7 @@ func sell_relic(index: int) -> bool:
 	if index < 0 or index >= relics.size():
 		return false
 	gold += Items.relic_price(db, relics[index]) / 2
+	relic_growth.erase(relics[index])  # a sold relic starts over if found again
 	relics.remove_at(index)
 	return true
 
@@ -1252,6 +1291,17 @@ func apply_battle_result(result: Dictionary) -> Stage:
 	var extra := TeamBuilder.gold_after_win(self) + int(result.get("fortress_gold", 0))
 	gold = maxi(gold + BASE_INCOME + bonus + paid_interest + extra, 0)
 	last_income = {"base": BASE_INCOME, "bonus": bonus, "interest": paid_interest, "extra": extra}
+	var steps_before := growth_steps_all()
+	for stat in result.get("stats", {}):
+		_grow(stat, int(result["stats"][stat]))
+	_grow("interest", paid_interest)
+	var grown := {}
+	var steps_after := growth_steps_all()
+	for id in steps_after:
+		if int(steps_after[id]) > int(steps_before.get(id, 0)):
+			grown[id] = int(steps_after[id]) - int(steps_before.get(id, 0))
+	if not grown.is_empty():
+		last_income["grown"] = grown  # the reward screen shows the growth
 	if is_boss_fight():
 		souls += BOSS_SOULS
 		last_income["souls"] = int(last_income.get("souls", 0)) + BOSS_SOULS
@@ -1509,7 +1559,7 @@ func to_dict() -> Dictionary:
 	return {
 		"rng": rng.to_dict(), "stage": stage, "region": region, "region_order": region_order.duplicate(), "act": act, "fight": fight, "gold": gold,
 		"row": row.duplicate(true), "shop": shop.duplicate(), "packs": packs.duplicate(true),
-		"open_pack": open_pack.duplicate(true), "relics": relics.duplicate(), "relic_slots": relic_slots, "crown_offer": crown_offer, "endless": endless, "omen": omen, "stash": stash.duplicate(true), "tarots": tarots.duplicate(),
+		"open_pack": open_pack.duplicate(true), "relics": relics.duplicate(), "relic_growth": relic_growth.duplicate(), "relic_slots": relic_slots, "crown_offer": crown_offer, "endless": endless, "omen": omen, "stash": stash.duplicate(true), "tarots": tarots.duplicate(),
 		"pacts": pacts.duplicate(), "souls": souls, "next_shop": next_shop.duplicate(), "flags": flags.duplicate(),
 		"event": event.duplicate(true), "fights_since_event": fights_since_event,
 		"reroll_count": reroll_count, "free_rerolls": free_rerolls, "enemy_options": enemy_options.duplicate(true), "choice_step": choice_step,
@@ -1533,6 +1583,7 @@ static func from_dict(content: ContentDb, data: Dictionary) -> RunState:
 	run.open_pack = data.get("open_pack", {}).duplicate(true)
 	run.treasure = data.get("treasure", []).duplicate(true)
 	run.relics = data.get("relics", []).duplicate()
+	run.relic_growth = data.get("relic_growth", {}).duplicate()
 	run.stash = data.get("stash", []).duplicate(true)
 	run.relic_slots = int(data.get("relic_slots", MAX_RELICS))
 	run.crown_offer = bool(data.get("crown_offer", false))

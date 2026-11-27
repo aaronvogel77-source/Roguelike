@@ -162,7 +162,7 @@
         "region": "final",
         "cost": 0,
         "attack": 13,
-        "health": 250,
+        "health": 300,
         "width": 3,
         "role": "front",
         "themes": [],

@@ -903,3 +903,21 @@ ENEMY_ASH_PHOENIX,Aschenphönix,Ash Phoenix
 ABIL_ASH_PHOENIX,Stirbt er: steht einmal mit halbem Leben wieder auf.,When it dies: rises once with half its health.
 UI_UNEQUIP,Ausrüstung abnehmen,Take off equipment
 UI_SELL_EQUIPMENT,Ausrüstung verkaufen (+%d),Sell equipment (+%d)
+RELIC_EMBER_COLLECTOR,Glutsammler,Ember Collector
+RELIC_EMBER_COLLECTOR_DESC,"Wächst: je 12 Brand, den dein Team verteilt, Stab-Figuren dauerhaft +1 Angriff.","Grows: per 12 burn your team applies, wand figures +1 attack for good."
+RELIC_BONE_COUNTER,Knochenzähler,Bone Counter
+RELIC_BONE_COUNTER_DESC,Wächst: je 4 besiegte Gegner vorderste Figur dauerhaft +1/+1.,Grows: per 4 defeated enemies the front figure +1/+1 for good.
+RELIC_BOOK_OF_DEAD,Totenbuch,Book of the Dead
+RELIC_BOOK_OF_DEAD_DESC,Wächst: jede verkaufte Figur gibt allen dauerhaft +1 Angriff.,Grows: every figure you sell gives all +1 attack for good.
+RELIC_BLOOD_SEAL,Blutsiegel,Blood Seal
+RELIC_BLOOD_SEAL_DESC,"Wächst: je 15 Bluten, das dein Team verteilt, verteilen Schwert-Figuren +1 Bluten mehr.","Grows: per 15 bleed your team applies, sword figures apply +1 more bleed."
+RELIC_WELLSPRING,Lebensquell,Wellspring
+RELIC_WELLSPRING_DESC,Wächst: je 10 Heilung Becher-Figuren dauerhaft +1 Leben.,"Grows: per 10 healing, cup figures +1 health for good."
+RELIC_MISERS_PURSE,Geizhals-Beutel,Miser's Purse
+RELIC_MISERS_PURSE_DESC,Wächst: je 4 Zinsgold alle Figuren dauerhaft +1 Leben.,Grows: per 4 interest gold all figures +1 health for good.
+RELIC_FOOLS_MASK,Narrenmaske,Fool's Mask
+RELIC_FOOLS_MASK_DESC,"Vorderste Figur: Schaden ×2, aber nur halbes Leben.","Front figure: damage ×2, but only half health."
+RELIC_CROWN_JEWEL,Kronjuwel,Crown Jewel
+RELIC_CROWN_JEWEL_DESC,"Alle Figuren: Schaden ×0,15 mehr je Relikt, das du besitzt.",All figures: damage ×0.15 more per relic you own.
+UI_LEDGER_GROWN,%s wächst,%s grows
+UI_GROWTH,Stufe %d · %d/%d,Step %d · %d/%d

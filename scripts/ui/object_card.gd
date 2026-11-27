@@ -50,6 +50,10 @@ func _build(db: ContentDb, card_size: Vector2, compact: bool) -> void:
 			title = ItemText.relic_name(entry["id"])
 			border = Emblem.COLORS["relic"]
 			lines = [ItemText.relic_text(entry["id"])]
+			if entry.has("growth"):  # growing relic: step and progress to the next
+				var growth: Dictionary = entry["growth"]
+				lines.append(TranslationServer.translate("UI_GROWTH") % [int(growth["steps"]),
+					int(growth["count"]) % int(growth["per"]), int(growth["per"])])
 		"pact":
 			emblem_kind = "pact"
 			var key := "PACT_" + String(entry["id"]).to_upper()
@@ -91,6 +95,7 @@ func _build(db: ContentDb, card_size: Vector2, compact: bool) -> void:
 		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		holder.add_child(_symbol(emblem_kind, card_size.y * 0.7))
 		add_child(holder)
+		_add_growth_badge(card_size)
 		return
 	if kind == "tarot":
 		_build_tarot(card_size, margin)
@@ -183,6 +188,20 @@ func _highlight_label(line: String) -> String:
 		if line.begins_with(label):
 			return "[color=#%s][b]%s[/b][/color]%s" % [(pair[1] as Color).to_html(false), label, line.substr(label.length())]
 	return line
+
+
+## A growing relic shows its reached step as "+N" in the corner.
+func _add_growth_badge(card_size: Vector2) -> void:
+	var steps := int(entry.get("growth", {}).get("steps", 0))
+	if steps <= 0:
+		return
+	var badge := _label("+%d" % steps, 15, Palette.GOLD)
+	badge.add_theme_color_override("font_outline_color", Color.BLACK)
+	badge.add_theme_constant_override("outline_size", 5)
+	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	badge.position = Vector2(card_size.x - 34, card_size.y - 22)
+	badge.size = Vector2(30, 20)
+	add_child(badge)
 
 
 func set_selected(selected: bool) -> void:

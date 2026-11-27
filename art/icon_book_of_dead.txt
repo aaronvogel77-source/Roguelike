@@ -1,0 +1,30 @@
+kind = icon
+[palette]
+y = 8a8068
+Y = c8bea0
+Z = f0e8d0
+k = 1a1410
+n = 1e1418
+N = 3a2830
+M = 5a4048
+J = 8a8696
+r = 8a1020
+R = d03040
+p = d8ccb0
+[icon]
+................
+..JMMMMMMMMMMJ..
+..MNNNNNNNNNNnp.
+..MNNNNNNNNNNnp.
+..MNNNNZYNNNNnp.
+..MNNNZYYYNNNnp.
+..MNNNYkYkNNNnp.
+..MNNNYYYYNNNnp.
+..MNNNNYkYNNNnp.
+..MNNNNNNNNNNnp.
+..MNNNyNNyNNNnp.
+..MNNNNyyNNNNnp.
+..JnnnnnnnnnnJp.
+......Rr..pppp..
+......Rr........
+.......r........

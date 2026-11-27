@@ -42,6 +42,13 @@ var player_heal_factor := 1.0
 var team_revives_left := 0
 var turn := 0
 var _next_uid := 1
+## What the player's team did this battle (growing relics count it):
+## burn / bleed applied to enemies, health healed, enemies defeated.
+var stats := {"burn": 0, "bleed": 0, "heal": 0, "kills": 0}
+
+
+func count(key: String, amount: int) -> void:
+	stats[key] = int(stats.get(key, 0)) + amount
 
 
 ## player_team / enemy_team: arrays of entries, front first. An entry is either
@@ -146,6 +153,7 @@ func _run(player_team: Array, enemy_team: Array, player_gold: int, options: Dict
 		"turns": turn,
 		"gold_after": real_gold,
 		"fortress_gold": fortress_gold,
+		"stats": stats.duplicate(),
 		"events": events,
 	}
 
@@ -357,6 +365,8 @@ func _heal(unit: BattleUnit, amount: int, same_exchange := false) -> bool:
 	if healed <= 0:
 		return overflowed
 	unit.health += healed
+	if unit.side == PLAYER:
+		count("heal", healed)
 	events.append({"type": "heal", "uid": unit.uid, "amount": healed})
 	_emit_update(unit)
 	return true
@@ -393,6 +403,8 @@ func _process_deaths() -> void:
 				unit.flags.erase("killed_by")  # its next death has its own killer
 			else:
 				rows[unit.side].erase(unit)
+				if unit.side == ENEMY:
+					count("kills", 1)
 				events.append({"type": "removed", "uid": unit.uid, "side": unit.side})
 
 

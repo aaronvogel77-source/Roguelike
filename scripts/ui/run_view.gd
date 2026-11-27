@@ -843,7 +843,7 @@ func _show_debug_tools() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 4)
 	panel.add_child(column)
-	var entries := [["+10 Gold", _debug_gold], ["Boss", _debug_to_boss], [tr("UI_DEBUG_EVENT"), _debug_event], ["+5 " + tr("UI_PACTS_SOULS"), _debug_souls], ["Unikat", _debug_unique], ["Fusion", _debug_fusion], ["+50 Glut", _debug_glut], ["Schatz", _debug_treasure], ["Beute", _debug_loot]]
+	var entries := [["+10 Gold", _debug_gold], ["Boss", _debug_to_boss], [tr("UI_DEBUG_EVENT"), _debug_event], ["+5 " + tr("UI_PACTS_SOULS"), _debug_souls], ["Unikat", _debug_unique], ["Fusion", _debug_fusion], ["+50 Glut", _debug_glut], ["Schatz", _debug_treasure], ["Beute", _debug_loot], ["Wachstum", _debug_growth]]
 	if _run.stage == RunState.Stage.PLANNING:
 		entries.insert(2, ["Legende", _debug_legend])
 	for entry in entries:
@@ -866,6 +866,15 @@ func _debug_loot() -> void:
 
 
 ## Opens the boss treasury right away.
+## Three growing relics with progress, shown as if they had just grown.
+func _debug_growth() -> void:
+	_run.relics = ["ember_collector", "bone_counter", "crown_jewel"]
+	_run.relic_growth = {"ember_collector": 30, "bone_counter": 9}
+	_run.last_income["grown"] = {"ember_collector": 1, "bone_counter": 1}
+	_growth_pulsed_at = -1
+	_show_stage()
+
+
 func _debug_treasure() -> void:
 	_run._roll_treasure()
 	if _run.treasure.is_empty():  # after the last boss: still show it
@@ -1297,6 +1306,7 @@ func _build_planning() -> void:
 	var column := _column()
 	_strip_cards.clear()
 	_suit_label = null
+	_pulse_grown_relics.call_deferred()
 
 	# Upper half: menu and items on the left, the team in the middle, the
 	# resources on the right (both side columns equally wide: the team stays centred).
@@ -1843,6 +1853,38 @@ func _on_battle_finished(result: Dictionary) -> void:
 # --- Relics, tarot, packs ---------------------------------------------------------------
 
 var _strip_cards: Array[ObjectCard] = []
+var _growth_pulsed_at := -1  # battles_won when the growth was last shown
+
+
+## Werte-Rausch: relics that grew in the last battle pulse gold once in the
+## shop, with their new step rising above them.
+func _pulse_grown_relics() -> void:
+	var grown: Dictionary = _run.last_income.get("grown", {}) if _run != null else {}
+	if grown.is_empty() or _growth_pulsed_at == _run.battles_won:
+		return
+	_growth_pulsed_at = _run.battles_won
+	await get_tree().process_frame
+	for card in _strip_cards:
+		if not is_instance_valid(card) or card.entry.get("kind", "") != "relic" or not grown.has(card.entry.get("id", "")):
+			continue
+		Sound.play("level_up", -6.0)
+		card.pivot_offset = card.size / 2
+		var tween := card.create_tween()
+		tween.tween_property(card, "scale", Vector2(1.35, 1.35), 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tween.parallel().tween_property(card, "modulate", Color(1.6, 1.35, 0.7), 0.18)
+		tween.tween_property(card, "scale", Vector2.ONE, 0.35)
+		tween.parallel().tween_property(card, "modulate", Color.WHITE, 0.35)
+		var rise := _label("+%d" % int(grown[card.entry["id"]]), 26, Palette.GOLD)
+		rise.add_theme_color_override("font_outline_color", Color.BLACK)
+		rise.add_theme_constant_override("outline_size", 6)
+		rise.top_level = true
+		rise.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(rise)
+		rise.global_position = card.get_global_rect().get_center() - Vector2(16, 20)
+		var up := rise.create_tween()
+		up.tween_property(rise, "global_position:y", rise.global_position.y - 50, 0.9).set_ease(Tween.EASE_OUT)
+		up.parallel().tween_property(rise, "modulate:a", 0.0, 0.9).set_delay(0.4)
+		up.tween_callback(rise.queue_free)
 var _pack_pick := -1  # pack item waiting for a target figure/slot
 
 
@@ -1863,7 +1905,11 @@ func _strip_slot(kind: String, index: int, id: String, side: float = 52.0) -> Co
 		hint.position = Vector2(side * 0.25, side * 0.25)
 		empty.add_child(hint)
 		return empty
-	var card := ObjectCard.create(_db, {"kind": kind, "id": id}, Vector2(side, side), true)
+	var object_entry := {"kind": kind, "id": id}
+	if kind == "relic" and RunState.GROWTH.has(id):
+		object_entry["growth"] = {"steps": _run.growth_steps(id), "count": int(_run.relic_growth.get(id, 0)),
+			"per": int(RunState.GROWTH[id]["per"])}
+	var card := ObjectCard.create(_db, object_entry, Vector2(side, side), true)
 	card.tapped.connect(func(c: ObjectCard) -> void: _on_strip_tapped(kind, index, c))
 	if kind in ["tarot", "relic"]:
 		_make_object_draggable(card, {"kind": kind, "index": index})
@@ -3019,6 +3065,10 @@ func _reward_ledger() -> Control:
 		_ledger_line(grid, "level", Palette.PARCHMENT, tr("UI_LEDGER_SLOT"), "+1")
 	if income.get("loot", false):
 		_ledger_line(grid, "pack", Emblem.COLORS["pack"], tr("UI_LEDGER_LOOT"), "")
+	# Growing relics that got stronger in this battle.
+	var grown: Dictionary = income.get("grown", {})
+	for id in grown:
+		_ledger_line(grid, "relic", Emblem.COLORS["relic"], tr("UI_LEDGER_GROWN") % ItemText.relic_name(id), "+%d" % int(grown[id]))
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 8)
 	column.add_child(grid)

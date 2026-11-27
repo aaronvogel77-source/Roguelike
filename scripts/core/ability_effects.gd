@@ -292,6 +292,8 @@ static func _add_status(battle: BattleSimulator, owner: BattleUnit, targets: Arr
 		if t.status(status) != before:  # e.g. the Salt Golem shrugs burn off
 			changed = true
 			battle.emit_update(t)
+			if owner.side == BattleSimulator.PLAYER and t.side != owner.side and status in [BattleUnit.STATUS_BURN, BattleUnit.STATUS_BLEED]:
+				battle.count(status, t.status(status) - before)
 	return changed and amount > 0
 
 

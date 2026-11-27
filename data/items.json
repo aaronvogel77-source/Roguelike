@@ -203,6 +203,38 @@
     {
       "id": "royal_court",
       "price": 6
+    },
+    {
+      "id": "ember_collector",
+      "price": 6
+    },
+    {
+      "id": "bone_counter",
+      "price": 6
+    },
+    {
+      "id": "book_of_dead",
+      "price": 5
+    },
+    {
+      "id": "blood_seal",
+      "price": 6
+    },
+    {
+      "id": "wellspring",
+      "price": 6
+    },
+    {
+      "id": "misers_purse",
+      "price": 5
+    },
+    {
+      "id": "fools_mask",
+      "price": 7
+    },
+    {
+      "id": "crown_jewel",
+      "price": 8
     }
   ],
   "tarot": [
