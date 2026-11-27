@@ -67,27 +67,28 @@ func test_upgrades_cost_more_per_level_and_apply() -> void:
 	assert_eq(run.reroll_price(), 6)
 
 
-func test_occultists_by_purchase_or_challenge() -> void:
+func test_heroes_free_or_by_quest() -> void:
 	var meta := MetaState.new()
-	assert_false(meta.buy_occultist(_db, "usurer"), "no glut yet")
-	meta.glut = 40
-	assert_true(meta.buy_occultist(_db, "usurer"))
+	assert_true("usurer" in meta.occultists, "the Usurer is a starting hero")
 	var usurer := RunState.new_run(_db, 3, meta.run_options(_db, "usurer"))
 	assert_eq(usurer.gold, 4)
 	assert_eq(usurer.row[0]["def_id"], "coin_squire")
-	usurer.gold = 50
-	assert_eq(usurer.interest(), 8, "usurer cap 7 + 1 coin figure")
-	# The fencer through a won run.
+	assert_false(usurer.hero.is_empty(), "the run has its hero")
+	# The fencer through a won run (quest "win 1 run").
 	var won := RunState.new_run(_db, 3)
 	won.stage = RunState.Stage.WON
 	won.souls = 6
 	var summary := meta.finish_run(won)
-	assert_eq(summary["glut"], 5, "5 + 1 × 0.5 = 5")
 	assert_true("fencer" in summary["occultists"])
 	var fencer := RunState.new_run(_db, 3, meta.run_options(_db, "fencer"))
 	assert_eq(fencer.slot_count(), 4)
 	fencer.gold = 50
 	assert_eq(fencer.interest(), 0)
+	# Quest progress over runs: own deaths add up.
+	var lost := RunState.new_run(_db, 4)
+	lost.run_stats = {"deaths": 31}
+	lost.stage = RunState.Stage.LOST
+	assert_true("gravedigger" in meta.finish_run(lost)["occultists"])
 
 
 func test_save_round_trip_and_run_meta_survives_serialization() -> void:

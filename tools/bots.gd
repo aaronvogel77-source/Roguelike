@@ -59,6 +59,9 @@ func play(db: ContentDb, seed_value: int, options: Dictionary = {}) -> RunState:
 		if run.crown_offer:
 			run.take_crown("slot" if run.slot_count() < RunState.CROWN_MAX_SLOTS else "relic")
 			continue
+		if not run.talent_offer.is_empty():
+			run.take_talent(run.talent_offer[0])
+			continue
 		if run.wheel_offer:  # bots do not gamble
 			run.skip_wheel()
 			continue
@@ -79,7 +82,7 @@ func play(db: ContentDb, seed_value: int, options: Dictionary = {}) -> RunState:
 				var station := "A%d K%d" % [run.act, run.fight + 1]
 				var mine := _team_power()
 				var theirs := EnemyGenerator.power(run.db, run.chosen_enemy.get("team", []))
-				var result := BattleSimulator.simulate(run.player_battle_team(), run.enemy_battle_team(), run.gold, run.battle_options())
+				var result := BattleSimulator.simulate(run.fighting_team(), run.enemy_battle_team(), run.gold, run.battle_options())
 				log["battles"].append({"station": station, "mine": mine, "theirs": theirs, "won": bool(result["victory"]),
 					"difficulty": int(run.chosen_enemy.get("difficulty", 0)), "filled": _filled(), "region": run.region})
 				run.apply_battle_result(result)
@@ -617,7 +620,7 @@ func _event() -> void:
 			# Fight when a test battle (best order) wins, otherwise pay / flee.
 			var fight := "fight_tax" if id == "tax_raid" else "fight_ambush"
 			if _best_arrangement(run.duel_team()) >= WIN_SCORE and run.resolve_event(fight):
-				var result := BattleSimulator.simulate(run.player_battle_team(), run.duel_team(), run.gold, run.battle_options())
+				var result := BattleSimulator.simulate(run.fighting_team(), run.duel_team(), run.gold, run.battle_options())
 				run.apply_duel_result(result)
 			tries = [["pay_tax"]] if id == "tax_raid" else [["flee"]]
 		"plague":

@@ -267,6 +267,9 @@ func _show_stage() -> void:
 			_undo.clear()
 			_show_stage())
 		_screen.add_child(treasury)
+	# After a boss: the hero picks 1 of 3 talents.
+	elif not _run.talent_offer.is_empty() and _run.stage not in [RunState.Stage.WON, RunState.Stage.LOST]:
+		_build_talent_choice()
 	# After a boss and its treasure: the wheel of fortune (gamble or pass).
 	elif _run.wheel_offer and _run.stage not in [RunState.Stage.WON, RunState.Stage.LOST]:
 		_build_wheel()
@@ -428,6 +431,49 @@ func _show_title_card() -> void:
 
 
 ## The crown: one of two lasting upgrades, as two big framed choices.
+## The hero's talent choice after a boss: three cards, tap one.
+func _build_talent_choice() -> void:
+	var overlay := ColorRect.new()
+	overlay.color = Color(0.02, 0.01, 0.03, 0.94)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	_screen.add_child(overlay)
+	var column := VBoxContainer.new()
+	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override("separation", 22)
+	overlay.add_child(column)
+	var hero_name := tr("HERO_" + String(_run.hero["id"]).to_upper())
+	var title := _label(tr("UI_TALENT_TITLE") % hero_name + "  ·  " + tr("UI_HERO_LEVEL") % _run.hero_level(), 34, Palette.GOLD)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var choices := HBoxContainer.new()
+	choices.alignment = BoxContainer.ALIGNMENT_CENTER
+	choices.add_theme_constant_override("separation", 30)
+	column.add_child(choices)
+	for talent_id in _run.talent_offer:
+		var panel := _elegant_panel(0.85)
+		panel.custom_minimum_size = Vector2(300, 260)
+		var box := VBoxContainer.new()
+		box.alignment = BoxContainer.ALIGNMENT_CENTER
+		box.add_theme_constant_override("separation", 12)
+		panel.add_child(box)
+		var key := "TALENT_" + String(talent_id).to_upper()
+		var name := _label(tr(key), 24, Palette.GOLD)
+		name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		box.add_child(name)
+		var desc := _rich_line(Keywords.colorize(tr(key + "_DESC")), 18)
+		desc.custom_minimum_size = Vector2(270, 0)
+		box.add_child(desc)
+		var id: String = talent_id
+		box.add_child(_centered(_button(tr("UI_CHOOSE"), Vector2(180, 52), func() -> void:
+			if _run.take_talent(id):
+				Sound.play("level_up")
+				_undo.clear()
+				_show_stage())))
+		choices.add_child(panel)
+
+
 ## Wheel of fortune overlay: bet gold (3/6/10) or one figure, or walk on.
 func _build_wheel(figure_mode := false) -> void:
 	var overlay := ColorRect.new()
@@ -1499,6 +1545,13 @@ func _own_row_slots() -> HBoxContainer:
 		slot.drop_check = _drop_state
 		own_row.add_child(slot)
 		_row_slots.append(slot)
+	# The hero in its own place at the very front (right), set apart by a gap.
+	var hero_view := _hero_slot()
+	if hero_view != null:
+		var gap := Control.new()
+		gap.custom_minimum_size = Vector2(10, 0)
+		own_row.add_child(gap)
+		own_row.add_child(hero_view)
 	# Ritual circle: a glowing chain between neighbours of the same family.
 	var links := TeamBuilder.ritual_links(_run)
 	if not links.is_empty():
@@ -1545,6 +1598,27 @@ func _own_row_slots() -> HBoxContainer:
 		redraw.timeout.connect(glow.queue_redraw)
 		glow.add_child(redraw)
 	return own_row
+
+
+## The hero card with its level underneath (tap = info); null without a hero.
+func _hero_slot() -> Control:
+	var entry := TeamBuilder.hero_entry(_run)
+	if entry.is_empty():
+		return null
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 2)
+	var card := UnitCard.for_entry(entry, entry["figure"], _db)
+	card.tapped.connect(_detail_panel.show_card)
+	box.add_child(card)
+	var xp := int(_run.hero["xp"])
+	var level := _run.hero_level()
+	var next_text := ""
+	if level < RunState.HERO_XP.size():
+		next_text = " · %d/%d" % [xp, RunState.HERO_XP[level]]
+	var label := _label(tr("UI_HERO_LEVEL") % level + next_text, 15, Palette.GOLD)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(label)
+	return box
 
 
 ## Battle entries (with equipment, boons, relics) by row index.
@@ -2013,7 +2087,7 @@ func _start_fight() -> void:
 	_battle_view.sandbox = false
 	add_child(_battle_view)
 	_battle_view.finished.connect(_on_battle_finished)
-	_battle_view.play_battle(_run.player_battle_team(), _run.enemy_battle_team(), _run.gold,
+	_battle_view.play_battle(_run.fighting_team(), _run.enemy_battle_team(), _run.gold,
 		_footer_text(), _run.battle_options(), _rule_text(), _boss_name())
 
 
@@ -3084,7 +3158,7 @@ func _play_duel() -> void:
 		_battle_view = null
 		_run.apply_duel_result(result)
 		_show_stage())
-	_battle_view.play_battle(_run.player_battle_team(), _run.duel_team(), _run.gold, _footer_text(),
+	_battle_view.play_battle(_run.fighting_team(), _run.duel_team(), _run.gold, _footer_text(),
 		_run.battle_options(), "", tr("EVENT_DUEL"))
 
 

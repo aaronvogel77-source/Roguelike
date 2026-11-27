@@ -11,7 +11,9 @@ var glut := 0
 ## Content found in vault chests, as "kind:id" (e.g. "relics:death_bell").
 var unlocked: Array = []
 var upgrades: Dictionary = {}  # id -> level
-var occultists: Array = ["novice"]
+var occultists: Array = ["novice", "usurer"]  # heroes free from the start
+## Hero quests: progress per quest stat (summed over runs, or the best single run).
+var quest_progress: Dictionary = {}
 var cosmetics: Array = ["back_tarot", "stage_vault", "aura_suits"]
 ## Worn cosmetics: {"back", "stage", "aura", "skins": {figure id: skin id}}.
 var equipped: Dictionary = {"back": "back_tarot", "stage": "stage_vault", "aura": "aura_suits", "skins": {}}
@@ -59,12 +61,39 @@ func finish_run(run: RunState) -> Dictionary:
 		_complete("beat_act1_boss")
 	if won:
 		_complete("win_run")
+	_track_quests(run, won)
 	var fresh: Array = []
 	for entry in run.db.meta["occultists"]:
-		if entry.has("challenge") and entry["challenge"] in challenges and not entry["id"] in occultists:
+		if entry["id"] in occultists:
+			continue
+		var quest: Dictionary = entry.get("quest", {})
+		var done: bool = entry.has("challenge") and entry["challenge"] in challenges
+		if not quest.is_empty() and quest_value(String(quest["stat"])) >= int(quest["amount"]):
+			done = true
+		if done:
 			occultists.append(entry["id"])
 			fresh.append(entry["id"])
 	return {"glut": earned, "occultists": fresh}
+
+
+## Quest stats: "runs_won", "own_deaths", "fusion_f3", "wheel_jackpot" add up
+## over all runs; "burn_in_run" and "heal_in_run" keep the best single run.
+func _track_quests(run: RunState, won: bool) -> void:
+	var stats := run.run_stats
+	_add_quest("runs_won", 1 if won else 0)
+	_add_quest("own_deaths", int(stats.get("deaths", 0)))
+	_add_quest("fusion_f3", int(stats.get("fusion_f3", 0)))
+	_add_quest("wheel_jackpot", int(stats.get("wheel_jackpot", 0)))
+	quest_progress["burn_in_run"] = maxi(quest_value("burn_in_run"), int(stats.get("burn", 0)))
+	quest_progress["heal_in_run"] = maxi(quest_value("heal_in_run"), int(stats.get("heal", 0)))
+
+
+func _add_quest(stat: String, amount: int) -> void:
+	quest_progress[stat] = quest_value(stat) + amount
+
+
+func quest_value(stat: String) -> int:
+	return int(quest_progress.get(stat, 0))
 
 
 ## The end of an endless run (the win was counted before): the souls left
@@ -277,7 +306,7 @@ func discover_from_run(run: RunState) -> void:
 func to_dict() -> Dictionary:
 	return {"glut": glut, "unlocked": unlocked, "upgrades": upgrades, "occultists": occultists,
 		"cosmetics": cosmetics, "equipped": equipped, "challenges": challenges, "discovered": discovered,
-		"runs": runs, "wins": wins, "best_ante": best_ante}
+		"runs": runs, "wins": wins, "best_ante": best_ante, "quest_progress": quest_progress}
 
 
 static func from_dict(data: Dictionary) -> MetaState:
@@ -288,6 +317,9 @@ static func from_dict(data: Dictionary) -> MetaState:
 	for key in meta.upgrades:
 		meta.upgrades[key] = int(meta.upgrades[key])
 	meta.occultists = data.get("occultists", ["novice"]).duplicate()
+	if not "usurer" in meta.occultists:
+		meta.occultists.append("usurer")  # the Usurer is a starting hero now
+	meta.quest_progress = data.get("quest_progress", {}).duplicate()
 	meta.cosmetics = data.get("cosmetics", meta.cosmetics).duplicate()
 	meta.equipped = data.get("equipped", meta.equipped).duplicate(true)
 	meta.challenges = data.get("challenges", []).duplicate()

@@ -557,7 +557,7 @@ UI_MENU_NEW_RUN,Neuer Run,New Run
 UI_MENU_VAULT,Krypta-Lager,Crypt Vault
 UI_MENU_GRIMOIRE,Grimoire,Grimoire
 UI_MENU_STATS,Runs: %d · Siege: %d,Runs: %d · Wins: %d
-UI_CHOOSE_OCCULTIST,Wähle deinen Okkultisten,Choose your occultist
+UI_CHOOSE_OCCULTIST,Wähle deinen Helden,Choose your hero
 UI_NEW_RUN_WARNING,Ein neuer Run ersetzt deinen gespeicherten Run.,A new run replaces your saved run.
 UI_OCC_START_RANDOM,Start: zufälliger Bube,Start: a random page
 UI_OCC_START,Start: %s,Start: %s
@@ -597,12 +597,6 @@ GRIMOIRE_ENEMIES,Gegner,Enemies
 UI_RUN_GLUT,Übrige Seelen: %d → +%d Seelenglut (jetzt %d),Leftover souls: %d → +%d embers (now %d)
 UI_RUN_NEW_OCCULTIST,Neuer Okkultist freigeschaltet: %s,New occultist unlocked: %s
 UI_TO_MENU,Zum Hauptmenü,To the main menu
-OCC_NOVICE,Der Novize,The Novice
-OCC_NOVICE_RULE,Keine Sonderregel. Zinsen bis +5.,No special rule. Interest up to +5.
-OCC_USURER,Der Wucherer,The Usurer
-OCC_USURER_RULE,"Zinsen bis +7 statt +5, aber nur 6 Startgold.","Interest up to +7 instead of +5, but only 6 starting gold."
-OCC_FENCER,Die Fechtmeisterin,The Fencing Master
-OCC_FENCER_RULE,"Start mit 4 statt 3 Plätzen, dafür keine Zinsen.","Start with 4 instead of 3 slots, but no interest."
 CHALLENGE_BEAT_ACT1_BOSS,Besiege den Akt-1-Boss,Defeat the act 1 boss
 CHALLENGE_WIN_RUN,Gewinne einen Run,Win a run
 CHEST_FIGURES,Figuren-Truhe,Figure Chest
@@ -942,3 +936,198 @@ UI_WHEEL_GOLD_RESULT,Ergebnis: %+d Gold,Result: %+d gold
 UI_WHEEL_RESULT_LOSE,Die Figur ist verloren.,The figure is lost.
 UI_WHEEL_RESULT_LEVEL,Die Figur steigt eine Stufe auf!,The figure levels up!
 UI_WHEEL_RESULT_LEGEND,Jackpot! Die Figur wird zum Ass ihrer Familie!,Jackpot! The figure becomes the ace of its family!
+TALENT_NOV_TOUGH,Abgehärtet,Hardened
+TALENT_NOV_TOUGH_DESC,"Held: +0 Angriff, +6 Leben","Hero: +0 attack, +6 health"
+TALENT_NOV_SHARP,Abgehärtet,Hardened
+TALENT_NOV_SHARP_DESC,"Held: +3 Angriff, +0 Leben","Hero: +3 attack, +0 health"
+TALENT_NOV_GUARD,Neue Kraft,New power
+TALENT_NOV_GUARD_DESC,Held – Kampfbeginn: alle Verbündeten: Schild 2,Hero – Battle start: all allies: shield 2
+TALENT_NOV_RALLY,Neue Kraft,New power
+TALENT_NOV_RALLY_DESC,Held – Stirbt ein Verbündeter: sich selbst: +2/+2,Hero – When an ally dies: itself: +2/+2
+TALENT_NOV_COINS,Banner der Familie,Family banner
+TALENT_NOV_COINS_DESC,Münz-Figuren: +1/+2,coin figures: +1/+2
+TALENT_NOV_CUPS,Banner der Familie,Family banner
+TALENT_NOV_CUPS_DESC,Becher-Figuren: +1/+2,cup figures: +1/+2
+TALENT_NOV_WANDS,Banner der Familie,Family banner
+TALENT_NOV_WANDS_DESC,Stab-Figuren: +1/+2,wand figures: +1/+2
+TALENT_NOV_SWORDS,Banner der Familie,Family banner
+TALENT_NOV_SWORDS_DESC,Schwert-Figuren: +1/+2,sword figures: +1/+2
+TALENT_NOV_PURSE,Beute,Spoils
+TALENT_NOV_PURSE_DESC,+1 Gold nach jedem Sieg,+1 gold after every win
+TALENT_USU_CAP,Schatzmeister,Treasurer
+TALENT_USU_CAP_DESC,Zinsgrenze +2,Interest cap +2
+TALENT_USU_CAP2,Schatzmeister,Treasurer
+TALENT_USU_CAP2_DESC,Zinsgrenze +3,Interest cap +3
+TALENT_USU_WIN,Beute,Spoils
+TALENT_USU_WIN_DESC,+2 Gold nach jedem Sieg,+2 gold after every win
+TALENT_USU_SHIELD,Lehre,Teaching
+TALENT_USU_SHIELD_DESC,Münz-Figuren – Kampfbeginn: sich selbst: Schild 3,coin figures – Battle start: itself: shield 3
+TALENT_USU_HEAVY,Abgehärtet,Hardened
+TALENT_USU_HEAVY_DESC,"Held: +2 Angriff, +5 Leben","Hero: +2 attack, +5 health"
+TALENT_USU_MULT,Zorn,Wrath
+TALENT_USU_MULT_DESC,"Held: Schaden ×1,5",Hero: damage ×1.5
+TALENT_USU_CHEST,Erbstück,Heirloom
+TALENT_USU_CHEST_DESC,Erhalte das Relikt Kriegskasse,Gain the relic War Chest
+TALENT_USU_PURSE,Erbstück,Heirloom
+TALENT_USU_PURSE_DESC,Erhalte das Relikt Geizhals-Beutel,Gain the relic Miser's Purse
+TALENT_USU_TAXES,Neue Kraft,New power
+TALENT_USU_TAXES_DESC,Held – Wenn getroffen: der Angreifer: 2 Schaden,Hero – When hit: the attacker: 2 damage
+TALENT_FEN_BLEED,Neue Kraft,New power
+TALENT_FEN_BLEED_DESC,Held – Kampfbeginn: alle Gegner: Blutung 1,Hero – Battle start: all enemies: bleed 1
+TALENT_FEN_RIPOSTE,Neue Kraft,New power
+TALENT_FEN_RIPOSTE_DESC,Held – Wenn getroffen: der Angreifer: Blutung 2,Hero – When hit: the attacker: bleed 2
+TALENT_FEN_EDGE,Abgehärtet,Hardened
+TALENT_FEN_EDGE_DESC,"Held: +4 Angriff, +0 Leben","Hero: +4 attack, +0 health"
+TALENT_FEN_MULT,Zorn,Wrath
+TALENT_FEN_MULT_DESC,"Held: Schaden ×1,4",Hero: damage ×1.4
+TALENT_FEN_SQUAD,Lehre,Teaching
+TALENT_FEN_SQUAD_DESC,Schwert-Figuren – Nach dem Angriff: das Ziel: Blutung 1,sword figures – After attacking: the target: bleed 1
+TALENT_FEN_WHET,Erbstück,Heirloom
+TALENT_FEN_WHET_DESC,Erhalte das Relikt Wetzstein,Gain the relic Whetstone
+TALENT_FEN_SEAL,Erbstück,Heirloom
+TALENT_FEN_SEAL_DESC,Erhalte das Relikt Blutsiegel,Gain the relic Blood Seal
+TALENT_FEN_RITE,Erbstück,Heirloom
+TALENT_FEN_RITE_DESC,Erhalte das Relikt Blutritus,Gain the relic Blood Rite
+TALENT_FEN_GUARD,Abgehärtet,Hardened
+TALENT_FEN_GUARD_DESC,"Held: +0 Angriff, +8 Leben","Hero: +0 attack, +8 health"
+TALENT_EMB_WAVE,Neue Kraft,New power
+TALENT_EMB_WAVE_DESC,Held – Kampfbeginn: alle Gegner: Brennen 2,Hero – Battle start: all enemies: burn 2
+TALENT_EMB_PYRE,Neue Kraft,New power
+TALENT_EMB_PYRE_DESC,Held – Zugbeginn: vorderster Gegner: Brennen 1,Hero – Turn start: front enemy: burn 1
+TALENT_EMB_COALS,Abgehärtet,Hardened
+TALENT_EMB_COALS_DESC,"Held: +2 Angriff, +4 Leben","Hero: +2 attack, +4 health"
+TALENT_EMB_MULT,Zorn,Wrath
+TALENT_EMB_MULT_DESC,"Held: Schaden ×1,4",Hero: damage ×1.4
+TALENT_EMB_CHOIR,Lehre,Teaching
+TALENT_EMB_CHOIR_DESC,Stab-Figuren – Kampfbeginn: vorderster Gegner: Brennen 1,wand figures – Battle start: front enemy: burn 1
+TALENT_EMB_EMBER,Erbstück,Heirloom
+TALENT_EMB_EMBER_DESC,Erhalte das Relikt Ewige Glut,Gain the relic Eternal Ember
+TALENT_EMB_COLL,Erbstück,Heirloom
+TALENT_EMB_COLL_DESC,Erhalte das Relikt Glutsammler,Gain the relic Ember Collector
+TALENT_EMB_FUSE,Erbstück,Heirloom
+TALENT_EMB_FUSE_DESC,Erhalte das Relikt Zündschnur,Gain the relic Fuse Cord
+TALENT_EMB_HEART,Neue Kraft,New power
+TALENT_EMB_HEART_DESC,Held – Verteilt ein Verbündeter Brand: sich selbst: +1 Angriff,Hero – When an ally applies burn: itself: +1 attack
+TALENT_TID_WAVE,Neue Kraft,New power
+TALENT_TID_WAVE_DESC,Held – Zugbeginn: alle Verbündeten: heilt 1,Hero – Turn start: all allies: heals 1
+TALENT_TID_SHELL,Neue Kraft,New power
+TALENT_TID_SHELL_DESC,Held – Kampfbeginn: alle Verbündeten: Schild 3,Hero – Battle start: all allies: shield 3
+TALENT_TID_DEEP,Abgehärtet,Hardened
+TALENT_TID_DEEP_DESC,"Held: +1 Angriff, +10 Leben","Hero: +1 attack, +10 health"
+TALENT_TID_MULT,Zorn,Wrath
+TALENT_TID_MULT_DESC,"Held: Schaden ×1,3",Hero: damage ×1.3
+TALENT_TID_FONT,Lehre,Teaching
+TALENT_TID_FONT_DESC,Becher-Figuren – Zugbeginn: sich selbst: heilt 1,cup figures – Turn start: itself: heals 1
+TALENT_TID_CHALICE,Erbstück,Heirloom
+TALENT_TID_CHALICE_DESC,Erhalte das Relikt Blutkelch,Gain the relic Blood Chalice
+TALENT_TID_WELL,Erbstück,Heirloom
+TALENT_TID_WELL_DESC,Erhalte das Relikt Lebensquell,Gain the relic Wellspring
+TALENT_TID_CHOIR,Erbstück,Heirloom
+TALENT_TID_CHOIR_DESC,Erhalte das Relikt Quellchor,Gain the relic Spring Choir
+TALENT_TID_TIDE,Neue Kraft,New power
+TALENT_TID_TIDE_DESC,Held – Wird ein Verbündeter geheilt: sich selbst: +1 Angriff,Hero – When an ally is healed: itself: +1 attack
+TALENT_GRA_BELL,Erbstück,Heirloom
+TALENT_GRA_BELL_DESC,Erhalte das Relikt Totenglocke,Gain the relic Death Bell
+TALENT_GRA_BOOK,Erbstück,Heirloom
+TALENT_GRA_BOOK_DESC,Erhalte das Relikt Totenbuch,Gain the relic Book of the Dead
+TALENT_GRA_BONES,Erbstück,Heirloom
+TALENT_GRA_BONES_DESC,Erhalte das Relikt Knochenzähler,Gain the relic Bone Counter
+TALENT_GRA_RETURN,Neue Kraft,New power
+TALENT_GRA_RETURN_DESC,Held – Stirbt ein Verbündeter: kehrt einmal mit halbem Leben zurück,Hero – When an ally dies: returns once with half health
+TALENT_GRA_GRIEF,Neue Kraft,New power
+TALENT_GRA_GRIEF_DESC,Held – Stirbt ein Verbündeter: alle Gegner: 2 Schaden,Hero – When an ally dies: all enemies: 2 damage
+TALENT_GRA_SHOVEL,Abgehärtet,Hardened
+TALENT_GRA_SHOVEL_DESC,"Held: +3 Angriff, +3 Leben","Hero: +3 attack, +3 health"
+TALENT_GRA_MULT,Zorn,Wrath
+TALENT_GRA_MULT_DESC,"Held: Schaden ×1,4",Hero: damage ×1.4
+TALENT_GRA_HARVEST,Neue Kraft,New power
+TALENT_GRA_HARVEST_DESC,Held – Stirbt ein Gegner: sich selbst: +1/+1,Hero – When an enemy dies: itself: +1/+1
+TALENT_GRA_GRAVE,Abgehärtet,Hardened
+TALENT_GRA_GRAVE_DESC,"Held: +0 Angriff, +8 Leben","Hero: +0 attack, +8 health"
+TALENT_FOR_ANVIL,Abgehärtet,Hardened
+TALENT_FOR_ANVIL_DESC,"Held: +2 Angriff, +6 Leben","Hero: +2 attack, +6 health"
+TALENT_FOR_TEMPER,Geschmiedet,Forged
+TALENT_FOR_TEMPER_DESC,Fusionen: +2/+2,Fusions: +2/+2
+TALENT_FOR_MULT,Zorn,Wrath
+TALENT_FOR_MULT_DESC,"Held: Schaden ×1,4",Hero: damage ×1.4
+TALENT_FOR_SPARKS,Neue Kraft,New power
+TALENT_FOR_SPARKS_DESC,Held – Nach dem Angriff: alle Gegner: 1 Schaden,Hero – After attacking: all enemies: 1 damage
+TALENT_FOR_PLATE,Neue Kraft,New power
+TALENT_FOR_PLATE_DESC,Held – Kampfbeginn: alle Verbündeten: Schild 2,Hero – Battle start: all allies: shield 2
+TALENT_FOR_JEWEL,Erbstück,Heirloom
+TALENT_FOR_JEWEL_DESC,Erhalte das Relikt Kronjuwel,Gain the relic Crown Jewel
+TALENT_FOR_BANNER,Erbstück,Heirloom
+TALENT_FOR_BANNER_DESC,Erhalte das Relikt Vorhut-Banner,Gain the relic Vanguard Banner
+TALENT_FOR_HAMMER,Neue Kraft,New power
+TALENT_FOR_HAMMER_DESC,Held – Wenn getroffen: sich selbst: +1 Angriff,Hero – When hit: itself: +1 attack
+TALENT_FOR_PURSE,Beute,Spoils
+TALENT_FOR_PURSE_DESC,+1 Gold nach jedem Sieg,+1 gold after every win
+TALENT_LUCK_LUCK,Beute,Spoils
+TALENT_LUCK_LUCK_DESC,+2 Gold nach jedem Sieg,+2 gold after every win
+TALENT_LUCK_BOWL,Erbstück,Heirloom
+TALENT_LUCK_BOWL_DESC,Erhalte das Relikt Bettelschale,Gain the relic Beggar's Bowl
+TALENT_LUCK_MASK,Erbstück,Heirloom
+TALENT_LUCK_MASK_DESC,Erhalte das Relikt Narrenmaske,Gain the relic Fool's Mask
+TALENT_LUCK_DICE,Zorn,Wrath
+TALENT_LUCK_DICE_DESC,"Held: Schaden ×1,5",Hero: damage ×1.5
+TALENT_LUCK_COIN,Neue Kraft,New power
+TALENT_LUCK_COIN_DESC,Held – Stirbt ein Gegner: sich selbst: +1 Angriff,Hero – When an enemy dies: itself: +1 attack
+TALENT_LUCK_RICH,Schatzmeister,Treasurer
+TALENT_LUCK_RICH_DESC,Zinsgrenze +2,Interest cap +2
+TALENT_LUCK_BOLD,Abgehärtet,Hardened
+TALENT_LUCK_BOLD_DESC,"Held: +4 Angriff, +0 Leben","Hero: +4 attack, +0 health"
+TALENT_LUCK_CHARM,Neue Kraft,New power
+TALENT_LUCK_CHARM_DESC,Held – Kampfbeginn: alle Verbündeten: Schild 2,Hero – Battle start: all allies: shield 2
+TALENT_LUCK_TOUGH,Abgehärtet,Hardened
+TALENT_LUCK_TOUGH_DESC,"Held: +0 Angriff, +8 Leben","Hero: +0 attack, +8 health"
+OCC_NOVICE,Der Novize,The Novice
+OCC_NOVICE_RULE,"Kämpft mit, für alle Familien offen: seine Talente stärken jede Familie.","Fights along, open to every family: his talents strengthen any family."
+HERO_NOVICE,Der Novize,The Novice
+OCC_USURER,Der Wucherer,The Usurer
+OCC_USURER_RULE,"Münzen: Münz-Figuren +1/+1, Zinsen bis +7, nur 4 Startgold.","Coins: coin figures +1/+1, interest up to +7, only 4 starting gold."
+HERO_USURER,Der Wucherer,The Usurer
+OCC_FENCER,Der Fechter,The Fencer
+OCC_FENCER_RULE,"Schwerter: Schwert-Figuren +1 Angriff, 4 Plätze, aber keine Zinsen. Er selbst verteilt Blutung.","Swords: sword figures +1 attack, 4 places, but no interest. He applies bleed himself."
+HERO_FENCER,Der Fechter,The Fencer
+OCC_EMBER_MOTHER,Die Glutmutter,The Ember Mother
+OCC_EMBER_MOTHER_RULE,"Stäbe: Stab-Figuren +1/+1, sie selbst setzt Brennen.","Wands: wand figures +1/+1, she sets burn herself."
+HERO_EMBER_MOTHER,Die Glutmutter,The Ember Mother
+OCC_TIDE_PRIESTESS,Die Gezeitenpriesterin,The Tide Priestess
+OCC_TIDE_PRIESTESS_RULE,"Becher: Becher-Figuren +2 Leben, sie heilt den vordersten Verbündeten.","Cups: cup figures +2 health, she heals the front ally."
+HERO_TIDE_PRIESTESS,Die Gezeitenpriesterin,The Tide Priestess
+OCC_GRAVEDIGGER,Der Totengräber,The Gravedigger
+OCC_GRAVEDIGGER_RULE,"Tod und Wiederkehr: alle Figuren +1 Angriff, er wächst, wenn Verbündete fallen.","Death and return: all figures +1 attack, he grows when allies fall."
+HERO_GRAVEDIGGER,Der Totengräber,The Gravedigger
+OCC_FORGEMASTER,Der Schmiedemeister,The Forgemaster
+OCC_FORGEMASTER_RULE,"Fusionen: fusionierte Figuren +1/+1, er schützt den vordersten Verbündeten.","Fusions: fused figures +1/+1, he shields the front ally."
+HERO_FORGEMASTER,Der Schmiedemeister,The Forgemaster
+OCC_FORTUNE_KNIGHT,Der Glücksritter,The Fortune Knight
+OCC_FORTUNE_KNIGHT_RULE,"Glück und Gold: 9 Startgold, alle Figuren +1 Leben.","Luck and gold: 9 starting gold, all figures +1 health."
+HERO_FORTUNE_KNIGHT,Der Glücksritter,The Fortune Knight
+UI_QUEST,Quest: %s (%d / %d),Quest: %s (%d / %d)
+QUEST_RUNS_WON,Gewinne %d Run,Win %d run
+QUEST_BURN_IN_RUN,Verteile %d Brand in einem Run,Apply %d burn in one run
+QUEST_HEAL_IN_RUN,Heile %d Leben in einem Run,Heal %d health in one run
+QUEST_OWN_DEATHS,Lass %d eigene Figuren sterben,Let %d of your figures die
+QUEST_FUSION_F3,Baue %d F3-Fusion,Build %d F3 fusion
+QUEST_WHEEL_JACKPOT,Gewinne %d Jackpot am Glücksrad,Win %d jackpot on the wheel
+UI_TALENT_TITLE,Talent für %s,Talent for %s
+UI_HERO_LEVEL,Stufe %d,Level %d
+UI_CHOOSE_HERO,Wähle deinen Helden,Choose your hero
+ABIL_HERO_NOVICE,Kampfbeginn: Schild {v}.,Battle start: shield {v}.
+ABIL_HERO_USURER,Kampfbeginn: +{v} Angriff.,Battle start: +{v} attack.
+ABIL_HERO_FENCER,Nach dem Angriff: Ziel Blutung {v}.,After attacking: target bleed {v}.
+ABIL_HERO_EMBER_MOTHER,Nach dem Angriff: Ziel Brennen {v}.,After attacking: target burn {v}.
+ABIL_HERO_TIDE_PRIESTESS,Zugbeginn: heilt den vordersten Verbündeten um {v}.,Turn start: heals the front ally by {v}.
+ABIL_HERO_GRAVEDIGGER,Stirbt ein Verbündeter: +{v}/+{v}.,When an ally dies: +{v}/+{v}.
+ABIL_HERO_FORGEMASTER,Kampfbeginn: vorderster Verbündeter Schild {v}.,Battle start: front ally shield {v}.
+ABIL_HERO_FORTUNE_KNIGHT,Kampfbeginn: +{v} Angriff.,Battle start: +{v} attack.
+FIG_HERO_NOVICE,Der Novize,The Novice
+FIG_HERO_USURER,Der Wucherer,The Usurer
+FIG_HERO_FENCER,Der Fechter,The Fencer
+FIG_HERO_EMBER_MOTHER,Die Glutmutter,The Ember Mother
+FIG_HERO_TIDE_PRIESTESS,Die Gezeitenpriesterin,The Tide Priestess
+FIG_HERO_GRAVEDIGGER,Der Totengräber,The Gravedigger
+FIG_HERO_FORGEMASTER,Der Schmiedemeister,The Forgemaster
+FIG_HERO_FORTUNE_KNIGHT,Der Glücksritter,The Fortune Knight
+RANK_HERO,Held,Hero

@@ -161,6 +161,16 @@ var last_income: Dictionary = {}
 ## content open, novice rules - used by tests and the arena).
 var meta_options: Dictionary = {}
 var occultist: Dictionary = {}
+## The hero of this run (an occultist with "hero" data): {"id", "xp", "talents"}.
+## It fights in its own place in front of the row and is not a row figure.
+var hero: Dictionary = {}
+## Talents offered after a boss (ids); empty when there is no choice open.
+var talent_offer: Array = []
+## Run totals for hero quests: burn/heal applied, own figures lost, wheel jackpots, F3 fusions.
+var run_stats: Dictionary = {}
+## Hero experience needed for levels 1..5.
+const HERO_XP := [0, 2, 5, 9, 14]
+const TALENT_CHOICES := 3
 
 
 static func new_run(content: ContentDb, seed_value: int, options: Dictionary = {}) -> RunState:
@@ -175,6 +185,8 @@ static func new_run(content: ContentDb, seed_value: int, options: Dictionary = {
 	var pages := run._figure_ids_of_rank("page")
 	var random_id: String = pages[run.rng.stream("start").randi_range(0, pages.size() - 1)]
 	run.row[0] = run._new_figure(random_id if start_id == "" else start_id)
+	if run.occultist.has("hero"):
+		run.hero = {"id": run.occultist["id"], "xp": 0, "talents": []}
 	run.region_order = run._roll_region_order(options.get("coins_first", false))
 	run.region = run.region_order[0]
 	run._roll_enemy_options()
@@ -334,7 +346,8 @@ func sell_value(figure: Dictionary) -> int:
 
 func interest_cap() -> int:
 	var cap := int(occultist.get("interest_cap", MAX_INTEREST))
-	if cap > 0:  # coin suit bonus: +1 per coin figure in the row
+	if cap > 0:
+		cap += hero_talent_sum("interest_cap", "amount")  # coin suit bonus: +1 per coin figure in the row
 		cap += suit_count("coins")
 	if "golden_oath" in pacts and cap > 0:  # the fencer never earns interest
 		cap = 10
@@ -371,6 +384,16 @@ func can_place(def_id: String, row_index: int) -> bool:
 ## Battle entries for the simulator, front first, with all run modifiers.
 func player_battle_team() -> Array:
 	return TeamBuilder.player_team(self)
+
+
+## The team that actually fights: the hero in its own place at the front,
+## then the row.
+func fighting_team() -> Array:
+	var team := player_battle_team()
+	var entry := TeamBuilder.hero_entry(self)
+	if not entry.is_empty():
+		team.push_front(entry)
+	return team
 
 
 func enemy_battle_team() -> Array:
@@ -1215,6 +1238,8 @@ func fuse(main_index: int, partner_index: int, keep: Array = []) -> bool:
 	row[main_index] = result
 	row[partner_index] = null
 	flags["fusions"] = int(flags.get("fusions", 0)) + 1
+	if Fusion.stage_of(result) >= 3:
+		run_stats["fusion_f3"] = int(run_stats.get("fusion_f3", 0)) + 1
 	# Fusions chain: the occasion stays open (the player ends it), unless
 	# nothing more can be fused.
 	fusion_offer["left"] = maxi(int(fusion_offer["left"]) - 1, 0)
@@ -1308,6 +1333,10 @@ func apply_battle_result(result: Dictionary) -> Stage:
 	last_income = {"base": BASE_INCOME, "bonus": bonus, "interest": paid_interest, "extra": extra - overkill_gold}
 	if overkill_gold > 0:
 		last_income["overkill"] = overkill_gold
+	if not hero.is_empty():
+		hero["xp"] = int(hero["xp"]) + 1
+	for stat in ["burn", "heal", "deaths"]:
+		run_stats[stat] = int(run_stats.get(stat, 0)) + int(result.get("stats", {}).get(stat, 0))
 	var steps_before := growth_steps_all()
 	for stat in result.get("stats", {}):
 		_grow(stat, int(result["stats"][stat]))
@@ -1328,6 +1357,7 @@ func apply_battle_result(result: Dictionary) -> Stage:
 		elif act in CROWN_ANTES and (slot_count() < CROWN_MAX_SLOTS or relic_slots < CROWN_MAX_RELICS):
 			crown_offer = true
 		wheel_offer = act < ACTS or endless  # not after the final victory
+		_roll_talents()
 		# After every act boss: one free fusion (can be skipped).
 		if row.filter(func(f: Variant) -> bool: return f != null).size() >= 2:
 			fusion_offer = {"source": "boss", "left": 1, "total": 1}
@@ -1508,6 +1538,8 @@ func spin_wheel_gold(bet: int) -> Dictionary:
 	gold += payout - bet
 	wheel_offer = false
 	wheel_result = {"kind": "gold", "segment": segment[0], "gold": payout - bet}
+	if segment[0] == "jackpot":
+		run_stats["wheel_jackpot"] = int(run_stats.get("wheel_jackpot", 0)) + 1
 	return wheel_result
 
 
@@ -1548,6 +1580,65 @@ func spin_wheel_figure(row_index: int) -> Dictionary:
 func skip_wheel() -> void:
 	wheel_offer = false
 	wheel_result = {}
+
+
+# --- Hero ---------------------------------------------------------------------------
+
+func hero_level() -> int:
+	if hero.is_empty():
+		return 0
+	var level := 1
+	for i in HERO_XP.size():
+		if int(hero["xp"]) >= HERO_XP[i]:
+			level = i + 1
+	return level
+
+
+func hero_talents() -> Array:
+	var result: Array = []
+	if hero.is_empty():
+		return result
+	for talent in occultist.get("talents", []):
+		if talent["id"] in hero["talents"]:
+			result.append(talent)
+	return result
+
+
+## Sum of a number field over the taken talents of one type.
+func hero_talent_sum(type: String, field: String) -> float:
+	var total := 0.0
+	for talent in hero_talents():
+		if talent["type"] == type:
+			total += float(talent.get(field, 0))
+	return total
+
+
+## After a boss: 3 talents the hero does not have yet (fewer near the end).
+func _roll_talents() -> void:
+	if hero.is_empty():
+		return
+	var open: Array = []
+	for talent in occultist.get("talents", []):
+		if not talent["id"] in hero["talents"]:
+			open.append(talent["id"])
+	var stream := rng.stream("talents")
+	talent_offer = []
+	while talent_offer.size() < TALENT_CHOICES and not open.is_empty():
+		talent_offer.append(open.pop_at(stream.randi_range(0, open.size() - 1)))
+
+
+func take_talent(talent_id: String) -> bool:
+	if not talent_id in talent_offer:
+		return false
+	hero["talents"].append(talent_id)
+	talent_offer = []
+	for talent in hero_talents():
+		if talent["id"] == talent_id and talent["type"] == "relic":
+			if not talent["relic"] in relics and relics.size() < relic_slots:
+				relics.append(talent["relic"])
+			else:
+				gold += 5  # no room (or owned): its worth in gold
+	return true
 
 
 ## Prägung: +1/+1 for good (shown like the Strength bonus).
@@ -1635,7 +1726,7 @@ func to_dict() -> Dictionary:
 	return {
 		"rng": rng.to_dict(), "stage": stage, "region": region, "region_order": region_order.duplicate(), "act": act, "fight": fight, "gold": gold,
 		"row": row.duplicate(true), "shop": shop.duplicate(), "packs": packs.duplicate(true),
-		"open_pack": open_pack.duplicate(true), "relics": relics.duplicate(), "relic_growth": relic_growth.duplicate(), "relic_slots": relic_slots, "crown_offer": crown_offer, "wheel_offer": wheel_offer, "endless": endless, "omen": omen, "stash": stash.duplicate(true), "tarots": tarots.duplicate(),
+		"open_pack": open_pack.duplicate(true), "relics": relics.duplicate(), "relic_growth": relic_growth.duplicate(), "hero": hero.duplicate(true), "talent_offer": talent_offer.duplicate(), "run_stats": run_stats.duplicate(), "relic_slots": relic_slots, "crown_offer": crown_offer, "wheel_offer": wheel_offer, "endless": endless, "omen": omen, "stash": stash.duplicate(true), "tarots": tarots.duplicate(),
 		"pacts": pacts.duplicate(), "souls": souls, "next_shop": next_shop.duplicate(), "flags": flags.duplicate(),
 		"event": event.duplicate(true), "fights_since_event": fights_since_event,
 		"reroll_count": reroll_count, "free_rerolls": free_rerolls, "enemy_options": enemy_options.duplicate(true), "choice_step": choice_step,
@@ -1660,6 +1751,9 @@ static func from_dict(content: ContentDb, data: Dictionary) -> RunState:
 	run.treasure = data.get("treasure", []).duplicate(true)
 	run.relics = data.get("relics", []).duplicate()
 	run.relic_growth = data.get("relic_growth", {}).duplicate()
+	run.hero = data.get("hero", {}).duplicate(true)
+	run.talent_offer = data.get("talent_offer", []).duplicate()
+	run.run_stats = data.get("run_stats", {}).duplicate()
 	run.stash = data.get("stash", []).duplicate(true)
 	run.relic_slots = int(data.get("relic_slots", MAX_RELICS))
 	run.crown_offer = bool(data.get("crown_offer", false))

@@ -10,7 +10,8 @@ signal start_run(occultist: String)
 const PAGES_IN_VAULT := ["chests", "altar", "portraits", "mirror"]
 const GRIMOIRE_TABS := ["figures", "relics", "tarot", "pacts", "masters", "recipes", "enemies"]
 const COSMETIC_KINDS := ["back", "stage", "aura", "skin"]
-const OCCULTIST_EMBLEMS := {"novice": "skull", "usurer": "coin", "fencer": "sword"}
+const OCCULTIST_EMBLEMS := {"novice": "skull", "usurer": "coin", "fencer": "sword", "ember_mother": "burn",
+	"tide_priestess": "suit_cups", "gravedigger": "skull", "forgemaster": "level", "fortune_knight": "coin"}
 ## Rarity (glow) of chest finds; legendary skins get their big reveal.
 const FIND_RARITY := {"tarot": 1, "relics": 2, "events": 2, "pacts": 3, "figures": 4, "skins": 5}
 
@@ -198,28 +199,15 @@ func _build_occultists(column: VBoxContainer) -> void:
 		var warn := _label(tr("UI_NEW_RUN_WARNING"), 18, Palette.HEALTH)
 		warn.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		column.add_child(warn)
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 18)
-	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(row)
+	# Eight heroes in a grid of four: picture, name, family, rule, start; a
+	# locked hero shows its quest and how far it is.
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 14)
 	for entry in _db.meta["occultists"]:
-		var id: String = entry["id"]
-		var owned := id in _meta.occultists
-		var card := _panel(Vector2(330, 360), Palette.GOLD if owned else Color(1, 1, 1, 0.2))
-		var box := _box(card)
-		box.add_child(_centered(Emblem.create("skull" if id == "novice" else ("coin" if id == "usurer" else "sword"), 56)))
-		box.add_child(_text_label(tr("OCC_" + id.to_upper()), 28, Palette.GOLD if owned else Palette.MUTED))
-		box.add_child(_rich(tr("OCC_" + id.to_upper() + "_RULE"), 17))
-		var start := String(entry.get("start", ""))
-		var start_text := tr("UI_OCC_START_RANDOM") if start == "" else tr("UI_OCC_START") % ContentDb.display_name(_db.figures[start])
-		box.add_child(_rich(start_text + " · " + tr("UI_GOLD") % int(entry["start_gold"]), 16))
-		if owned:
-			box.add_child(_button(tr("UI_CHOOSE"), Vector2(220, 56), func() -> void: start_run.emit(id)))
-		else:
-			box.add_child(_rich("[color=#%s]%s[/color]" % [Palette.MUTED.to_html(false),
-				tr("UI_OCC_LOCKED") % [tr("CHALLENGE_" + String(entry["challenge"]).to_upper()), int(entry["price"])]], 16))
-		row.add_child(card)
+		grid.add_child(_hero_card(entry))
+	column.add_child(_centered(grid))
 	column.add_child(_back_button("menu"))
 
 
@@ -449,6 +437,47 @@ func _upgrade_card(entry: Dictionary) -> Control:
 	return card
 
 
+func _hero_card(entry: Dictionary) -> Control:
+	var id: String = entry["id"]
+	var owned := id in _meta.occultists
+	var card := _panel(Vector2(250, 300), Palette.GOLD if owned else Color(1, 1, 1, 0.2))
+	var box := _box(card)
+	box.add_child(_centered(_hero_picture(id, owned)))
+	box.add_child(_text_label(tr("OCC_" + id.to_upper()), 22, Palette.GOLD if owned else Palette.MUTED))
+	box.add_child(_rich(tr("OCC_" + id.to_upper() + "_RULE"), 14))
+	if owned:
+		box.add_child(_button(tr("UI_CHOOSE"), Vector2(180, 48), func() -> void: start_run.emit(id)))
+	else:
+		box.add_child(_rich("[color=#%s]%s[/color]" % [Palette.MUTED.to_html(false), _quest_text(entry)], 14))
+	return card
+
+
+## The hero's figure (finished sprite when there is one, else its emblem).
+func _hero_picture(id: String, owned: bool) -> Control:
+	var tex := FigureActor._trial_sprite("hero_" + id)
+	if tex == null:
+		return Emblem.create(OCCULTIST_EMBLEMS.get(id, "skull"), 56)
+	var rect := TextureRect.new()
+	rect.texture = tex
+	rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	rect.custom_minimum_size = Vector2(96, 96)
+	if not owned:
+		rect.modulate = Color(0.25, 0.25, 0.3)  # a dark silhouette until unlocked
+	return rect
+
+
+## "Quest: … (12 / 100)".
+func _quest_text(entry: Dictionary) -> String:
+	var quest: Dictionary = entry.get("quest", {})
+	if quest.is_empty():
+		return ""
+	var stat := String(quest["stat"])
+	return tr("UI_QUEST") % [tr("QUEST_" + stat.to_upper()) % int(quest["amount"]),
+		mini(_meta.quest_value(stat), int(quest["amount"])), int(quest["amount"])]
+
+
 func _portrait_card(entry: Dictionary) -> Control:
 	var id: String = entry["id"]
 	var owned := id in _meta.occultists
@@ -456,18 +485,11 @@ func _portrait_card(entry: Dictionary) -> Control:
 	var box := _box(card)
 	box.add_child(_text_label(tr("OCC_" + id.to_upper()), 26, Palette.GOLD))
 	box.add_child(_rich(tr("OCC_" + id.to_upper() + "_RULE"), 15))
-	box.add_child(_rich("[color=#%s]%s[/color]" % [Palette.MUTED.to_html(false),
-		tr("UI_OCC_CHALLENGE") % tr("CHALLENGE_" + String(entry["challenge"]).to_upper())], 15))
+	box.add_child(_centered(_hero_picture(id, owned)))
 	if owned:
 		box.add_child(_text_label(tr("UI_OWNED"), 20, Palette.LIFE))
 	else:
-		var buy := _button(tr("UI_BUY_FOR") % int(entry["price"]), Vector2(200, 50), func() -> void:
-			if _meta.buy_occultist(_db, id):
-				_meta.save()
-				_celebrate(OCCULTIST_EMBLEMS.get(id, "skull"), tr("OCC_" + id.to_upper()), Palette.GOLD, true)
-			_show("portraits"))
-		buy.disabled = _meta.glut < int(entry["price"])
-		box.add_child(buy)
+		box.add_child(_rich("[color=#%s]%s[/color]" % [Palette.MUTED.to_html(false), _quest_text(entry)], 15))
 	return card
 
 

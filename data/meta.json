@@ -1,45 +1,1059 @@
 {
   "version": 1,
-  "conversion": {"full": 5, "half": 5, "rest_share": 0.25, "cap": 12},
+  "conversion": {
+    "full": 5,
+    "half": 5,
+    "rest_share": 0.25,
+    "cap": 12
+  },
   "locked": {
-    "figures": ["ace_of_coins", "ace_of_wands", "ace_of_cups", "ace_of_swords"],
-    "relics": ["eternal_ember", "blood_chalice", "death_bell", "royal_court"],
-    "tarot": ["hanged_man", "wheel_of_fortune"],
-    "pacts": ["death_pact", "return_pact", "vanguard_pact", "soul_hunger"],
-    "events": ["mirror", "duel", "soul_trader"]
+    "figures": [
+      "ace_of_coins",
+      "ace_of_wands",
+      "ace_of_cups",
+      "ace_of_swords"
+    ],
+    "relics": [
+      "eternal_ember",
+      "blood_chalice",
+      "death_bell",
+      "royal_court"
+    ],
+    "tarot": [
+      "hanged_man",
+      "wheel_of_fortune"
+    ],
+    "pacts": [
+      "death_pact",
+      "return_pact",
+      "vanguard_pact",
+      "soul_hunger"
+    ],
+    "events": [
+      "mirror",
+      "duel",
+      "soul_trader"
+    ]
   },
   "chest_size": 3,
   "legendary_skin_weight": 0.01,
   "duplicate_refund": 2,
   "chests": [
-    {"id": "figures", "price": 8, "pools": ["figures", "skins"]},
-    {"id": "relics", "price": 8, "pools": ["relics", "tarot", "pacts"]},
-    {"id": "events", "price": 8, "pools": ["events"]}
+    {
+      "id": "figures",
+      "price": 8,
+      "pools": [
+        "figures",
+        "skins"
+      ]
+    },
+    {
+      "id": "relics",
+      "price": 8,
+      "pools": [
+        "relics",
+        "tarot",
+        "pacts"
+      ]
+    },
+    {
+      "id": "events",
+      "price": 8,
+      "pools": [
+        "events"
+      ]
+    }
   ],
   "upgrades": [
-    {"id": "start_gold", "prices": [25, 50, 90]},
-    {"id": "cheap_reroll", "prices": [25, 50]},
-    {"id": "start_soul", "prices": [25, 50]},
-    {"id": "pack_luck", "prices": [25, 50]}
+    {
+      "id": "start_gold",
+      "prices": [
+        25,
+        50,
+        90
+      ]
+    },
+    {
+      "id": "cheap_reroll",
+      "prices": [
+        25,
+        50
+      ]
+    },
+    {
+      "id": "start_soul",
+      "prices": [
+        25,
+        50
+      ]
+    },
+    {
+      "id": "pack_luck",
+      "prices": [
+        25,
+        50
+      ]
+    }
   ],
   "occultists": [
-    {"id": "novice", "start_gold": 6, "interest_cap": 5, "slots": 3, "start": ""},
-    {"id": "usurer", "start_gold": 4, "interest_cap": 7, "slots": 3, "start": "coin_squire", "price": 40, "challenge": "beat_act1_boss"},
-    {"id": "fencer", "start_gold": 6, "interest_cap": 0, "slots": 4, "start": "blade_apprentice", "price": 80, "challenge": "win_run"}
+    {
+      "id": "novice",
+      "start_gold": 6,
+      "interest_cap": 5,
+      "slots": 3,
+      "start": "",
+      "suit": "",
+      "hero": {
+        "attack": 3,
+        "health": 10,
+        "grow": [
+          1,
+          3
+        ],
+        "ability": {
+          "trigger": "battle_start",
+          "target": "self",
+          "effect": "gain_shield",
+          "values": [
+            2,
+            2,
+            2
+          ]
+        }
+      },
+      "synergy": {},
+      "talents": [
+        {
+          "id": "nov_tough",
+          "type": "stats",
+          "attack": 0,
+          "health": 6
+        },
+        {
+          "id": "nov_sharp",
+          "type": "stats",
+          "attack": 3,
+          "health": 0
+        },
+        {
+          "id": "nov_guard",
+          "type": "ability",
+          "ability": {
+            "trigger": "battle_start",
+            "target": "all_allies",
+            "effect": "gain_shield",
+            "values": [
+              2,
+              2,
+              2
+            ]
+          }
+        },
+        {
+          "id": "nov_rally",
+          "type": "ability",
+          "ability": {
+            "trigger": "on_ally_death",
+            "target": "self",
+            "effect": "gain_stats",
+            "values": [
+              2,
+              2,
+              2
+            ]
+          }
+        },
+        {
+          "id": "nov_coins",
+          "type": "suit_stats",
+          "suit": "coins",
+          "attack": 1,
+          "health": 2
+        },
+        {
+          "id": "nov_cups",
+          "type": "suit_stats",
+          "suit": "cups",
+          "attack": 1,
+          "health": 2
+        },
+        {
+          "id": "nov_wands",
+          "type": "suit_stats",
+          "suit": "wands",
+          "attack": 1,
+          "health": 2
+        },
+        {
+          "id": "nov_swords",
+          "type": "suit_stats",
+          "suit": "swords",
+          "attack": 1,
+          "health": 2
+        },
+        {
+          "id": "nov_purse",
+          "type": "win_gold",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "usurer",
+      "start_gold": 4,
+      "interest_cap": 7,
+      "slots": 3,
+      "start": "coin_squire",
+      "suit": "coins",
+      "hero": {
+        "attack": 3,
+        "health": 9,
+        "grow": [
+          1,
+          2
+        ],
+        "ability": {
+          "trigger": "battle_start",
+          "target": "self",
+          "effect": "gain_attack",
+          "values": [
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "synergy": {
+        "type": "suit_stats",
+        "suit": "coins",
+        "attack": 1,
+        "health": 1
+      },
+      "talents": [
+        {
+          "id": "usu_cap",
+          "type": "interest_cap",
+          "amount": 2
+        },
+        {
+          "id": "usu_cap2",
+          "type": "interest_cap",
+          "amount": 3
+        },
+        {
+          "id": "usu_win",
+          "type": "win_gold",
+          "amount": 2
+        },
+        {
+          "id": "usu_shield",
+          "type": "team_ability",
+          "suit": "coins",
+          "ability": {
+            "trigger": "battle_start",
+            "target": "self",
+            "effect": "gain_shield",
+            "values": [
+              3,
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "id": "usu_heavy",
+          "type": "stats",
+          "attack": 2,
+          "health": 5
+        },
+        {
+          "id": "usu_mult",
+          "type": "mult",
+          "value": 1.5
+        },
+        {
+          "id": "usu_chest",
+          "type": "relic",
+          "relic": "war_chest"
+        },
+        {
+          "id": "usu_purse",
+          "type": "relic",
+          "relic": "misers_purse"
+        },
+        {
+          "id": "usu_taxes",
+          "type": "ability",
+          "ability": {
+            "trigger": "on_hit",
+            "target": "attacker",
+            "effect": "damage",
+            "values": [
+              2,
+              2,
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fencer",
+      "start_gold": 6,
+      "interest_cap": 0,
+      "slots": 4,
+      "start": "blade_apprentice",
+      "suit": "swords",
+      "quest": {
+        "stat": "runs_won",
+        "amount": 1
+      },
+      "hero": {
+        "attack": 4,
+        "health": 8,
+        "grow": [
+          2,
+          2
+        ],
+        "ability": {
+          "trigger": "on_attack",
+          "target": "attack_target",
+          "effect": "apply_bleed",
+          "values": [
+            2,
+            2,
+            2
+          ]
+        }
+      },
+      "synergy": {
+        "type": "suit_stats",
+        "suit": "swords",
+        "attack": 1,
+        "health": 0
+      },
+      "talents": [
+        {
+          "id": "fen_bleed",
+          "type": "ability",
+          "ability": {
+            "trigger": "battle_start",
+            "target": "all_enemies",
+            "effect": "apply_bleed",
+            "values": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "id": "fen_riposte",
+          "type": "ability",
+          "ability": {
+            "trigger": "on_hit",
+            "target": "attacker",
+            "effect": "apply_bleed",
+            "values": [
+              2,
+              2,
+              2
+            ]
+          }
+        },
+        {
+          "id": "fen_edge",
+          "type": "stats",
+          "attack": 4,
+          "health": 0
+        },
+        {
+          "id": "fen_mult",
+          "type": "mult",
+          "value": 1.4
+        },
+        {
+          "id": "fen_squad",
+          "type": "team_ability",
+          "suit": "swords",
+          "ability": {
+            "trigger": "on_attack",
+            "target": "attack_target",
+            "effect": "apply_bleed",
+            "values": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "id": "fen_whet",
+          "type": "relic",
+          "relic": "whetstone"
+        },
+        {
+          "id": "fen_seal",
+          "type": "relic",
+          "relic": "blood_seal"
+        },
+        {
+          "id": "fen_rite",
+          "type": "relic",
+          "relic": "blood_rite"
+        },
+        {
+          "id": "fen_guard",
+          "type": "stats",
+          "attack": 0,
+          "health": 8
+        }
+      ]
+    },
+    {
+      "id": "ember_mother",
+      "start_gold": 6,
+      "interest_cap": 5,
+      "slots": 3,
+      "start": "spark_bearer",
+      "suit": "wands",
+      "quest": {
+        "stat": "burn_in_run",
+        "amount": 100
+      },
+      "hero": {
+        "attack": 3,
+        "health": 9,
+        "grow": [
+          1,
+          2
+        ],
+        "ability": {
+          "trigger": "on_attack",
+          "target": "attack_target",
+          "effect": "apply_burn",
+          "values": [
+            2,
+            2,
+            2
+          ]
+        }
+      },
+      "synergy": {
+        "type": "suit_stats",
+        "suit": "wands",
+        "attack": 1,
+        "health": 1
+      },
+      "talents": [
+        {
+          "id": "emb_wave",
+          "type": "ability",
+          "ability": {
+            "trigger": "battle_start",
+            "target": "all_enemies",
+            "effect": "apply_burn",
+            "values": [
+              2,
+              2,
+              2
+            ]
+          }
+        },
+        {
+          "id": "emb_pyre",
+          "type": "ability",
+          "ability": {
+            "trigger": "turn_start",
+            "target": "front_enemy",
+            "effect": "apply_burn",
+            "values": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "id": "emb_coals",
+          "type": "stats",
+          "attack": 2,
+          "health": 4
+        },
+        {
+          "id": "emb_mult",
+          "type": "mult",
+          "value": 1.4
+        },
+        {
+          "id": "emb_choir",
+          "type": "team_ability",
+          "suit": "wands",
+          "ability": {
+            "trigger": "battle_start",
+            "target": "front_enemy",
+            "effect": "apply_burn",
+            "values": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "id": "emb_ember",
+          "type": "relic",
+          "relic": "eternal_ember"
+        },
+        {
+          "id": "emb_coll",
+          "type": "relic",
+          "relic": "ember_collector"
+        },
+        {
+          "id": "emb_fuse",
+          "type": "relic",
+          "relic": "fuse_cord"
+        },
+        {
+          "id": "emb_heart",
+          "type": "ability",
+          "ability": {
+            "trigger": "on_ally_burn",
+            "target": "self",
+            "effect": "gain_attack",
+            "values": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "tide_priestess",
+      "start_gold": 6,
+      "interest_cap": 5,
+      "slots": 3,
+      "start": "altar_server",
+      "suit": "cups",
+      "quest": {
+        "stat": "heal_in_run",
+        "amount": 150
+      },
+      "hero": {
+        "attack": 2,
+        "health": 12,
+        "grow": [
+          1,
+          3
+        ],
+        "ability": {
+          "trigger": "turn_start",
+          "target": "front_ally",
+          "effect": "heal",
+          "values": [
+            2,
+            2,
+            2
+          ]
+        }
+      },
+      "synergy": {
+        "type": "suit_stats",
+        "suit": "cups",
+        "attack": 0,
+        "health": 2
+      },
+      "talents": [
+        {
+          "id": "tid_wave",
+          "type": "ability",
+          "ability": {
+            "trigger": "turn_start",
+            "target": "all_allies",
+            "effect": "heal",
+            "values": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "id": "tid_shell",
+          "type": "ability",
+          "ability": {
+            "trigger": "battle_start",
+            "target": "all_allies",
+            "effect": "gain_shield",
+            "values": [
+              3,
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "id": "tid_deep",
+          "type": "stats",
+          "attack": 1,
+          "health": 10
+        },
+        {
+          "id": "tid_mult",
+          "type": "mult",
+          "value": 1.3
+        },
+        {
+          "id": "tid_font",
+          "type": "team_ability",
+          "suit": "cups",
+          "ability": {
+            "trigger": "turn_start",
+            "target": "self",
+            "effect": "heal",
+            "values": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "id": "tid_chalice",
+          "type": "relic",
+          "relic": "blood_chalice"
+        },
+        {
+          "id": "tid_well",
+          "type": "relic",
+          "relic": "wellspring"
+        },
+        {
+          "id": "tid_choir",
+          "type": "relic",
+          "relic": "spring_choir"
+        },
+        {
+          "id": "tid_tide",
+          "type": "ability",
+          "ability": {
+            "trigger": "on_ally_heal",
+            "target": "self",
+            "effect": "gain_attack",
+            "values": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "gravedigger",
+      "start_gold": 6,
+      "interest_cap": 5,
+      "slots": 3,
+      "start": "",
+      "suit": "",
+      "quest": {
+        "stat": "own_deaths",
+        "amount": 30
+      },
+      "hero": {
+        "attack": 3,
+        "health": 10,
+        "grow": [
+          1,
+          3
+        ],
+        "ability": {
+          "trigger": "on_ally_death",
+          "target": "self",
+          "effect": "gain_stats",
+          "values": [
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "synergy": {
+        "type": "all_stats",
+        "attack": 1,
+        "health": 0
+      },
+      "talents": [
+        {
+          "id": "gra_bell",
+          "type": "relic",
+          "relic": "death_bell"
+        },
+        {
+          "id": "gra_book",
+          "type": "relic",
+          "relic": "book_of_dead"
+        },
+        {
+          "id": "gra_bones",
+          "type": "relic",
+          "relic": "bone_counter"
+        },
+        {
+          "id": "gra_return",
+          "type": "ability",
+          "ability": {
+            "trigger": "on_ally_death",
+            "target": "dying_unit",
+            "effect": "revive_half",
+            "values": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "id": "gra_grief",
+          "type": "ability",
+          "ability": {
+            "trigger": "on_ally_death",
+            "target": "all_enemies",
+            "effect": "damage",
+            "values": [
+              2,
+              2,
+              2
+            ]
+          }
+        },
+        {
+          "id": "gra_shovel",
+          "type": "stats",
+          "attack": 3,
+          "health": 3
+        },
+        {
+          "id": "gra_mult",
+          "type": "mult",
+          "value": 1.4
+        },
+        {
+          "id": "gra_harvest",
+          "type": "ability",
+          "ability": {
+            "trigger": "on_enemy_death",
+            "target": "self",
+            "effect": "gain_stats",
+            "values": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "id": "gra_grave",
+          "type": "stats",
+          "attack": 0,
+          "health": 8
+        }
+      ]
+    },
+    {
+      "id": "forgemaster",
+      "start_gold": 6,
+      "interest_cap": 5,
+      "slots": 3,
+      "start": "",
+      "suit": "",
+      "quest": {
+        "stat": "fusion_f3",
+        "amount": 1
+      },
+      "hero": {
+        "attack": 4,
+        "health": 10,
+        "grow": [
+          1,
+          2
+        ],
+        "ability": {
+          "trigger": "battle_start",
+          "target": "front_ally",
+          "effect": "gain_shield",
+          "values": [
+            3,
+            3,
+            3
+          ]
+        }
+      },
+      "synergy": {
+        "type": "fusion_stats",
+        "attack": 1,
+        "health": 1
+      },
+      "talents": [
+        {
+          "id": "for_anvil",
+          "type": "stats",
+          "attack": 2,
+          "health": 6
+        },
+        {
+          "id": "for_temper",
+          "type": "fusion_stats",
+          "attack": 2,
+          "health": 2
+        },
+        {
+          "id": "for_mult",
+          "type": "mult",
+          "value": 1.4
+        },
+        {
+          "id": "for_sparks",
+          "type": "ability",
+          "ability": {
+            "trigger": "on_attack",
+            "target": "all_enemies",
+            "effect": "damage",
+            "values": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "id": "for_plate",
+          "type": "ability",
+          "ability": {
+            "trigger": "battle_start",
+            "target": "all_allies",
+            "effect": "gain_shield",
+            "values": [
+              2,
+              2,
+              2
+            ]
+          }
+        },
+        {
+          "id": "for_jewel",
+          "type": "relic",
+          "relic": "crown_jewel"
+        },
+        {
+          "id": "for_banner",
+          "type": "relic",
+          "relic": "vanguard_banner"
+        },
+        {
+          "id": "for_hammer",
+          "type": "ability",
+          "ability": {
+            "trigger": "on_hit",
+            "target": "self",
+            "effect": "gain_attack",
+            "values": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "id": "for_purse",
+          "type": "win_gold",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "fortune_knight",
+      "start_gold": 9,
+      "interest_cap": 5,
+      "slots": 3,
+      "start": "",
+      "suit": "",
+      "quest": {
+        "stat": "wheel_jackpot",
+        "amount": 1
+      },
+      "hero": {
+        "attack": 3,
+        "health": 9,
+        "grow": [
+          1,
+          2
+        ],
+        "ability": {
+          "trigger": "battle_start",
+          "target": "self",
+          "effect": "gain_attack",
+          "values": [
+            2,
+            2,
+            2
+          ]
+        }
+      },
+      "synergy": {
+        "type": "all_stats",
+        "attack": 0,
+        "health": 1
+      },
+      "talents": [
+        {
+          "id": "luck_luck",
+          "type": "win_gold",
+          "amount": 2
+        },
+        {
+          "id": "luck_bowl",
+          "type": "relic",
+          "relic": "beggars_bowl"
+        },
+        {
+          "id": "luck_mask",
+          "type": "relic",
+          "relic": "fools_mask"
+        },
+        {
+          "id": "luck_dice",
+          "type": "mult",
+          "value": 1.5
+        },
+        {
+          "id": "luck_coin",
+          "type": "ability",
+          "ability": {
+            "trigger": "on_enemy_death",
+            "target": "self",
+            "effect": "gain_attack",
+            "values": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "id": "luck_rich",
+          "type": "interest_cap",
+          "amount": 2
+        },
+        {
+          "id": "luck_bold",
+          "type": "stats",
+          "attack": 4,
+          "health": 0
+        },
+        {
+          "id": "luck_charm",
+          "type": "ability",
+          "ability": {
+            "trigger": "battle_start",
+            "target": "all_allies",
+            "effect": "gain_shield",
+            "values": [
+              2,
+              2,
+              2
+            ]
+          }
+        },
+        {
+          "id": "luck_tough",
+          "type": "stats",
+          "attack": 0,
+          "health": 8
+        }
+      ]
+    }
   ],
   "cosmetics": [
-    {"id": "back_tarot", "kind": "back", "price": 0},
-    {"id": "back_blood", "kind": "back", "price": 15},
-    {"id": "back_gold", "kind": "back", "price": 15},
-    {"id": "stage_vault", "kind": "stage", "price": 0},
-    {"id": "stage_cathedral", "kind": "stage", "price": 20},
-    {"id": "stage_graveyard", "kind": "stage", "price": 20},
-    {"id": "aura_suits", "kind": "aura", "price": 0},
-    {"id": "aura_violet", "kind": "aura", "price": 10},
-    {"id": "aura_ember", "kind": "aura", "price": 10},
-    {"id": "skin_hell_executioner", "kind": "skin", "figure": "executioner", "price": 250, "rarity": "legendary", "fx": "hellfire"},
-    {"id": "skin_frost_king", "kind": "skin", "figure": "drowned_king", "price": 250, "rarity": "legendary", "fx": "frost"},
-    {"id": "skin_star_judge", "kind": "skin", "figure": "the_judge", "price": 250, "rarity": "legendary", "fx": "void"},
-    {"id": "skin_sun_midas", "kind": "skin", "figure": "king_midas", "price": 250, "rarity": "legendary", "fx": "sun"}
+    {
+      "id": "back_tarot",
+      "kind": "back",
+      "price": 0
+    },
+    {
+      "id": "back_blood",
+      "kind": "back",
+      "price": 15
+    },
+    {
+      "id": "back_gold",
+      "kind": "back",
+      "price": 15
+    },
+    {
+      "id": "stage_vault",
+      "kind": "stage",
+      "price": 0
+    },
+    {
+      "id": "stage_cathedral",
+      "kind": "stage",
+      "price": 20
+    },
+    {
+      "id": "stage_graveyard",
+      "kind": "stage",
+      "price": 20
+    },
+    {
+      "id": "aura_suits",
+      "kind": "aura",
+      "price": 0
+    },
+    {
+      "id": "aura_violet",
+      "kind": "aura",
+      "price": 10
+    },
+    {
+      "id": "aura_ember",
+      "kind": "aura",
+      "price": 10
+    },
+    {
+      "id": "skin_hell_executioner",
+      "kind": "skin",
+      "figure": "executioner",
+      "price": 250,
+      "rarity": "legendary",
+      "fx": "hellfire"
+    },
+    {
+      "id": "skin_frost_king",
+      "kind": "skin",
+      "figure": "drowned_king",
+      "price": 250,
+      "rarity": "legendary",
+      "fx": "frost"
+    },
+    {
+      "id": "skin_star_judge",
+      "kind": "skin",
+      "figure": "the_judge",
+      "price": 250,
+      "rarity": "legendary",
+      "fx": "void"
+    },
+    {
+      "id": "skin_sun_midas",
+      "kind": "skin",
+      "figure": "king_midas",
+      "price": 250,
+      "rarity": "legendary",
+      "fx": "sun"
+    }
   ]
 }

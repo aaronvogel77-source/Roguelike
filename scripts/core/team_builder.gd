@@ -16,7 +16,67 @@ static func player_team(run: RunState) -> Array:
 	_apply_region_blessing(run, team)
 	_apply_relics(run, team)
 	_apply_pacts(run, team)
+	_apply_hero_to_row(run, team)
 	return team
+
+
+## Hero synergy and talents that strengthen the row's figures.
+static func _apply_hero_to_row(run: RunState, team: Array) -> void:
+	if run.hero.is_empty():
+		return
+	var effects: Array = [run.occultist.get("synergy", {})]
+	effects.append_array(run.hero_talents())
+	for effect in effects:
+		for entry in team:
+			var hit := false
+			match String(effect.get("type", "")):
+				"all_stats":
+					hit = true
+				"suit_stats", "team_ability":
+					hit = String(effect.get("suit", "")) == "" or effect["suit"] in entry["suits"]
+				"fusion_stats":
+					hit = entry["figure"].has("fusion")
+			if not hit:
+				continue
+			if effect["type"] == "team_ability":
+				entry["abilities"].append(effect["ability"].duplicate(true))
+			else:
+				entry["bonus_attack"] += int(effect.get("attack", 0))
+				entry["bonus_health"] += int(effect.get("health", 0))
+			if not "hero" in entry["sources"]:
+				entry["sources"].append("hero")
+
+
+## The hero as a battle entry: its level's values, its ability and the talents
+## that act on itself. {} when the run has no hero.
+static func hero_entry(run: RunState) -> Dictionary:
+	if run.hero.is_empty():
+		return {}
+	var data: Dictionary = run.occultist["hero"]
+	var level := run.hero_level()
+	var grow: Array = data.get("grow", [1, 2])
+	var suit := String(run.occultist.get("suit", ""))
+	var definition := {
+		"id": "hero_" + String(run.hero["id"]),
+		"name_key": "HERO_" + String(run.hero["id"]).to_upper(),
+		"rank": "hero", "suit": suit if suit != "" else "coins", "hero": true,
+		"attack": int(data["attack"]) + int(grow[0]) * (level - 1),
+		"health": int(data["health"]) + int(grow[1]) * (level - 1),
+		"ability": data["ability"],
+	}
+	var entry := {"def": definition, "level": mini(level, 3), "bonus_attack": 0, "bonus_health": 0,
+		"multipliers": [], "abilities": [], "suit": definition["suit"], "suits": [definition["suit"]] if suit != "" else [],
+		"sources": ["hero"], "figure": {"hero": true}}
+	for talent in run.hero_talents():
+		match String(talent["type"]):
+			"stats":
+				entry["bonus_attack"] += int(talent.get("attack", 0))
+				entry["bonus_health"] += int(talent.get("health", 0))
+			"ability":
+				entry["abilities"].append(talent["ability"].duplicate(true))
+			"mult":
+				entry["multipliers"].append(float(talent["value"]))
+	return entry
 
 
 ## Ritual circle: two figures of the same family side by side in the row
@@ -285,6 +345,7 @@ static func status_bonus(run: RunState) -> Dictionary:
 ## Extra gold after a won battle: relics, pacts and equipment drawbacks.
 static func gold_after_win(run: RunState) -> int:
 	var extra := 2 if "beggars_bowl" in run.relics else 0
+	extra += int(run.hero_talent_sum("win_gold", "amount"))
 	if "death_pact" in run.pacts:
 		extra -= 1
 	for figure in run.row:

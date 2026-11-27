@@ -44,7 +44,7 @@ var turn := 0
 var _next_uid := 1
 ## What the player's team did this battle (growing relics count it):
 ## burn / bleed applied to enemies, health healed, enemies defeated.
-var stats := {"burn": 0, "bleed": 0, "heal": 0, "kills": 0, "overkill": 0, "chain": 0}
+var stats := {"burn": 0, "bleed": 0, "heal": 0, "kills": 0, "overkill": 0, "chain": 0, "deaths": 0}
 ## Chain reactions: abilities triggered by other abilities ("an ally applies
 ## burn", "an ally is healed") nest at most this deep, so loops end.
 const MAX_CHAIN := 4
@@ -415,6 +415,8 @@ func _process_deaths() -> void:
 				rows[unit.side].erase(unit)
 				if unit.side == ENEMY:
 					count("kills", 1)
+				else:
+					count("deaths", 1)
 				events.append({"type": "removed", "uid": unit.uid, "side": unit.side})
 
 
