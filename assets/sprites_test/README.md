@@ -1,2 +1,3 @@
-Test sprites from PixelLab (style trial, not final art). Shown on the battle
-stage instead of the hand-made art only with `?sprites=1` in the address.
+PixelLab art (figures, enemies, bosses, heroes, icons, backgrounds, crypt,
+card backs, chests). Used by default; `?sprites=0` in the address shows the
+old hand-made art (FigureActor._trial_sprite).

@@ -49,7 +49,7 @@ static var ANTE_HEALTH := 1.45
 static var AWAKENED := Vector2(1.1, 1.25)
 ## Stat factor of the bosses (unit only) in antes 1 and 2 (the rising funnel:
 ## the first bosses are no wall any more).
-static var EARLY_BOSS := [Vector2(0.85, 0.7), Vector2(0.6, 0.45)]
+static var EARLY_BOSS := [Vector2(1.0, 0.95), Vector2(0.6, 0.45)]
 
 
 ## Stat factor of enemies in an ante (x attack, y health); 1 up to ante 2.

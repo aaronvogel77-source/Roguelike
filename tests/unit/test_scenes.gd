@@ -1,4 +1,12 @@
 extends GutTest
+
+var after_each_restore_trial := false
+
+
+func after_each() -> void:
+	if after_each_restore_trial:
+		FigureActor._trial_on = -1
+		after_each_restore_trial = false
 ## Smoke test: UI scenes load, compile and survive a few frames.
 
 
@@ -178,7 +186,11 @@ func test_legendary_skin_in_a_chest_gets_its_reveal() -> void:
 
 
 func test_weapons_never_cover_a_face() -> void:
-	# Rule from the pixel-art skill: the head is drawn over every weapon.
+	# Rule from the pixel-art skill: the head is drawn over every weapon. This
+	# checks the hand-made part art (the finished PixelLab sprites are single
+	# pictures and were checked by eye).
+	FigureActor._trial_on = 0
+	after_each_restore_trial = true
 	var db := ContentDb.load_default()
 	for id in db.figures:
 		var actor := FigureActor.new()

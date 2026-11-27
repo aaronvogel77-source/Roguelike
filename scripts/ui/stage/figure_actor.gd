@@ -184,9 +184,10 @@ var _trial := false
 
 static func _trial_sprite(id: String) -> Texture2D:
 	if _trial_on < 0:
-		_trial_on = 0
+		# The new art is the default now; "?sprites=0" shows the old hand-made art.
+		_trial_on = 1
 		if OS.has_feature("web"):
-			_trial_on = 1 if str(JavaScriptBridge.eval("window.location.search", true)).contains("sprites=1") else 0
+			_trial_on = 0 if str(JavaScriptBridge.eval("window.location.search", true)).contains("sprites=0") else 1
 	var path := "res://assets/sprites_test/%s.png" % id
 	if _trial_on == 1 and ResourceLoader.exists(path):
 		return load(path)

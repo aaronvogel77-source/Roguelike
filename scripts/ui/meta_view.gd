@@ -207,7 +207,7 @@ func _build_occultists(column: VBoxContainer) -> void:
 	grid.add_theme_constant_override("v_separation", 14)
 	for entry in _db.meta["occultists"]:
 		grid.add_child(_hero_card(entry))
-	column.add_child(_centered(grid))
+	column.add_child(_fitted(grid))
 	column.add_child(_back_button("menu"))
 
 
@@ -440,13 +440,13 @@ func _upgrade_card(entry: Dictionary) -> Control:
 func _hero_card(entry: Dictionary) -> Control:
 	var id: String = entry["id"]
 	var owned := id in _meta.occultists
-	var card := _panel(Vector2(250, 300), Palette.GOLD if owned else Color(1, 1, 1, 0.2))
+	var card := _panel(Vector2(260, 250), Palette.GOLD if owned else Color(1, 1, 1, 0.2))
 	var box := _box(card)
 	box.add_child(_centered(_hero_picture(id, owned)))
-	box.add_child(_text_label(tr("OCC_" + id.to_upper()), 22, Palette.GOLD if owned else Palette.MUTED))
-	box.add_child(_rich(tr("OCC_" + id.to_upper() + "_RULE"), 14))
+	box.add_child(_text_label(tr("OCC_" + id.to_upper()), 20, Palette.GOLD if owned else Palette.MUTED))
+	box.add_child(_rich(tr("OCC_" + id.to_upper() + "_RULE"), 13))
 	if owned:
-		box.add_child(_button(tr("UI_CHOOSE"), Vector2(180, 48), func() -> void: start_run.emit(id)))
+		box.add_child(_button(tr("UI_CHOOSE"), Vector2(170, 48), func() -> void: start_run.emit(id)))
 	else:
 		box.add_child(_rich("[color=#%s]%s[/color]" % [Palette.MUTED.to_html(false), _quest_text(entry)], 14))
 	return card
@@ -462,7 +462,7 @@ func _hero_picture(id: String, owned: bool) -> Control:
 	rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	rect.custom_minimum_size = Vector2(96, 96)
+	rect.custom_minimum_size = Vector2(72, 72)
 	if not owned:
 		rect.modulate = Color(0.25, 0.25, 0.3)  # a dark silhouette until unlocked
 	return rect
@@ -798,6 +798,24 @@ func _box(panel: PanelContainer) -> VBoxContainer:
 	box.add_theme_constant_override("separation", 8)
 	panel.add_child(box)
 	return box
+
+
+## Scales content down (never up) so it fits the space left on the screen.
+func _fitted(content: Control) -> Control:
+	var holder := Control.new()
+	holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	holder.add_child(content)
+	var fit := func() -> void:
+		content.size = content.get_combined_minimum_size()
+		var factor := minf(holder.size.x / maxf(content.size.x + 16.0, 1.0), holder.size.y / maxf(content.size.y + 8.0, 1.0))
+		factor = clampf(factor, 0.4, 1.0)
+		content.scale = Vector2(factor, factor)
+		content.position = Vector2((holder.size.x - content.size.x * factor) / 2, 0)
+	holder.resized.connect(fit)
+	content.minimum_size_changed.connect(func() -> void: fit.call_deferred())
+	fit.call_deferred()
+	return holder
 
 
 func _centered(control: Control) -> CenterContainer:
