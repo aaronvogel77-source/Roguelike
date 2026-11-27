@@ -469,6 +469,8 @@ func _play_events(token: int) -> void:
 				# Final boss: its second form.
 				Sound.play("boom")
 				var actor := _stage.actor(event["uid"])
+				if actor != null:
+					actor.set_art(String(actor.definition.get("id", "")) + "_p2")  # the broken form
 				if actor != null and not _skipping:
 					actor.shake(0.5 / _stage_speed())
 					_show_special_banner(tr(String(event.get("name_key", ""))), tr("UI_PHASE_TWO"), Palette.DANGER)

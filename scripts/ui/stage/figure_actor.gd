@@ -293,6 +293,20 @@ func hit(duration: float) -> void:
 	tween.tween_property(_rig, "position:x", 0.0, duration * 0.4)
 
 
+## Swaps a creature's sprite (the final boss's second form). No-op for rigged figures.
+func set_art(id: String) -> void:
+	if not _ghost or not CreatureArt.has_art(id):
+		return
+	var art := CreatureArt.build(id)
+	_parts = {"ghost": art["body"], "dim": {"H": art["H"], "tw": art["W"], "leg": 0}}
+	_creature_hand = art["hand"]
+	_floating = art["float"]
+	_height = float(art["H"])
+	var sprite: Sprite2D = _sprites["ghost"]
+	sprite.texture = art["body"]["tex"]
+	sprite.offset = -Vector2(art["body"]["pivot"])
+
+
 func shake(duration: float) -> void:
 	var tween := create_tween()
 	for offset in [-2.0, 2.0, -1.0, 0.0]:
