@@ -124,182 +124,426 @@ def flame(c, x, y, size, seed=0):
             c.put(x + dx + sway, y - i, ch)
 
 
-TOWER_PAL = pal(SLATE, STORM, RUNE, EMBER, IRON, DUST, k='0a0a10')
+import random
 
-# --- Der Turm, phase 1 "Bollwerk": a living tower of slate, crowned with battlements, fire in its
-# window-eyes and gate-mouth, shield runes on its flanks, a great rune shield, lightning round its crown
-c = C(96, 106)
-body = [(20, 104), (76, 104), (72, 60), (68, 26), (28, 26), (24, 60)]
-masonry(c, body, 'sStT', 9, 6)
-c.rect(18, 98, 60, 6, 'S'); c.rect(18, 98, 60, 1, 'T'); c.rect(18, 103, 60, 1, 's')
-for x in range(20, 78, 7): c.put(x, 100, 's')
-c.rect(26, 26, 44, 3, 'T'); c.rect(26, 28, 44, 1, 's')            # cornice under the crown
-for k, x in enumerate(range(24, 72, 8)):      # battlements: merlons, one broken
-    top = 12 if k != 4 else 17
-    plate(c, [(x, 26), (x + 6, 26), (x + 6, top), (x, top)], 'sStT')
-    c.put(x + 3, top + 4, 's')                # arrow slit
-    if k == 4: c.text(x + 4, top - 2, ['T', ' t'])                  # chip broken off
-for k, x in enumerate((25, 33, 41, 57, 65)):  # crown glow between the merlons
-    c.put(x + 6, 24, 'u')
-window(c, 37, 36, 7, 12); window(c, 58, 36, 7, 12)                # window-eyes, burning
-c.text(36, 34, ['kk']); c.text(57, 34, ['kk'])                    # heavy brows of stone
-c.rect(38, 46, 1, 2, 'F'); c.rect(59, 46, 1, 2, 'F')              # pupils of white fire
-for yy in range(64, 86):                       # the gate: arched mouth with fire behind a portcullis
-    d = yy - 64
-    hw = 10 if d >= 10 else int(math.sqrt(max(0, 100 - (10 - d) ** 2)))
-    for xx in range(-hw, hw + 1):
-        t = d / 21
-        c.put(48 + xx, yy, 'F' if t > .7 and abs(xx) < hw - 2 else 'f' if t > .45 else 'O' if t > .2 else 'o')
-for x in range(39, 58, 3):                    # portcullis bars ending in teeth
-    c.line(x, 66, x, 82, 'I'); c.put(x, 83, 'J')
-c.line(38, 72, 58, 72, 'I'); c.line(38, 78, 58, 78, 'i')
-c.text(37, 63, ['TTTTTTTTTTTTTTTTTTTTTT'])  # keystone arch
-c.text(46, 61, ['tTTt', ' TT'])
-rune(c, 31, 56); rune(c, 66, 56)              # shield runes on the flanks
-for (path) in ([(30, 30), (33, 40), (31, 48)], [(64, 62), (67, 70), (65, 80)], [(28, 76), (31, 86), (29, 94)]):
-    seam(c, path, 'u', 'e', 'E', 'L')        # storm-lit cracks
-# Arms: a buttress arm hanging behind, the front arm bearing a great rune shield
-plate(c, [(10, 34), (22, 30), (24, 44), (18, 64), (10, 70), (6, 56)], 'sStT')
-plate(c, [(6, 70), (16, 68), (18, 78), (8, 80)], 'sStT')         # back fist
-plate(c, [(14, 28), (28, 28), (30, 40), (16, 42)], 'sStT')        # back shoulder joining the body
-plate(c, [(72, 32), (84, 34), (86, 44), (80, 50), (72, 46)], 'sStT')   # front shoulder
-plate(c, [(74, 46), (94, 44), (95, 82), (85, 90), (74, 82)], 'iIjJ')   # tower shield of iron
-for y in (50, 60, 70, 80): c.put(76, y, 'J'); c.put(92, y - 2, 'J')    # rivets
-c.rect(83, 50, 2, 34, 'u'); c.rect(76, 62, 17, 2, 'u')            # rune cross on the shield
-c.text(82, 60, [' UU ', 'UEEU', 'UEEU', ' UU '])                  # glowing heart of the rune
-# Lightning crackling round the crown
-bolt(c, [(30, 11), (27, 6), (31, 3), (28, 0)])
-bolt(c, [(66, 11), (70, 7), (67, 3), (72, 0)])
-bolt(c, [(48, 12), (46, 8), (50, 5)])
-bolt(c, [(22, 22), (16, 18), (18, 13), (13, 9)])
-bolt(c, [(74, 20), (80, 16), (78, 11), (84, 8)])
-for (x, y) in ((40, 6), (57, 4), (11, 26), (86, 24), (52, 1)): c.put(x, y, 'E')   # loose sparks
-smoke(c, ((8, 96), (84, 96), (14, 100), (90, 100)))               # dust at its foot
-c.text(16, 104, ['aaAAaa' + ' ' * 52 + 'aaAAaa'])
-write('boss_the_tower', TOWER_PAL, c, (48, 105), (0, -60))
+CLOUD = {'c': '10131e', 'C': '1e2434', 'h': '343c52', 'H': '56607a'}
+MOSS = {'g': '2e3a34', 'G': '4a5a4a'}
+BANNER = {'v': '2a0e1a', 'V': '4e1a2c', 'w': '7a2e40'}
+TOWER_PAL = pal(SLATE, STORM, RUNE, EMBER, IRON, DUST, CLOUD, MOSS, BANNER, k='08080e')
 
-# --- Der Turm, phase 2 "Die Stürzenden": the tower broken - a jagged stump with burning windows,
-# the crown tumbling, masonry falling, two robed figures falling headlong, lightning striking, dust
-c = C(100, 104)
-stump = [(18, 102), (80, 102), (74, 66), (70, 52), (63, 58), (58, 46), (52, 55), (45, 44), (38, 54),
-         (32, 48), (26, 60), (22, 70)]
-masonry(c, stump, 'sStT', 9, 6)
-c.rect(14, 96, 72, 8, 'S'); c.rect(14, 96, 72, 1, 'T'); c.rect(14, 103, 72, 1, 's')   # plinth
-window(c, 38, 66, 7, 11); window(c, 60, 68, 7, 10)               # still-burning windows
-for (x, s) in ((38, 64), (60, 66)):
-    flame(c, x, s, 6, x)                      # fire licking out of them
-for yy in range(82, 96):                       # the gate, collapsed and burning
-    d = yy - 82
-    hw = 8 if d >= 8 else int(math.sqrt(max(0, 64 - (8 - d) ** 2)))
+
+def stones(c, region, ramp='sStT', seed=1, row_h=(5, 6), widths=(6, 11), mortar='s', moss=None, soot=()):
+    """Individual stones in staggered courses: each lit on its top/left, dark bottom/right,
+    some with chipped corners; optional moss low down and soot streaks below given points."""
+    R = random.Random(seed)
+    S = set(region)
+    ys = sorted({y for _, y in S})
+    y = ys[0]
+    while y <= ys[-1]:
+        h = R.choice(row_h)
+        xs = sorted({x for (x, yy) in S if yy == y} or {0})
+        x = xs[0] - R.randint(0, 5)
+        while x <= xs[-1]:
+            w = R.randint(*widths)
+            for yy in range(y, y + h):
+                for xx in range(x, x + w):
+                    if (xx, yy) not in S: continue
+                    if yy == y or xx == x: ch = mortar
+                    elif yy == y + 1: ch = ramp[3] if xx == x + 1 else ramp[2]
+                    elif xx == x + 1: ch = ramp[2]
+                    elif yy == y + h - 1 or xx == x + w - 1: ch = ramp[0]
+                    else: ch = ramp[1]
+                    c.put(xx, yy, ch)
+            if R.random() < .3:                      # a chipped corner
+                cx, cy = (x + w - 2, y + 1) if R.random() < .5 else (x + 1, y + h - 1)
+                if (cx, cy) in S: c.put(cx, cy, mortar)
+            if R.random() < .15 and (x + w // 2, y + h // 2) in S:   # a hairline crack
+                c.put(x + w // 2, y + h // 2, ramp[0]); c.put(x + w // 2 + 1, y + h // 2 + 1, ramp[0])
+            if moss and y > ys[-1] - 18 and R.random() < .35:
+                for k in range(R.randint(2, 4)):
+                    if (x + 1 + k, y + 1) in S: c.put(x + 1 + k, y + 1, moss[k % 2])
+            x += w
+        y += h
+    for (sx, sy, n) in soot:                          # soot streaks running down below a window
+        for i in range(n):
+            if (sx, sy + i) in S and i % 3 != 2: c.put(sx, sy + i, ramp[0])
+            if (sx + 1, sy + i) in S and i % 2 == 0: c.put(sx + 1, sy + i, ramp[0])
+
+
+def outline_left(c, region, ch):
+    """Rim light on the top/left silhouette (light from the top left)."""
+    S = set(region)
+    for (x, y) in S:
+        if (x - 1, y) not in S or (x, y - 1) not in S:
+            c.put(x, y, ch)
+
+
+def halo_bolt(c, path, width=1):
+    """Heavy lightning: white core, light-blue glow, a dark-blue halo on empty pixels."""
+    pts = []
+    for (x0, y0), (x1, y1) in zip(path, path[1:]):
+        n = max(abs(x1 - x0), abs(y1 - y0), 1)
+        for i in range(n + 1):
+            pts.append((round(x0 + (x1 - x0) * i / n), round(y0 + (y1 - y0) * i / n)))
+    for (x, y) in pts:
+        for dx in range(-2 - width, 3 + width):
+            for dy in (-1, 0, 1):
+                if abs(dx) + abs(dy) <= 2 + width and c.g[y + dy][x + dx] == '.' if 0 <= y + dy < c.h and 0 <= x + dx < c.w else False:
+                    c.put(x + dx, y + dy, 'e')
+    for (x, y) in pts:
+        for dx in range(-width, width + 1):
+            c.put(x + dx, y, 'E')
+    for (x, y) in pts:
+        c.put(x, y, 'L')
+
+
+def eye_window(c, x, y, w, h):
+    """A window-eye: fire with an inner glow gradient, a white-hot pupil, a stone frame."""
+    for yy in range(h):
+        hw = w // 2 if yy >= w // 2 else int(math.sqrt(max(0, (w / 2) ** 2 - (w / 2 - yy) ** 2)))
+        for xx in range(-hw, hw + 1):
+            d = math.hypot(xx / max(1, w / 2), (yy - h * .6) / (h * .55))
+            ch = 'L' if d < .25 else 'F' if d < .5 else 'f' if d < .75 else 'O' if d < .95 else 'o'
+            c.put(x + xx, y + yy, ch)
+        c.put(x - hw - 1, y + yy, 'T'); c.put(x + hw + 1, y + yy, 's'); c.put(x + hw + 2, y + yy, 'k')
+    c.rect(x - w // 2 - 1, y + h, w + 3, 1, 'T'); c.rect(x - w // 2 - 1, y + h + 1, w + 3, 1, 's')
+
+
+def roman_xvi(c, x, y, ch='U', shadow='u'):
+    glyphs = ['I', 'V', 'X']   # written mirrored: enemies face left on the stage, so it reads XVI
+    shapes = {'X': ['# #', ' # ', '# #'], 'V': ['# #', '# #', ' # '], 'I': ['#', '#', '#']}
+    for g in glyphs:
+        for j, row in enumerate(shapes[g]):
+            for i, p in enumerate(row):
+                if p == '#':
+                    c.put(x + i + 1, y + j + 1, shadow); c.put(x + i, y + j, ch)
+        x += len(shapes[g][0]) + 1
+
+
+def tattered_banner(c, x, y, w, h, seed):
+    R = random.Random(seed)
+    cuts = [h - R.randint(0, 6) for _ in range(w)]
+    for i in range(w):
+        for j in range(cuts[i]):
+            ch = 'w' if i == 0 else 'v' if i == w - 1 else 'V'
+            if R.random() < .04: continue                 # a moth hole
+            c.put(x + i, y + j, ch)
+        c.put(x + i, y + cuts[i] - 1, 'v')
+    c.rect(x - 1, y - 1, w + 2, 1, 'I')
+    roman_xvi(c, x + (w - 9) // 2, y + 4, 'f', 'o') if w >= 9 else c.text(x + w // 2 - 1, y + 4, ['oFo', ' o '])
+
+
+def cloud(c, cx, cy, rx, ry):
+    for y in range(-ry, ry + 1):
+        for x in range(-rx, rx + 1):
+            d = (x / rx) ** 2 + (y / ry) ** 2
+            if d > 1: continue
+            v = -x / rx * .4 - y / ry
+            c.put(cx + x, cy + y, 'H' if v > .7 else 'h' if v > .1 else 'C' if v > -.6 else 'c')
+
+
+def chunk(c, x, y, w, h, far=False, streak=True):
+    ramp = 'cChH' if far else 'sStT'
+    plate(c, [(x, y + 1), (x + w - 1, y), (x + w, y + h - 1), (x + 1, y + h)], ramp)
+    if streak:
+        for i in range(1, 4):
+            if 0 <= y - i * 2: c.put(x + w // 2 - i // 2, y - i * 2, 'a' if not far else 'C')
+
+
+# --- Der Turm, phase 1 "Bollwerk": a living tower of slate under a storm, the tallest thing on the stage.
+# Crowned battlements overhanging on corbels, banners in tatters, an Arcana XVI sigil, window-eyes
+# burning with inner glow, a gaping gate-maw with fire and smoke, iron bands, chains, shield runes,
+# a buttress arm and a great rune shield, branching lightning with glow halos, orbiting debris.
+c = C(108, 112)
+cloud(c, 34, 6, 16, 6); cloud(c, 58, 4, 18, 5); cloud(c, 80, 8, 14, 6); cloud(c, 22, 10, 10, 4)   # storm crown
+body = poly([(24, 104), (84, 104), (80, 64), (77, 34), (31, 34), (28, 64)])
+stones(c, body, seed=16, moss='gG', soot=((40, 56, 10), (69, 56, 9), (36, 90, 8)))
+outline_left(c, body, 'T')
+c.rect(20, 102, 68, 8, 'S'); c.rect(20, 102, 68, 1, 'T'); c.rect(20, 109, 68, 1, 's')   # plinth
+for x in range(22, 88, 6): c.put(x, 104, 's'); c.put(x + 1, 105, 'T')
+for y in (50, 94):                            # iron bands with rivets
+    c.rect(29, y, 50, 2, 'I'); c.rect(29, y, 50, 1, 'j')
+    for x in range(31, 79, 5): c.put(x, y, 'J'); c.put(x + 1, y + 1, 'i')
+for (x0, x1) in ((24, 32), (76, 84)):         # corbels under the overhang
+    for k in range(3):
+        c.rect(x0 + k * 3, 33 + k, 3, 2, 'S'); c.put(x0 + k * 3, 33 + k, 'T')
+parapet = poly([(18, 30), (90, 30), (88, 35), (20, 35)])
+shade(c, parapet, 'sStT')
+for x in range(20, 88, 4): c.put(x, 32, 's')
+for k, x in enumerate(range(18, 88, 10)):     # tall merlons, one broken off
+    top = 15 if k != 5 else 22
+    m = poly([(x, 30), (x + 7, 30), (x + 7, top), (x, top)])
+    stones(c, m, seed=40 + k, row_h=(4, 5), widths=(4, 7))
+    outline_left(c, m, 'T')
+    c.rect(x + 3, top + 4, 1, 4, 'u'); c.put(x + 3, top + 5, 'U')      # glowing arrow slit
+    if k == 5: c.text(x + 5, top - 3, ['T', 'tS', ' s'])                # the broken chip
+tattered_banner(c, 32, 36, 6, 18, 3); tattered_banner(c, 70, 36, 6, 16, 4)   # banners in tatters
+for (x0, n) in ((29, 26), (79, 22)):         # iron chains hanging from the corners of the crown
+    for i in range(n):
+        if i % 3 != 2: c.put(x0, 36 + i, 'J' if i % 3 == 0 else 'j')
+    c.text(x0 - 1, 36 + n, ['jJj', ' j'])     # a hook at the end
+roman_xvi(c, 50, 37)                          # carved Arcana XVI, glowing
+eye_window(c, 43, 49, 11, 15); eye_window(c, 66, 49, 11, 15)          # burning window-eyes
+c.line(35, 43, 50, 47, 'k'); c.line(35, 44, 50, 48, 's'); c.line(35, 42, 49, 46, 'T')   # angry stone brows
+c.line(74, 43, 59, 47, 'k'); c.line(74, 44, 59, 48, 's'); c.line(74, 42, 60, 46, 'T')
+for yy in range(68, 100):                     # the gate-maw: fire, hottest deep inside
+    d = yy - 68
+    hw = 13 if d >= 13 else int(math.sqrt(max(0, 169 - (13 - d) ** 2)))
     for xx in range(-hw, hw + 1):
-        c.put(49 + xx, yy, 'F' if d > 9 and abs(xx) < hw - 1 else 'f' if d > 5 else 'O')
-c.text(42, 82, ['  T  t  ', ' TtSs TS'])      # fallen stones in the gate
-for path in ([(46, 46), (47, 54), (45, 62)], [(32, 52), (30, 60)], [(66, 58), (69, 66), (67, 74)],
-             [(26, 74), (28, 84), (26, 92)]):
+        g = math.hypot(xx / 13, (yy - 92) / 22)
+        c.put(55 + xx, yy, 'L' if g < .2 else 'F' if g < .45 else 'f' if g < .7 else 'O' if g < .9 else 'o')
+for x in range(43, 68, 3):                    # broken portcullis teeth hanging from above
+    n = 6 + (x * 7) % 5
+    c.line(x, 69, x, 69 + n, 'I'); c.put(x, 70 + n, 'J'); c.put(x + 1, 69, 'i')
+c.rect(41, 68, 29, 1, 'i')
+for i in range(30):                           # keystone arch
+    a = math.pi + i / 29 * math.pi
+    c.put(55 + round(math.cos(a) * 14), 81 + round(math.sin(a) * 14), 'T' if i < 15 else 'S')
+c.text(52, 64, ['TttT', ' uU', ' TT'])         # keystone with a rune
+smoke(c, ((40, 64), (66, 62), (70, 58), (38, 58)))   # smoke rolling from the maw
+sparks(c, ((58, 64), (48, 60), (62, 58)))
+for (cx, cy) in ((34, 70), (76, 72), (35, 84), (76, 86)): rune(c, cx, cy)   # shield runes
+for path in ([(32, 58), (35, 64), (33, 68)], [(74, 78), (77, 84), (75, 90)], [(30, 92), (33, 98)], [(46, 36), (44, 41)]):
     seam(c, path, 'u', 'e', 'E', 'L')        # storm-lit cracks
-# The crown, tumbling down to the right, tilted
-crown = [(70, 14), (92, 22), (88, 32), (66, 24)]
-shade(c, poly(crown), 'sStT')
-for k in range(3):                            # its merlons, tilted
-    bx, by = 72 + k * 7, 16 + k * 3
-    plate(c, [(bx, by), (bx + 5, by + 2), (bx + 7, by - 4), (bx + 2, by - 6)], 'sStT')
-c.text(76, 22, ['oF', 'fO'])                  # embers spilling from it
-# Falling blocks of masonry
-for (x, y, w, h) in ((8, 20, 7, 5), (84, 44, 8, 5), (22, 36, 5, 4), (90, 64, 6, 4), (6, 50, 6, 5), (60, 30, 5, 4)):
-    plate(c, [(x, y + 1), (x + w - 1, y), (x + w, y + h - 1), (x + 1, y + h)], 'sStT')
-    c.put(x + w // 2, y - 2, 'a'); c.put(x + w // 2 + 1, y - 4, 'a')   # dust trail above
-# Two robed figures falling headlong (heads at the bottom, faces visible)
-def faller(cx, top, robe_r, flip):
-    # legs and feet up top, robe flaring, head below
-    c.rect(cx - 2 * flip, top, 2, 5, 'I'); c.rect(cx + 1 * flip, top + 1, 2, 4, 'I')   # legs kicking up
-    for y in range(top + 4, top + 18):
-        half = 2 + (y - top - 4) // 3
+# The buttress arm behind and its fist
+arm = poly([(8, 44), (30, 38), (31, 52), (24, 72), (16, 86), (6, 80), (4, 60)])
+stones(c, arm, seed=7, widths=(5, 8)); outline_left(c, arm, 'T')
+fist = poly([(2, 84), (18, 82), (21, 94), (16, 100), (4, 100), (1, 92)])
+stones(c, fist, seed=9, widths=(4, 6)); outline_left(c, fist, 'T')
+seam(c, [(10, 60), (13, 68)], 'u', 'e', 'E', 'L')
+# The front shoulder and a great iron tower shield with a rune and a lightning emblem
+sh = poly([(76, 36), (92, 38), (95, 50), (86, 56), (77, 52)])
+stones(c, sh, seed=11, widths=(4, 7)); outline_left(c, sh, 'T')
+shield = poly([(80, 50), (106, 48), (107, 92), (94, 104), (80, 94)])
+shade(c, shield, 'iIjJ')
+for (x, y) in ((83, 53), (103, 52), (83, 90), (103, 88), (93, 100)): c.put(x, y, 'J'); c.put(x + 1, y + 1, 'i')
+for y in range(54, 96, 2): c.put(81, y, 'j')  # bevel of the rim
+c.rect(92, 54, 3, 44, 'u'); c.rect(84, 70, 20, 3, 'u'); c.rect(93, 54, 1, 44, 'U'); c.rect(84, 71, 20, 1, 'U')   # rune cross
+c.text(89, 66, ['  EE ', ' ELLE', 'ELLLE', ' ELLE', '  EE '])   # blazing heart
+c.text(85, 78, ['  L', ' LE', 'LE', ' EL', '  E'])    # lightning emblem
+# Lightning: heavy branching bolts from the storm down onto the crown and the shield
+halo_bolt(c, [(30, 8), (26, 14), (31, 18), (27, 24)], 1)
+halo_bolt(c, [(28, 16), (20, 20), (14, 27)], 0)
+halo_bolt(c, [(78, 10), (83, 17), (79, 22), (86, 30), (92, 38)], 1)
+halo_bolt(c, [(83, 17), (94, 20), (100, 28)], 0)
+halo_bolt(c, [(56, 7), (53, 12), (57, 15)], 0)
+halo_bolt(c, [(100, 30), (104, 40), (100, 46)], 0)
+for (x, y, w, h) in ((4, 30, 4, 3), (98, 22, 3, 3), (12, 18, 3, 2), (2, 66, 3, 3), (102, 98, 3, 2)):
+    chunk(c, x, y, w, h)                      # debris orbiting the tower
+for (x, y) in ((9, 26), (98, 14), (6, 40), (104, 58)): c.put(x, y, 'E')
+smoke(c, ((10, 104), (92, 104), (16, 106), (98, 106), (28, 106)))
+write('boss_the_tower', TOWER_PAL, c, (54, 110), (0, -64))
+
+# --- Der Turm, phase 2 "Die Stürzenden": the tower breaks - a huge lightning strike splits it,
+# fire bursts from the break, the crown topples, chunks of masonry fall at many depths,
+# two great robed figures plunge headlong with terrified faces, dust plumes billow below.
+c = C(112, 112)
+cloud(c, 22, 6, 18, 6); cloud(c, 50, 4, 16, 5); cloud(c, 90, 6, 18, 6)   # the storm
+for (x, y, w, h) in ((6, 30, 5, 4), (100, 40, 6, 4), (14, 56, 4, 3), (96, 70, 5, 3), (40, 22, 4, 3), (70, 14, 5, 4)):
+    chunk(c, x, y, w, h, far=True, streak=False)   # far debris, dim in the storm
+stump = poly([(20, 106), (88, 106), (82, 70), (79, 56), (72, 62), (66, 50), (60, 60), (54, 46),
+              (48, 58), (42, 50), (36, 60), (30, 54), (26, 70)])
+stones(c, stump, seed=21, moss='gG', soot=((40, 76, 10), (66, 78, 9)))
+outline_left(c, stump, 'T')
+c.rect(16, 102, 76, 8, 'S'); c.rect(16, 102, 76, 1, 'T'); c.rect(16, 109, 76, 1, 's')
+c.rect(27, 92, 56, 2, 'I'); c.rect(27, 92, 56, 1, 'j')                 # a burst iron band, bent outward
+c.text(82, 89, ['jJ', ' jJ', '  j'])
+eye_window(c, 40, 66, 8, 11); eye_window(c, 68, 68, 8, 10)            # still-burning windows
+for yy in range(84, 102):                     # the gate, split and roaring with fire
+    d = yy - 84
+    hw = 11 if d >= 11 else int(math.sqrt(max(0, 121 - (11 - d) ** 2)))
+    for xx in range(-hw, hw + 1):
+        g = math.hypot(xx / 11, (yy - 99) / 15)
+        c.put(55 + xx, yy, 'L' if g < .25 else 'F' if g < .5 else 'f' if g < .75 else 'O')
+c.text(46, 86, ['  T t  T ', ' TtSs TSs'])   # fallen stones in the gate
+for path in ([(48, 58), (50, 68), (47, 78)], [(32, 62), (30, 72)], [(74, 62), (77, 72), (75, 82)],
+             [(28, 80), (30, 90), (28, 98)], [(60, 62), (62, 74)]):
+    seam(c, path, 'u', 'e', 'E', 'L')
+for k, x in enumerate(range(30, 82, 5)):      # fire bursting from the break
+    flame(c, x, 60 - (k * 5) % 9, 9 + (k * 7) % 7, k)
+sparks(c, ((24, 40), (86, 38), (44, 30), (70, 34), (36, 42), (78, 46), (58, 36), (92, 52), (18, 52)))
+crown = poly([(74, 16), (104, 26), (98, 38), (70, 28)])                # the crown toppling to the right
+stones(c, crown, seed=33, row_h=(4, 5), widths=(4, 7)); outline_left(c, crown, 'T')
+for k in range(3):
+    bx, by = 76 + k * 9, 18 + k * 3
+    m = poly([(bx, by), (bx + 6, by + 2), (bx + 9, by - 6), (bx + 3, by - 8)])
+    stones(c, m, seed=50 + k, row_h=(3, 4), widths=(3, 5)); outline_left(c, m, 'T')
+c.text(84, 30, ['oFf', 'fOo', ' o'])          # embers spilling from it
+tattered_banner(c, 92, 34, 5, 12, 8)          # a banner still hanging from it, torn
+for (x, y, w, h) in ((6, 20, 8, 6), (90, 52, 9, 6), (24, 34, 6, 5), (98, 80, 7, 5), (4, 70, 8, 6), (60, 38, 6, 4),
+                     (34, 22, 5, 4), (8, 90, 6, 5)):
+    chunk(c, x, y, w, h)                      # near masonry falling, with dust trails
+def figure(robe, trim, crowned):
+    """An upright robed figure with arms thrown up in terror, drawn small, to be turned and dropped."""
+    f = C(22, 34)
+    for y in range(14, 32):                        # robe widening to the hem
+        half = 4 + (y - 14) // 4
         for x in range(-half, half + 1):
             u = (x + half) / (2 * half)
-            c.put(cx + x, y, robe_r[2] if u < .25 else robe_r[0] if u > .75 else robe_r[1])
-    c.line(cx - 5, top + 10, cx - 9, top + 16, robe_r[1]); c.line(cx + 5, top + 10, cx + 9, top + 14, robe_r[1])   # arms flung out
-    c.ell(cx, top + 21, 3, 3, 'dzml')         # head, face showing
-    c.put(cx - 1, top + 21, 'k'); c.put(cx + 1, top + 21, 'k'); c.put(cx, top + 23, 'k')   # eyes and a cry
-    c.text(cx - 2, top + 24, ['GHG'] if flip > 0 else ['aAa'])      # a falling crown / hood
-faller(20, 4, 'vVw', 1)                       # the crowned one, falling left
-faller(54, 18, 'xXy', -1)                     # the second, falling over the break
-# Lightning striking the break from above
-bolt(c, [(46, 0), (42, 10), (47, 18), (44, 30), (46, 42)])
-bolt(c, [(44, 30), (36, 36)])
-bolt(c, [(88, 0), (84, 8), (88, 12)])
-for (x, y) in ((40, 22), (52, 6), (30, 30), (70, 40)): c.put(x, y, 'E')
-smoke(c, ((10, 92), (88, 90), (30, 44), (64, 40), (4, 98), (94, 98), (74, 50)))
-sparks(c, ((34, 60), (68, 60), (56, 50), (24, 66), (78, 72)))
-c.text(10, 103, ['aaAAaa' + ' ' * 68 + 'aaAAaa'])
-write('boss_the_tower_p2', pal(TOWER_PAL, v='3a1420', V='6a2a3a', w='8a4a5a', x='1e2a3a', X='34465a', y='566a84',
-      d='3a2014', z='7a4630', m='c2825a', l='eab288', G='dca42c', H='fff0a0'), c, (49, 104), (0, -50))
+            ch = robe[2] if u < .22 else robe[0] if u > .75 else robe[1]
+            if (x + half) % 3 == 2 and y > 18: ch = robe[0]
+            f.put(11 + x, y, ch)
+        f.put(11 - half, y, robe[3] if y < 20 else robe[2])
+    for x in range(3, 20): f.put(x, 31, trim if x % 2 else 'O')   # embroidered hem
+    f.rect(8, 14, 7, 1, trim); f.rect(8, 20, 7, 1, trim)           # collar and belt
+    f.text(8, 32, ['kk  kk'])                                      # feet
+    for (x0, x1) in ((7, 2), (15, 20)):                            # arms thrown up, sleeves
+        f.line(x0, 15, x1, 4, robe[1]); f.line(x0 + (1 if x1 < x0 else -1), 15, x1 + (1 if x1 < x0 else -1), 4, robe[2])
+        f.text(x1 - 1, 2, ['ml', 'lm'])
+    f.ell(11, 10, 4, 4, 'dzml')                                    # head
+    f.text(9, 9, ['L L', 'k k'])                                   # eyes wide with terror
+    f.text(10, 12, ['kk'])                                         # mouth open in a scream
+    f.text(9, 7, ['d d'])                                          # raised brows
+    f.text(7, 8, ['d', 'd']); f.text(15, 8, ['d', 'd'])            # hair
+    if crowned:
+        f.text(8, 3, ['M N M', 'MMMMM'])                           # the crown, slipping
+    return f
 
-# --- Vergoldeter Schnitter: a gilded skeletal reaper in a coin-studded black robe, golden scythe raised
-c = C(58, 64)
-for y in range(20, 61):                       # tattered robe
-    half = 6 + (y - 20) // 4
+
+def drop(f, cx, cy, deg):
+    """Pastes a small grid turned by deg degrees (nearest pixel) centred at (cx, cy)."""
+    a = math.radians(deg)
+    ca, sa = math.cos(a), math.sin(a)
+    r = int(math.hypot(f.w, f.h) / 2) + 1
+    for y in range(-r, r + 1):
+        for x in range(-r, r + 1):
+            sx = ca * x + sa * y + f.w / 2
+            sy = -sa * x + ca * y + f.h / 2
+            ix, iy = int(math.floor(sx)), int(math.floor(sy))
+            if 0 <= ix < f.w and 0 <= iy < f.h and f.g[iy][ix] != '.':
+                c.put(cx + x, cy + y, f.g[iy][ix])
+
+
+drop(figure('xXyY', 'M', True), 20, 26, 160)      # the crowned king, plunging head first on the left
+drop(figure('vVwW', 'O', False), 84, 58, -145)    # the second, tumbling past the break
+halo_bolt(c, [(52, 0), (47, 10), (53, 18), (48, 28), (54, 36), (52, 48)], 2)   # the huge strike
+halo_bolt(c, [(47, 10), (38, 14), (32, 20)], 0)
+halo_bolt(c, [(53, 18), (62, 24), (66, 32)], 0)
+halo_bolt(c, [(48, 28), (40, 34)], 0)
+halo_bolt(c, [(96, 4), (92, 12), (97, 18)], 0)
+for (x, y) in ((44, 4), (60, 10), (30, 26), (68, 20), (100, 14)): c.put(x, y, 'E')
+for (x, y, s) in ((8, 102, 3), (94, 100, 3), (26, 104, 2), (86, 104, 2), (2, 104, 2), (104, 104, 2)):   # dust plumes
+    for k in range(s):
+        cloud(c, x + k * 3, y - k * 4, 4 - k // 2, 3)
+write('boss_the_tower_p2', pal(TOWER_PAL, x='1e2a3a', X='34465a', y='566a84', Y='7a90aa', W='a85a6a',
+      d='2a1a10', z='7a4630', m='c2825a', l='eab288', M='dca42c', N='fff0a0'), c, (55, 110), (0, -56))
+
+# --- Vergoldeter Schnitter: a tall skeletal reaper in gilded armour over a black robe, a crown of coins
+# and thorns, glowing eye sockets, an engraved golden scythe with a dripping edge, floating coins
+c = C(66, 80)
+for y in range(26, 77):                       # long tattered robe
+    half = 7 + (y - 26) // 4
     for x in range(-half, half + 1):
-        if y > 57 and (x * 3 + y) % 4 == 0: continue
+        if y > 73 and (x * 3 + y) % 4 == 0: continue
         u = (x + half) / (2 * half)
-        ch = 'Q' if u < .2 else 'q' if u > .76 else 'h'
-        if (x + half) % 4 == 3 and y > 28 and u < .8: ch = 'q'
-        c.put(18 + x, y, ch)
-for (x, y) in ((13, 30), (21, 34), (15, 41), (24, 45), (12, 50), (20, 54), (26, 57), (10, 57)):
-    c.text(x, y, ['GT', 'gG'])                # gold coins studded in the robe
-c.rect(11, 36, 15, 2, 'g'); c.rect(11, 36, 15, 1, 'G')           # gold chain belt
-for x in range(12, 26, 3): c.put(x, 36, 'T')
-c.ell(18, 13, 7, 8, 'qhQR')                   # hood
-c.ell(20, 14, 5, 6, 'kkkk')                   # hood opening
-c.ell(20, 14, 4, 5, 'yyYW')                   # skull face (uncovered)
-c.text(19, 13, ['k k']); c.text(19, 14, ['G G'])                  # sockets with gold glints
-c.text(20, 16, ['k']); c.text(19, 18, ['YkY', 'kYk'])             # nose, teeth
-c.text(17, 21, ['GTGTG'])                     # gilded collar bones
-for y in (24, 26, 28): c.line(14, y, 22, y, 'g'); c.put(14, y, 'G')   # gilded ribs showing
-c.line(24, 26, 31, 30, 'h'); c.line(24, 27, 31, 31, 'q')          # front arm
-c.text(31, 29, ['GG', 'gG'])                  # golden bony hand
-c.line(8, 26, 5, 38, 'h'); c.text(4, 38, ['Gg'])                  # back arm
-c.line(42, 4, 30, 58, 'n'); c.line(43, 4, 31, 58, 'N')            # long scythe shaft
-for y in (16, 32, 46): c.put(39 - (y - 4) // 5, y, 'G')            # gold bands on the shaft
-plate(c, [(38, 2), (45, 0), (51, 2), (55, 7), (55, 14), (52, 10), (48, 6), (43, 5), (38, 5)], 'ggGT')   # golden scythe blade
-c.line(41, 5, 52, 9, 'g')                     # bevel of the cutting edge
-for x in (44, 48): c.put(x, 2, 'T')           # glints on the blade
+        ch = 'Q' if u < .18 else 'q' if u > .76 else 'h'
+        if (x + half) % 4 == 3 and y > 40 and u < .8: ch = 'q'
+        c.put(22 + x, y, ch)
+for x in range(9, 37):                        # gold embroidery on the hem
+    y = 72 + (1 if x % 4 < 2 else 0)
+    c.put(x, y, 'G' if x % 2 else 'g'); c.put(x, y - 2, 'g' if x % 3 == 0 else c.g[y - 2][x])
+for (x, y) in ((12, 52), (30, 56), (16, 62), (28, 66), (11, 68)): c.text(x, y, ['GT', 'gG'])   # coins sewn on
+shade(c, poly([(13, 30), (31, 30), (33, 44), (22, 48), (11, 44)]), 'kgMG')   # gilded breastplate (dark gold, bright only at the edges)
+for y in (34, 38, 42): c.line(16, y, 28, y, 'g'); c.put(16, y, 'T')         # engraved ribs on it
+c.text(20, 32, ['k', 'Tk']); c.put(22, 44, 'k')                             # engraved skull mark
+c.ell(10, 31, 5, 4, 'gMGT'); c.ell(34, 31, 5, 4, 'gMGT')                   # pauldrons
+for (x, y) in ((8, 29), (32, 29)): c.put(x, y, 'W')
+for k in range(3): c.put(6 + k * 3, 34, 'g'); c.put(30 + k * 3, 34, 'g')   # scalloped edges
+shade(c, poly([(12, 48), (32, 48), (34, 54), (10, 54)]), 'kgMG')            # gilded fauld
+c.rect(11, 50, 23, 1, 'k'); c.put(22, 52, 'T')
+c.ell(22, 18, 8, 10, 'qhQR')                  # hood
+c.ell(24, 19, 6, 7, 'kkkk')                   # hood opening
+c.ell(24, 19, 5, 6, 'yyYW')                   # skull face (uncovered)
+c.text(21, 16, ['kkkkk', 'kTkTk', 'kFkFk'])   # deep sockets, a gold flame in each
+c.text(23, 20, ['k']); c.text(21, 22, ['YkYkY', 'kYkYk'])   # nose, teeth
+c.text(22, 25, ['yYy'])                       # jaw
+for k, x in enumerate(range(15, 31, 3)):      # crown of coins and thorns on the hood
+    c.text(x, 6 + (1 if k % 2 else 0), ['T', 'G'] if k % 2 else ['G', 'GT', 'g'])
+c.rect(15, 9, 15, 1, 'g'); c.text(21, 8, ['TGT'])
+c.line(31, 36, 39, 40, 'h'); c.line(31, 37, 39, 41, 'q')          # front arm
+shade(c, poly([(33, 36), (38, 38), (37, 41), (32, 39)]), 'gMGT')   # vambrace
+c.text(39, 38, ['GG', 'gGT'])                 # golden bony hand on the shaft
+c.line(8, 34, 4, 48, 'h'); c.text(3, 48, ['Gg', 'gG'])            # back arm and claw
+c.line(52, 6, 36, 76, 'n'); c.line(53, 6, 37, 76, 'N')            # long scythe shaft
+for y in (20, 40, 60): c.text(52 - (y - 6) * 16 // 70 - 1, y, ['gTg'])   # gold bands on the shaft
+c.text(35, 75, ['gTg', ' G'])                 # gilded butt cap
+blade = poly([(46, 4), (54, 0), (61, 1), (65, 6), (65, 22), (62, 15), (58, 9), (52, 6), (46, 7)])
+shade(c, blade, 'ggGT')                       # a great golden crescent blade
+c.line(50, 5, 63, 14, 'g'); c.line(51, 3, 60, 3, 'T')              # bevel and highlight
+for (x, y) in ((54, 2), (57, 3)): c.put(x, y, 'k')                 # engraving
+c.text(56, 2, ['k k']); c.text(58, 5, ['k'])
+for (x, y, n) in ((61, 15, 3), (63, 19, 4), (58, 11, 2)):
+    for i in range(n): c.put(x, y + i + 1, 'G' if i < n - 1 else 'T')   # molten gold dripping off the edge
+c.text(50, 4, ['TTg', 'gGg'])                 # socket where the blade meets the shaft
+for (x, y) in ((4, 14), (40, 18), (6, 60), (46, 46), (58, 34), (2, 30)):   # floating coins with a glint
+    c.text(x, y, ['GT', 'gG']); c.put(x + 2, y - 1, 'W')
+c.text(14, 77, ['kk        kk'])
+write('gilded_reaper', {'q': '0c0a10', 'Q': '2a2430', 'h': '1a161e', 'R': '3a3440', 'k': '06060a', 'y': 'a89a7a',
+      'Y': 'd8ccaa', 'W': 'fffbe8', 'g': '7a5814', 'G': 'dca42c', 'T': 'fff0a0', 'n': '3a2418', 'N': '6a4a2a',
+      'F': 'ffd040', 'M': 'a8801e'}, c, (22, 78), (30, -66))
 
-for (x, y) in ((4, 12), (34, 14), (8, 44), (40, 40)): c.text(x, y, ['T'])   # glints of gold dust
-c.text(12, 61, ['kk      kk'])
-write('gilded_reaper', {'q': '0c0a10', 'Q': '2a2430', 'h': '1a161e', 'R': '3a3440', 'k': '06060a',
-      'y': 'a89a7a', 'Y': 'd8ccaa', 'W': 'f4ecd8', 'g': '8a6418', 'G': 'dca42c', 'T': 'fff0a0',
-      'n': '3a2418', 'N': '6a4a2a'}, c, (18, 62), (24, -58))
-
-# --- Aschenphönix: a phoenix of ash and embers, wings spread wide, a glowing core, a burning tail
-c = C(60, 52)
-wings = ([(24, 24), (14, 14), (6, 6), (1, 1), (4, 10), (3, 16), (8, 20), (7, 26), (13, 28), (14, 33), (22, 32)],
-         [(30, 24), (40, 14), (48, 6), (57, 0), (55, 9), (57, 15), (51, 19), (52, 25), (45, 27), (44, 32), (34, 32)])
-for side, w in enumerate(wings):             # two wings rising in a V
-    shade(c, poly(w), 'aAbB')
-    d = -1 if side == 0 else 1
-    for k in range(5):                        # rows of feathers, darker lines between them
-        x0 = 27 + d * (6 + k * 5)
-        c.line(x0, 30 - k, x0 + d * 4, 18 - k * 3, 'a')
-    for (x, y) in w[3:-1]:                    # ember tips along the trailing edge
-        c.put(x, y, 'f'); c.put(x - d, y, 'O'); c.put(x - d, y + 1, 'o')
-    c.put(w[3][0], w[3][1], 'F')
-c.ell(27, 30, 7, 9, 'aAbB')                   # ash body
-c.ell(27, 30, 3, 4, 'oOfF')                   # glowing core
-c.text(26, 29, ['F'])
-for (x, y) in ((22, 26), (31, 34), (24, 36)): c.put(x, y, 'O')    # ember speckles
-c.ell(33, 18, 4, 4, 'aAbB')                   # head
-c.text(34, 17, ['F', 'o']); c.put(35, 17, 'k')                     # glowing eye
-c.text(37, 18, ['bB', 'Bkk', ' k'])           # hooked beak
-for k, (x, y) in enumerate(((30, 13), (31, 11), (33, 10), (29, 10))):   # crest of flame
-    flame(c, x, y, 3 + k % 2, k)
-for k in range(5):                            # burning tail feathers trailing down
-    for i in range(10):
-        x = 24 - k * 2 + i // 4
-        y = 38 + i
-        c.put(x, y, 'A' if i < 4 else 'O' if i < 7 else 'f')
-    c.put(24 - k * 2 + 2, 48, 'F')
-c.text(26, 40, ['kk  kk']); c.text(25, 47, [' bb   bb'])         # legs
-c.text(24, 49, ['bB bB  bB bB'][:12])         # talons
-for (x, y) in ((10, 40), (46, 36), (14, 32), (50, 24), (40, 44), (6, 22)): c.put(x, y, 'F' if x % 3 else 'f')
-for (x, y) in ((18, 4), (40, 2), (52, 14)): c.put(x, y, 'b')       # ash drifting
-write('ash_phoenix', pal(EMBER, a='2e2a2e', A='57514f', b='8a827c', B='c2b9ae', k='100808'), c, (28, 50), (14, -32))
+# --- Aschenphönix: a great phoenix of ash and fire, wings spread wide in layered feathers glowing from
+# ash at the root to fire at the tips, a fiery crest, a white-hot core with heat shimmer,
+# ash and sparks trailing, talons gripping a smouldering cinder perch
+c = C(92, 70)
+cx = 46
+for side in (-1, 1):
+    arm = [(cx + side * 5, 34), (cx + side * 20, 18), (cx + side * 34, 10), (cx + side * 44, 4)]
+    def along(t):
+        k = min(int(t * 3), 2); u = t * 3 - k
+        (x0, y0), (x1, y1) = arm[k], arm[k + 1]
+        return x0 + (x1 - x0) * u, y0 + (y1 - y0) * u
+    for layer, (n, base_len, grow, cols) in enumerate(((20, 16, 14, ('A', 'b', 'O', 'f', 'F')),
+                                                       (16, 10, 6, ('a', 'A', 'b', 'O', 'f')),
+                                                       (12, 5, 3, ('a', 'A', 'A', 'b', 'B')))):
+        for i in range(n):                    # primaries, then secondaries, then coverts on top
+            t = (i + .5) / n
+            bx, by = along(t)
+            L = base_len + grow * t
+            dx = side * abs(math.cos(math.radians(90 - t * 50)))
+            dy = abs(math.sin(math.radians(90 - t * 50)))
+            for s in range(int(L)):
+                f = s / L
+                col = cols[min(4, int(f * 5))]
+                px, py = round(bx + dx * s), round(by + dy * s)
+                c.put(px, py, col); c.put(px + side, py, col); c.put(px - side, py, 'a' if f < .5 else col)
+                if s == 0 and layer == 2: c.put(px, py - 1, 'B')
+    for i in range(30):                        # wing bone, lit on its top edge
+        x, y = along(i / 29)
+        c.put(round(x), round(y), 'B'); c.put(round(x), round(y) + 1, 'A')
+for y in range(26, 50):                       # ash body
+    half = 9 - abs(y - 38) // 3
+    for x in range(-half, half + 1):
+        u = (x + half) / max(1, 2 * half)
+        c.put(cx + x, y, 'B' if u < .2 and y < 34 else 'b' if u < .45 else 'A' if u < .8 else 'a')
+for (dx, dy, ch) in ((0, 0, 'L'), (-1, 0, 'F'), (1, 0, 'F'), (0, -1, 'F'), (0, 1, 'F'), (-1, -1, 'f'), (1, 1, 'f'),
+                     (-2, 0, 'f'), (2, 0, 'f'), (0, 2, 'f'), (0, -2, 'f'), (-2, 1, 'O'), (2, -1, 'O'), (-1, 2, 'O'), (1, -2, 'O')):
+    c.put(cx + dx, 38 + dy, ch)               # white-hot core
+for (dx, dy) in ((-4, -3), (4, -4), (-5, 2), (5, 3), (-3, 5), (3, -6), (0, -5)): c.put(cx + dx, 38 + dy, 'O')   # heat shimmer
+c.ell(cx + 7, 22, 6, 6, 'aAbB')               # head
+for (dx, dy) in ((-5, 30), (5, 30), (-6, 34), (6, 34), (-6, 42), (6, 42), (-4, 46), (4, 46)):
+    c.put(cx + dx, dy, 'O'); c.put(cx + dx + (1 if dx < 0 else -1), dy + 1, 'o')   # ember-tipped breast feathers
+c.text(cx + 3, 17, ['BB'])
+c.text(cx + 3, 26, ['bb', 'b'])               # neck
+c.text(cx + 8, 20, ['FL', 'oO'])              # blazing eye
+c.text(cx + 12, 21, ['Bb', 'bBk', ' kk', '  k'])   # hooked beak
+for k, (x, y, s) in enumerate(((cx + 4, 18, 6), (cx + 6, 17, 8), (cx + 8, 17, 7), (cx + 2, 20, 5), (cx + 10, 18, 5))):
+    flame(c, x, y, s, k)                       # fiery crest
+for k in range(7):                            # burning tail feathers sweeping down behind the perch
+    for i in range(16):
+        x = cx - 2 - k * 3 + i // 3 - (i * i) // 40
+        y = 48 + i
+        if y >= 70: break
+        c.put(x, y, 'A' if i < 4 else 'O' if i < 8 else 'f' if i < 12 else 'F')
+perch = poly([(cx - 20, 58), (cx + 20, 56), (cx + 22, 62), (cx + 14, 66), (cx - 16, 66), (cx - 22, 62)])
+shade(c, perch, 'kaAb')                        # a charred cinder perch
+for path in ([(cx - 14, 60), (cx - 8, 63), (cx - 2, 61)], [(cx + 4, 59), (cx + 12, 62)]):
+    seam(c, path)
+for x in (cx - 4, cx + 3):                    # legs and talons gripping the perch
+    c.line(x, 49, x, 55, 'a'); c.text(x - 2, 55, ['bBb', 'k k'])
+c.text(cx - 1, 54, ['O'])
+for k, (x, y) in enumerate(((10, 30), (80, 34), (16, 44), (74, 48), (6, 20), (86, 18), (24, 56), (66, 58),
+                            (34, 4), (58, 6), (2, 40), (90, 44))):
+    c.put(x, y, ('F', 'f', 'O', 'b', 'B', 'A')[k % 6])   # sparks and ash trailing
+write('ash_phoenix', pal(EMBER, a='2e2a2e', A='57514f', b='8a827c', B='c2b9ae', L='fffbe0', k='100808'),
+      c, (46, 66), (16, -46))
