@@ -28,6 +28,7 @@ static func play(parent: Control, db: ContentDb, relic_id: String, target: Vecto
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST  # pixel chest stays sharp
 
 
 var _age := 0.0
@@ -100,6 +101,11 @@ func _draw() -> void:
 		for i in 6:
 			var r := 60.0 + i * 34.0
 			draw_circle(Vector2(chest.get_center().x, chest.position.y), r, Color(1.0, 0.85, 0.45, 0.07 * _glow))
+	# Style trial: finished chest pictures (closed until the lid is half open).
+	var chest_tex := FigureActor._trial_sprite("chest_open" if _lid_open > 0.5 else "chest_closed")
+	if chest_tex != null:
+		draw_texture_rect(chest_tex, chest, false)
+		return
 	var wood := Color("5a3a22")
 	var dark := Color("2e1c10")
 	var band := Color("c9a14a")

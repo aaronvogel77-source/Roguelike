@@ -38,7 +38,11 @@ var _h := 0
 ## The card back texture (w × h art pixels) for a worn back and a suit.
 ## suit "soul" always gives the soul back (soul pack, pacts), "forge" the
 ## forge back (equipment packs).
-static func texture(back: String, suit: String, w := 56, h := 82) -> ImageTexture:
+static func texture(back: String, suit: String, w := 56, h := 82) -> Texture2D:
+	# Style trial: a finished back per family / pack (cardback_coins, cardback_soul ...).
+	var trial := FigureActor._trial_sprite("cardback_" + suit)
+	if trial != null:
+		return trial
 	if suit == "soul":
 		back = "back_soul"
 	elif suit == "forge":

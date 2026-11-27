@@ -52,10 +52,59 @@ static func stage(width: int, height: int, floor_y: int) -> ImageTexture:
 static func room(width: int, height := 180) -> ImageTexture:
 	var key := "room/%d/%d" % [width, height]
 	if not _cache.has(key):
+		var trial := _trial_room(width, height)
+		if trial != null:
+			_cache[key] = ImageTexture.create_from_image(trial)
+			return _cache[key]
 		var r := CryptArt.new(width, height, room_floor(height))
 		r._paint_room()
 		_cache[key] = ImageTexture.create_from_image(r._render(0.6))
 	return _cache[key]
+
+
+## Style trial: the finished room picture (cut or stretched to the width) with
+## the finished furniture placed exactly on the tappable stations.
+static func _trial_room(width: int, height: int) -> Image:
+	var bg_tex := FigureActor._trial_sprite("crypt_room")
+	if bg_tex == null:
+		return null
+	var bg := bg_tex.get_image()
+	bg.convert(Image.FORMAT_RGBA8)
+	var scale := float(height) / bg.get_height()
+	bg.resize(maxi(1, int(bg.get_width() * scale)), height, Image.INTERPOLATE_NEAREST)
+	var out := Image.create(width, height, false, Image.FORMAT_RGBA8)
+	# Wider than the picture: repeat its middle part; narrower: cut the middle.
+	var x := 0
+	var offset := maxi(0, (bg.get_width() - width) / 2)
+	while x < width:
+		var part := mini(bg.get_width() - offset, width - x)
+		out.blit_rect(bg, Rect2i(offset, 0, part, height), Vector2i(x, 0))
+		x += part
+		offset = bg.get_width() / 4
+	var rects := station_rects(width, height)
+	var pieces := {"chests": "crypt_chests", "altar": "crypt_altar", "mirror": "crypt_mirror"}
+	for station in pieces:
+		_blit_piece(out, pieces[station], rects[station])
+	# Two portraits on the wall.
+	var frame: Rect2 = rects["portraits"]
+	for i in 2:
+		_blit_piece(out, "crypt_portrait", Rect2(_portrait_x(width, i), frame.position.y + 3, 22, 28))
+	return out
+
+
+static func _blit_piece(out: Image, id: String, rect: Rect2) -> void:
+	var tex := FigureActor._trial_sprite(id)
+	if tex == null:
+		return
+	var piece := tex.get_image()
+	piece.convert(Image.FORMAT_RGBA8)
+	# Fit into the rect, keep the aspect, stand on its bottom edge.
+	var s := minf(rect.size.x / piece.get_width(), rect.size.y / piece.get_height())
+	var pw := maxi(1, int(piece.get_width() * s))
+	var ph := maxi(1, int(piece.get_height() * s))
+	piece.resize(pw, ph, Image.INTERPOLATE_NEAREST)
+	var at := Vector2i(int(rect.position.x + (rect.size.x - pw) / 2.0), int(rect.end.y - ph))
+	out.blend_rect(piece, Rect2i(0, 0, pw, ph), at)
 
 
 static func room_floor(height: int) -> int:

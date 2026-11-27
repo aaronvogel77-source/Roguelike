@@ -243,7 +243,9 @@ func _notification(what: int) -> void:
 ## the emblem of its kind. Icons are scaled by whole pixels so they stay crisp.
 func _symbol(emblem_kind: String, symbol_size: float) -> Control:
 	var id := String(entry["item"]["base"]) if entry.get("kind", "") == "equipment" else String(entry.get("id", ""))
-	var icon := HandmadeArt.icon("icon_" + id)
+	var icon: Texture2D = FigureActor._trial_sprite("icon_" + id)  # style trial first
+	if icon == null:
+		icon = HandmadeArt.icon("icon_" + id)
 	if icon == null:
 		return Emblem.create(emblem_kind, symbol_size)
 	var rect := TextureRect.new()

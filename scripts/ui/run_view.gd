@@ -834,6 +834,12 @@ func _shelf(title: String) -> Control:
 ## soft shadow (team stage, item shelf, shop counter).
 func _elegant_panel(alpha: float) -> PanelContainer:
 	var panel := PanelContainer.new()
+	var frame := UiTheme.panel_frame()  # style trial: finished pixel frame
+	if frame != null:
+		frame.modulate_color = Color(1, 1, 1, clampf(alpha + 0.25, 0.0, 1.0))
+		frame.set_content_margin_all(14)
+		panel.add_theme_stylebox_override("panel", frame)
+		return panel
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.06, 0.03, 0.06, alpha)
 	style.border_color = Color(Palette.GOLD, 0.45)

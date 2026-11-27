@@ -86,7 +86,12 @@ func setup(unit_definition: Dictionary, unit_snapshot: Dictionary, enemy: bool) 
 	ranged = FigureArt.is_ranged(String(unit_definition.get("id", "")))
 	var id := String(unit_definition.get("id", ""))
 	var look := {}
-	var trial := _trial_sprite(id)
+	var trial: Texture2D = null
+	var worn_skin := String(Cosmetics.skins.get(id, "")) if not enemy else ""
+	if worn_skin != "":  # a worn legendary skin has its own sprite
+		trial = _trial_sprite(worn_skin if worn_skin.begins_with("skin_") else "skin_" + worn_skin)
+	if trial == null:
+		trial = _trial_sprite(id)
 	_trial = trial != null
 	if trial != null:  # style trial: one finished sprite instead of the hand-made parts
 		var w := trial.get_width()
@@ -321,6 +326,14 @@ func hit(duration: float) -> void:
 
 ## Swaps a creature's sprite (the final boss's second form). No-op for rigged figures.
 func set_art(id: String) -> void:
+	var trial := _trial_sprite(id)
+	if trial != null and _sprites.has("ghost"):  # style trial: the new form's sprite
+		_parts = {"ghost": {"tex": trial, "pivot": Vector2i(trial.get_width() / 2, trial.get_height())},
+			"dim": {"H": trial.get_height(), "tw": trial.get_width(), "leg": 0}}
+		_height = float(trial.get_height())
+		_sprites["ghost"].texture = trial
+		_sprites["ghost"].offset = -Vector2(trial.get_width() / 2, trial.get_height())
+		return
 	if not _ghost or not CreatureArt.has_art(id):
 		return
 	var art := CreatureArt.build(id)

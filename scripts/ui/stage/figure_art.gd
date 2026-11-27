@@ -973,7 +973,11 @@ static func _build_ghost(look: Dictionary) -> Dictionary:
 # --- Background ---------------------------------------------------------------------
 
 ## The battle background picked in the vault mirror.
-static func background(style: String, w: int, h: int, floor_y: int) -> ImageTexture:
+static func background(style: String, w: int, h: int, floor_y: int) -> Texture2D:
+	# Style trial: a finished background (bg_vault, bg_stage_cathedral, ...).
+	var trial := FigureActor._trial_sprite("bg_" + (style if style != "" else "vault"))
+	if trial != null:
+		return trial
 	match style:
 		"stage_cathedral":
 			return cathedral(w, h, floor_y)
