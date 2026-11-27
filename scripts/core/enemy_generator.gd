@@ -36,7 +36,7 @@ const HARD_MIN_UNITS := 2
 ## Act 1 bands are small: at most this many enemies (normal fights).
 const ACT1_MAX_TEAM := 3
 ## Act 1 budgets a little lower, so the smaller bands do not become all levels.
-static var ACT1_FACTOR := 0.85
+static var ACT1_FACTOR := 1.0
 
 
 ## Antes 3+: the budget only grows a little (a full row of elites is the
@@ -49,7 +49,7 @@ static var ANTE_HEALTH := 1.45
 static var AWAKENED := Vector2(1.1, 1.25)
 ## Stat factor of the bosses (unit only) in antes 1 and 2 (the rising funnel:
 ## the first bosses are no wall any more).
-static var EARLY_BOSS := [Vector2(0.7, 0.55), Vector2(0.6, 0.45)]
+static var EARLY_BOSS := [Vector2(0.85, 0.7), Vector2(0.6, 0.45)]
 
 
 ## Stat factor of enemies in an ante (x attack, y health); 1 up to ante 2.
