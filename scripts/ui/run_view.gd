@@ -267,6 +267,9 @@ func _show_stage() -> void:
 			_undo.clear()
 			_show_stage())
 		_screen.add_child(treasury)
+	# After a boss and its treasure: the wheel of fortune (gamble or pass).
+	elif _run.wheel_offer and _run.stage not in [RunState.Stage.WON, RunState.Stage.LOST]:
+		_build_wheel()
 
 
 var _guide: Guide
@@ -425,6 +428,124 @@ func _show_title_card() -> void:
 
 
 ## The crown: one of two lasting upgrades, as two big framed choices.
+## Wheel of fortune overlay: bet gold (3/6/10) or one figure, or walk on.
+func _build_wheel(figure_mode := false) -> void:
+	var overlay := ColorRect.new()
+	overlay.color = Color(0.02, 0.01, 0.03, 0.94)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	_screen.add_child(overlay)
+	var row := HBoxContainer.new()
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 48)
+	overlay.add_child(row)
+	var wheel := WheelView.new()
+	wheel.custom_minimum_size = Vector2(380, 380)
+	wheel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if figure_mode:
+		wheel.set_segments([[tr("UI_WHEEL_LOSE"), Color("6b1d24"), 40], [tr("UI_WHEEL_LEVEL"), Color("2f6f45"), 45],
+			[tr("UI_WHEEL_LEGEND"), Color("8a6a1c"), 15]])
+	else:
+		var names := {"lose": tr("UI_WHEEL_LOSE"), "back": "×1", "double": "×2", "triple": "×3", "jackpot": "×6!"}
+		var colors := {"lose": Color("6b1d24"), "back": Color("3a3550"), "double": Color("2f6f45"), "triple": Color("2c5a8a"), "jackpot": Color("b08a1c")}
+		var segs: Array = []
+		for entry in RunState.WHEEL_GOLD:
+			segs.append([names[entry[0]], colors[entry[0]], float(entry[1]) * 100])
+		wheel.set_segments(segs)
+	row.add_child(wheel)
+	var side := VBoxContainer.new()
+	side.alignment = BoxContainer.ALIGNMENT_CENTER
+	side.add_theme_constant_override("separation", 16)
+	side.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(side)
+	var title := _label(tr("UI_WHEEL_TITLE"), 40, Palette.GOLD)
+	side.add_child(title)
+	var hint := _label(tr("UI_WHEEL_FIGURE_HINT") if figure_mode else tr("UI_WHEEL_HINT"), 18, Palette.PARCHMENT)
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD
+	hint.custom_minimum_size = Vector2(360, 0)
+	side.add_child(hint)
+	var buttons: Array[Button] = []
+	var land := func(result: Dictionary) -> void:
+		for b in buttons:
+			b.disabled = true
+		var index := 0
+		if result["kind"] == "gold":
+			for i in RunState.WHEEL_GOLD.size():
+				if RunState.WHEEL_GOLD[i][0] == result["segment"]:
+					index = i
+		else:
+			for i in RunState.WHEEL_FIGURE.size():
+				if RunState.WHEEL_FIGURE[i][0] == result["segment"]:
+					index = i
+		Sound.play("shuffle")
+		wheel.spin_to(index)
+		await wheel.stopped
+		var good: bool = result["segment"] != "lose"
+		Sound.play("level_up" if good else "boom", -2.0)
+		var text: String = tr("UI_WHEEL_RESULT_" + String(result["segment"]).to_upper())
+		if result["kind"] == "gold":
+			text = tr("UI_WHEEL_GOLD_RESULT") % int(result["gold"])
+		hint.text = text
+		hint.add_theme_color_override("font_color", Palette.GOLD if good else Palette.HEALTH)
+		var go := _button(tr("UI_CONTINUE"), Vector2(220, 56), func() -> void:
+			_run.wheel_result = {}
+			_undo.clear()
+			_show_stage())
+		side.add_child(go)
+	if figure_mode:
+		var cards := HBoxContainer.new()
+		cards.add_theme_constant_override("separation", 10)
+		var entries := _row_entries()
+		for i in _run.row.size():
+			var figure: Variant = _run.row[i]
+			if figure == null or figure.has("fusion") or figure.has("recipe_parts") or _db.figures[figure["def_id"]]["rank"] == "legend":
+				continue
+			var card := UnitCard.for_entry(entries[i], figure, _db)
+			var pick := Button.new()
+			pick.flat = true
+			pick.custom_minimum_size = card.card_size
+			card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			pick.add_child(card)
+			var index := i
+			pick.pressed.connect(func() -> void:
+				var result := _run.spin_wheel_figure(index)
+				if not result.is_empty():
+					cards.queue_free()
+					land.call(result))
+			buttons.append(pick)
+			cards.add_child(pick)
+		side.add_child(_scaled(cards, 0.8))
+		var back := _button(tr("UI_BACK"), Vector2(200, 52), func() -> void:
+			_show_stage())
+		buttons.append(back)
+		side.add_child(back)
+		return
+	var bets := HBoxContainer.new()
+	bets.add_theme_constant_override("separation", 12)
+	for bet in RunState.WHEEL_BETS:
+		var b := _button(tr("UI_WHEEL_BET") % bet, Vector2(130, 56), func() -> void:
+			var result := _run.spin_wheel_gold(bet)
+			if not result.is_empty():
+				land.call(result))
+		b.disabled = _run.gold < bet
+		buttons.append(b)
+		bets.add_child(b)
+	side.add_child(bets)
+	var figure_button := _button(tr("UI_WHEEL_FIGURE"), Vector2(270, 56), func() -> void:
+		for child in _screen.get_children():
+			if child == overlay:
+				child.queue_free()
+		_build_wheel(true))
+	buttons.append(figure_button)
+	side.add_child(figure_button)
+	var skip := _button(tr("UI_WHEEL_SKIP"), Vector2(270, 56), func() -> void:
+		_run.skip_wheel()
+		_show_stage())
+	buttons.append(skip)
+	side.add_child(skip)
+
+
 func _build_crown_choice() -> void:
 	var overlay := ColorRect.new()
 	overlay.color = Color(0.02, 0.01, 0.03, 0.94)
@@ -843,7 +964,7 @@ func _show_debug_tools() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 4)
 	panel.add_child(column)
-	var entries := [["+10 Gold", _debug_gold], ["Boss", _debug_to_boss], [tr("UI_DEBUG_EVENT"), _debug_event], ["+5 " + tr("UI_PACTS_SOULS"), _debug_souls], ["Unikat", _debug_unique], ["Fusion", _debug_fusion], ["+50 Glut", _debug_glut], ["Schatz", _debug_treasure], ["Beute", _debug_loot], ["Wachstum", _debug_growth]]
+	var entries := [["+10 Gold", _debug_gold], ["Boss", _debug_to_boss], [tr("UI_DEBUG_EVENT"), _debug_event], ["+5 " + tr("UI_PACTS_SOULS"), _debug_souls], ["Unikat", _debug_unique], ["Fusion", _debug_fusion], ["+50 Glut", _debug_glut], ["Schatz", _debug_treasure], ["Beute", _debug_loot], ["Wachstum", _debug_growth], ["Glücksrad", _debug_wheel]]
 	if _run.stage == RunState.Stage.PLANNING:
 		entries.insert(2, ["Legende", _debug_legend])
 	for entry in entries:
@@ -866,6 +987,11 @@ func _debug_loot() -> void:
 
 
 ## Opens the boss treasury right away.
+func _debug_wheel() -> void:
+	_run.wheel_offer = true
+	_show_stage()
+
+
 ## Three growing relics with progress, shown as if they had just grown.
 func _debug_growth() -> void:
 	_run.relics = ["ember_collector", "bone_counter", "crown_jewel"]
@@ -1367,6 +1493,51 @@ func _own_row_slots() -> HBoxContainer:
 		slot.drop_check = _drop_state
 		own_row.add_child(slot)
 		_row_slots.append(slot)
+	# Ritual circle: a glowing chain between neighbours of the same family.
+	var links := TeamBuilder.ritual_links(_run)
+	if not links.is_empty():
+		var glow := Control.new()
+		glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		glow.top_level = true
+		glow.z_index = 2
+		own_row.add_child(glow)
+		var slots := _row_slots.duplicate()
+		glow.draw.connect(func() -> void:
+			var pulse := 0.65 + 0.35 * sin(Time.get_ticks_msec() / 260.0)
+			for link in links:
+				var a: SlotView = null
+				var b: SlotView = null
+				for slot: SlotView in slots:
+					if not is_instance_valid(slot):
+						return
+					if slot.index == link[0]:
+						a = slot
+					elif slot.index == link[1]:
+						b = slot
+				if a == null or b == null:
+					continue
+				var ra := a.get_global_rect()
+				var rb := b.get_global_rect()
+				var left := ra if ra.position.x < rb.position.x else rb
+				var right := rb if left == ra else ra
+				var y := left.position.y + left.size.y * 0.5
+				var from := Vector2(left.end.x - 6, y)
+				var to := Vector2(right.position.x + 6, y)
+				var suit_color := Palette.GOLD
+				if _run == null or link[1] >= _run.row.size() or _run.row[link[0]] == null or _run.row[link[1]] == null:
+					continue  # the row changed since the screen was built
+				var shared := _run.figure_suits(_run.row[link[0]]).filter(func(x: String) -> bool: return x in _run.figure_suits(_run.row[link[1]]))
+				if not shared.is_empty():
+					suit_color = Palette.SUIT_COLORS.get(shared[0], Palette.GOLD)
+				glow.draw_line(from, to, Color(suit_color, 0.35 * pulse), 12.0)
+				glow.draw_line(from, to, Color(suit_color.lightened(0.3), pulse), 4.0)
+				glow.draw_circle((from + to) / 2, 7.0, Color(suit_color.lightened(0.45), pulse)))
+		glow.set_process(true)
+		var redraw := Timer.new()
+		redraw.wait_time = 0.05
+		redraw.autostart = true
+		redraw.timeout.connect(glow.queue_redraw)
+		glow.add_child(redraw)
 	return own_row
 
 
@@ -3063,6 +3234,9 @@ func _reward_ledger() -> Control:
 		_ledger_line(grid, "soul", Emblem.COLORS["soul"], tr("UI_BOX_SOULS"), "+%d" % int(income["souls"]))
 	if income.get("slot", false):
 		_ledger_line(grid, "level", Palette.PARCHMENT, tr("UI_LEDGER_SLOT"), "+1")
+	if int(income.get("overkill", 0)) > 0:
+		gold += int(income["overkill"])
+		_ledger_line(grid, "attack", Palette.GOLD, tr("UI_LEDGER_OVERKILL"), "%+d" % int(income["overkill"]))
 	if income.get("loot", false):
 		_ledger_line(grid, "pack", Emblem.COLORS["pack"], tr("UI_LEDGER_LOOT"), "")
 	# Growing relics that got stronger in this battle.

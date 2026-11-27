@@ -11,11 +11,51 @@ static func player_team(run: RunState) -> Array:
 	for figure in run.row:
 		if figure != null:
 			team.append(_figure_entry(run, figure))
+	_apply_ritual_circle(run, team)
 	_apply_suit_bonus(team)
 	_apply_region_blessing(run, team)
 	_apply_relics(run, team)
 	_apply_pacts(run, team)
 	return team
+
+
+## Ritual circle: two figures of the same family side by side in the row
+## (no empty place between them) each get RITUAL_BONUS attack and health per
+## such neighbour. Fusions share a family if any of their suits matches.
+const RITUAL_BONUS := 1
+
+
+static func ritual_links(run: RunState) -> Array:
+	var links: Array = []  # row index pairs [i, i + 1]
+	for i in run.row.size() - 1:
+		var a: Variant = run.row[i]
+		var b: Variant = run.row[i + 1]
+		if a == null or b == null:
+			continue
+		var shared := false
+		for suit in run.figure_suits(a):
+			if suit in run.figure_suits(b):
+				shared = true
+		if shared:
+			links.append([i, i + 1])
+	return links
+
+
+static func _apply_ritual_circle(run: RunState, team: Array) -> void:
+	# team holds the row's figures in row order without the empty places.
+	var team_index := {}
+	var k := 0
+	for i in run.row.size():
+		if run.row[i] != null:
+			team_index[i] = k
+			k += 1
+	for link in ritual_links(run):
+		for i in link:
+			var entry: Dictionary = team[team_index[i]]
+			entry["bonus_attack"] += RITUAL_BONUS
+			entry["bonus_health"] += RITUAL_BONUS
+			if not "ritual" in entry["sources"]:
+				entry["sources"].append("ritual")
 
 
 ## Cups health and swords bleed per suit figure.
@@ -196,6 +236,13 @@ static func _apply_relics(run: RunState, team: Array) -> void:
 					entry["bonus_health"] += run.growth_steps(relic)
 				"blood_seal":
 					affected = "swords" in entry["suits"] and _applies(entry, "apply_bleed")
+				# Chain relics: abilities that answer other abilities.
+				"fuse_cord":  # an ally applies burn: this figure +1 attack
+					entry["abilities"].append(_ability("on_ally_burn", "self", "gain_attack", 1))
+				"blood_rite":  # an ally applies bleed: 1 damage to the front enemy
+					entry["abilities"].append(_ability("on_ally_bleed", "front_enemy", "damage", 1))
+				"spring_choir":  # an ally is healed: this figure +1 shield
+					entry["abilities"].append(_ability("on_ally_heal", "self", "gain_shield", 1))
 				# Multipliers: builds escalate.
 				"fools_mask":  # the front figure hits twice as hard, with half its health
 					affected = i == 0

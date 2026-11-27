@@ -921,3 +921,24 @@ RELIC_CROWN_JEWEL,Kronjuwel,Crown Jewel
 RELIC_CROWN_JEWEL_DESC,"Alle Figuren: Schaden ×0,15 mehr je Relikt, das du besitzt.",All figures: damage ×0.15 more per relic you own.
 UI_LEDGER_GROWN,%s wächst,%s grows
 UI_GROWTH,Stufe %d · %d/%d,Step %d · %d/%d
+RELIC_FUSE_CORD,Zündschnur,Fuse Cord
+RELIC_FUSE_CORD_DESC,"Kette: Verteilt ein Verbündeter Brand, erhält jede andere Figur +1 Angriff.","Chain: when an ally applies burn, every other figure gains +1 attack."
+RELIC_BLOOD_RITE,Blutritus,Blood Rite
+RELIC_BLOOD_RITE_DESC,"Kette: Verteilt ein Verbündeter Bluten, trifft jede andere Figur den vordersten Gegner für 1.","Chain: when an ally applies bleed, every other figure hits the front enemy for 1."
+RELIC_SPRING_CHOIR,Quellchor,Spring Choir
+RELIC_SPRING_CHOIR_DESC,"Kette: Wird ein Verbündeter geheilt, erhält jede andere Figur 1 Schild.","Chain: when an ally is healed, every other figure gains 1 shield."
+UI_LEDGER_OVERKILL,Overkill,Overkill
+UI_CHAIN,Kette ×%d,Chain ×%d
+UI_WHEEL_TITLE,Glücksrad,Wheel of Fortune
+UI_WHEEL_HINT,Setz Gold oder eine Figur – oder geh weiter.,Bet gold or a figure – or walk on.
+UI_WHEEL_FIGURE_HINT,"Wähle eine Figur: verloren, eine Stufe höher oder das Ass ihrer Familie.","Pick a figure: lost, one level up, or the ace of its family."
+UI_WHEEL_BET,%d Gold,%d gold
+UI_WHEEL_FIGURE,Figur setzen,Bet a figure
+UI_WHEEL_SKIP,Weitergehen,Walk on
+UI_WHEEL_LOSE,Verloren,Lost
+UI_WHEEL_LEVEL,+1 Stufe,+1 level
+UI_WHEEL_LEGEND,Ass!,Ace!
+UI_WHEEL_GOLD_RESULT,Ergebnis: %+d Gold,Result: %+d gold
+UI_WHEEL_RESULT_LOSE,Die Figur ist verloren.,The figure is lost.
+UI_WHEEL_RESULT_LEVEL,Die Figur steigt eine Stufe auf!,The figure levels up!
+UI_WHEEL_RESULT_LEGEND,Jackpot! Die Figur wird zum Ass ihrer Familie!,Jackpot! The figure becomes the ace of its family!

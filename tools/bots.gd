@@ -59,6 +59,9 @@ func play(db: ContentDb, seed_value: int, options: Dictionary = {}) -> RunState:
 		if run.crown_offer:
 			run.take_crown("slot" if run.slot_count() < RunState.CROWN_MAX_SLOTS else "relic")
 			continue
+		if run.wheel_offer:  # bots do not gamble
+			run.skip_wheel()
+			continue
 		if not run.fusion_offer.is_empty():
 			_handle_fusion()
 			continue

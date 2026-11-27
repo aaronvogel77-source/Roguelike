@@ -92,7 +92,8 @@ func test_royal_court_counts_queens_kings_and_aces() -> void:
 	run.row[2] = _fig("ace_of_coins")
 	run.relics = ["royal_court"]
 	for entry in run.player_battle_team():
-		assert_eq(entry["bonus_health"], 3)
+		var ritual: int = TeamBuilder.RITUAL_BONUS if "ritual" in entry["sources"] else 0
+		assert_eq(entry["bonus_health"] - ritual, 3)
 
 
 func test_beggars_bowl_pays_after_wins() -> void:

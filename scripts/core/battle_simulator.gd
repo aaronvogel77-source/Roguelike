@@ -44,7 +44,11 @@ var turn := 0
 var _next_uid := 1
 ## What the player's team did this battle (growing relics count it):
 ## burn / bleed applied to enemies, health healed, enemies defeated.
-var stats := {"burn": 0, "bleed": 0, "heal": 0, "kills": 0}
+var stats := {"burn": 0, "bleed": 0, "heal": 0, "kills": 0, "overkill": 0, "chain": 0}
+## Chain reactions: abilities triggered by other abilities ("an ally applies
+## burn", "an ally is healed") nest at most this deep, so loops end.
+const MAX_CHAIN := 4
+var _chain_depth := 0
 
 
 func count(key: String, amount: int) -> void:
@@ -335,10 +339,15 @@ func _deal_damage(unit: BattleUnit, amount: int, source: String) -> int:
 	if remaining > 0:
 		taken = mini(remaining, unit.health)
 		unit.health -= remaining
-		events.append({
+		var damage_event := {
 			"type": "damage", "uid": unit.uid, "amount": remaining,
 			"health_after": unit.health, "source": source,
-		})
+		}
+		# Overkill: damage beyond the last health point (shown big, pays gold).
+		if unit.health < 0 and unit.side == ENEMY:
+			damage_event["overkill"] = -unit.health
+			count("overkill", -unit.health)
+		events.append(damage_event)
 	_emit_update(unit)
 	return taken
 
@@ -368,6 +377,7 @@ func _heal(unit: BattleUnit, amount: int, same_exchange := false) -> bool:
 	if unit.side == PLAYER:
 		count("heal", healed)
 	events.append({"type": "heal", "uid": unit.uid, "amount": healed})
+	chain_trigger(unit, "on_ally_heal")
 	_emit_update(unit)
 	return true
 
@@ -437,6 +447,18 @@ func _pact_death_hooks(unit: BattleUnit) -> void:
 		_emit_update(unit)
 
 
+## Fires a chain trigger ("on_ally_burn", "on_ally_bleed", "on_ally_heal") for
+## the source's allies. Nested chains are limited (MAX_CHAIN) and counted.
+func chain_trigger(source: BattleUnit, trigger: String) -> void:
+	if _chain_depth >= MAX_CHAIN or not source.is_alive():
+		return
+	_chain_depth += 1
+	for ally: BattleUnit in rows[source.side].duplicate():
+		if ally != source and ally.is_alive():
+			_fire_unit_abilities(ally, trigger, {"source": source})
+	_chain_depth -= 1
+
+
 func _fire_death_abilities(dying_unit: BattleUnit) -> void:
 	# The unit's own "on death" abilities (e.g. equipment that pays gold).
 	_fire_unit_abilities(dying_unit, "on_death", {"dying_unit": dying_unit})
@@ -481,10 +503,15 @@ func _execute(owner: BattleUnit, ability: Dictionary, context: Dictionary) -> vo
 	var changed := AbilityEffects.apply(self, owner, ability["effect"], value, targets,
 		context.merged({"ability": ability}) if ability.has("caps") else context)
 	if changed:
-		events.insert(insert_at, {
+		var trigger_event := {
 			"type": "trigger", "uid": owner.uid, "effect": ability["effect"],
 			"targets": targets.map(func(t: BattleUnit) -> int: return t.uid),
-		})
+		}
+		if _chain_depth > 0:  # set off by another ability: part of a chain
+			trigger_event["chain"] = _chain_depth
+			if owner.side == PLAYER:
+				count("chain", 1)
+		events.insert(insert_at, trigger_event)
 
 
 func _resolve_targets(owner: BattleUnit, target: String, context: Dictionary) -> Array:

@@ -294,6 +294,8 @@ static func _add_status(battle: BattleSimulator, owner: BattleUnit, targets: Arr
 			battle.emit_update(t)
 			if owner.side == BattleSimulator.PLAYER and t.side != owner.side and status in [BattleUnit.STATUS_BURN, BattleUnit.STATUS_BLEED]:
 				battle.count(status, t.status(status) - before)
+	if changed and amount > 0 and status in [BattleUnit.STATUS_BURN, BattleUnit.STATUS_BLEED]:
+		battle.chain_trigger(owner, "on_ally_" + status)  # e.g. "on_ally_burn"
 	return changed and amount > 0
 
 

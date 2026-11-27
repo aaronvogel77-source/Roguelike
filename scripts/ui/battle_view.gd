@@ -338,6 +338,7 @@ func _show_start_state(start_event: Dictionary) -> void:
 	_pause_button.disabled = false
 	_specials_shown.clear()
 	_stage.setup(start_event, _db)
+	_player_uid_list = start_event["player"].map(func(u: Dictionary) -> int: return int(u["uid"]))
 	if is_instance_valid(_summary):
 		_summary.queue_free()
 	_stats.clear()
@@ -425,6 +426,7 @@ func _play_events(token: int) -> void:
 		var next_type: String = events[i + 1]["type"] if i + 1 < events.size() else ""
 		match event["type"]:
 			"turn":
+				_combo = 0
 				if i > 1:
 					await _wait(0.3)  # breathing room between turns
 				_turn_label.text = tr("UI_TURN") % event["turn"]
@@ -435,6 +437,8 @@ func _play_events(token: int) -> void:
 			"blessing":
 				await _show_trigger({"uid": event["uid"], "effect": "gain_shield", "targets": [event["uid"]], "passive": true})
 			"trigger":
+				if int(event.get("chain", 0)) > 0 and event.get("uid", 0) in _player_uids():
+					_show_combo()
 				await _show_trigger(event)
 			"update":
 				var unit := _stage.actor(event["unit"]["uid"])
@@ -616,6 +620,48 @@ func _show_damage(event: Dictionary) -> void:
 	if event["source"] in ["burn", "bleed"]:
 		color = Emblem.COLORS[event["source"]]
 	_float_number("-%d" % event["amount"], _stage.screen_center(event["uid"]), color, 50)
+	# Overkill: the damage beyond the last health point, big and gold, the
+	# screen shakes (harder the bigger it is).
+	var overkill := int(event.get("overkill", 0))
+	if overkill > 0:
+		_float_number(tr("UI_LEDGER_OVERKILL") + " +%d" % overkill, _stage.screen_top(event["uid"]) - Vector2(0, 30),
+			Palette.GOLD, mini(46 + overkill * 3, 96))
+		_shake_screen(minf(4.0 + overkill * 0.8, 16.0))
+
+
+var _combo := 0
+var _player_uid_list: Array = []
+var _shake_tween: Tween
+var _stage_home := Vector2.ZERO
+
+
+## Chain reactions count up in one turn: "Kette ×2", "×3" ... bigger each time.
+func _show_combo() -> void:
+	_combo += 1
+	if _combo < 2 or _skipping:
+		return
+	Sound.play("magic", -4.0 + _combo)
+	_float_number(tr("UI_CHAIN") % _combo, _turn_label.global_position + Vector2(_turn_label.size.x / 2 - 40, 120),
+		Palette.GOLD, mini(34 + _combo * 8, 90))
+	_shake_screen(minf(2.0 + _combo, 10.0))
+
+
+func _shake_screen(strength: float) -> void:
+	var node: Control = _stage
+	if _shake_tween != null and _shake_tween.is_running():
+		_shake_tween.kill()  # a new shake restarts from the resting place
+	else:
+		_stage_home = node.position
+	var origin := _stage_home
+	var tween := create_tween()
+	_shake_tween = tween
+	for i in 4:
+		tween.tween_property(node, "position", origin + Vector2(randf_range(-strength, strength), randf_range(-strength, strength)), 0.03)
+	tween.tween_property(node, "position", origin, 0.04)
+
+
+func _player_uids() -> Array:
+	return _player_uid_list
 
 
 func _animate_dying(event: Dictionary) -> void:

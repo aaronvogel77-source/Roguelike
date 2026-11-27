@@ -235,6 +235,18 @@
     {
       "id": "crown_jewel",
       "price": 8
+    },
+    {
+      "id": "fuse_cord",
+      "price": 6
+    },
+    {
+      "id": "blood_rite",
+      "price": 6
+    },
+    {
+      "id": "spring_choir",
+      "price": 6
     }
   ],
   "tarot": [

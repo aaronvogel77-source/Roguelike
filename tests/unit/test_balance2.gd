@@ -40,8 +40,9 @@ func test_cups_gain_health_per_cup_figure() -> void:
 	var run := _planning_run()
 	run.row = [_fig("altar_server"), _fig("blood_drinker"), _fig("the_judge")]
 	var team := run.player_battle_team()
-	assert_eq(team[0]["bonus_health"], 4)
-	assert_eq(team[1]["bonus_health"], 4)
+	# +2 per cup figure (suit bonus) and +1 ritual circle (two cups side by side)
+	assert_eq(team[0]["bonus_health"], 4 + TeamBuilder.RITUAL_BONUS)
+	assert_eq(team[1]["bonus_health"], 4 + TeamBuilder.RITUAL_BONUS)
 	assert_eq(team[2]["bonus_health"], 0)
 	assert_has(team[0]["sources"], "suit_cups")
 

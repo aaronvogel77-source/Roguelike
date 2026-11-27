@@ -98,6 +98,8 @@ var relics: Array = []  # relic ids, max 3
 var relic_growth: Dictionary = {}
 ## Growing relics: which battle statistic (or run event) feeds each, and how
 ## much of it makes one step of growth.
+const OVERKILL_PER := 6
+const OVERKILL_MAX := 3
 const GROWTH := {
 	"ember_collector": {"stat": "burn", "per": 12},
 	"bone_counter": {"stat": "kills", "per": 4},
@@ -112,6 +114,16 @@ var relic_slots := MAX_RELICS
 ## Crown choice after the bosses of antes 4 and 6: +1 team place (up to 7)
 ## or +1 relic place (up to 4). Open while true.
 var crown_offer := false
+## After every boss: the wheel of fortune (bet gold or a figure, or pass).
+var wheel_offer := false
+## The last spin, for the view: {"kind", "segment", "gold", "row_index"}.
+var wheel_result: Dictionary = {}
+## Gold wheel: [segment, chance, payout factor]. Expected value just below 1,
+## so it is a real gamble with a jackpot to hope for.
+const WHEEL_GOLD := [["lose", 0.40, 0], ["back", 0.22, 1], ["double", 0.25, 2], ["triple", 0.10, 3], ["jackpot", 0.03, 6]]
+## Figure wheel: lose it, it levels up, or it turns into its suit's ace.
+const WHEEL_FIGURE := [["lose", 0.40], ["level", 0.45], ["legend", 0.15]]
+const WHEEL_BETS := [3, 6, 10]
 ## Endless mode (after the final boss): antes beyond 8, each with an omen.
 var endless := false
 var omen := ""
@@ -1289,8 +1301,13 @@ func apply_battle_result(result: Dictionary) -> Stage:
 	var paid_interest := interest()
 	var bonus := int(chosen_enemy.get("bonus", 0))
 	var extra := TeamBuilder.gold_after_win(self) + int(result.get("fortress_gold", 0))
+	# Overkill pays: 1 gold per OVERKILL_PER damage beyond the last health point.
+	var overkill_gold := mini(int(result.get("stats", {}).get("overkill", 0)) / OVERKILL_PER, OVERKILL_MAX)
+	extra += overkill_gold
 	gold = maxi(gold + BASE_INCOME + bonus + paid_interest + extra, 0)
-	last_income = {"base": BASE_INCOME, "bonus": bonus, "interest": paid_interest, "extra": extra}
+	last_income = {"base": BASE_INCOME, "bonus": bonus, "interest": paid_interest, "extra": extra - overkill_gold}
+	if overkill_gold > 0:
+		last_income["overkill"] = overkill_gold
 	var steps_before := growth_steps_all()
 	for stat in result.get("stats", {}):
 		_grow(stat, int(result["stats"][stat]))
@@ -1310,6 +1327,7 @@ func apply_battle_result(result: Dictionary) -> Stage:
 			last_income["slot"] = true
 		elif act in CROWN_ANTES and (slot_count() < CROWN_MAX_SLOTS or relic_slots < CROWN_MAX_RELICS):
 			crown_offer = true
+		wheel_offer = act < ACTS or endless  # not after the final victory
 		# After every act boss: one free fusion (can be skipped).
 		if row.filter(func(f: Variant) -> bool: return f != null).size() >= 2:
 			fusion_offer = {"source": "boss", "left": 1, "total": 1}
@@ -1474,6 +1492,64 @@ func take_crown(choice: String) -> bool:
 	return true
 
 
+## Wheel of fortune with gold: the bet is paid, the segment pays it back
+## multiplied (0x lose ... 6x jackpot).
+func spin_wheel_gold(bet: int) -> Dictionary:
+	if not wheel_offer or not bet in WHEEL_BETS or gold < bet:
+		return {}
+	var roll := rng.stream("wheel").randf()
+	var segment: Array = WHEEL_GOLD[-1]
+	for entry in WHEEL_GOLD:
+		roll -= float(entry[1])
+		if roll < 0.0:
+			segment = entry
+			break
+	var payout := bet * int(segment[2])
+	gold += payout - bet
+	wheel_offer = false
+	wheel_result = {"kind": "gold", "segment": segment[0], "gold": payout - bet}
+	return wheel_result
+
+
+## Wheel of fortune with a figure (not a fusion or recipe figure): lost, one
+## level up, or it becomes the ace of its suit.
+func spin_wheel_figure(row_index: int) -> Dictionary:
+	if not wheel_offer or row_index < 0 or row_index >= row.size() or row[row_index] == null:
+		return {}
+	var figure: Dictionary = row[row_index]
+	if figure.has("fusion") or figure.has("recipe_parts") or db.figures[figure["def_id"]]["rank"] == "legend":
+		return {}
+	var roll := rng.stream("wheel").randf()
+	var segment := "legend"
+	for entry in WHEEL_FIGURE:
+		roll -= float(entry[1])
+		if roll < 0.0:
+			segment = entry[0]
+			break
+	match segment:
+		"lose":
+			row[row_index] = null
+		"level":
+			var level := figure_level(figure)
+			if level >= 3:
+				_imprint(figure)
+			else:
+				figure["xp"] = XP_FOR_LEVEL[level]
+		"legend":
+			var ace := "ace_of_" + String(db.figures[figure["def_id"]]["suit"])
+			var replaced := _new_figure(ace)
+			replaced["xp"] = figure["xp"]
+			row[row_index] = replaced
+	wheel_offer = false
+	wheel_result = {"kind": "figure", "segment": segment, "row_index": row_index}
+	return wheel_result
+
+
+func skip_wheel() -> void:
+	wheel_offer = false
+	wheel_result = {}
+
+
 ## Prägung: +1/+1 for good (shown like the Strength bonus).
 func _imprint(figure: Dictionary) -> void:
 	if int(figure.get("imprint", 0)) >= MAX_IMPRINT:
@@ -1559,7 +1635,7 @@ func to_dict() -> Dictionary:
 	return {
 		"rng": rng.to_dict(), "stage": stage, "region": region, "region_order": region_order.duplicate(), "act": act, "fight": fight, "gold": gold,
 		"row": row.duplicate(true), "shop": shop.duplicate(), "packs": packs.duplicate(true),
-		"open_pack": open_pack.duplicate(true), "relics": relics.duplicate(), "relic_growth": relic_growth.duplicate(), "relic_slots": relic_slots, "crown_offer": crown_offer, "endless": endless, "omen": omen, "stash": stash.duplicate(true), "tarots": tarots.duplicate(),
+		"open_pack": open_pack.duplicate(true), "relics": relics.duplicate(), "relic_growth": relic_growth.duplicate(), "relic_slots": relic_slots, "crown_offer": crown_offer, "wheel_offer": wheel_offer, "endless": endless, "omen": omen, "stash": stash.duplicate(true), "tarots": tarots.duplicate(),
 		"pacts": pacts.duplicate(), "souls": souls, "next_shop": next_shop.duplicate(), "flags": flags.duplicate(),
 		"event": event.duplicate(true), "fights_since_event": fights_since_event,
 		"reroll_count": reroll_count, "free_rerolls": free_rerolls, "enemy_options": enemy_options.duplicate(true), "choice_step": choice_step,
@@ -1587,6 +1663,7 @@ static func from_dict(content: ContentDb, data: Dictionary) -> RunState:
 	run.stash = data.get("stash", []).duplicate(true)
 	run.relic_slots = int(data.get("relic_slots", MAX_RELICS))
 	run.crown_offer = bool(data.get("crown_offer", false))
+	run.wheel_offer = bool(data.get("wheel_offer", false))
 	run.endless = bool(data.get("endless", false))
 	run.omen = String(data.get("omen", ""))
 	run.tarots = data.get("tarots", []).duplicate()
