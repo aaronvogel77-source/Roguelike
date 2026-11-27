@@ -31,7 +31,9 @@ const SHOP_PACK_SLOTS := 2
 const MAX_RELICS := 3
 ## Equipment from packs waits in the stash until it is dragged onto a figure.
 const MAX_STASH := 3
-const MAX_TAROTS := 2
+const MAX_TAROTS := 3
+## What a tarot card is worth when sold (half of it) or counted on a figure.
+const TAROT_VALUE := 4
 const MAX_PACTS := 3
 const BOSS_SOULS := 2
 ## Boss treasury: gold treasure and the soul fallback when the relic bar is full.
@@ -281,7 +283,8 @@ const MAX_IMPRINT := 3
 
 
 func can_merge_into(target: Dictionary, def_id: String) -> bool:
-	return target["def_id"] == def_id and not target.has("fusion") and not target.has("recipe_parts") \
+	# A fusion levels with copies of its main figure (whose def id it keeps).
+	return target["def_id"] == def_id and not target.has("recipe_parts") \
 		and (figure_level(target) < 3 or int(target.get("imprint", 0)) < MAX_IMPRINT)
 
 
@@ -289,14 +292,19 @@ func price_of(def_id: String) -> int:
 	return RANK_PRICES[db.figures[def_id]["rank"]]
 
 
-## Half the rank price (rounded down) plus 1 per level above 1.
-## Fusions and recipe figures: the sum over all contained figures.
+## Half the rank price (rounded down; fusions and recipe figures: of every
+## contained figure), plus 1 per level above 1 and per fusion stage, plus half
+## the value of its equipment, blessing and Strength cards.
 func sell_value(figure: Dictionary) -> int:
 	var parts: Array = figure["fusion"]["parts"] if figure.has("fusion") else figure.get("recipe_parts", [figure["def_id"]])
 	var total := 0
 	for part in parts:
 		total += price_of(part) / 2
-	return total + figure_level(figure) - 1
+	total += figure_level(figure) - 1 + Fusion.stage_of(figure)
+	if figure.has("equipment"):
+		total += Items.equipment_price(db, figure["equipment"]) / 2
+	var cards := (1 if figure.has("blessing") else 0) + int(figure.get("strength", 0))
+	return total + cards * TAROT_VALUE / 2
 
 
 func interest_cap() -> int:
@@ -992,6 +1000,35 @@ func equip_from_stash(stash_index: int, row_index: int) -> bool:
 	else:
 		stash.remove_at(stash_index)
 	figure["equipment"] = item
+	return true
+
+
+## Takes the equipment off a row figure into the stash (if there is room).
+func unequip(row_index: int) -> bool:
+	if row_index < 0 or row_index >= row.size() or row[row_index] == null:
+		return false
+	if not row[row_index].has("equipment") or stash.size() >= MAX_STASH:
+		return false
+	stash.append(row[row_index]["equipment"])
+	row[row_index].erase("equipment")
+	return true
+
+
+## Sells the equipment a row figure wears for half its price.
+func sell_equipment(row_index: int) -> bool:
+	if row_index < 0 or row_index >= row.size() or row[row_index] == null or not row[row_index].has("equipment"):
+		return false
+	gold += Items.equipment_price(db, row[row_index]["equipment"]) / 2
+	row[row_index].erase("equipment")
+	return true
+
+
+## Sells a tarot card for half its value.
+func sell_tarot(index: int) -> bool:
+	if index < 0 or index >= tarots.size():
+		return false
+	gold += TAROT_VALUE / 2
+	tarots.remove_at(index)
 	return true
 
 

@@ -1333,8 +1333,8 @@ func _build_planning() -> void:
 	_sell_zone = SellZone.new()
 	_sell_zone.custom_minimum_size = Vector2(340, 120)
 	_sell_zone.set_auto_hide(true)
-	_sell_zone.tapped.connect(_on_sell_zone_tapped)
-	_sell_zone.dropped.connect(_on_sell_dropped)
+	_sell_zone.tapped.connect(_on_sell_zone_tapped, CONNECT_DEFERRED)
+	_sell_zone.dropped.connect(_on_sell_dropped, CONNECT_DEFERRED)
 	_screen.add_child(_sell_zone)
 	_sell_zone.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_KEEP_SIZE)
 	_sell_zone.position += Vector2(-24, -40)
@@ -1398,7 +1398,7 @@ func _xp_hint_row() -> HBoxContainer:
 	hints.add_theme_constant_override("separation", CARD_SPACING)
 	for i in range(_run.slot_count() - 1, -1, -1):
 		var figure: Variant = _run.row[i]
-		if figure != null and not figure.has("fusion") and not figure.has("recipe_parts"):
+		if figure != null and not figure.has("recipe_parts"):  # fusions level too
 			hints.add_child(LevelPips.create(figure, _run))
 		else:
 			var empty := Control.new()
@@ -1435,6 +1435,23 @@ func _select(kind: String, index: int) -> void:
 	if kind == "row":
 		var figure: Dictionary = _run.row[index]
 		_sell_zone.show_text(tr("UI_SELL_FOR") % _run.sell_value(figure), true)
+		_offer_unequip(index)
+
+
+## Worn equipment comes off into the stash (then it can go onto another
+## figure or be sold); with a full stash it is sold right away.
+func _offer_unequip(index: int) -> void:
+	var figure: Dictionary = _run.row[index]
+	if not figure.has("equipment") or _run.stage not in [RunState.Stage.PLANNING, RunState.Stage.REWARD]:
+		return
+	if _run.stash.size() < RunState.MAX_STASH:
+		_detail_panel.show_action(tr("UI_UNEQUIP"), func() -> void:
+			_apply_action(func() -> bool: return _run.unequip(index)))
+	else:
+		var price := Items.equipment_price(_db, figure["equipment"]) / 2
+		_detail_panel.show_action(tr("UI_SELL_EQUIPMENT") % price, func() -> void:
+			Sound.play("sell")
+			_apply_action(func() -> bool: return _run.sell_equipment(index)))
 
 
 func _clear_selection() -> void:
@@ -1677,6 +1694,11 @@ func _on_sell_dropped(data: Dictionary) -> void:
 			_show_stage()
 	elif data.get("kind") == "relic":
 		if _run.sell_relic(data["index"]):
+			_undo.clear()
+			_show_stage()
+	elif data.get("kind") == "tarot":
+		if _run.sell_tarot(data["index"]):
+			Sound.play("sell")
 			_undo.clear()
 			_show_stage()
 	else:
@@ -2201,10 +2223,13 @@ func _build_pack_overlay() -> void:
 	for slot in _row_slots:
 		slot.tapped.disconnect(_on_slot_tapped)
 		slot.tapped.connect(_on_pack_row_tapped)
-	targets.add_child(row_slots)
+	var row_box := VBoxContainer.new()
+	row_box.add_child(row_slots)
+	row_box.add_child(_xp_hint_row())
+	targets.add_child(row_box)
 	_sell_zone = SellZone.new()
-	_sell_zone.tapped.connect(_on_sell_zone_tapped)
-	_sell_zone.dropped.connect(func(data: Dictionary) -> void: _request_sell(data["index"]))
+	_sell_zone.tapped.connect(_on_sell_zone_tapped, CONNECT_DEFERRED)
+	_sell_zone.dropped.connect(_on_sell_dropped, CONNECT_DEFERRED)
 	targets.add_child(_sell_zone)
 	var target_center := CenterContainer.new()
 	target_center.add_child(targets)
@@ -2467,7 +2492,11 @@ func _build_event() -> void:
 		column.add_child(hint)
 	# Bottom: your team on a stage.
 	var stage := _elegant_panel(0.55)
-	stage.add_child(_own_row_slots())
+	var stage_box := VBoxContainer.new()
+	stage_box.add_theme_constant_override("separation", 2)
+	stage_box.add_child(_own_row_slots())
+	stage_box.add_child(_xp_hint_row())
+	stage.add_child(stage_box)
 	var team_fit := _fitted(_centered(stage), 1.3)
 	column.add_child(team_fit)
 	var gap := Control.new()
@@ -2480,8 +2509,8 @@ func _build_event() -> void:
 	_sell_zone = SellZone.new()
 	_sell_zone.custom_minimum_size = Vector2(300, 110)
 	_sell_zone.set_auto_hide(true)
-	_sell_zone.tapped.connect(_on_sell_zone_tapped)
-	_sell_zone.dropped.connect(func(data: Dictionary) -> void: _request_sell(data["index"]))
+	_sell_zone.tapped.connect(_on_sell_zone_tapped, CONNECT_DEFERRED)
+	_sell_zone.dropped.connect(_on_sell_dropped, CONNECT_DEFERRED)
 	_screen.add_child(_sell_zone)
 	_sell_zone.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_KEEP_SIZE)
 	_sell_zone.position += Vector2(-24, 70)
@@ -2812,7 +2841,7 @@ func _row_xp() -> Dictionary:
 ## (or a new copy that starts with experience, e.g. the mirror).
 func _show_xp_gain(before: Dictionary) -> void:
 	for figure in _run.row:
-		if figure == null or figure.has("fusion"):
+		if figure == null or figure.has("recipe_parts"):
 			continue
 		var old_xp := int(before.get(figure["uid"], 0))
 		if int(figure["xp"]) > old_xp:
@@ -2931,19 +2960,15 @@ func _build_reward() -> void:
 		choices.add_child(holder)
 	middle.add_child(choices)
 	column.add_child(_fitted(middle, 1.5))
-	# The ledger floats at the left edge, so the three rewards stay exactly centred.
-	var ledger := _scaled(_reward_ledger(), 1.35)
-	_screen.add_child(ledger)
-	ledger.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT, Control.PRESET_MODE_MINSIZE, 24)
-	ledger.position.y -= 60
 
-	# Bottom: your team (drop target), the skip button at the right.
+	# Bottom, side by side so nothing can overlap (however wide the team
+	# grows): the reward ledger, your team (drop target), the skip button.
 	var bottom := HBoxContainer.new()
 	bottom.alignment = BoxContainer.ALIGNMENT_CENTER
 	bottom.add_theme_constant_override("separation", 40)
-	var arrow := _label(tr("UI_DRAG_INTO_TEAM"), 18, Palette.MUTED)
-	arrow.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	bottom.add_child(arrow)
+	var ledger := _reward_ledger()
+	ledger.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bottom.add_child(ledger)
 	var stage := _elegant_panel(0.55)
 	var stage_box := VBoxContainer.new()
 	stage_box.add_theme_constant_override("separation", 2)
@@ -2963,8 +2988,8 @@ func _build_reward() -> void:
 	_sell_zone = SellZone.new()
 	_sell_zone.custom_minimum_size = Vector2(300, 110)
 	_sell_zone.set_auto_hide(true)
-	_sell_zone.tapped.connect(_on_sell_zone_tapped)
-	_sell_zone.dropped.connect(func(data: Dictionary) -> void: _request_sell(data["index"]))
+	_sell_zone.tapped.connect(_on_sell_zone_tapped, CONNECT_DEFERRED)
+	_sell_zone.dropped.connect(_on_sell_dropped, CONNECT_DEFERRED)
 	_screen.add_child(_sell_zone)
 	_sell_zone.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_KEEP_SIZE)
 	_sell_zone.position += Vector2(-24, 24)

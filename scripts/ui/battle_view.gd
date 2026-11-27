@@ -728,7 +728,8 @@ func _process(_delta: float) -> void:
 	for uid in _status_boxes:
 		var box: HBoxContainer = _status_boxes[uid]
 		var unit := _stage.actor(uid)
-		var shown := unit != null and not unit.dead and box.get_child_count() > 0
+		var shown := unit != null and not unit.dead and box.get_child_count() > 0 \
+			and _stage.shows(_stage.screen_center(uid))  # zoomed out of the picture: hidden
 		box.visible = shown
 		if shown:
 			box.reset_size()

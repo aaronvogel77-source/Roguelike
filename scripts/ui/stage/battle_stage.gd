@@ -162,11 +162,20 @@ func uids() -> Array:
 	return _actors.keys()
 
 
-## Screen position (canvas coordinates) of a point in the stage.
+## Screen position (canvas coordinates) of a point in the stage, as the
+## camera shows it (a special scene zooms in on its figure).
 func to_screen(point: Vector2) -> Vector2:
 	var scale := minf(_display.size.x / VIEW.x, _display.size.y / VIEW.y)
 	var offset := (_display.size - Vector2(VIEW) * scale) / 2.0
-	return _display.global_position + offset + point * scale
+	var seen := (point - _camera.position) * _camera.zoom + Vector2(VIEW) / 2.0
+	return _display.global_position + offset + seen * scale
+
+
+## Whether a screen point lies on the visible stage picture.
+func shows(screen_point: Vector2) -> bool:
+	var scale := pixel_scale()
+	var offset := (_display.size - Vector2(VIEW) * scale) / 2.0
+	return Rect2(_display.global_position + offset, Vector2(VIEW) * scale).has_point(screen_point)
 
 
 func screen_center(uid: int) -> Vector2:

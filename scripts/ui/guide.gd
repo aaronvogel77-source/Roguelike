@@ -83,7 +83,7 @@ func show_step(text_key: String, at: Control) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	if not is_instance_valid(target) or not target.is_visible_in_tree():
+	if not is_instance_valid(target) or not target.is_visible_in_tree() or _blocked():
 		visible = false
 		return
 	visible = true
@@ -98,6 +98,14 @@ func _process(delta: float) -> void:
 	# Right edge, below the resource boxes (free on every screen, phone or tablet).
 	_end.position = Vector2(size.x - _end.size.x - 16, size.y * 0.4)
 	queue_redraw()
+
+
+## An open info window has the stage: the frame and line step aside.
+func _blocked() -> bool:
+	for node in get_tree().get_nodes_in_group("guide_blocker"):
+		if node is CanvasItem and node.is_visible_in_tree():
+			return true
+	return false
 
 
 func _draw() -> void:

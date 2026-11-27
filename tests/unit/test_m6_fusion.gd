@@ -74,7 +74,8 @@ func test_no_more_than_four_figures_and_no_duplicate_merge() -> void:
 	assert_true(run.fuse(0, 3, ["spark_bearer", "altar_server"]))
 	run.fusion_offer = {"source": "boss", "left": 1, "total": 1}
 	assert_eq(run.fusion_block(0, 4), "too_many")
-	assert_false(run.can_place("spark_bearer", 0), "duplicates do not merge into fusions")
+	assert_true(run.can_place("spark_bearer", 0), "copies of the main figure level the fusion")
+	assert_false(run.can_place("executioner", 0), "copies of a partner do not")
 
 
 func test_altar_costs_souls_by_stage() -> void:
@@ -100,7 +101,7 @@ func test_main_keeps_objects_partner_loses_them() -> void:
 func test_sell_value_is_the_sum_of_parts() -> void:
 	var run := _run_with([_fig("king_midas"), _fig("executioner"), null])
 	assert_true(run.fuse(0, 1))
-	assert_eq(run.sell_value(run.row[0]), 4 + 2)
+	assert_eq(run.sell_value(run.row[0]), 4 + 2 + 1, "parts halved + fusion stage 1")
 
 
 func test_secret_recipe_makes_a_final_figure() -> void:

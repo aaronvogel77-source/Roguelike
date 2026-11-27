@@ -482,68 +482,67 @@ write('gilded_reaper', {'q': '0c0a10', 'Q': '2a2430', 'h': '1a161e', 'R': '3a344
       'Y': 'd8ccaa', 'W': 'fffbe8', 'g': '7a5814', 'G': 'dca42c', 'T': 'fff0a0', 'n': '3a2418', 'N': '6a4a2a',
       'F': 'ffd040', 'M': 'a8801e'}, c, (22, 78), (30, -66))
 
-# --- Aschenphönix: a great phoenix of ash and fire, wings spread wide in layered feathers glowing from
-# ash at the root to fire at the tips, a fiery crest, a white-hot core with heat shimmer,
-# ash and sparks trailing, talons gripping a smouldering cinder perch
-c = C(92, 70)
-cx = 46
-for side in (-1, 1):
-    arm = [(cx + side * 5, 34), (cx + side * 20, 18), (cx + side * 34, 10), (cx + side * 44, 4)]
-    def along(t):
-        k = min(int(t * 3), 2); u = t * 3 - k
-        (x0, y0), (x1, y1) = arm[k], arm[k + 1]
-        return x0 + (x1 - x0) * u, y0 + (y1 - y0) * u
-    for layer, (n, base_len, grow, cols) in enumerate(((20, 16, 14, ('A', 'b', 'O', 'f', 'F')),
-                                                       (16, 10, 6, ('a', 'A', 'b', 'O', 'f')),
-                                                       (12, 5, 3, ('a', 'A', 'A', 'b', 'B')))):
-        for i in range(n):                    # primaries, then secondaries, then coverts on top
-            t = (i + .5) / n
-            bx, by = along(t)
-            L = base_len + grow * t
-            dx = side * abs(math.cos(math.radians(90 - t * 50)))
-            dy = abs(math.sin(math.radians(90 - t * 50)))
-            for s in range(int(L)):
-                f = s / L
-                col = cols[min(4, int(f * 5))]
-                px, py = round(bx + dx * s), round(by + dy * s)
-                c.put(px, py, col); c.put(px + side, py, col); c.put(px - side, py, 'a' if f < .5 else col)
-                if s == 0 and layer == 2: c.put(px, py - 1, 'B')
-    for i in range(30):                        # wing bone, lit on its top edge
-        x, y = along(i / 29)
-        c.put(round(x), round(y), 'B'); c.put(round(x), round(y) + 1, 'A')
-for y in range(26, 50):                       # ash body
-    half = 9 - abs(y - 38) // 3
+# --- Aschenphönix: a phoenix of ash and fire with its wings raised high in a V (so it stays within
+# its place on the stage), layered feathers glowing from ash at the root to fire at the tips,
+# a fiery crest, a white-hot core with heat shimmer, ash and sparks, talons on a cinder perch
+c = C(52, 76)
+cx = 26
+for side in (-1, 1):                          # wings raised in a V: broad, feathered, ash to fire
+    S = (cx + side * 5, 40); T = (cx + side * 20, 1)
+    L = math.hypot(T[0] - S[0], T[1] - S[1])
+    d = ((T[0] - S[0]) / L, (T[1] - S[1]) / L)
+    n = (-d[1], d[0]) if (-d[1]) * side > 0 else (d[1], -d[0])   # outward normal
+    steps = 160
+    for k in range(steps + 1):
+        t = k / steps
+        w = 2 + 10 * math.sin(math.pi * min(1, t * 1.05)) ** .6 * (1 - t * .35)
+        feather = int(t * 11)                    # which of the 11 long feathers this is
+        edge_cut = (t * 11) % 1 > .8             # gap between feather tips
+        for si in range(int(w * 3) + 1):
+            sdist = si / 3
+            if edge_cut and sdist > w - 2: continue
+            f = sdist / max(1, w)
+            col = 'B' if f < .12 else 'b' if f < .3 else 'A' if f < .5 else 'O' if f < .72 else 'f' if f < .9 else 'F'
+            if (t * 11) % 1 < .12 and .15 < f < .9: col = 'a'   # dark line between feathers
+            if f < .5 and feather % 2 == 1 and col == 'A': col = 'b'   # alternate shading
+            x = S[0] + d[0] * L * t + n[0] * sdist
+            y = S[1] + d[1] * L * t + n[1] * sdist
+            c.put(round(x), round(y), col)
+    for k in range(40):                          # wing bone, lit on its top/left edge
+        x, y = S[0] + d[0] * L * k / 39, S[1] + d[1] * L * k / 39
+        c.put(round(x), round(y), 'B'); c.put(round(x - n[0]), round(y - n[1]), 'a')
+for y in range(30, 54):                       # ash body
+    half = 7 - abs(y - 42) // 3
     for x in range(-half, half + 1):
         u = (x + half) / max(1, 2 * half)
-        c.put(cx + x, y, 'B' if u < .2 and y < 34 else 'b' if u < .45 else 'A' if u < .8 else 'a')
+        c.put(cx + x, y, 'B' if u < .2 and y < 38 else 'b' if u < .45 else 'A' if u < .8 else 'a')
+for (dx, dy) in ((-4, 34), (4, 34), (-5, 38), (5, 38), (-5, 46), (5, 46), (-3, 50), (3, 50)):
+    c.put(cx + dx, dy, 'O'); c.put(cx + dx + (1 if dx < 0 else -1), dy + 1, 'o')   # ember-tipped breast feathers
 for (dx, dy, ch) in ((0, 0, 'L'), (-1, 0, 'F'), (1, 0, 'F'), (0, -1, 'F'), (0, 1, 'F'), (-1, -1, 'f'), (1, 1, 'f'),
                      (-2, 0, 'f'), (2, 0, 'f'), (0, 2, 'f'), (0, -2, 'f'), (-2, 1, 'O'), (2, -1, 'O'), (-1, 2, 'O'), (1, -2, 'O')):
-    c.put(cx + dx, 38 + dy, ch)               # white-hot core
-for (dx, dy) in ((-4, -3), (4, -4), (-5, 2), (5, 3), (-3, 5), (3, -6), (0, -5)): c.put(cx + dx, 38 + dy, 'O')   # heat shimmer
-c.ell(cx + 7, 22, 6, 6, 'aAbB')               # head
-for (dx, dy) in ((-5, 30), (5, 30), (-6, 34), (6, 34), (-6, 42), (6, 42), (-4, 46), (4, 46)):
-    c.put(cx + dx, dy, 'O'); c.put(cx + dx + (1 if dx < 0 else -1), dy + 1, 'o')   # ember-tipped breast feathers
-c.text(cx + 3, 17, ['BB'])
-c.text(cx + 3, 26, ['bb', 'b'])               # neck
-c.text(cx + 8, 20, ['FL', 'oO'])              # blazing eye
-c.text(cx + 12, 21, ['Bb', 'bBk', ' kk', '  k'])   # hooked beak
-for k, (x, y, s) in enumerate(((cx + 4, 18, 6), (cx + 6, 17, 8), (cx + 8, 17, 7), (cx + 2, 20, 5), (cx + 10, 18, 5))):
+    c.put(cx + dx, 42 + dy, ch)               # white-hot core
+for (dx, dy) in ((-4, -3), (4, -4), (-5, 2), (5, 3), (-3, 5), (3, -6)): c.put(cx + dx, 42 + dy, 'O')   # heat shimmer
+c.ell(cx + 4, 26, 5, 5, 'aAbB')               # head, raised between the wings
+c.text(cx + 1, 30, ['bb', 'b'])               # neck
+c.text(cx + 1, 22, ['BB'])
+c.text(cx + 5, 24, ['FL', 'oO'])              # blazing eye
+c.text(cx + 8, 25, ['Bb', 'bBk', ' kk', '  k'])   # hooked beak
+for k, (x, y, s) in enumerate(((cx + 1, 22, 6), (cx + 3, 21, 8), (cx + 5, 21, 7), (cx - 1, 24, 5), (cx + 7, 22, 4))):
     flame(c, x, y, s, k)                       # fiery crest
-for k in range(7):                            # burning tail feathers sweeping down behind the perch
+for k in range(5):                            # burning tail feathers sweeping down behind the perch
     for i in range(16):
-        x = cx - 2 - k * 3 + i // 3 - (i * i) // 40
-        y = 48 + i
-        if y >= 70: break
+        x = cx - 2 - k * 2 + i // 4 - (i * i) // 50
+        y = 52 + i
+        if y >= 76: break
         c.put(x, y, 'A' if i < 4 else 'O' if i < 8 else 'f' if i < 12 else 'F')
-perch = poly([(cx - 20, 58), (cx + 20, 56), (cx + 22, 62), (cx + 14, 66), (cx - 16, 66), (cx - 22, 62)])
+perch = poly([(cx - 16, 64), (cx + 16, 62), (cx + 18, 68), (cx + 12, 72), (cx - 12, 72), (cx - 18, 68)])
 shade(c, perch, 'kaAb')                        # a charred cinder perch
-for path in ([(cx - 14, 60), (cx - 8, 63), (cx - 2, 61)], [(cx + 4, 59), (cx + 12, 62)]):
+for path in ([(cx - 12, 66), (cx - 6, 69), (cx - 1, 67)], [(cx + 3, 65), (cx + 10, 68)]):
     seam(c, path)
-for x in (cx - 4, cx + 3):                    # legs and talons gripping the perch
-    c.line(x, 49, x, 55, 'a'); c.text(x - 2, 55, ['bBb', 'k k'])
-c.text(cx - 1, 54, ['O'])
-for k, (x, y) in enumerate(((10, 30), (80, 34), (16, 44), (74, 48), (6, 20), (86, 18), (24, 56), (66, 58),
-                            (34, 4), (58, 6), (2, 40), (90, 44))):
+for x in (cx - 3, cx + 3):                    # legs and talons gripping the perch
+    c.line(x, 53, x, 61, 'a'); c.text(x - 2, 61, ['bBb', 'k k'])
+for k, (x, y) in enumerate(((2, 34), (49, 30), (4, 50), (48, 52), (6, 20), (46, 14), (14, 58), (40, 60),
+                            (26, 2), (20, 8))):
     c.put(x, y, ('F', 'f', 'O', 'b', 'B', 'A')[k % 6])   # sparks and ash trailing
 write('ash_phoenix', pal(EMBER, a='2e2a2e', A='57514f', b='8a827c', B='c2b9ae', L='fffbe0', k='100808'),
-      c, (46, 66), (16, -46))
+      c, (26, 72), (8, -50))

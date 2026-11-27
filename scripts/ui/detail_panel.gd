@@ -35,8 +35,10 @@ func _tag(key: String, color: Color) -> String:
 
 func _init() -> void:
 	custom_minimum_size = Vector2(860, 0)
+	z_index = 20  # above every screen element (band frames, glows, the guide frame)
+	add_to_group("guide_blocker")
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.07, 0.1, 0.97)
+	style.bg_color = Color(0.08, 0.07, 0.1, 1.0)
 	style.border_color = Palette.GOLD
 	style.set_border_width_all(2)
 	style.set_corner_radius_all(12)

@@ -72,6 +72,9 @@ func _dismiss() -> void:
 
 
 ## Below the target if there is room, otherwise above; kept on screen.
+var _side := 0  # 0 above/below, 1 right of the target, -1 left of it
+
+
 func _place() -> void:
 	if not is_instance_valid(_target) or not _target.is_inside_tree():
 		queue_free()
@@ -80,8 +83,17 @@ func _place() -> void:
 	var note_size := _panel.get_combined_minimum_size()
 	var view := get_viewport_rect().size
 	_below = rect.end.y + ARROW + note_size.y < view.y - 8
+	var fits_above := rect.position.y - ARROW - note_size.y > 8
+	_side = 0
+	if not _below and not fits_above:
+		# No room above or below: beside the target, so it covers nothing of it.
+		_side = 1 if rect.end.x + ARROW + note_size.x < view.x - 8 else -1
 	var x := clampf(rect.get_center().x - note_size.x / 2, 8, view.x - note_size.x - 8)
 	var y := rect.end.y + ARROW if _below else rect.position.y - ARROW - note_size.y
+	if _side != 0:
+		x = rect.end.x + ARROW if _side > 0 else rect.position.x - ARROW - note_size.x
+		y = rect.get_center().y - note_size.y / 2
+	x = clampf(x, 8, view.x - note_size.x - 8)
 	y = clampf(y, 8, view.y - note_size.y - 8)
 	_panel.global_position = Vector2(x, y)
 	queue_redraw()
@@ -98,6 +110,14 @@ func _draw() -> void:
 	var rect := _target.get_global_rect()
 	rect.position -= global_position  # draw in this note's own space
 	var panel_pos := _panel.global_position - global_position
+	if _side != 0:  # arrow points sideways at the target
+		var tip_y_side := clampf(rect.get_center().y, panel_pos.y + 16, panel_pos.y + _panel.size.y - 16)
+		var base_x := panel_pos.x if _side > 0 else panel_pos.x + _panel.size.x
+		var tip_x_side := base_x - ARROW + 2 if _side > 0 else base_x + ARROW - 2
+		var side_points := PackedVector2Array([Vector2(base_x, tip_y_side - 12), Vector2(base_x, tip_y_side + 12), Vector2(tip_x_side, tip_y_side)])
+		draw_colored_polygon(side_points, PARCHMENT)
+		draw_polyline(PackedVector2Array([side_points[0], side_points[2], side_points[1]]), Color(0.45, 0.3, 0.15), 3.0)
+		return
 	var tip_x := clampf(rect.get_center().x, panel_pos.x + 16, panel_pos.x + _panel.size.x - 16)
 	var base_y := panel_pos.y if _below else panel_pos.y + _panel.size.y
 	var tip_y := base_y - ARROW + 2 if _below else base_y + ARROW - 2

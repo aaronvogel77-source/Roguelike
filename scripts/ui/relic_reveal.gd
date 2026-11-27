@@ -30,13 +30,26 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
 
+var _age := 0.0
+
+
+func _process(delta: float) -> void:
+	_age += delta
+
+
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed:
+	# The tap that bought the relic must not skip its own reveal (touch sends
+	# a late emulated click): skipping only works after a moment.
+	if event is InputEventMouseButton and event.pressed and _age > 0.5:
 		_finish()
 
 
+## Chest and the risen card (150 x 222 above it) fit the screen together,
+## centred vertically on any screen height.
 func _chest_rect() -> Rect2:
-	return Rect2(size / 2 - CHEST / 2 + Vector2(0, 80), CHEST)
+	var total := 222.0 + 10.0 + CHEST.y
+	var top := maxf(8.0, (size.y - total) / 2)
+	return Rect2(Vector2(size.x / 2 - CHEST.x / 2, top + 232.0), CHEST)
 
 
 func _run() -> void:

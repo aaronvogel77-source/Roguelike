@@ -34,11 +34,24 @@ static func create(run: RunState, db: ContentDb, detail: DetailPanel) -> FusionV
 func _rebuild() -> void:
 	for child in get_children():
 		child.queue_free()
+	# The buttons stay pinned at the bottom; everything above scrolls when a
+	# fusion with long ability texts gets taller than the screen.
+	var outer := VBoxContainer.new()
+	outer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	outer.offset_top = 12
+	outer.offset_bottom = -16
+	outer.add_theme_constant_override("separation", 10)
+	add_child(outer)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	outer.add_child(scroll)
 	var column := VBoxContainer.new()
-	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_theme_constant_override("separation", 12)
-	add_child(column)
+	scroll.add_child(column)
 	column.add_child(_label(_source_text(), 30, Palette.GOLD))
 
 	var preview := Fusion.preview(_run, _main, _partner) if _main >= 0 and _partner >= 0 else {}
@@ -65,7 +78,7 @@ func _rebuild() -> void:
 	# After a fusion the occasion stays open for further steps; this ends it.
 	var done := int(_run.fusion_offer.get("done", 0)) > 0
 	buttons.add_child(_button(tr("UI_FUSION_DONE") if done else tr("UI_FUSION_SKIP"), Vector2(260, 60), _on_skip))
-	column.add_child(buttons)
+	outer.add_child(buttons)
 
 
 func _source_text() -> String:

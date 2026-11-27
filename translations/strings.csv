@@ -901,3 +901,5 @@ ENEMY_GILDED_REAPER,Vergoldeter Schnitter,Gilded Reaper
 ABIL_GILDED_REAPER,Treffer: Ziel unter {v} Leben stirbt sofort.,Hit: a target below {v} health dies.
 ENEMY_ASH_PHOENIX,Aschenphönix,Ash Phoenix
 ABIL_ASH_PHOENIX,Stirbt er: steht einmal mit halbem Leben wieder auf.,When it dies: rises once with half its health.
+UI_UNEQUIP,Ausrüstung abnehmen,Take off equipment
+UI_SELL_EQUIPMENT,Ausrüstung verkaufen (+%d),Sell equipment (+%d)
