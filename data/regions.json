@@ -162,7 +162,7 @@
         "region": "final",
         "cost": 0,
         "attack": 13,
-        "health": 380,
+        "health": 460,
         "width": 3,
         "role": "front",
         "themes": [],
@@ -203,7 +203,7 @@
         "phase2": {
           "name_key": "BOSS_THE_TOWER_P2",
           "attack": 34,
-          "health": 220,
+          "health": 260,
           "on_phase": {
             "trigger": "on_phase",
             "target": "all_enemies",
