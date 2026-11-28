@@ -196,7 +196,7 @@ var _anim_length := 0.0
 
 func _load_anims(sprite_id: String) -> void:
 	_anims = {}
-	for kind in ["attack", "hurt"]:
+	for kind in ["attack", "hurt", "special", "death"]:
 		var path := "res://assets/sprites_test/anim/%s_%s.png" % [sprite_id, kind]
 		if not ResourceLoader.exists(path):
 			continue
@@ -216,7 +216,7 @@ func _load_anims(sprite_id: String) -> void:
 ## Plays a frame animation of the finished sprite over the given time (no-op
 ## without one). Returns whether one was played.
 func play_anim(kind: String, duration: float) -> bool:
-	if not _anims.has(kind) or dead or not _sprites.has("ghost"):
+	if not _anims.has(kind) or (dead and kind != "death") or not _sprites.has("ghost"):
 		return false
 	_anim_kind = kind
 	_anim_start = _time
@@ -226,6 +226,13 @@ func play_anim(kind: String, duration: float) -> bool:
 
 func _anim_frame(sprite: Sprite2D) -> void:
 	var base: Texture2D = _parts["ghost"]["tex"]
+	if _anim_kind == "death":
+		var dframes: Array = _anims["death"]
+		var dt := clampf((_time - _anim_start) / _anim_length, 0.0, 0.999)
+		var last: Texture2D = dframes[int(dt * dframes.size())]
+		sprite.texture = last  # the last frame stays: it lies on the ground
+		sprite.offset = -Vector2(last.get_width() / 2, last.get_height())
+		return
 	if _anim_kind == "" or dead:
 		if sprite.texture != base:
 			sprite.texture = base
@@ -377,7 +384,9 @@ func throw_motion(duration: float) -> void:
 
 
 func raise_weapon(duration: float) -> void:
-	play_anim("attack", duration * 0.8)
+	# The big special scene: its own special attack where there is one.
+	if not play_anim("special", duration * 0.8):
+		play_anim("attack", duration * 0.8)
 	var tween := create_tween()
 	tween.tween_property(self, "arm", -2.6, duration * 0.3)
 	tween.tween_interval(duration * 0.5)
@@ -438,6 +447,13 @@ func die(duration: float) -> void:
 	dead = true
 	_death_time = _time
 	_death_duration = duration
+	if play_anim("death", duration * 0.7):
+		# PixelLab fall, then the body fades away.
+		var fall := create_tween()
+		fall.tween_interval(duration * 0.75)
+		fall.tween_property(_rig, "modulate:a", 0.0, duration * 0.25)
+		await fall.finished
+		return
 	var tween := create_tween()
 	match _death_style():
 		"skin_hellfire":  # glows like lava, then crumbles to ash
@@ -477,6 +493,7 @@ func die(duration: float) -> void:
 
 ## Collapses, then a beam of light lifts the figure back up.
 func revive(duration: float) -> void:
+	_anim_kind = ""  # stand up again from a death animation
 	var tween := create_tween()
 	tween.tween_property(_rig, "rotation", -1.3 if not is_enemy else 1.3, duration * 0.25)
 	tween.parallel().tween_property(_rig, "modulate", Color(0.35, 0.35, 0.4), duration * 0.25)

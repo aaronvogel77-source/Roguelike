@@ -261,8 +261,18 @@ func show_unit(definition: Dictionary, snapshot: Dictionary, is_enemy: bool, ext
 	_details_button.visible = true
 	_fill_stat_row(snapshot)
 	_fill_items_row(extras.get("figure", {}), extras.get("sources", []))
-	var level_card := UnitCard.for_definition(definition, level, is_enemy)
-	_set_visual(level_card, 1.15)
+	var portrait := FigureActor._trial_sprite("portrait_" + String(definition.get("id", ""))) if definition.get("hero", false) else null
+	if portrait != null:  # the hero: its big portrait instead of a card
+		var picture := TextureRect.new()
+		picture.texture = portrait
+		picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		picture.custom_minimum_size = Vector2(170, 170)
+		_set_visual(picture, 1.0)
+	else:
+		var level_card := UnitCard.for_definition(definition, level, is_enemy)
+		_set_visual(level_card, 1.15)
 	_pending_suits = [] if is_enemy else snapshot.get("suits", [snapshot.get("suit", definition.get("suit", ""))])
 	_open()
 

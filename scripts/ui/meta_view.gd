@@ -475,7 +475,10 @@ func _hero_card(entry: Dictionary) -> Control:
 
 ## The hero's figure (finished sprite when there is one, else its emblem).
 func _hero_picture(id: String, owned: bool) -> Control:
-	var tex := FigureActor._trial_sprite("hero_" + id)
+	# The big PixelLab portrait first, else the figure.
+	var tex := FigureActor._trial_sprite("portrait_hero_" + id)
+	if tex == null:
+		tex = FigureActor._trial_sprite("hero_" + id)
 	if tex == null:
 		return Emblem.create(OCCULTIST_EMBLEMS.get(id, "skull"), 56)
 	var rect := TextureRect.new()
