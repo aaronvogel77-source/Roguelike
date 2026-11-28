@@ -37,6 +37,9 @@ const HARD_MIN_UNITS := 2
 const ACT1_MAX_TEAM := 3
 ## Act 1 budgets a little lower, so the smaller bands do not become all levels.
 static var ACT1_FACTOR := 1.0
+## From act 2 on: budgets a little lower since the boss reward screens
+## (treasury, crown, free fusion, wheel) are gone.
+static var LATER_FACTOR := 0.85
 
 
 ## Antes 3+: the budget only grows a little (a full row of elites is the
@@ -106,6 +109,8 @@ static func budget(act: int, fight: int, difficulty: int) -> int:
 		value *= ACT1_HARD_FACTOR if act == 1 and difficulty == 2 else DIFFICULTY_FACTOR[difficulty]
 		if act == 1:
 			value *= ACT1_FACTOR
+	if act >= 2:
+		value *= LATER_FACTOR
 	return maxi(int(round(value)), 1)
 
 

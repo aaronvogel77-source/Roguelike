@@ -36,6 +36,8 @@ const MAX_TAROTS := 3
 const TAROT_VALUE := 4
 const MAX_PACTS := 3
 const BOSS_SOULS := 2
+## Gold for a won boss fight (paid with the income, no extra screen).
+const BOSS_GOLD := 6
 ## Boss treasury: gold treasure and the soul fallback when the relic bar is full.
 const TREASURE_GOLD := 12
 const TREASURE_SOULS := 3
@@ -1363,6 +1365,8 @@ func apply_battle_result(result: Dictionary) -> Stage:
 	if is_boss_fight():
 		souls += BOSS_SOULS
 		last_income["souls"] = int(last_income.get("souls", 0)) + BOSS_SOULS
+		gold += BOSS_GOLD
+		last_income["extra"] = int(last_income.get("extra", 0)) + BOSS_GOLD
 		# No extra reward screens after a boss any more: souls and one more
 		# team slot only (talents come with hero levels, the wheel is an event).
 		if slot_count() < MAX_SLOTS:
