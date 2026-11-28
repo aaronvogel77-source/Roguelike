@@ -66,7 +66,7 @@ static func hero_entry(run: RunState) -> Dictionary:
 	}
 	var entry := {"def": definition, "level": mini(level, 3), "bonus_attack": 0, "bonus_health": 0,
 		"multipliers": [], "abilities": [], "suit": definition["suit"], "suits": [definition["suit"]] if suit != "" else [],
-		"sources": ["hero"], "figure": run.hero.get("gear", {"hero": true})}
+		"sources": ["hero"], "figure": run.hero.get("gear", {"xp": 0, "extra_object_slots": 1, "hero": true})}
 	for talent in run.hero_talents():
 		match String(talent["type"]):
 			"stats":

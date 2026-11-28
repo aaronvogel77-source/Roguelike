@@ -1744,6 +1744,7 @@ func _hero_slot() -> Control:
 	# A drop place for equipment and tarot cards (the hero cannot be moved).
 	var slot := SlotView.new("hero", RunState.HERO_SLOT)
 	slot.set_card(card)
+	slot.size_flags_horizontal = Control.SIZE_SHRINK_CENTER  # centred over its level line
 	slot.dropped.connect(_on_slot_dropped)
 	slot.drop_check = _drop_state
 	slot.tapped.connect(func(_s: SlotView) -> void:
