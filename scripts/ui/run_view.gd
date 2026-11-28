@@ -251,18 +251,10 @@ func _show_region_intro() -> void:
 	var lines := VBoxContainer.new()
 	lines.add_theme_constant_override("separation", 6)
 	info.add_child(lines)
-	var themes: Array = region.get("themes", []).map(func(t: String) -> String: return tr("THEME_" + t.to_upper()))
-	var bosses: Array = []
-	for boss in _db.bosses.values():
-		if boss["region"] == _run.region:
-			bosses.append(tr("BOSS_" + String(boss["id"]).to_upper()))
-	var mood := _label(tr(key + "_DESC"), 20, Palette.PARCHMENT)  # plain words, no symbols
-	mood.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lines.add_child(mood)
-	for text in [tr("BLESSING_" + _run.region.to_upper()), tr("UI_REGION_ENEMIES") % ", ".join(themes), tr("UI_REGION_BOSSES") % ", ".join(bosses)]:
-		var line := _rich_line(text, 21)
-		line.custom_minimum_size = Vector2(860, 0)
-		lines.add_child(line)
+	# Only the region blessing (the rest shows itself in the fights).
+	var line := _rich_line(tr("BLESSING_" + _run.region.to_upper()), 24)
+	line.custom_minimum_size = Vector2(760, 0)
+	lines.add_child(line)
 	column.add_child(info)
 	var enter := _button(tr("UI_ENTER_REGION"), Vector2(300, 72), overlay.queue_free)
 	enter.add_theme_font_size_override("font_size", 28)
