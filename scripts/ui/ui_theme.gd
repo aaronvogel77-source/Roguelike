@@ -5,32 +5,87 @@ extends RefCounted
 
 static func build() -> Theme:
 	var theme := Theme.new()
-	# Style trial: finished pixel frames for buttons (ui_button, ui_button_hover,
-	# ui_button_pressed) as nine-patch boxes.
-	var normal := _frame("ui_button", 32)
-	if normal != null:
-		theme.set_stylebox("normal", "Button", normal)
-		theme.set_stylebox("hover", "Button", _frame("ui_button_hover", 32) if _frame("ui_button_hover", 32) != null else normal)
-		theme.set_stylebox("pressed", "Button", _frame("ui_button_pressed", 32) if _frame("ui_button_pressed", 32) != null else normal)
-		theme.set_stylebox("focus", "Button", StyleBoxEmpty.new())
-		var disabled := _frame("ui_button", 32)
-		disabled.modulate_color = Color(0.5, 0.5, 0.5, 0.7)
-		theme.set_stylebox("disabled", "Button", disabled)
-		theme.set_color("font_color", "Button", Palette.PARCHMENT)
-		theme.set_color("font_hover_color", "Button", Palette.GOLD)
-		theme.set_color("font_pressed_color", "Button", Palette.GOLD)
-		theme.set_color("font_disabled_color", "Button", Color(1, 1, 1, 0.3))
-		return theme
-	theme.set_stylebox("normal", "Button", _box(Color(0.16, 0.13, 0.19), Palette.GOLD.darkened(0.35)))
-	theme.set_stylebox("hover", "Button", _box(Color(0.22, 0.18, 0.26), Palette.GOLD))
-	theme.set_stylebox("pressed", "Button", _box(Color(0.3, 0.24, 0.14), Palette.GOLD))
+	# Pixel-art buttons in the style of the figures: dark stone with a gold rim,
+	# rivets in the corners and a bevel, drawn at 3 screen pixels per art pixel.
+	theme.set_stylebox("normal", "Button", pixel_button("normal"))
+	theme.set_stylebox("hover", "Button", pixel_button("hover"))
+	theme.set_stylebox("pressed", "Button", pixel_button("pressed"))
+	theme.set_stylebox("hover_pressed", "Button", pixel_button("pressed"))
+	theme.set_stylebox("disabled", "Button", pixel_button("disabled"))
 	theme.set_stylebox("focus", "Button", StyleBoxEmpty.new())
-	theme.set_stylebox("disabled", "Button", _box(Color(0.1, 0.09, 0.11), Color(1, 1, 1, 0.08)))
 	theme.set_color("font_color", "Button", Palette.PARCHMENT)
-	theme.set_color("font_hover_color", "Button", Palette.GOLD)
+	theme.set_color("font_hover_color", "Button", Color("fff1c4"))
 	theme.set_color("font_pressed_color", "Button", Palette.GOLD)
-	theme.set_color("font_disabled_color", "Button", Color(1, 1, 1, 0.25))
+	theme.set_color("font_hover_pressed_color", "Button", Palette.GOLD)
+	theme.set_color("font_disabled_color", "Button", Color(1, 1, 1, 0.3))
+	theme.set_color("font_outline_color", "Button", Color(0.05, 0.02, 0.04))
+	theme.set_constant("outline_size", "Button", 4)
 	return theme
+
+
+const PX := 3  # screen pixels per art pixel
+const ART := 16  # art size of the nine-patch picture
+const EDGE := 5  # art pixels of each corner
+static var _button_cache := {}
+
+
+## A nine-patch pixel button ("normal", "hover", "pressed", "disabled").
+static func pixel_button(state: String) -> StyleBoxTexture:
+	if not _button_cache.has(state):
+		_button_cache[state] = ImageTexture.create_from_image(_paint_button(state))
+	var box := StyleBoxTexture.new()
+	box.texture = _button_cache[state]
+	for side in [SIDE_LEFT, SIDE_RIGHT, SIDE_TOP, SIDE_BOTTOM]:
+		box.set_texture_margin(side, EDGE * PX)
+	box.content_margin_left = 18
+	box.content_margin_right = 18
+	box.content_margin_top = 8 + (3 if state == "pressed" else 0)
+	box.content_margin_bottom = 10 - (3 if state == "pressed" else 0)
+	return box
+
+
+static func _paint_button(state: String) -> Image:
+	var rim := Palette.GOLD
+	var fill_top := Color("3a2c44")
+	var fill_bottom := Color("1c1424")
+	match state:
+		"hover":
+			rim = Color("ffd77a")
+			fill_top = Color("4c3a5a")
+			fill_bottom = Color("2a1e36")
+		"pressed":
+			rim = Palette.GOLD.darkened(0.15)
+			fill_top = Color("140e1a")
+			fill_bottom = Color("2a1e30")
+		"disabled":
+			rim = Color("5a5258")
+			fill_top = Color("26222a")
+			fill_bottom = Color("18151b")
+	var art := Image.create(ART, ART, false, Image.FORMAT_RGBA8)
+	var outline := Color(0.04, 0.02, 0.03)
+	for y in ART:
+		for x in ART:
+			var cx := mini(x, ART - 1 - x)
+			var cy := mini(y, ART - 1 - y)
+			var color := Color(0, 0, 0, 0)
+			if cx + cy <= 1:
+				color = Color(0, 0, 0, 0)  # cut corner
+			elif cx == 0 or cy == 0 or cx + cy == 2:
+				color = outline
+			elif cx == 1 or cy == 1 or cx + cy == 3:
+				# Gold rim: light on top/left, dark on bottom/right.
+				color = rim.lightened(0.25) if (y < ART / 2 and cy == 1) or (x < ART / 2 and cx == 1) else rim.darkened(0.3)
+			elif cx == 2 or cy == 2:
+				color = outline.lerp(fill_top, 0.4)  # inner shadow line
+			else:
+				color = fill_top.lerp(fill_bottom, float(y) / ART)
+			art.set_pixel(x, y, color)
+	# Rivets in the four corners.
+	if state != "disabled":
+		for p in [Vector2i(3, 3), Vector2i(ART - 4, 3), Vector2i(3, ART - 4), Vector2i(ART - 4, ART - 4)]:
+			art.set_pixelv(p, rim.lightened(0.35))
+	art.resize(ART * PX, ART * PX, Image.INTERPOLATE_NEAREST)
+	return art
 
 
 static func _box(fill: Color, border: Color) -> StyleBoxFlat:
