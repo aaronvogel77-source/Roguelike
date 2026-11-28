@@ -99,7 +99,7 @@ func setup(initial: Dictionary, unit_definition: Dictionary, enemy: bool) -> voi
 	var margin := MarginContainer.new()
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 7)
+		margin.add_theme_constant_override("margin_" + side, 22 if side == "bottom" else 7)
 	body.add_child(margin)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 2)
@@ -146,13 +146,15 @@ func setup(initial: Dictionary, unit_definition: Dictionary, enemy: bool) -> voi
 	_chips.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_chips)
 
-	var stats := HBoxContainer.new()
-	column.add_child(stats)
+	# Attack and health sit in the two gem sockets at the bottom corners.
+	var stats := Control.new()
+	stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stats.size = card_size
+	body.add_child(stats)
 	_attack_label = _add_stat_badge(stats, "attack")
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	stats.add_child(spacer)
+	_attack_label.get_parent().position = Vector2(12 - BADGE / 2.0, card_size.y - 12 - BADGE / 2.0)
 	_health_label = _add_stat_badge(stats, "life")
+	_health_label.get_parent().position = Vector2(card_size.x - 12 - BADGE / 2.0, card_size.y - 12 - BADGE / 2.0)
 
 	apply_snapshot(initial)
 
@@ -166,12 +168,12 @@ func _add_portrait(initial: Dictionary, unit_definition: Dictionary, enemy: bool
 	shown["uid"] = 0
 	actor.setup(unit_definition, shown, enemy)
 	var height := maxf(actor.hit_rect().size.y - 26.0, 20.0)
-	var room := card_size.y - 70.0
+	var room := card_size.y - 56.0
 	var factor := clampf(room / height, 0.6, 1.5)
 	if factor > 1.0:
 		factor = maxf(1.0, floorf(factor * 4.0) / 4.0)
 	actor.scale = Vector2(factor, factor)
-	actor.position = Vector2(card_size.x / 2.0, card_size.y - 46.0)
+	actor.position = Vector2(card_size.x / 2.0, card_size.y - 44.0)
 	actor.home_x = randf() * 10.0
 	body.add_child(actor)
 	body.move_child(actor, 1)  # above the card face, below the texts
@@ -426,17 +428,21 @@ func _seal_label(at: Vector2) -> Label:
 
 
 ## Attack / health: the number sits in the middle of its emblem.
+const BADGE := 36.0
+
+
 func _add_stat_badge(parent: Control, kind: String) -> Label:
 	var holder := Control.new()
-	holder.custom_minimum_size = Vector2(44, 44)
+	holder.custom_minimum_size = Vector2(BADGE, BADGE)
+	holder.size = Vector2(BADGE, BADGE)
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(holder)
-	holder.add_child(Emblem.create(kind, 44))
+	holder.add_child(Emblem.create(kind, int(BADGE)))
 	var label := Label.new()
-	label.size = Vector2(44, 44)
+	label.size = Vector2(BADGE, BADGE)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 23)
+	label.add_theme_font_size_override("font_size", 20)
 	label.add_theme_color_override("font_color", Color.WHITE)
 	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	label.add_theme_constant_override("outline_size", 5)

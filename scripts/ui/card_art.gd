@@ -59,6 +59,55 @@ static var _cache: Dictionary = {}
 
 ## {"tex", "fx" {gloss, sparkle, poly}, "accent" (frame colour), "dark" (light text needed)}.
 static func for_unit(definition: Dictionary, enemy: bool, suit: String, size_px: Vector2) -> Dictionary:
+	var face := _old_face(definition, enemy, suit, size_px)
+	# New tarot fronts (front_<family|enemy|boss|hero>): an ornate frame with
+	# an arched window for the figure; the old face keeps its rarity effects.
+	var kind := suit if suit != "" else String(definition.get("suit", "coins"))
+	if definition.has("fusion"):
+		kind = String(definition["fusion"].get("suits", [kind])[0])
+	if enemy:
+		kind = "boss" if definition.get("boss", false) else "enemy"
+	elif definition.get("hero", false):
+		kind = "hero"
+	var front := FigureActor._trial_sprite("front_" + kind)
+	if front == null:
+		return face
+	var w := int(size_px.x / 2.0)
+	var h := int(size_px.y / 2.0)
+	var key := "front:%s:%d:%d" % [kind, w, h]
+	if not _cache.has(key):
+		_cache[key] = ImageTexture.create_from_image(_nine_patch(front.get_image(), w, h, 12))
+	face = face.duplicate()
+	face["tex"] = _cache[key]
+	face["fx"] = {} if enemy else face.get("fx", {})
+	return face
+
+
+## Scales a frame picture to w x h art pixels: corners stay, the edges and the
+## middle are stretched (nearest), so wide cards keep their ornaments.
+static func _nine_patch(src: Image, w: int, h: int, m: int) -> Image:
+	src.convert(Image.FORMAT_RGBA8)
+	var sw := src.get_width()
+	var sh := src.get_height()
+	if sw == w and sh == h:
+		return src
+	var out := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var xs := [[0, m, 0, m], [m, sw - m, m, w - m], [sw - m, sw, w - m, w]]
+	var ys := [[0, m, 0, m], [m, sh - m, m, h - m], [sh - m, sh, h - m, h]]
+	for xr in xs:
+		for yr in ys:
+			var part := src.get_region(Rect2i(xr[0], yr[0], xr[1] - xr[0], yr[1] - yr[0]))
+			var tw: int = xr[3] - xr[2]
+			var th: int = yr[3] - yr[2]
+			if tw <= 0 or th <= 0:
+				continue
+			if part.get_width() != tw or part.get_height() != th:
+				part.resize(tw, th, Image.INTERPOLATE_NEAREST)
+			out.blit_rect(part, Rect2i(0, 0, tw, th), Vector2i(xr[2], yr[2]))
+	return out
+
+
+static func _old_face(definition: Dictionary, enemy: bool, suit: String, size_px: Vector2) -> Dictionary:
 	var w := int(size_px.x / 2.0)
 	var h := int(size_px.y / 2.0)
 	if enemy:
