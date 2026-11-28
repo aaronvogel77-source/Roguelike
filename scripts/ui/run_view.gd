@@ -18,6 +18,7 @@ var _selected: Dictionary = {}  # {"kind": "row"/"shop", "index": int}
 var _sell_armed := -1  # row index whose sale awaits a confirming second tap
 
 var _screen: Control
+var _backdrop: TextureRect
 var _detail_panel: DetailPanel
 var _battle_view: Control
 
@@ -32,6 +33,15 @@ func _ready() -> void:
 	background.color = Palette.BACKGROUND
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
+	# The region's PixelLab scene fills the whole screen behind the run, dimmed.
+	_backdrop = TextureRect.new()
+	_backdrop.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_backdrop.modulate = Color(0.32, 0.28, 0.34)
+	_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_backdrop)
 	_screen = Control.new()
 	_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_screen)
@@ -55,6 +65,7 @@ func _ready() -> void:
 
 func _show_menu() -> void:
 	_run = null
+	_backdrop.texture = null
 	if is_instance_valid(_debug_panel):
 		_debug_panel.queue_free()
 	_detail_panel.hide()
@@ -184,44 +195,89 @@ func _show_region_intro() -> void:
 	_region_intro = overlay
 	# The intro names the act and fight itself: no extra phase card for it.
 	_last_title_key = "fight:%d:%d" % [_run.act, _run.fight]
+	# PixelLab region scene over the whole screen, darker towards the bottom.
+	var art_tex := FigureActor._trial_sprite("region_" + _run.region)
+	if art_tex != null:
+		var art := TextureRect.new()
+		art.texture = art_tex
+		art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		overlay.add_child(art)
+		var shade := ColorRect.new()
+		shade.color = Color(0.02, 0.01, 0.03, 0.35)
+		shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		overlay.add_child(shade)
 	var column := VBoxContainer.new()
 	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	column.alignment = BoxContainer.ALIGNMENT_CENTER
-	column.add_theme_constant_override("separation", 14)
+	column.add_theme_constant_override("separation", 12)
 	overlay.add_child(column)
-	var emblem := Emblem.create("suit_" + _run.region, 110)
-	var emblem_box := CenterContainer.new()
-	emblem_box.add_child(emblem)
-	column.add_child(emblem_box)
-	var act_line := _label(tr("UI_TITLE_ACT_FIGHT") % [_run.act, _run.fight + 1, RunState.FIGHTS_PER_ACT], 26, Palette.PARCHMENT)
+	var top_space := Control.new()
+	top_space.custom_minimum_size = Vector2(0, 24)
+	column.add_child(top_space)
+	# Title on the PixelLab plaque.
+	var plaque := PanelContainer.new()
+	var plaque_tex := FigureActor._trial_sprite("ui_plaque")
+	if plaque_tex != null:
+		var plaque_box := StyleBoxTexture.new()
+		plaque_box.texture = plaque_tex
+		for side in [SIDE_LEFT, SIDE_RIGHT, SIDE_TOP, SIDE_BOTTOM]:
+			plaque_box.set_texture_margin(side, 14)
+			plaque_box.set_content_margin(side, 18)
+		plaque_box.content_margin_left = 60
+		plaque_box.content_margin_right = 60
+		plaque.add_theme_stylebox_override("panel", plaque_box)
+	plaque.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var title := _label(tr(key), 52, Palette.GOLD)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_color_override("font_outline_color", Color.BLACK)
+	title.add_theme_constant_override("outline_size", 8)
+	plaque.add_child(title)
+	column.add_child(plaque)
+	var act_line := _label(tr("UI_TITLE_ACT_FIGHT") % [_run.act, _run.fight + 1, RunState.FIGHTS_PER_ACT], 24, Palette.PARCHMENT)
 	act_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	act_line.add_theme_color_override("font_outline_color", Color.BLACK)
+	act_line.add_theme_constant_override("outline_size", 6)
 	column.add_child(act_line)
-	for line in [[tr(key), 56, Palette.GOLD], [tr(key + "_DESC"), 22, Palette.PARCHMENT]]:
-		var label := _label(line[0], line[1], line[2])
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.add_theme_color_override("font_outline_color", Color.BLACK)
-		label.add_theme_constant_override("outline_size", 6)
-		column.add_child(label)
+	var fill := Control.new()
+	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(fill)
+	# Blessing, enemies and bosses: one short line each in a framed panel.
+	var info := _elegant_panel(0.9)
+	info.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var lines := VBoxContainer.new()
+	lines.add_theme_constant_override("separation", 6)
+	info.add_child(lines)
 	var themes: Array = region.get("themes", []).map(func(t: String) -> String: return tr("THEME_" + t.to_upper()))
 	var bosses: Array = []
 	for boss in _db.bosses.values():
 		if boss["region"] == _run.region:
 			bosses.append(tr("BOSS_" + String(boss["id"]).to_upper()))
+	var mood := _label(tr(key + "_DESC"), 20, Palette.PARCHMENT)  # plain words, no symbols
+	mood.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lines.add_child(mood)
 	for text in [tr("BLESSING_" + _run.region.to_upper()), tr("UI_REGION_ENEMIES") % ", ".join(themes), tr("UI_REGION_BOSSES") % ", ".join(bosses)]:
-		var line := _rich_line(text, 22)
-		line.custom_minimum_size = Vector2(900, 0)
-		var line_box := CenterContainer.new()
-		line_box.add_child(line)
-		column.add_child(line_box)
-	var enter := _button(tr("UI_ENTER_REGION"), Vector2(280, 72), overlay.queue_free)
+		var line := _rich_line(text, 21)
+		line.custom_minimum_size = Vector2(860, 0)
+		lines.add_child(line)
+	column.add_child(info)
+	var enter := _button(tr("UI_ENTER_REGION"), Vector2(300, 72), overlay.queue_free)
 	enter.add_theme_font_size_override("font_size", 28)
 	enter.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	column.add_child(enter)
+	var bottom_space := Control.new()
+	bottom_space.custom_minimum_size = Vector2(0, 20)
+	column.add_child(bottom_space)
 	overlay.modulate.a = 0.0
 	create_tween().tween_property(overlay, "modulate:a", 1.0, 0.4)
 
 
 func _show_stage() -> void:
+	_backdrop.texture = FigureActor._trial_sprite("region_" + _run.region) if _run != null else null
+	_screen.visible = _battle_view == null
 	_autosave()
 	DetailPanel.suit_counts = TeamBuilder.suit_counts(_run.player_battle_team()) if _run != null else {}
 	_stage_sounds()
@@ -690,7 +746,15 @@ func _top_bar(title: String) -> Control:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var title_label := _label(title, 28, Palette.GOLD)
 	title_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	center.add_child(title_label)
+	var plaque := UiTheme.plaque_box()
+	if plaque != null and title != "":  # the title sits on the PixelLab plaque
+		var plate := PanelContainer.new()
+		plate.add_theme_stylebox_override("panel", plaque)
+		plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		plate.add_child(title_label)
+		center.add_child(plate)
+	else:
+		center.add_child(title_label)
 	var holder := Control.new()
 	holder.custom_minimum_size = Vector2(0, 60)
 	holder.set_meta("text_fixed", true)
@@ -899,7 +963,7 @@ func _elegant_panel(alpha: float) -> PanelContainer:
 	var frame := UiTheme.panel_frame()  # style trial: finished pixel frame
 	if frame != null:
 		frame.modulate_color = Color(1, 1, 1, clampf(alpha + 0.25, 0.0, 1.0))
-		frame.set_content_margin_all(14)
+		frame.set_content_margin_all(22)  # off the ornamented edge
 		panel.add_theme_stylebox_override("panel", frame)
 		return panel
 	var style := StyleBoxFlat.new()
@@ -2108,6 +2172,7 @@ func _start_fight() -> void:
 		_debug_panel.queue_free()  # the debug column must not cover the battle
 	_battle_view = BattleScene.instantiate()
 	_battle_view.sandbox = false
+	_screen.visible = false  # only the region scene stays behind the battle
 	add_child(_battle_view)
 	_battle_view.finished.connect(_on_battle_finished)
 	_battle_view.play_battle(_run.fighting_team(), _run.enemy_battle_team(), _run.gold,
@@ -2117,6 +2182,7 @@ func _start_fight() -> void:
 func _on_battle_finished(result: Dictionary) -> void:
 	_battle_view.queue_free()
 	_battle_view = null
+	_screen.visible = true
 	var region_before := _run.region
 	_run.apply_battle_result(result)
 	_show_stage()
@@ -2212,6 +2278,13 @@ func _on_strip_tapped(kind: String, index: int, card: ObjectCard) -> void:
 
 ## Dark velvet behind the tarot spread.
 func _velvet() -> Control:
+	if _backdrop != null and _backdrop.texture != null:
+		# The region scene shows through: only a soft dark veil for contrast.
+		var veil := ColorRect.new()
+		veil.color = Color(0.05, 0.01, 0.04, 0.35)
+		veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		return veil
 	var gradient := Gradient.new()
 	gradient.set_color(0, Color("3a0e2a"))
 	gradient.set_color(1, Color("0e030a"))
@@ -2767,11 +2840,12 @@ var _event_targets: Array = []
 func _build_event() -> void:
 	var event: Dictionary = _run.event
 	var id: String = event["id"]
-	var backdrop := RegionBackdrop.new()
-	backdrop.suit = _run.region
-	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	backdrop.modulate = Color(0.6, 0.6, 0.7)
-	_screen.add_child(backdrop)
+	if _backdrop.texture == null:  # without the region scene: the drawn backdrop
+		var backdrop := RegionBackdrop.new()
+		backdrop.suit = _run.region
+		backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		backdrop.modulate = Color(0.6, 0.6, 0.7)
+		_screen.add_child(backdrop)
 	# Same frame as the shop: menu and items left, resources right, the event
 	# in the middle, your team below.
 	var column := _column()
@@ -3188,10 +3262,12 @@ func _play_duel() -> void:
 		_debug_panel.queue_free()  # the debug column must not cover the battle
 	_battle_view = BattleScene.instantiate()
 	_battle_view.sandbox = false
+	_screen.visible = false
 	add_child(_battle_view)
 	_battle_view.finished.connect(func(result: Dictionary) -> void:
 		_battle_view.queue_free()
 		_battle_view = null
+		_screen.visible = true
 		_run.apply_duel_result(result)
 		_show_stage())
 	_battle_view.play_battle(_run.fighting_team(), _run.duel_team(), _run.gold, _footer_text(),

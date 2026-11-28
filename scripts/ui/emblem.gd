@@ -80,7 +80,25 @@ static func kind_for_effect(effect: String) -> String:
 	return EFFECT_KINDS.get(effect, "star")
 
 
+## PixelLab symbols for the main kinds (fire, blood, life, attack, shield, curse).
+const PIXEL_ICONS := {"burn": "kw_burn", "bleed": "kw_bleed", "attack": "kw_attack", "life": "kw_health",
+	"heart": "kw_health", "shield": "kw_shield", "curse": "kw_curse"}
+
+
+var _icon: Texture2D  # loaded before drawing (loading inside _draw shows white on the web)
+
+
+func _ready() -> void:
+	if PIXEL_ICONS.has(kind):
+		_icon = FigureActor._trial_sprite(PIXEL_ICONS[kind])
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		queue_redraw()
+
+
 func _draw() -> void:
+	if _icon != null:
+		draw_texture_rect(_icon, Rect2(Vector2.ZERO, size), false)
+		return
 	var s := minf(size.x, size.y)
 	var c := size / 2
 	var outline := Color(0, 0, 0, 0.85)

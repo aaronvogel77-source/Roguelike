@@ -133,7 +133,8 @@ func _announce_boss(boss_name: String, rule_text: String) -> void:
 
 func _build_layout() -> void:
 	var background := ColorRect.new()
-	background.color = Palette.BACKGROUND
+	# Half see-through: the run's region scene fills the screen around the stage.
+	background.color = Color(Palette.BACKGROUND, 0.55)
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 
@@ -205,7 +206,15 @@ func _build_top_bar() -> Control:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_turn_label = _make_label("", 30, Palette.GOLD)
 	_turn_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	center.add_child(_turn_label)
+	var plaque := UiTheme.plaque_box(36)
+	if plaque != null:  # the turn counter sits on the PixelLab plaque
+		var plate := PanelContainer.new()
+		plate.add_theme_stylebox_override("panel", plaque)
+		plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		plate.add_child(_turn_label)
+		center.add_child(plate)
+	else:
+		center.add_child(_turn_label)
 	_banner = _make_label("", 20, Palette.PARCHMENT)
 	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	center.add_child(_banner)

@@ -131,10 +131,26 @@ static func panel_frame() -> StyleBoxTexture:
 	var box := _frame("ui_panel", 30)
 	if box != null:
 		for side in [SIDE_LEFT, SIDE_RIGHT, SIDE_TOP, SIDE_BOTTOM]:
-			box.set_content_margin(side, 22)
+			box.set_content_margin(side, 26)  # content stays off the ornamented edge
 	return box
 
 
 ## The value box (gold, souls, slots ...): the plain plate of the buttons.
 static func value_frame() -> StyleBoxTexture:
 	return _frame("ui_button", 16)
+
+
+## The PixelLab title plaque (stage titles, turn counter), or null.
+static func plaque_box(side_room := 40) -> StyleBoxTexture:
+	var tex := FigureActor._trial_sprite("ui_plaque")
+	if tex == null:
+		return null
+	var box := StyleBoxTexture.new()
+	box.texture = tex
+	for side in [SIDE_LEFT, SIDE_RIGHT, SIDE_TOP, SIDE_BOTTOM]:
+		box.set_texture_margin(side, 14)
+	box.content_margin_left = side_room
+	box.content_margin_right = side_room
+	box.content_margin_top = 6
+	box.content_margin_bottom = 8
+	return box

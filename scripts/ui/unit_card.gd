@@ -152,9 +152,9 @@ func setup(initial: Dictionary, unit_definition: Dictionary, enemy: bool) -> voi
 	stats.size = card_size
 	body.add_child(stats)
 	_attack_label = _add_stat_badge(stats, "attack")
-	_attack_label.get_parent().position = Vector2(12 - BADGE / 2.0, card_size.y - 12 - BADGE / 2.0)
+	_attack_label.get_parent().position = Vector2(3, card_size.y - BADGE - 3)
 	_health_label = _add_stat_badge(stats, "life")
-	_health_label.get_parent().position = Vector2(card_size.x - 12 - BADGE / 2.0, card_size.y - 12 - BADGE / 2.0)
+	_health_label.get_parent().position = Vector2(card_size.x - BADGE - 3, card_size.y - BADGE - 3)
 
 	apply_snapshot(initial)
 

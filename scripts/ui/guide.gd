@@ -76,7 +76,11 @@ func _init() -> void:
 	add_child(_end)
 
 
+var _placed_for := Rect2()
+
+
 func show_step(text_key: String, at: Control) -> void:
+	_placed_for = Rect2()
 	target = at
 	_label.text = tr(text_key)
 
@@ -91,9 +95,12 @@ func _process(delta: float) -> void:
 	position = Vector2.ZERO
 	size = get_viewport_rect().size
 	_label.reset_size()
-	var above := rect.position.y > _label.size.y + 90  # clear of the top bar
-	_label.position = Vector2(clampf(rect.get_center().x - _label.size.x / 2, 8, size.x - _label.size.x - 8),
-		rect.position.y - _label.size.y - 14 if above else rect.end.y + 14)
+	# Layout rule: the text goes where it covers no button, card or other text
+	# (looked up again only when the target moves).
+	if rect != _placed_for:
+		_placed_for = rect
+		var avoid := FreeSpot.obstacles(get_tree().root, [self, target])
+		_label.position = FreeSpot.find(_label.size, rect, avoid, size, 14.0)
 	_end.reset_size()
 	# Right edge, below the resource boxes (free on every screen, phone or tablet).
 	_end.position = Vector2(size.x - _end.size.x - 16, size.y * 0.4)
@@ -102,6 +109,10 @@ func _process(delta: float) -> void:
 
 ## An open info window has the stage: the frame and line step aside.
 func _blocked() -> bool:
+	for node in get_tree().get_nodes_in_group("hint_note"):  # one explanation at a time
+		if node is CanvasItem and node.is_visible_in_tree():
+			_placed_for = Rect2()
+			return true
 	for node in get_tree().get_nodes_in_group("guide_blocker"):
 		if node is CanvasItem and node.is_visible_in_tree():
 			return true

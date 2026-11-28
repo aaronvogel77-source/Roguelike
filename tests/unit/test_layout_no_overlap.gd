@@ -1,0 +1,61 @@
+extends GutTest
+## Layout rule: on the main screens no button overlaps another button or a
+## card, and every card stays on screen.
+
+var _db: ContentDb
+
+
+func before_all() -> void:
+	_db = ContentDb.load_default()
+
+
+func _view() -> Node:
+	var holder := Control.new()
+	holder.size = Vector2(1280, 720)
+	add_child_autofree(holder)
+	var view: Control = load("res://scenes/run.tscn").instantiate()
+	holder.add_child(view)
+	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return view
+
+
+func _check(view: Node, screen: String) -> void:
+	var controls: Array = []
+	for node in view.find_children("*", "Control", true, false):
+		var c := node as Control
+		if c.is_visible_in_tree() and not c.is_queued_for_deletion() and (c is Button or c is UnitCard):
+			controls.append(c)
+	for i in controls.size():
+		var a: Control = controls[i]
+		var ra := a.get_global_rect().grow(-2)
+		assert_true(Rect2(Vector2.ZERO, Vector2(1280, 720)).grow(2).encloses(a.get_global_rect()),
+			"%s: %s on screen (%s)" % [screen, a.name, a.get_global_rect()])
+		for j in range(i + 1, controls.size()):
+			var b: Control = controls[j]
+			if a.is_ancestor_of(b) or b.is_ancestor_of(a):
+				continue
+			if a is UnitCard and b is UnitCard:
+				continue  # card rows are checked by their containers
+			var overlap := ra.intersection(b.get_global_rect().grow(-2)).get_area()
+			assert_eq(overlap, 0.0, "%s: '%s' overlaps '%s'" % [screen, _label(a), _label(b)])
+
+
+func _label(c: Control) -> String:
+	return (c as Button).text if c is Button else String(c.name)
+
+
+func test_planning_and_enemy_choice_have_no_overlaps() -> void:
+	var hints_on := Hints.enabled
+	Hints.enabled = false
+	var view := _view()
+	view._new_run()
+	await wait_frames(4)
+	for b in view.find_children("*", "Button", true, false):
+		if (b as Button).text == tr("UI_ENTER_REGION") and b.is_visible_in_tree():
+			(b as Button).pressed.emit()  # past the region intro
+	await wait_frames(4)
+	_check(view, "enemy choice")
+	view._on_choose_enemy(0)
+	await wait_frames(4)
+	_check(view, "planning")
+	Hints.enabled = hints_on
