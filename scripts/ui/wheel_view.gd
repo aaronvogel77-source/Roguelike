@@ -7,7 +7,7 @@ extends Control
 
 signal stopped
 
-const PIXEL := 4  # screen pixels per art pixel
+const PIXEL := 3  # screen pixels per art pixel
 const BULBS := 16
 const RIM := Color("2a1a10")
 const GOLD_DARK := Color("8a6420")
@@ -110,7 +110,15 @@ func _process(delta: float) -> void:
 	_labels.queue_redraw()
 
 
+## PixelLab parts: the gold rim with its bulbs, the pointer and the hub.
+var _rim := FigureActor._trial_sprite("wheel_rim")
+var _pointer := FigureActor._trial_sprite("wheel_pointer")
+var _hub := FigureActor._trial_sprite("wheel_hub")
+
+
 func _radius() -> float:
+	if _rim != null:
+		return 42.0  # just under the rim's inner edge (inner radius 41 art pixels)
 	return minf(_view.size.x, _view.size.y) / 2.0 - 8.0
 
 
@@ -138,6 +146,21 @@ func _draw_disc() -> void:
 ## Rim, bulbs, hub and pointer (they do not turn).
 func _draw_front() -> void:
 	var r := _radius()
+	if _rim != null:
+		# The rim lights up while spinning and flashes on landing.
+		var glow := 1.0
+		if _spinning:
+			glow = 1.15 + 0.15 * sin(_time * 20.0)
+		elif _won >= 0.0 and _time - _won < 1.6:
+			glow = 1.4 if int((_time - _won) * 8.0) % 2 == 0 else 1.0
+		_front.draw_texture(_rim, -_rim.get_size() / 2.0, Color(glow, glow, glow))
+		if _hub != null:
+			_front.draw_texture(_hub, -_hub.get_size() / 2.0)
+		if _pointer != null:
+			_front.draw_set_transform(Vector2(0, -r - 6), -_kick * 0.45)
+			_front.draw_texture(_pointer, Vector2(-_pointer.get_width() / 2.0, -_pointer.get_height() + 10))
+			_front.draw_set_transform(Vector2.ZERO, 0.0)
+		return
 	# Rim: dark band with a gold ring inside and out.
 	_front.draw_arc(Vector2.ZERO, r + 3, 0, TAU, 64, RIM, 6.0)
 	_front.draw_arc(Vector2.ZERO, r + 0.5, 0, TAU, 64, GOLD_DARK, 1.0)
@@ -177,8 +200,9 @@ func _draw_labels() -> void:
 		var span := _span(i)
 		var mid := _angle + span.x + span.y / 2 - PI / 2
 		var text: String = segments[i][0]
-		var font_size := 34
+		var narrow := span.y < 0.5  # thin segments: smaller text further out
+		var font_size := 22 if narrow else 34
 		var text_size := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
-		var at := center + Vector2(cos(mid), sin(mid)) * r * 0.6 - Vector2(text_size.x / 2, -text_size.y * 0.3)
+		var at := center + Vector2(cos(mid), sin(mid)) * r * (0.78 if narrow else 0.6) - Vector2(text_size.x / 2, -text_size.y * 0.3)
 		_labels.draw_string_outline(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 8, Color(0.05, 0.02, 0.04))
 		_labels.draw_string(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Palette.PARCHMENT)
