@@ -39,15 +39,15 @@ const ACT1_MAX_TEAM := 3
 static var ACT1_FACTOR := 1.0
 ## From act 2 on: budgets a little lower since the boss reward screens
 ## (treasury, crown, free fusion, wheel) are gone.
-static var LATER_FACTOR := 0.85
+static var LATER_FACTOR := 0.8
 
 
 ## Antes 3+: the budget only grows a little (a full row of elites is the
 ## ceiling); the strength comes from a stat factor per ante instead.
 static var LATE_BUDGET_STEP := 0.2
 static var LATE_BUDGET_MAX := 1.8
-static var ANTE_ATTACK := 1.26
-static var ANTE_HEALTH := 1.45
+static var ANTE_ATTACK := 1.2
+static var ANTE_HEALTH := 1.32
 ## Act-1 boss types return "awakened" in later antes (odd antes from 3).
 static var AWAKENED := Vector2(1.1, 1.25)
 ## Stat factor of the bosses (unit only) in antes 1 and 2 (the rising funnel:
