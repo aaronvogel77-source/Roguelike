@@ -88,3 +88,18 @@ func test_hero_survives_save_and_load() -> void:
 	var loaded := RunState.from_dict(_db, run.to_dict())
 	assert_eq(loaded.hero_level(), 2)
 	assert_eq(loaded.hero["talents"], ["fen_edge"])
+
+
+func test_hero_stands_on_the_battle_stage() -> void:
+	# The hero is not in the figure list: the stage must build it from the snapshot.
+	var run := _run()
+	run.chosen_enemy = run.enemy_options[0]
+	var result := BattleSimulator.simulate(run.fighting_team(), run.enemy_battle_team(), run.gold)
+	var start: Dictionary = result["events"][0]
+	assert_false(start["player"][0].get("display", {}).is_empty(), "the hero snapshot carries its definition")
+	var stage := BattleStage.new()
+	add_child_autofree(stage)
+	await wait_frames(1)
+	stage.setup(start, _db)
+	var hero_uid := int(start["player"][0]["uid"])
+	assert_not_null(stage.actor(hero_uid), "the hero has an actor on the stage")

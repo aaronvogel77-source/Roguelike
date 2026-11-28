@@ -51,7 +51,7 @@ static func from_definition(definition: Dictionary, unit_side: int, unit_uid: in
 	if definition.has("phase2"):  # a second life with other values (final boss)
 		unit.flags["phase2"] = definition["phase2"]
 	unit.suits = (definition.get("fusion", {}).get("suits", [unit.suit]) as Array).duplicate()
-	if definition.has("fusion"):
+	if definition.has("fusion") or definition.get("hero", false):  # not in the figure list
 		unit.display = definition
 	return unit
 

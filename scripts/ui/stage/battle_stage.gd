@@ -114,9 +114,10 @@ func setup(start_event: Dictionary, db: ContentDb) -> void:
 
 
 func _add_actor(snapshot: Dictionary, enemy: bool) -> void:
-	var definition: Dictionary = _db.enemies[snapshot["def_id"]] if enemy else _db.figures[snapshot["def_id"]]
-	if not snapshot.get("display", {}).is_empty():
-		definition = snapshot["display"]  # fusions: their built definition
+	# Fusions and the hero bring their built definition (the hero is not in the figure list).
+	var definition: Dictionary = snapshot.get("display", {})
+	if definition.is_empty():
+		definition = _db.enemies[snapshot["def_id"]] if enemy else _db.figures[snapshot["def_id"]]
 	var actor := FigureActor.new()
 	actor.setup(definition, snapshot, enemy)
 	_actors_layer.add_child(actor)
@@ -127,8 +128,21 @@ func _add_actor(snapshot: Dictionary, enemy: bool) -> void:
 ## Slot positions: front units stand next to the middle; boss figures take
 ## 2-3 slots. duration 0 places instantly, otherwise the figures walk.
 func _layout(duration: float) -> void:
+	# Own row: finished sprites are wide, so each figure takes its footprint;
+	# squeeze if the row gets too long (mirrors the enemy side).
+	var own_widths: Array = []
+	var own_total := 0.0
+	for uid in _player_order:
+		var w := maxf((_actors[uid] as FigureActor).footprint(), SLOT)
+		own_widths.append(w)
+		own_total += w
+	var own_room := PLAYER_FRONT + SLOT / 2.0 - 6.0
+	var own_squeeze := minf(1.0, own_room / maxf(own_total, 1.0))
+	var own_cursor := PLAYER_FRONT + SLOT / 2.0
 	for i in _player_order.size():
-		_move(_actors[_player_order[i]], PLAYER_FRONT - i * SLOT, duration)
+		var w: float = own_widths[i] * own_squeeze
+		_move(_actors[_player_order[i]], own_cursor - w / 2.0, duration)
+		own_cursor -= w
 	# Enemies: wide creatures take more room; squeeze if the row gets too long.
 	var widths: Array = []
 	var total := 0.0

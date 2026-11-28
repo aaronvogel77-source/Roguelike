@@ -906,7 +906,7 @@ RELIC_BOOK_OF_DEAD_DESC,Wächst: jede verkaufte Figur gibt allen dauerhaft +1 An
 RELIC_BLOOD_SEAL,Blutsiegel,Blood Seal
 RELIC_BLOOD_SEAL_DESC,"Wächst: je 15 Bluten, das dein Team verteilt, verteilen Schwert-Figuren +1 Bluten mehr.","Grows: per 15 bleed your team applies, sword figures apply +1 more bleed."
 RELIC_WELLSPRING,Lebensquell,Wellspring
-RELIC_WELLSPRING_DESC,Wächst: je 10 Heilung Becher-Figuren dauerhaft +1 Leben.,"Grows: per 10 healing, cup figures +1 health for good."
+RELIC_WELLSPRING_DESC,Wächst: je 10 Heilung Kelch-Figuren dauerhaft +1 Leben.,"Grows: per 10 healing, cup figures +1 health for good."
 RELIC_MISERS_PURSE,Geizhals-Beutel,Miser's Purse
 RELIC_MISERS_PURSE_DESC,Wächst: je 4 Zinsgold alle Figuren dauerhaft +1 Leben.,Grows: per 4 interest gold all figures +1 health for good.
 RELIC_FOOLS_MASK,Narrenmaske,Fool's Mask
@@ -937,9 +937,9 @@ UI_WHEEL_RESULT_LOSE,Die Figur ist verloren.,The figure is lost.
 UI_WHEEL_RESULT_LEVEL,Die Figur steigt eine Stufe auf!,The figure levels up!
 UI_WHEEL_RESULT_LEGEND,Jackpot! Die Figur wird zum Ass ihrer Familie!,Jackpot! The figure becomes the ace of its family!
 TALENT_NOV_TOUGH,Dicke Haut,Thick Skin
-TALENT_NOV_TOUGH_DESC,"Held: +0 Angriff, +6 Leben","Hero: +0 attack, +6 health"
+TALENT_NOV_TOUGH_DESC,"Held: +6 Leben","Hero: +6 health"
 TALENT_NOV_SHARP,Erste Klinge,First Blade
-TALENT_NOV_SHARP_DESC,"Held: +3 Angriff, +0 Leben","Hero: +3 attack, +0 health"
+TALENT_NOV_SHARP_DESC,"Held: +3 Angriff","Hero: +3 attack"
 TALENT_NOV_GUARD,Schützende Hand,Guarding Hand
 TALENT_NOV_GUARD_DESC,Held – Kampfbeginn: alle Verbündeten: Schild 2,Hero – Battle start: all allies: shield 2
 TALENT_NOV_RALLY,Trotz,Defiance
@@ -977,7 +977,7 @@ TALENT_FEN_BLEED_DESC,Held – Kampfbeginn: alle Gegner: Blutung 1,Hero – Batt
 TALENT_FEN_RIPOSTE,Riposte,Riposte
 TALENT_FEN_RIPOSTE_DESC,Held – Wenn getroffen: der Angreifer: Blutung 2,Hero – When hit: the attacker: bleed 2
 TALENT_FEN_EDGE,Feinschliff,Honed Edge
-TALENT_FEN_EDGE_DESC,"Held: +4 Angriff, +0 Leben","Hero: +4 attack, +0 health"
+TALENT_FEN_EDGE_DESC,"Held: +4 Angriff","Hero: +4 attack"
 TALENT_FEN_MULT,Todesstoß,Deathblow
 TALENT_FEN_MULT_DESC,"Held: Schaden ×1,4",Hero: damage ×1.4
 TALENT_FEN_SQUAD,Fechtschule,Fencing School
@@ -989,7 +989,7 @@ TALENT_FEN_SEAL_DESC,Erhalte das Relikt Blutsiegel,Gain the relic Blood Seal
 TALENT_FEN_RITE,Rote Ernte,Red Harvest
 TALENT_FEN_RITE_DESC,Erhalte das Relikt Blutritus,Gain the relic Blood Rite
 TALENT_FEN_GUARD,Parade,Parry
-TALENT_FEN_GUARD_DESC,"Held: +0 Angriff, +8 Leben","Hero: +0 attack, +8 health"
+TALENT_FEN_GUARD_DESC,"Held: +8 Leben","Hero: +8 health"
 TALENT_EMB_WAVE,Feuersturm,Firestorm
 TALENT_EMB_WAVE_DESC,Held – Kampfbeginn: alle Gegner: Brennen 2,Hero – Battle start: all enemies: burn 2
 TALENT_EMB_PYRE,Scheiterhaufen,Pyre
@@ -1043,7 +1043,7 @@ TALENT_GRA_MULT_DESC,"Held: Schaden ×1,4",Hero: damage ×1.4
 TALENT_GRA_HARVEST,Leichenfledderer,Grave Robber
 TALENT_GRA_HARVEST_DESC,Held – Stirbt ein Gegner: sich selbst: +1/+1,Hero – When an enemy dies: itself: +1/+1
 TALENT_GRA_GRAVE,Grabeskälte,Grave Chill
-TALENT_GRA_GRAVE_DESC,"Held: +0 Angriff, +8 Leben","Hero: +0 attack, +8 health"
+TALENT_GRA_GRAVE_DESC,"Held: +8 Leben","Hero: +8 health"
 TALENT_FOR_ANVIL,Amboss,Anvil
 TALENT_FOR_ANVIL_DESC,"Held: +2 Angriff, +6 Leben","Hero: +2 attack, +6 health"
 TALENT_FOR_TEMPER,Gehärteter Stahl,Tempered Steel
@@ -1075,11 +1075,11 @@ TALENT_LUCK_COIN_DESC,Held – Stirbt ein Gegner: sich selbst: +1 Angriff,Hero �
 TALENT_LUCK_RICH,Hoher Einsatz,High Stakes
 TALENT_LUCK_RICH_DESC,Zinsgrenze +2,Interest cap +2
 TALENT_LUCK_BOLD,Tollkühn,Reckless
-TALENT_LUCK_BOLD_DESC,"Held: +4 Angriff, +0 Leben","Hero: +4 attack, +0 health"
+TALENT_LUCK_BOLD_DESC,"Held: +4 Angriff","Hero: +4 attack"
 TALENT_LUCK_CHARM,Glücksbringer,Lucky Charm
 TALENT_LUCK_CHARM_DESC,Held – Kampfbeginn: alle Verbündeten: Schild 2,Hero – Battle start: all allies: shield 2
 TALENT_LUCK_TOUGH,Zähes Glück,Stubborn Luck
-TALENT_LUCK_TOUGH_DESC,"Held: +0 Angriff, +8 Leben","Hero: +0 attack, +8 health"
+TALENT_LUCK_TOUGH_DESC,"Held: +8 Leben","Hero: +8 health"
 OCC_NOVICE,Der Novize,The Novice
 OCC_NOVICE_RULE,"Kämpft mit, für alle Familien offen: seine Talente stärken jede Familie.","Fights along, open to every family: his talents strengthen any family."
 HERO_NOVICE,Der Novize,The Novice
@@ -1093,7 +1093,7 @@ OCC_EMBER_MOTHER,Die Glutmutter,The Ember Mother
 OCC_EMBER_MOTHER_RULE,"Stäbe: Stab-Figuren +1/+1, sie selbst setzt Brennen.","Wands: wand figures +1/+1, she sets burn herself."
 HERO_EMBER_MOTHER,Die Glutmutter,The Ember Mother
 OCC_TIDE_PRIESTESS,Die Gezeitenpriesterin,The Tide Priestess
-OCC_TIDE_PRIESTESS_RULE,"Becher: Becher-Figuren +2 Leben, sie heilt den vordersten Verbündeten.","Cups: cup figures +2 health, she heals the front ally."
+OCC_TIDE_PRIESTESS_RULE,"Kelche: Kelch-Figuren +2 Leben, sie heilt den vordersten Verbündeten.","Cups: cup figures +2 health, she heals the front ally."
 HERO_TIDE_PRIESTESS,Die Gezeitenpriesterin,The Tide Priestess
 OCC_GRAVEDIGGER,Der Totengräber,The Gravedigger
 OCC_GRAVEDIGGER_RULE,"Tod und Wiederkehr: alle Figuren +1 Angriff, er wächst, wenn Verbündete fallen.","Death and return: all figures +1 attack, he grows when allies fall."

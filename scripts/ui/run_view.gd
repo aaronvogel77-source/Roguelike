@@ -462,7 +462,7 @@ func _build_talent_choice() -> void:
 		var name := _label(tr(key), 24, Palette.GOLD)
 		name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		box.add_child(name)
-		var desc := _rich_line(Keywords.colorize(tr(key + "_DESC")), 18)
+		var desc := _rich_line(tr(key + "_DESC"), 18)
 		desc.custom_minimum_size = Vector2(270, 0)
 		box.add_child(desc)
 		var id: String = talent_id
@@ -1016,7 +1016,7 @@ func _show_debug_tools() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 4)
 	panel.add_child(column)
-	var entries := [["+10 Gold", _debug_gold], ["Boss", _debug_to_boss], [tr("UI_DEBUG_EVENT"), _debug_event], ["+5 " + tr("UI_PACTS_SOULS"), _debug_souls], ["Unikat", _debug_unique], ["Fusion", _debug_fusion], ["+50 Glut", _debug_glut], ["Schatz", _debug_treasure], ["Beute", _debug_loot], ["Wachstum", _debug_growth], ["Glücksrad", _debug_wheel]]
+	var entries := [["+10 Gold", _debug_gold], ["Boss", _debug_to_boss], [tr("UI_DEBUG_EVENT"), _debug_event], ["+5 " + tr("UI_PACTS_SOULS"), _debug_souls], ["Unikat", _debug_unique], ["Fusion", _debug_fusion], ["+50 Glut", _debug_glut], ["Schatz", _debug_treasure], ["Beute", _debug_loot], ["Wachstum", _debug_growth], ["Glücksrad", _debug_wheel], ["Talent", _debug_talent]]
 	if _run.stage == RunState.Stage.PLANNING:
 		entries.insert(2, ["Legende", _debug_legend])
 	for entry in entries:
@@ -1039,6 +1039,11 @@ func _debug_loot() -> void:
 
 
 ## Opens the boss treasury right away.
+func _debug_talent() -> void:
+	_run._roll_talents()
+	_show_stage()
+
+
 func _debug_wheel() -> void:
 	_run.wheel_offer = true
 	_show_stage()
