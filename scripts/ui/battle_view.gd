@@ -51,6 +51,7 @@ var _paused := false
 var _step_requested := false
 var _stepping := false
 var _pause_button: Button
+var _battle_menu: Control
 var _step_button: Button
 ## Battle statistics for the summary: uid -> {dealt, taken, healed, blocked}.
 var _stats: Dictionary = {}
@@ -181,24 +182,17 @@ func _build_top_bar() -> Control:
 	var fill := Control.new()
 	fill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.add_child(fill)
+	# One menu button only; speed and skipping live in its small menu.
+	# Pause/step stay as hidden helpers (the menu pauses the battle).
 	_pause_button = _make_button(tr("UI_PAUSE"), Vector2(120, 56))
-	_pause_button.pressed.connect(_toggle_pause)
+	_pause_button.visible = false
 	bar.add_child(_pause_button)
 	_step_button = _make_button(tr("UI_STEP"), Vector2(150, 56))
-	_step_button.pressed.connect(func() -> void: _step_requested = true)
-	_step_button.disabled = true
+	_step_button.visible = false
 	bar.add_child(_step_button)
-	for speed in SPEEDS:
-		var button := _make_button("%d×" % int(speed), Vector2(64, 56))
-		button.toggle_mode = true
-		button.pressed.connect(_set_speed.bind(speed, true))
-		_speed_buttons.append(button)
-		bar.add_child(button)
-	var skip := _make_button(tr("UI_SKIP_BATTLE"), Vector2(150, 56))
-	skip.pressed.connect(func() -> void:
-		_skipping = true
-		_set_paused(false))
-	bar.add_child(skip)
+	var menu := _make_button(tr("UI_MENU_BUTTON"), Vector2(140, 56))
+	menu.pressed.connect(_open_battle_menu)
+	bar.add_child(menu)
 	_set_speed(_load_speed())
 	var margin_right := Control.new()
 	margin_right.custom_minimum_size = Vector2(16, 0)
@@ -224,6 +218,56 @@ func _build_top_bar() -> Control:
 	_gold_label.visible = false
 	holder.add_child(_gold_label)
 	return holder
+
+
+## The battle menu: pauses the fight; speed 1x/2x/3x, skip, continue.
+func _open_battle_menu() -> void:
+	if is_instance_valid(_battle_menu):
+		return
+	var was_paused := _paused
+	_set_paused(true)
+	_battle_menu = ColorRect.new()
+	_battle_menu.color = Color(0.02, 0.01, 0.03, 0.75)
+	_battle_menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_battle_menu.mouse_filter = Control.MOUSE_FILTER_STOP
+	_battle_menu.z_index = 30
+	add_child(_battle_menu)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_battle_menu.add_child(center)
+	var panel := PanelContainer.new()
+	center.add_child(panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 18)
+	panel.add_child(column)
+	var title := _make_label(tr("UI_BATTLE_SPEED"), 28, Palette.GOLD)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var speeds := HBoxContainer.new()
+	speeds.alignment = BoxContainer.ALIGNMENT_CENTER
+	speeds.add_theme_constant_override("separation", 12)
+	column.add_child(speeds)
+	_speed_buttons.clear()
+	for speed in SPEEDS:
+		var button := _make_button("%d×" % int(speed), Vector2(96, 64))
+		button.toggle_mode = true
+		button.set_pressed_no_signal(is_equal_approx(saved_speed, speed))
+		button.pressed.connect(_set_speed.bind(speed, true))
+		_speed_buttons.append(button)
+		speeds.add_child(button)
+	var close := func() -> void:
+		_speed_buttons.clear()
+		_battle_menu.queue_free()
+		_set_paused(was_paused)
+	var skip := _make_button(tr("UI_SKIP_BATTLE"), Vector2(320, 60))
+	skip.pressed.connect(func() -> void:
+		close.call()
+		_skipping = true
+		_set_paused(false))
+	column.add_child(skip)
+	var resume := _make_button(tr("UI_CONTINUE"), Vector2(320, 60))
+	resume.pressed.connect(close)
+	column.add_child(resume)
 
 
 func _toggle_pause() -> void:

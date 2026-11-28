@@ -124,6 +124,8 @@ const WHEEL_GOLD := [["lose", 0.40, 0], ["back", 0.22, 1], ["double", 0.25, 2], 
 ## Figure wheel: lose it, it levels up, or it turns into its suit's ace.
 const WHEEL_FIGURE := [["lose", 0.40], ["level", 0.45], ["legend", 0.15]]
 const WHEEL_BETS := [3, 6, 10]
+## Chance that a rolled event is the wheel of fortune instead.
+const WHEEL_EVENT_CHANCE := 0.25
 ## Endless mode (after the final boss): antes beyond 8, each with an omen.
 var endless := false
 var omen := ""
@@ -657,6 +659,10 @@ func _roll_event() -> bool:
 		return false
 	flags["event_act"] = act
 	fights_since_event = 0
+	# The wheel of fortune now and then takes an event's place (not after the last boss).
+	if stream.randf() < WHEEL_EVENT_CHANCE and (act <= ACTS or endless):
+		wheel_offer = true
+		return false
 	# The secret Blood Moon replaces an event now and then.
 	if stream.randf() < float(db.fusion["blood_moon_chance"]):
 		start_event("blood_moon")
@@ -1334,7 +1340,10 @@ func apply_battle_result(result: Dictionary) -> Stage:
 	if overkill_gold > 0:
 		last_income["overkill"] = overkill_gold
 	if not hero.is_empty():
+		var level_before := hero_level()
 		hero["xp"] = int(hero["xp"]) + 1
+		if hero_level() > level_before:
+			_roll_talents()  # each new hero level: pick 1 of 3 talents
 	for stat in ["burn", "heal", "deaths"]:
 		run_stats[stat] = int(run_stats.get(stat, 0)) + int(result.get("stats", {}).get(stat, 0))
 	var steps_before := growth_steps_all()
@@ -1351,17 +1360,11 @@ func apply_battle_result(result: Dictionary) -> Stage:
 	if is_boss_fight():
 		souls += BOSS_SOULS
 		last_income["souls"] = int(last_income.get("souls", 0)) + BOSS_SOULS
+		# No extra reward screens after a boss any more: souls and one more
+		# team slot only (talents come with hero levels, the wheel is an event).
 		if slot_count() < MAX_SLOTS:
 			row.append(null)
 			last_income["slot"] = true
-		elif act in CROWN_ANTES and (slot_count() < CROWN_MAX_SLOTS or relic_slots < CROWN_MAX_RELICS):
-			crown_offer = true
-		wheel_offer = act < ACTS or endless  # not after the final victory
-		_roll_talents()
-		# After every act boss: one free fusion (can be skipped).
-		if row.filter(func(f: Variant) -> bool: return f != null).size() >= 2:
-			fusion_offer = {"source": "boss", "left": 1, "total": 1}
-		_roll_treasure()
 	var loot := not is_boss_fight() and int(chosen_enemy.get("difficulty", 0)) >= 2
 	if loot:
 		last_income["loot"] = true

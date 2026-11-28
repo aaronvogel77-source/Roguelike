@@ -74,16 +74,13 @@ func test_ritual_circle_links_same_family_neighbours() -> void:
 	assert_false("ritual" in team[2]["sources"])
 
 
-func test_wheel_offered_after_a_boss_and_pays_by_segment() -> void:
+func test_wheel_pays_by_segment() -> void:
 	var run := RunState.new_run(_db, 7)
-	run.choose_enemy(0)
-	run.fight = 2  # boss fight
-	run.apply_battle_result({"victory": true, "gold_after": run.gold, "stats": {}})
-	assert_true(run.wheel_offer)
+	run.wheel_offer = true  # the wheel is an event now
 	run.gold = 20
 	var result := run.spin_wheel_gold(6)
 	assert_false(result.is_empty())
-	assert_false(run.wheel_offer, "one spin per boss")
+	assert_false(run.wheel_offer, "one spin per wheel")
 	var factor := 0
 	for entry in RunState.WHEEL_GOLD:
 		if entry[0] == result["segment"]:

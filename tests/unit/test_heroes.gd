@@ -43,10 +43,11 @@ func test_levels_by_experience() -> void:
 	assert_gt(int(TeamBuilder.hero_entry(run)["def"]["health"]), health)
 
 
-func test_talents_after_a_boss() -> void:
+func test_talents_on_hero_level_up() -> void:
 	var run := _run("ember_mother")
-	run.fight = 2
+	run.hero["xp"] = RunState.HERO_XP[1] - 1  # one win before level 2
 	run.apply_battle_result({"victory": true, "gold_after": run.gold, "stats": {}})
+	assert_eq(run.hero_level(), 2)
 	assert_eq(run.talent_offer.size(), RunState.TALENT_CHOICES)
 	var pick: String = run.talent_offer[0]
 	assert_true(run.take_talent(pick))

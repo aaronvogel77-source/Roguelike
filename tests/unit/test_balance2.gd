@@ -84,22 +84,21 @@ func test_golden_scales_multiplies_rearmost_by_gold() -> void:
 	assert_true(seen, "20 gold -> ×(1 + 4 × 0.05)")
 
 
-func test_boss_win_opens_the_treasury() -> void:
+func test_boss_win_gives_no_reward_screens() -> void:
+	# Boss rewards were removed: souls and a team slot only, no treasury,
+	# crown, fusion or wheel.
 	var run := RunState.new_run(_db, 5)
 	run.fight = 2
 	run.stage = RunState.Stage.ENEMY_CHOICE
 	run._roll_enemy_options()
 	run.choose_enemy(0)
+	var slots := run.slot_count()
 	run.apply_battle_result({"victory": true, "gold_after": run.gold})
-	assert_eq(run.treasure.size(), 3)
-	var kinds: Array = run.treasure.map(func(t: Dictionary) -> String: return t["kind"])
-	assert_has(kinds, "relic")
-	assert_has(kinds, "legend_pack")
-	assert_has(kinds, "gold")
-	var before := run.gold
-	assert_true(run.take_treasure(kinds.find("gold")))
-	assert_eq(run.gold, before + RunState.TREASURE_GOLD)
 	assert_true(run.treasure.is_empty())
+	assert_false(run.crown_offer)
+	assert_false(run.wheel_offer)
+	assert_true(run.fusion_offer.is_empty())
+	assert_eq(run.slot_count(), slots + 1)
 
 
 func test_legend_pack_holds_three_legends() -> void:

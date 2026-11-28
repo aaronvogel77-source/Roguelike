@@ -102,6 +102,14 @@ func _place() -> void:
 func _process(_delta: float) -> void:
 	if not is_instance_valid(_target) or not _target.is_inside_tree():
 		queue_free()
+		return
+	# A full-screen overlay (wheel, talents, fusion ...) has the stage: hide meanwhile.
+	var covered := false
+	for node in get_tree().get_nodes_in_group("modal"):
+		if node is CanvasItem and node.is_visible_in_tree():
+			covered = true
+			break
+	visible = not covered
 
 
 func _draw() -> void:

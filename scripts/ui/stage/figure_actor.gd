@@ -90,9 +90,15 @@ func setup(unit_definition: Dictionary, unit_snapshot: Dictionary, enemy: bool) 
 	var worn_skin := String(Cosmetics.skins.get(id, "")) if not enemy else ""
 	if worn_skin != "":  # a worn legendary skin has its own sprite
 		trial = _trial_sprite(worn_skin if worn_skin.begins_with("skin_") else "skin_" + worn_skin)
+	var trial_id := ""
+	if trial != null:
+		trial_id = worn_skin if worn_skin.begins_with("skin_") else "skin_" + worn_skin
 	if trial == null:
 		trial = _trial_sprite(id)
+		trial_id = id
 	_trial = trial != null
+	if _trial:
+		_load_anims(trial_id)
 	if trial != null:  # style trial: one finished sprite instead of the hand-made parts
 		var w := trial.get_width()
 		var h := trial.get_height()
@@ -180,6 +186,61 @@ func setup(unit_definition: Dictionary, unit_snapshot: Dictionary, enemy: bool) 
 ## res://assets/sprites_test replace the hand-made art where one exists.
 static var _trial_on := -1
 var _trial := false
+## Frame animations of the finished sprite: kind ("attack", "hurt") -> Array of
+## AtlasTexture frames. One strip per kind in res://assets/sprites_test/anim.
+var _anims := {}
+var _anim_kind := ""
+var _anim_start := 0.0
+var _anim_length := 0.0
+
+
+func _load_anims(sprite_id: String) -> void:
+	_anims = {}
+	for kind in ["attack", "hurt"]:
+		var path := "res://assets/sprites_test/anim/%s_%s.png" % [sprite_id, kind]
+		if not ResourceLoader.exists(path):
+			continue
+		var strip: Texture2D = load(path)
+		var h := strip.get_height()
+		var count := 8
+		var w := strip.get_width() / count
+		var frames: Array = []
+		for i in count:
+			var frame := AtlasTexture.new()
+			frame.atlas = strip
+			frame.region = Rect2(i * w, 0, w, h)
+			frames.append(frame)
+		_anims[kind] = frames
+
+
+## Plays a frame animation of the finished sprite over the given time (no-op
+## without one). Returns whether one was played.
+func play_anim(kind: String, duration: float) -> bool:
+	if not _anims.has(kind) or dead or not _sprites.has("ghost"):
+		return false
+	_anim_kind = kind
+	_anim_start = _time
+	_anim_length = maxf(duration, 0.05)
+	return true
+
+
+func _anim_frame(sprite: Sprite2D) -> void:
+	var base: Texture2D = _parts["ghost"]["tex"]
+	if _anim_kind == "" or dead:
+		if sprite.texture != base:
+			sprite.texture = base
+			sprite.offset = -Vector2(_parts["ghost"]["pivot"])
+		_anim_kind = ""
+		return
+	var frames: Array = _anims[_anim_kind]
+	var t := (_time - _anim_start) / _anim_length
+	if t >= 1.0:
+		_anim_kind = ""
+		_anim_frame(sprite)
+		return
+	var frame: Texture2D = frames[clampi(int(t * frames.size()), 0, frames.size() - 1)]
+	sprite.texture = frame
+	sprite.offset = -Vector2(frame.get_width() / 2, frame.get_height())
 
 
 static func _trial_sprite(id: String) -> Texture2D:
@@ -213,7 +274,10 @@ func _pose() -> void:
 		if walking:
 			y -= absf(step) * 2.0
 		sprite.position = Vector2(0, y)
-		sprite.rotation = _snap(clampf(-arm * 0.2, -0.35, 0.35))
+		if not _anims.is_empty():
+			_anim_frame(sprite)
+		# Animated sprites show the motion in their frames instead of leaning.
+		sprite.rotation = 0.0 if _anim_kind != "" else _snap(clampf(-arm * 0.2, -0.35, 0.35))
 		return
 	var d: Dictionary = _parts["dim"]
 	var hip_y := -float(d["leg"]) + bob
@@ -290,6 +354,9 @@ func run_to(x: float, duration: float) -> void:
 
 
 func wind_up(duration: float) -> void:
+	# Frame animation: wind-up and strike in one go; the blow lands at the
+	# middle frame, when the figure arrives (strike() follows after duration).
+	play_anim("attack", duration * 2.1)
 	create_tween().tween_property(self, "arm", 2.6, duration)
 
 
@@ -302,6 +369,7 @@ func strike(duration: float) -> void:
 
 
 func throw_motion(duration: float) -> void:
+	play_anim("attack", duration * 1.3)
 	var tween := create_tween()
 	tween.tween_property(self, "arm", 2.2, duration * 0.5)
 	tween.tween_property(self, "arm", -1.3, duration * 0.2)
@@ -309,6 +377,7 @@ func throw_motion(duration: float) -> void:
 
 
 func raise_weapon(duration: float) -> void:
+	play_anim("attack", duration * 0.8)
 	var tween := create_tween()
 	tween.tween_property(self, "arm", -2.6, duration * 0.3)
 	tween.tween_interval(duration * 0.5)
@@ -317,6 +386,8 @@ func raise_weapon(duration: float) -> void:
 
 ## Flash white and get knocked back a little.
 func hit(duration: float) -> void:
+	if _anim_kind != "attack":  # a hit never cuts off the figure's own blow
+		play_anim("hurt", maxf(duration * 1.6, 0.3))
 	_material.set_shader_parameter("flash", 0.85)
 	var back := 3.0 if is_enemy else -3.0
 	var tween := create_tween()
@@ -334,6 +405,8 @@ func set_art(id: String) -> void:
 		_height = float(trial.get_height())
 		_sprites["ghost"].texture = trial
 		_sprites["ghost"].offset = -Vector2(trial.get_width() / 2, trial.get_height())
+		_anim_kind = ""
+		_load_anims(id)
 		return
 	if not _ghost or not CreatureArt.has_art(id):
 		return

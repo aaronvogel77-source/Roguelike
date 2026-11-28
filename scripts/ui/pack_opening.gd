@@ -31,10 +31,18 @@ var _loot := false
 var _coins: Array = []  # {"p", "v"}
 ## Suit family of the card back ornament (the region's suit for shop packs).
 var _suit := "coins"
+## Vault chest ("figures", "relics", "events"): a pixel chest that rattles,
+## bursts open in golden light and throws the cards out (instead of a pack).
+var _chest := ""
+var _chest_art: TextureRect
+var _rays: Control
+var _rays_from := -1.0
 
 
-static func create(cards: Array, title: String, loot := false, suit := "") -> PackOpening:
+static func create(cards: Array, title: String, loot := false, suit := "", chest := "") -> PackOpening:
 	var view := PackOpening.new()
+	if FigureActor._trial_sprite("chest_%s_closed" % chest) != null:
+		view._chest = chest
 	if CardBackArt.GEMS.has(suit):
 		view._suit = suit
 	view._cards = cards
@@ -42,6 +50,7 @@ static func create(cards: Array, title: String, loot := false, suit := "") -> Pa
 	view._loot = loot
 	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	view.mouse_filter = Control.MOUSE_FILTER_STOP
+	view.add_to_group("modal")
 	return view
 
 
@@ -59,8 +68,16 @@ func _ready() -> void:
 	title.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	title.offset_top = 24
 	add_child(title)
-	_pack = _card_back(Vector2(170, 240), 2, true, _suit)
-	_pack.pivot_offset = Vector2(85, 120)
+	if _chest != "":
+		_rays = Control.new()
+		_rays.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_rays.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_rays.draw.connect(_draw_rays)
+		add_child(_rays)
+		_pack = _chest_view()
+	else:
+		_pack = _card_back(Vector2(170, 240), 2, true, _suit)
+		_pack.pivot_offset = Vector2(85, 120)
 	add_child(_pack)
 	if _loot:
 		title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
@@ -84,6 +101,8 @@ func _ready() -> void:
 	_layout.call_deferred()
 	if _loot:
 		_loot_intro.call_deferred()
+	elif _chest != "":
+		_open_chest.call_deferred()
 	else:
 		_tear_open.call_deferred()
 
@@ -126,6 +145,90 @@ func _layout() -> void:
 	_button.position = Vector2(size.x / 2 - 130, size.y - 84)
 
 
+## The closed chest, 6x pixel size, standing on its bottom edge.
+func _chest_view() -> Control:
+	var tex := FigureActor._trial_sprite("chest_%s_closed" % _chest)
+	var holder := Control.new()
+	holder.size = Vector2(tex.get_width(), tex.get_height()) * 6.0
+	holder.pivot_offset = Vector2(holder.size.x / 2, holder.size.y)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_chest_art = TextureRect.new()
+	_chest_art.texture = tex
+	_chest_art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_chest_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_chest_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_chest_art.size = holder.size
+	_chest_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(_chest_art)
+	return holder
+
+
+## The chest drops in, rattles with little hops (harder and harder), then the
+## lid bursts open: golden light rays, a flash, and the cards fly out of it.
+func _open_chest() -> void:
+	var best := 0
+	for card in _cards:
+		best = maxi(best, int(card["rarity"]))
+	var home := _pack.position
+	_pack.position = home - Vector2(0, 260)
+	_pack.modulate.a = 0.0
+	var tween := create_tween()
+	tween.tween_property(_pack, "modulate:a", 1.0, 0.15)
+	tween.parallel().tween_property(_pack, "position", home, 0.35).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	tween.tween_callback(func() -> void: Sound.play("coins", -6.0))
+	tween.tween_interval(0.2)
+	for i in 3:  # three rattles, each harder, with a small hop
+		var strength := 0.05 + i * 0.04
+		tween.tween_property(_pack, "position", home - Vector2(0, 10 + i * 8), 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		for k in 4:
+			tween.parallel().tween_property(_pack, "rotation", strength if k % 2 else -strength, 0.04).set_delay(k * 0.04)
+		tween.tween_property(_pack, "position", home, 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tween.parallel().tween_property(_pack, "rotation", 0.0, 0.08)
+		tween.tween_callback(func() -> void: Sound.play("card_flip", -6.0))
+		tween.tween_interval(0.18 - i * 0.04)
+	tween.tween_property(_pack, "scale", Vector2(1.12, 0.9), 0.08)
+	tween.tween_callback(func() -> void:
+		_chest_art.texture = FigureActor._trial_sprite("chest_%s_open" % _chest)
+		Sound.play("pack_open")
+		if best >= 4:
+			Sound.play("bell_big", -4.0)
+		_flash.color = Color(GLOW[best]).lerp(Color.WHITE, 0.6)
+		_flash.color.a = 0.8
+		_rays_from = _time
+		_burst(_chest_mouth(), GLOW[best], 40)
+		_burst(_chest_mouth(), Palette.GOLD, 30)
+		_deal())
+	tween.tween_property(_pack, "scale", Vector2(1.0, 1.0), 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(_flash, "color:a", 0.0, 0.45)
+	# Once the cards are out, the chest sinks back into the dark.
+	tween.tween_interval(0.5)
+	tween.tween_property(_pack, "modulate:a", 0.0, 0.4)
+
+
+## Where the cards come out: the chest's opening (upper middle).
+func _chest_mouth() -> Vector2:
+	return _pack.position + Vector2(_pack.size.x / 2, _pack.size.y * 0.3)
+
+
+## Soft golden rays turning behind the open chest, fading out.
+func _draw_rays() -> void:
+	if _rays_from < 0.0:
+		return
+	var age := _time - _rays_from
+	var fade := clampf(1.0 - (age - 0.6) / 0.8, 0.0, 1.0) * clampf(age / 0.1, 0.0, 1.0)
+	if fade <= 0.0:
+		return
+	var at := _chest_mouth()
+	for i in 12:
+		var a := TAU * i / 12.0 + age * 0.6
+		var spread := 0.09
+		var far := 900.0
+		var c := Color(1.0, 0.85, 0.4, 0.22 * fade if i % 2 else 0.12 * fade)
+		_rays.draw_colored_polygon(PackedVector2Array([at, at + Vector2(cos(a - spread), sin(a - spread)) * far,
+			at + Vector2(cos(a + spread), sin(a + spread)) * far]), c)
+	_rays.draw_circle(at, 60.0 + sin(age * 8.0) * 6.0, Color(1.0, 0.9, 0.5, 0.35 * fade))
+
+
 ## The pack shakes harder and harder, then bursts in a flash.
 func _tear_open() -> void:
 	var best := 0
@@ -160,7 +263,7 @@ func _deal() -> void:
 		var root := Control.new()
 		root.size = CARD
 		root.pivot_offset = CARD / 2
-		root.position = size / 2 - CARD / 2
+		root.position = (_chest_mouth() if _chest != "" else size / 2) - CARD / 2
 		root.scale = Vector2(0.2, 0.2)
 		root.mouse_filter = Control.MOUSE_FILTER_STOP
 		add_child(root)
@@ -316,6 +419,8 @@ func _process(delta: float) -> void:
 			slot["root"].rotation = sin(_time * 30.0) * 0.012 * (rarity - 2)
 	_bursts = _bursts.filter(func(b: Dictionary) -> bool: return _time - float(b["time"]) < 0.8)
 	queue_redraw()
+	if _rays != null:
+		_rays.queue_redraw()
 
 
 func _draw() -> void:

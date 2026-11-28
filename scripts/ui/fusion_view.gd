@@ -21,6 +21,7 @@ var _confirm := false
 
 static func create(run: RunState, db: ContentDb, detail: DetailPanel) -> FusionView:
 	var view := FusionView.new()
+	view.add_to_group("modal")
 	view._run = run
 	view._db = db
 	view._detail = detail

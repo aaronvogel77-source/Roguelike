@@ -118,7 +118,7 @@ static func station_rects(width: int, height := 180) -> Dictionary:
 	var mirror := _mirror_x(width)
 	var frame_y := 30
 	return {
-		"chests": Rect2(8, floor_y - 22, 72, 30),
+		"chests": Rect2(6, floor_y - 28, 92, 36),
 		"altar": Rect2(ax - 26, floor_y - 46, 52, 48),
 		"portraits": Rect2(_portrait_x(width, 0) - 3, frame_y - 3, _portrait_x(width, 1) - _portrait_x(width, 0) + 28, 34),
 		"mirror": Rect2(mirror - 16, floor_y - 74, 32, 76),

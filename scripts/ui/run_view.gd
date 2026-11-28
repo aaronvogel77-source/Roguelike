@@ -179,6 +179,7 @@ func _show_region_intro() -> void:
 	overlay.suit = _run.region
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.add_to_group("modal")  # hint notes step aside
 	add_child(overlay)
 	_region_intro = overlay
 	# The intro names the act and fight itself: no extra phase card for it.
@@ -437,6 +438,7 @@ func _build_talent_choice() -> void:
 	overlay.color = Color(0.02, 0.01, 0.03, 0.94)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.add_to_group("modal")  # hint notes step aside
 	_screen.add_child(overlay)
 	var column := VBoxContainer.new()
 	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -474,122 +476,132 @@ func _build_talent_choice() -> void:
 		choices.add_child(panel)
 
 
-## Wheel of fortune overlay: bet gold (3/6/10) or one figure, or walk on.
-func _build_wheel(figure_mode := false) -> void:
+## Wheel of fortune: pick a stake (3/6/10 gold or one figure), then spin;
+## or walk on. The wheel shows the segments of the chosen stake.
+func _build_wheel(_figure_mode := false) -> void:
 	var overlay := ColorRect.new()
-	overlay.color = Color(0.02, 0.01, 0.03, 0.94)
+	overlay.color = Color(0.02, 0.01, 0.03, 0.95)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.add_to_group("modal")  # hint notes step aside
 	_screen.add_child(overlay)
 	var row := HBoxContainer.new()
 	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 48)
+	row.add_theme_constant_override("separation", 56)
 	overlay.add_child(row)
 	var wheel := WheelView.new()
-	wheel.custom_minimum_size = Vector2(380, 380)
+	wheel.custom_minimum_size = Vector2(440, 440)
 	wheel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	if figure_mode:
-		wheel.set_segments([[tr("UI_WHEEL_LOSE"), Color("6b1d24"), 40], [tr("UI_WHEEL_LEVEL"), Color("2f6f45"), 45],
-			[tr("UI_WHEEL_LEGEND"), Color("8a6a1c"), 15]])
-	else:
-		var names := {"lose": tr("UI_WHEEL_LOSE"), "back": "×1", "double": "×2", "triple": "×3", "jackpot": "×6!"}
-		var colors := {"lose": Color("6b1d24"), "back": Color("3a3550"), "double": Color("2f6f45"), "triple": Color("2c5a8a"), "jackpot": Color("b08a1c")}
+	row.add_child(wheel)
+	var gold_segments := func() -> Array:
+		var names := {"lose": "×0", "back": "×1", "double": "×2", "triple": "×3", "jackpot": "×6"}
+		var colors := {"lose": Color("5a1820"), "back": Color("3a3550"), "double": Color("2f6f45"), "triple": Color("2c5a8a"), "jackpot": Color("b08a1c")}
 		var segs: Array = []
 		for entry in RunState.WHEEL_GOLD:
 			segs.append([names[entry[0]], colors[entry[0]], float(entry[1]) * 100])
-		wheel.set_segments(segs)
-	row.add_child(wheel)
+		return segs
+	var figure_segments := [["WEG", Color("5a1820"), 40], ["+1", Color("2f6f45"), 45], ["ASS", Color("b08a1c"), 15]]
+	wheel.set_segments(gold_segments.call())
+
 	var side := VBoxContainer.new()
 	side.alignment = BoxContainer.ALIGNMENT_CENTER
-	side.add_theme_constant_override("separation", 16)
+	side.add_theme_constant_override("separation", 14)
 	side.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	side.custom_minimum_size = Vector2(520, 0)
 	row.add_child(side)
-	var title := _label(tr("UI_WHEEL_TITLE"), 40, Palette.GOLD)
-	side.add_child(title)
-	var hint := _label(tr("UI_WHEEL_FIGURE_HINT") if figure_mode else tr("UI_WHEEL_HINT"), 18, Palette.PARCHMENT)
+	side.add_child(_label(tr("UI_WHEEL_TITLE"), 44, Palette.GOLD))
+	var hint := _label(tr("UI_WHEEL_PICK"), 20, Palette.PARCHMENT)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD
-	hint.custom_minimum_size = Vector2(360, 0)
 	side.add_child(hint)
-	var buttons: Array[Button] = []
-	var land := func(result: Dictionary) -> void:
-		for b in buttons:
-			b.disabled = true
-		var index := 0
-		if result["kind"] == "gold":
-			for i in RunState.WHEEL_GOLD.size():
-				if RunState.WHEEL_GOLD[i][0] == result["segment"]:
-					index = i
-		else:
-			for i in RunState.WHEEL_FIGURE.size():
-				if RunState.WHEEL_FIGURE[i][0] == result["segment"]:
-					index = i
+	# Stake: gold bets ...
+	var stake := {"kind": "", "value": 0}
+	var stake_buttons: Array = []
+	var refs := {}  # lambdas capture locals by value: the spin button is set later
+	var mark := func(chosen: Control) -> void:
+		for b in stake_buttons:
+			(b as Control).modulate = Color.WHITE if b == chosen else Color(0.6, 0.6, 0.65)
+		(refs["spin"] as Button).disabled = false
+	side.add_child(_label(tr("UI_WHEEL_STAKE_GOLD"), 18, Palette.GOLD))
+	var bets := HBoxContainer.new()
+	bets.add_theme_constant_override("separation", 12)
+	side.add_child(bets)
+	for bet in RunState.WHEEL_BETS:
+		var b: Button = _button(tr("UI_WHEEL_BET") % bet, Vector2(150, 60), func() -> void: pass)
+		b.disabled = _run.gold < bet
+		b.pressed.connect(func() -> void:
+			stake["kind"] = "gold"
+			stake["value"] = bet
+			wheel.set_segments(gold_segments.call())
+			hint.text = tr("UI_WHEEL_GOLD_ODDS")
+			mark.call(b))
+		stake_buttons.append(b)
+		bets.add_child(b)
+	# ... or one figure of the row (not fusions, recipes or legends).
+	var cards := HBoxContainer.new()
+	cards.add_theme_constant_override("separation", 10)
+	var entries := _row_entries()
+	for i in _run.row.size():
+		var figure: Variant = _run.row[i]
+		if figure == null or figure.has("fusion") or figure.has("recipe_parts") or _db.figures[figure["def_id"]]["rank"] == "legend":
+			continue
+		var card := UnitCard.for_entry(entries[i], figure, _db)
+		var index := i
+		card.tapped.connect(func(_c: UnitCard) -> void:
+			stake["kind"] = "figure"
+			stake["value"] = index
+			wheel.set_segments(figure_segments)
+			hint.text = tr("UI_WHEEL_FIGURE_ODDS")
+			mark.call(card))
+		stake_buttons.append(card)
+		cards.add_child(card)
+	if cards.get_child_count() > 0:
+		side.add_child(_label(tr("UI_WHEEL_STAKE_FIGURE"), 18, Palette.GOLD))
+		side.add_child(_scaled(cards, 0.62))
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 16)
+	side.add_child(actions)
+	var skip := _button(tr("UI_WHEEL_SKIP"), Vector2(220, 64), func() -> void:
+		_run.skip_wheel()
+		_show_stage())
+	var spin_button := _button(tr("UI_WHEEL_SPIN"), Vector2(260, 64), func() -> void:
+		var result: Dictionary = _run.spin_wheel_gold(int(stake["value"])) if stake["kind"] == "gold" \
+			else _run.spin_wheel_figure(int(stake["value"]))
+		if result.is_empty():
+			return
+		for b in stake_buttons:
+			if b is Button:
+				b.disabled = true
+			else:
+				(b as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		(refs["spin"] as Button).disabled = true
+		skip.disabled = true
+		var table: Array = RunState.WHEEL_GOLD if result["kind"] == "gold" else RunState.WHEEL_FIGURE
+		var landing := 0
+		for k in table.size():
+			if table[k][0] == result["segment"]:
+				landing = k
 		Sound.play("shuffle")
-		wheel.spin_to(index)
+		hint.text = "…"
+		wheel.spin_to(landing)
 		await wheel.stopped
 		var good: bool = result["segment"] != "lose"
 		Sound.play("level_up" if good else "boom", -2.0)
-		var text: String = tr("UI_WHEEL_RESULT_" + String(result["segment"]).to_upper())
-		if result["kind"] == "gold":
-			text = tr("UI_WHEEL_GOLD_RESULT") % int(result["gold"])
-		hint.text = text
+		if result["segment"] == "jackpot" or result["segment"] == "legend":
+			Sound.play("bell_big", -4.0)
+		hint.text = tr("UI_WHEEL_GOLD_RESULT") % int(result["gold"]) if result["kind"] == "gold" \
+			else tr("UI_WHEEL_RESULT_" + String(result["segment"]).to_upper())
 		hint.add_theme_color_override("font_color", Palette.GOLD if good else Palette.HEALTH)
-		var go := _button(tr("UI_CONTINUE"), Vector2(220, 56), func() -> void:
+		hint.add_theme_font_size_override("font_size", 30)
+		actions.queue_free()
+		side.add_child(_button(tr("UI_CONTINUE"), Vector2(260, 64), func() -> void:
 			_run.wheel_result = {}
 			_undo.clear()
-			_show_stage())
-		side.add_child(go)
-	if figure_mode:
-		var cards := HBoxContainer.new()
-		cards.add_theme_constant_override("separation", 10)
-		var entries := _row_entries()
-		for i in _run.row.size():
-			var figure: Variant = _run.row[i]
-			if figure == null or figure.has("fusion") or figure.has("recipe_parts") or _db.figures[figure["def_id"]]["rank"] == "legend":
-				continue
-			var card := UnitCard.for_entry(entries[i], figure, _db)
-			var pick := Button.new()
-			pick.flat = true
-			pick.custom_minimum_size = card.card_size
-			card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			pick.add_child(card)
-			var index := i
-			pick.pressed.connect(func() -> void:
-				var result := _run.spin_wheel_figure(index)
-				if not result.is_empty():
-					cards.queue_free()
-					land.call(result))
-			buttons.append(pick)
-			cards.add_child(pick)
-		side.add_child(_scaled(cards, 0.8))
-		var back := _button(tr("UI_BACK"), Vector2(200, 52), func() -> void:
-			_show_stage())
-		buttons.append(back)
-		side.add_child(back)
-		return
-	var bets := HBoxContainer.new()
-	bets.add_theme_constant_override("separation", 12)
-	for bet in RunState.WHEEL_BETS:
-		var b := _button(tr("UI_WHEEL_BET") % bet, Vector2(130, 56), func() -> void:
-			var result := _run.spin_wheel_gold(bet)
-			if not result.is_empty():
-				land.call(result))
-		b.disabled = _run.gold < bet
-		buttons.append(b)
-		bets.add_child(b)
-	side.add_child(bets)
-	var figure_button := _button(tr("UI_WHEEL_FIGURE"), Vector2(270, 56), func() -> void:
-		for child in _screen.get_children():
-			if child == overlay:
-				child.queue_free()
-		_build_wheel(true))
-	buttons.append(figure_button)
-	side.add_child(figure_button)
-	var skip := _button(tr("UI_WHEEL_SKIP"), Vector2(270, 56), func() -> void:
-		_run.skip_wheel()
-		_show_stage())
-	buttons.append(skip)
-	side.add_child(skip)
+			_show_stage())))
+	refs["spin"] = spin_button
+	spin_button.disabled = true
+	actions.add_child(spin_button)
+	actions.add_child(skip)
 
 
 func _build_crown_choice() -> void:
@@ -597,6 +609,7 @@ func _build_crown_choice() -> void:
 	overlay.color = Color(0.02, 0.01, 0.03, 0.94)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.add_to_group("modal")  # hint notes step aside
 	_screen.add_child(overlay)
 	var column := VBoxContainer.new()
 	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -983,6 +996,7 @@ func _show_enemy_popup() -> void:
 	overlay.color = Color(0, 0, 0, 0.8)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.add_to_group("modal")  # hint notes step aside
 	_screen.add_child(overlay)
 	var column := VBoxContainer.new()
 	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -2054,6 +2068,7 @@ func _confirm(title_text: String, text: String, ok_text: String, on_ok: Callable
 	overlay.color = Color(0, 0, 0, 0.75)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.add_to_group("modal")  # hint notes step aside
 	_screen.add_child(overlay)
 	var panel := _elegant_panel(0.95)
 	var column := VBoxContainer.new()
@@ -2477,6 +2492,7 @@ func _build_pack_overlay() -> void:
 	overlay.color = Color(0.02, 0.01, 0.03, 0.96)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.add_to_group("modal")  # hint notes step aside
 	_screen.add_child(overlay)
 	var column := VBoxContainer.new()
 	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -2624,6 +2640,7 @@ func _show_equipment_compare(figure: Dictionary, new_item: Dictionary, item_inde
 	overlay.color = Color(0, 0, 0, 0.85)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.add_to_group("modal")  # hint notes step aside
 	add_child(overlay)
 	var column := VBoxContainer.new()
 	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -3377,6 +3394,7 @@ func _show_merge(def_id: String, old_xp: int, new_xp: int) -> void:
 	overlay.color = Color(0, 0, 0, 0.72)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.add_to_group("modal")  # hint notes step aside
 	add_child(overlay)
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

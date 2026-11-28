@@ -329,7 +329,17 @@ func _chest_card(chest: Dictionary) -> Control:
 	var missing := pool.filter(func(p: Array) -> bool: return not _owns(p[0], p[1])).size()
 	var card := _panel(Vector2(300, 260), Cosmetics.back_colors()["border"])
 	var box := _box(card)
-	box.add_child(_centered(Emblem.create("pack", 56)))
+	var chest_tex := FigureActor._trial_sprite("chest_%s_closed" % id)
+	if chest_tex != null:  # the chest itself, pixel-sharp at 2x
+		var art := TextureRect.new()
+		art.texture = chest_tex
+		art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		art.custom_minimum_size = Vector2(chest_tex.get_width(), chest_tex.get_height()) * 2.0
+		box.add_child(_centered(art))
+	else:
+		box.add_child(_centered(Emblem.create("pack", 56)))
 	box.add_child(_text_label(tr("CHEST_" + id.to_upper()), 24, Palette.GOLD))
 	box.add_child(_rich(tr("CHEST_" + id.to_upper() + "_DESC") + "\n" + tr("UI_CHEST_MISSING") % [missing, pool.size()], 15))
 	var open := _button(tr("UI_BUY_FOR") % price, Vector2(200, 50), func() -> void:
@@ -351,7 +361,7 @@ func _play_chest(id: String) -> void:
 		cards.append({"face": _find_face(found), "rarity": FIND_RARITY.get(found["kind"], 1), "suit": _find_suit(found),
 			# Every legendary skin find gets its big reveal, also a duplicate.
 			"skin": found["id"] if found["kind"] == "skins" else ""})
-	var opening := PackOpening.create(cards, tr("CHEST_" + id.to_upper()))
+	var opening := PackOpening.create(cards, tr("CHEST_" + id.to_upper()), false, "", id)
 	add_child(opening)
 
 

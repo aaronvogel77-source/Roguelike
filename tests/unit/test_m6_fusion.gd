@@ -227,22 +227,6 @@ func test_recipe_figures_fight() -> void:
 
 # --- Occasions ---------------------------------------------------------------------
 
-func test_boss_victory_offers_a_free_fusion() -> void:
-	var run := RunState.new_run(_db, 5)
-	run.row = [_fig("spark_bearer"), _fig("executioner"), null]
-	while not run.is_boss_fight():
-		if run.stage == RunState.Stage.ENEMY_CHOICE:
-			run.choose_enemy(0)
-		run.apply_battle_result({"victory": true})
-		run.skip_reward()
-		if run.stage == RunState.Stage.EVENT:
-			run.resolve_event("leave")
-	run.apply_battle_result({"victory": true})
-	assert_eq(run.fusion_offer.get("source", ""), "boss")
-	run.decline_fusion()
-	assert_true(run.fusion_offer.is_empty())
-
-
 func test_altar_event_and_candle() -> void:
 	var run := RunState.new_run(_db, 4)
 	run.row = [_fig("spark_bearer"), _fig("executioner"), null]
