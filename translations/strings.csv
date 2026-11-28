@@ -34,21 +34,21 @@ UI_DRAW,Gleichstand – zählt als Sieg,Draw – counts as victory
 UI_YOUR_TEAM,Dein Team,Your team
 UI_ENEMIES,Gegner,Enemies
 ABIL_COIN_SQUIRE,Kampfbeginn: Schild {v}. Nach Sieg: +1 Gold (Stufe III: +2).,Battle start: {v} shield. After a win: +1 gold (level III: +2).
-ABIL_GOLD_ARMORED,Kampfbeginn: Schild 1 pro {v} Gold im Besitz.,Battle start: 1 shield per {v} gold you own.
-ABIL_GOLDEN_SCALES,"Kampfbeginn: Schild {v} je Münzfigur. Hinterste Figur ×0,05 Angriff je 5 Gold.",Battle start: {v} shield per coin figure. Rearmost figure ×0.05 attack per 5 gold.
-ABIL_KING_MIDAS,Kampfbeginn: Angriff ×(1 + Gold / {v}).,Battle start: attack ×(1 + gold / {v}).
+ABIL_GOLD_ARMORED,"Kampfbeginn: 1 Schild je {v} Gold, das du hast.",Battle start: 1 shield per {v} gold you own.
+ABIL_GOLDEN_SCALES,Kampfbeginn: Schild {v} je Münz-Figur im Team. Hinterste Figur: +5 % Angriff je 5 Gold.,Battle start: shield {v} per coin figure in the team. Rearmost figure: +5 % attack per 5 gold.
+ABIL_KING_MIDAS,Kampfbeginn: Angriff wächst mit deinem Gold (+100 % je {v} Gold).,Battle start: attack grows with your gold (+100 % per {v} gold).
 ABIL_SPARK_BEARER,Nach dem Angriff: Das Ziel erhält Brennen {v}.,After attacking: the target gains {v} burn.
 ABIL_ENRAGED_ONE,Wenn getroffen: Der Angreifer erhält Brennen {v}.,When hit: the attacker gains {v} burn.
 ABIL_MISTRESS_OF_EMBERS,Dauerhaft: Brennen-Schaden an Gegnern ×{v}.,Always: burn damage to enemies ×{v}.
-ABIL_ASH_KING,"Treffer: Brennen 3. Stirbt ein Gegner: sein Brennen springt weiter, Angriff ×{v}.","Hit: 3 burn. An enemy dies: its burn jumps on, attack ×{v}."
+ABIL_ASH_KING,"Nach Angriff: Ziel Brennen 3. Stirbt ein Gegner: sein Brennen springt über, Angriff ×{v}.","After attacking: target burn 3. An enemy dies: its burn jumps on, attack ×{v}."
 ABIL_ALTAR_SERVER,Zugbeginn: Heilt die Figur vor sich um {v}.,Turn start: heals the figure in front by {v}.
-ABIL_BLOOD_DRINKER,Treffer: heilt sich um {v} % des Schadens.,Hit: heals {v} % of the damage dealt.
+ABIL_BLOOD_DRINKER,Nach Angriff: heilt sich um {v} % des Schadens.,After attacking: heals {v} % of the damage.
 ABIL_CHALICE_OF_RETURN,Eigene Figur stirbt: kehrt einmal pro Kampf mit {v} Leben zurück.,Ally dies: returns once per battle with {v} health.
-ABIL_DROWNED_KING,Eigene Figur stirbt: erhält {v} % ihres Angriffs und Lebens.,Ally dies: gains {v} % of its attack and health.
+ABIL_DROWNED_KING,Stirbt ein Verbündeter: erhält {v} % seines Angriffs und Lebens.,An ally dies: gains {v} % of its attack and health.
 ABIL_BLADE_APPRENTICE,Nach dem Angriff: Das Ziel erhält Blutung {v}.,After attacking: the target gains {v} bleed.
-ABIL_EXECUTIONER,Treffer: Ziel mit höchstens {v} Leben stirbt sofort.,Hit: a target with {v} health or less dies.
-ABIL_CLEAR_BLADE,"Kampfbeginn: entfernt gegnerische Schilde, je Schildpunkt Blutung {v}.","Battle start: removes enemy shields, {v} bleed per shield point."
-ABIL_THE_JUDGE,Treffer: Blutung des Ziels schlägt sofort ×{v} zu.,Hit: the target's bleed strikes at once ×{v}.
+ABIL_EXECUTIONER,Nach Angriff: Ziel mit höchstens {v} Leben stirbt sofort.,After attacking: a target with at most {v} health dies at once.
+ABIL_CLEAR_BLADE,"Kampfbeginn: zerstört gegnerische Schilde, je Schild Blutung {v}.","Battle start: destroys enemy shields, bleed {v} per shield."
+ABIL_THE_JUDGE,Nach Angriff: Blutung des Ziels trifft sofort ×{v}.,After attacking: the target's bleed strikes at once ×{v}.
 ABIL_BEGGAR_GHOST,Wenn getroffen: Stiehlt dir {v} Gold (max. 3 pro Kampf).,When hit: steals {v} gold from you (max. 3 per battle).
 ABIL_DEBT_COLLECTOR,"Kampfbeginn: +{v} Angriff je 10 Gold, die du besitzt.",Battle start: +{v} attack for every 10 gold you own.
 ABIL_THE_CHANGER,Kampfbeginn: tauscht Angriff und Leben deiner vordersten Figur.,Battle start: swaps attack and health of your front figure.
@@ -157,10 +157,10 @@ FIG_ACE_OF_COINS,Goldene Quelle,Golden Spring
 FIG_ACE_OF_WANDS,Flammenkrone,Crown of Flames
 FIG_ACE_OF_CUPS,Tränenquelle,Fount of Tears
 FIG_ACE_OF_SWORDS,Klinge der Wahrheit,Blade of Truth
-ABIL_ACE_OF_COINS,Kampfbeginn: alle eigenen Figuren Schild = Zinsen ×{v}.,Battle start: all allies get shield = interest ×{v}.
+ABIL_ACE_OF_COINS,Kampfbeginn: alle eigenen Figuren Schild = deine Zinsen ×{v}.,Battle start: all own figures shield = your interest ×{v}.
 ABIL_ACE_OF_WANDS,Nach dem Angriff: Alle Gegner erhalten Brennen {v}.,After attacking: all enemies gain {v} burn.
 ABIL_ACE_OF_CUPS,Eigene Figur stirbt: kehrt mit halbem Leben zurück (einmal pro Kampf).,Ally dies: returns with half health (once per battle).
-ABIL_ACE_OF_SWORDS,Durchbohrt Schild. Treffer: Blutung des Ziels verdoppelt sich.,Pierces shield. Hit: the target's bleed doubles.
+ABIL_ACE_OF_SWORDS,Durchbohrt Schild. Nach Angriff: Blutung des Ziels verdoppelt sich.,Pierces shields. After attacking: the target's bleed doubles.
 RANK_LEGEND,Ass (legendär),Ace (legendary)
 RARITY_0,Gewöhnlich,Common
 RARITY_1,Magisch,Magic
@@ -194,15 +194,15 @@ AFFIX_GOLD_DRAIN,{v} Gold pro Kampf,{v} gold after every battle
 RELIC_WAR_CHEST,Kriegskasse,War Chest
 RELIC_WAR_CHEST_DESC,Münz-Figuren +1 Angriff und +1 Leben.,Coin figures +1 attack and +1 health.
 RELIC_ETERNAL_EMBER,Ewige Glut,Eternal Ember
-RELIC_ETERNAL_EMBER_DESC,"Brennen, das deine Stab-Figuren verursachen, +1 Stapel.",Burn your wand figures apply gets +1 stack.
+RELIC_ETERNAL_EMBER_DESC,Stab-Figuren setzen +1 Brennen mehr.,Wand figures apply +1 more burn.
 RELIC_BLOOD_CHALICE,Blutkelch,Blood Chalice
 RELIC_BLOOD_CHALICE_DESC,Kelch-Figuren heilen sich zu Zugbeginn um 1.,Cup figures heal 1 at turn start.
 RELIC_WHETSTONE,Wetzstein,Whetstone
-RELIC_WHETSTONE_DESC,Blutung deiner Schwert-Figuren +2 Stapel.,Bleed from your sword figures gets +2 stacks.
+RELIC_WHETSTONE_DESC,Schwert-Figuren setzen +2 Blutung mehr.,Sword figures apply +2 more bleed.
 RELIC_VANGUARD_BANNER,Vorhut-Banner,Vanguard Banner
 RELIC_VANGUARD_BANNER_DESC,"Deine vorderste Figur erhält ×1,5 Angriff.",Your front figure gains ×1.5 attack.
 RELIC_DEATH_BELL,Totenglocke,Death Bell
-RELIC_DEATH_BELL_DESC,Eigene Figur stirbt: hinterste Figur +1 Angriff.,Ally dies: rearmost figure +1 attack.
+RELIC_DEATH_BELL_DESC,Stirbt ein Verbündeter: hinterste Figur +1 Angriff.,An ally dies: rearmost figure +1 attack.
 RELIC_BEGGARS_BOWL,Bettelschale,Beggar's Bowl
 RELIC_BEGGARS_BOWL_DESC,Nach jedem Sieg +2 Gold.,After every victory +2 gold.
 RELIC_ROYAL_COURT,Hofstaat,Royal Court
@@ -210,15 +210,15 @@ RELIC_ROYAL_COURT_DESC,"Je Königin, König oder Ass im Team: alle Figuren +1 Le
 TAROT_STRENGTH,Die Kraft,Strength
 TAROT_STRENGTH_DESC,Eine Figur erhält dauerhaft +2 Angriff und +2 Leben.,A figure gains +2 attack and +2 health permanently.
 TAROT_MAGICIAN,Der Magier,The Magician
-TAROT_MAGICIAN_DESC,Eine Figur erhält +1 Erfahrung.,A figure gains +1 experience.
+TAROT_MAGICIAN_DESC,Eine Figur levelt wie mit einer Kopie.,One figure levels as if with a copy.
 TAROT_STAR,Der Stern,The Star
-TAROT_STAR_DESC,Segen: Die Figur erhält zu jedem Kampfbeginn Schild 3.,Blessing: the figure gains 3 shield at every battle start.
+TAROT_STAR_DESC,Segen: Kampfbeginn Schild 3.,Blessing: battle start shield 3.
 TAROT_SUN,Die Sonne,The Sun
-TAROT_SUN_DESC,"Segen: Die Figur erhält ×1,25 Angriff.",Blessing: the figure gains ×1.25 attack.
+TAROT_SUN_DESC,"Segen: ×1,25 Angriff.",Blessing: ×1.25 attack.
 TAROT_HANGED_MAN,Der Gehängte,The Hanged Man
 TAROT_HANGED_MAN_DESC,Opfert eine Figur: ihr voller Kaufpreis als Gold.,Sacrifice a figure: its full price as gold.
 TAROT_WHEEL_OF_FORTUNE,Das Rad des Schicksals,Wheel of Fortune
-TAROT_WHEEL_OF_FORTUNE_DESC,Eine Figur wechselt zufällig in eine andere Tarot-Farbe.,A figure switches to a random other tarot suit.
+TAROT_WHEEL_OF_FORTUNE_DESC,Eine Figur wechselt zufällig in eine andere Familie.,One figure switches to another random family.
 PACK_EQUIPMENT,Schmiede-Pack,Forge Pack
 PACK_ARCANA,Arkana-Pack,Arcana Pack
 PACK_RELIC,Reliquien-Pack,Reliquary Pack
@@ -264,16 +264,16 @@ PACT_BLOOD_PACT,Blutpakt,Blood Pact
 PACT_BLOOD_PACT_DESC,"Alle Figuren ×1,5 Angriff.",All figures ×1.5 attack.
 PACT_BLOOD_PACT_COST,Kampfbeginn: Jede Figur verliert 10 % Leben.,Battle start: every figure loses 10 % health.
 PACT_GOLDEN_OATH,Goldener Schwur,Golden Oath
-PACT_GOLDEN_OATH_DESC,Zinsen bis +10. Gold-Effekte zählen doppeltes Gold.,Interest up to +10. Gold effects count double gold.
+PACT_GOLDEN_OATH_DESC,Zinsgrenze +10. Gold-Effekte zählen doppelt.,Interest cap +10. Gold effects count double.
 PACT_GOLDEN_OATH_COST,Neuwürfeln kostet +1.,Rerolls cost +1.
 PACT_ASH_PACT,Aschepakt,Ash Pact
-PACT_ASH_PACT_DESC,"Brennen-Schaden an Gegnern ×1,75. Brennende Gegner geben ihr Brennen beim Tod weiter.",Burn damage to enemies ×1.75. Burning enemies pass their burn on when they die.
+PACT_ASH_PACT_DESC,"Brennen an Gegnern ×1,75. Stirbt ein brennender Gegner, springt sein Brennen über.",Burn on enemies ×1.75. A burning enemy dies: its burn jumps on.
 PACT_ASH_PACT_COST,Kampfbeginn: Deine vorderste Figur erhält Brennen 1.,Battle start: your front figure gains 1 burn.
 PACT_BLADE_OATH,Klingenschwur,Blade Oath
-PACT_BLADE_OATH_DESC,Blutung deiner Figuren: doppelt so viele Stapel.,Bleed from your figures: twice the stacks.
+PACT_BLADE_OATH_DESC,Deine Figuren setzen doppelt so viel Blutung.,Your figures apply double bleed.
 PACT_BLADE_OATH_COST,Heilung bei dir -25 %.,Your healing -25 %.
 PACT_DEATH_PACT,Totenpakt,Death Pact
-PACT_DEATH_PACT_DESC,"Eigene Figur stirbt: alle anderen ×1,1 Angriff (stapelt).",Ally dies: all others ×1.1 attack (stacks).
+PACT_DEATH_PACT_DESC,"Stirbt ein Verbündeter: alle anderen ×1,1 Angriff (stapelt).",An ally dies: all others ×1.1 attack (stacks).
 PACT_DEATH_PACT_COST,-1 Gold nach jedem Sieg.,-1 gold after every victory.
 PACT_RETURN_PACT,Wiederkehr-Pakt,Return Pact
 PACT_RETURN_PACT_DESC,Erste gefallene Figur pro Kampf kehrt mit halbem Leben zurück.,First fallen figure per battle returns with half health.
@@ -282,7 +282,7 @@ PACT_VANGUARD_PACT,Pakt der Vorhut,Vanguard Pact
 PACT_VANGUARD_PACT_DESC,"Vorderste Figur ×1,5 Angriff und erhält alle Schilde des Teams.",Front figure ×1.5 attack and takes all shields of the team.
 PACT_VANGUARD_PACT_COST,Hinterste Figur -1 Angriff.,Rearmost figure -1 attack.
 PACT_SOUL_HUNGER,Seelenhunger,Soul Hunger
-PACT_SOUL_HUNGER_DESC,"Gegner getötet: alle Figuren +1/+1, 25 % Chance auf 1 Seele.","Enemy killed: all figures +1/+1, 25 % chance of 1 soul."
+PACT_SOUL_HUNGER_DESC,"Gegner besiegt: alle Figuren +1/+1, 25 % Chance auf 1 Seele.","Enemy defeated: all figures +1/+1, 25 % chance of 1 soul."
 PACT_SOUL_HUNGER_COST,Seelen-Pack kostet +1.,Soul packs cost +1.
 PACT_COST_PREFIX,Preis: %s,Price: %s
 EVENT_ALTAR,Opferaltar,Sacrificial Altar
@@ -829,10 +829,10 @@ UI_STASH_FULL,Ausrüstungsfach voll,Stash full
 UI_DRAG_STASH,"Auf eine Figur ziehen zum Ausrüsten, aufs Verkaufsfeld zum Verkaufen (+%d Gold).","Drag onto a figure to equip, onto the sell field to sell (+%d gold)."
 UI_SUIT_BONUS_CHIP,%s-Bonus,%s bonus
 UI_SUIT_BONUS_NOW,(Du hast gerade %d.),(You have %d right now.)
-SUIT_BONUS_COINS,Pro Münzen-Figur im Team +1 maximaler Zins.,+1 maximum interest per coins figure in your team.
-SUIT_BONUS_CUPS,Jede Kelch-Figur erhält +2 Leben pro Kelch-Figur im Team.,Every cups figure gains +2 health per cups figure in your team.
-SUIT_BONUS_SWORDS,"Je 2 Schwerter-Figuren: Kampfbeginn, alle Gegner Blutung 1.","Per 2 swords figures: battle start, all enemies 1 bleed."
-SUIT_BONUS_WANDS,"Pro Stäbe-Figur: Kampfbeginn, vorderster Gegner Brennen 1.","Per wands figure: battle start, front enemy 1 burn."
+SUIT_BONUS_COINS,Je Münz-Figur im Team: Zinsgrenze +1.,Per coin figure in the team: interest cap +1.
+SUIT_BONUS_CUPS,Jede Kelch-Figur: +2 Leben je Kelch-Figur im Team.,Every cup figure: +2 health per cup figure in the team.
+SUIT_BONUS_SWORDS,"Je 2 Schwert-Figuren: Kampfbeginn, alle Gegner Blutung 1.","Per 2 sword figures: battle start, all enemies bleed 1."
+SUIT_BONUS_WANDS,"Je Stab-Figur: Kampfbeginn, vorderster Gegner Brennen 1.","Per wand figure: battle start, front enemy burn 1."
 ENEMY_EMBER_ACOLYTE,Glutnovize,Ember Acolyte
 ENEMY_ASH_HUSK,Aschehülle,Ash Husk
 ENEMY_CINDER_HOUND,Aschehund,Cinder Hound
@@ -898,29 +898,29 @@ ABIL_ASH_PHOENIX,Stirbt er: steht einmal mit halbem Leben wieder auf.,When it di
 UI_UNEQUIP,Ausrüstung abnehmen,Take off equipment
 UI_SELL_EQUIPMENT,Ausrüstung verkaufen (+%d),Sell equipment (+%d)
 RELIC_EMBER_COLLECTOR,Glutsammler,Ember Collector
-RELIC_EMBER_COLLECTOR_DESC,"Wächst: je 12 Brand, den dein Team verteilt, Stab-Figuren dauerhaft +1 Angriff.","Grows: per 12 burn your team applies, wand figures +1 attack for good."
+RELIC_EMBER_COLLECTOR_DESC,"Je 12 Brennen, das dein Team setzt: Stab-Figuren dauerhaft +1 Angriff.",Per 12 burn your team applies: wand figures +1 attack for good.
 RELIC_BONE_COUNTER,Knochenzähler,Bone Counter
-RELIC_BONE_COUNTER_DESC,Wächst: je 4 besiegte Gegner vorderste Figur dauerhaft +1/+1.,Grows: per 4 defeated enemies the front figure +1/+1 for good.
+RELIC_BONE_COUNTER_DESC,Je 4 besiegte Gegner: vorderste Figur dauerhaft +1/+1.,Per 4 defeated enemies: front figure +1/+1 for good.
 RELIC_BOOK_OF_DEAD,Totenbuch,Book of the Dead
-RELIC_BOOK_OF_DEAD_DESC,Wächst: jede verkaufte Figur gibt allen dauerhaft +1 Angriff.,Grows: every figure you sell gives all +1 attack for good.
+RELIC_BOOK_OF_DEAD_DESC,Jede verkaufte Figur: alle Figuren dauerhaft +1 Angriff.,Every figure sold: all figures +1 attack for good.
 RELIC_BLOOD_SEAL,Blutsiegel,Blood Seal
-RELIC_BLOOD_SEAL_DESC,"Wächst: je 15 Bluten, das dein Team verteilt, verteilen Schwert-Figuren +1 Bluten mehr.","Grows: per 15 bleed your team applies, sword figures apply +1 more bleed."
+RELIC_BLOOD_SEAL_DESC,"Je 15 Blutung, die dein Team setzt: Schwert-Figuren setzen dauerhaft +1 Blutung mehr.",Per 15 bleed your team applies: sword figures apply +1 more bleed for good.
 RELIC_WELLSPRING,Lebensquell,Wellspring
-RELIC_WELLSPRING_DESC,Wächst: je 10 Heilung Kelch-Figuren dauerhaft +1 Leben.,"Grows: per 10 healing, cup figures +1 health for good."
+RELIC_WELLSPRING_DESC,Je 10 Heilung: Kelch-Figuren dauerhaft +1 Leben.,Per 10 healing: cup figures +1 health for good.
 RELIC_MISERS_PURSE,Geizhals-Beutel,Miser's Purse
-RELIC_MISERS_PURSE_DESC,Wächst: je 4 Zinsgold alle Figuren dauerhaft +1 Leben.,Grows: per 4 interest gold all figures +1 health for good.
+RELIC_MISERS_PURSE_DESC,Je 4 Zinsgold: alle Figuren dauerhaft +1 Leben.,Per 4 interest gold: all figures +1 health for good.
 RELIC_FOOLS_MASK,Narrenmaske,Fool's Mask
 RELIC_FOOLS_MASK_DESC,"Vorderste Figur: Schaden ×2, aber nur halbes Leben.","Front figure: damage ×2, but only half health."
 RELIC_CROWN_JEWEL,Kronjuwel,Crown Jewel
-RELIC_CROWN_JEWEL_DESC,"Alle Figuren: Schaden ×0,15 mehr je Relikt, das du besitzt.",All figures: damage ×0.15 more per relic you own.
+RELIC_CROWN_JEWEL_DESC,"Alle Figuren: +15 % Schaden je Relikt, das du besitzt.",All figures: +15 % damage per relic you own.
 UI_LEDGER_GROWN,%s wächst,%s grows
 UI_GROWTH,Stufe %d · %d/%d,Step %d · %d/%d
 RELIC_FUSE_CORD,Zündschnur,Fuse Cord
-RELIC_FUSE_CORD_DESC,"Kette: Verteilt ein Verbündeter Brand, erhält jede andere Figur +1 Angriff.","Chain: when an ally applies burn, every other figure gains +1 attack."
+RELIC_FUSE_CORD_DESC,Setzt ein Verbündeter Brennen: alle anderen +1 Angriff.,An ally applies burn: all others +1 attack.
 RELIC_BLOOD_RITE,Blutritus,Blood Rite
-RELIC_BLOOD_RITE_DESC,"Kette: Verteilt ein Verbündeter Bluten, trifft jede andere Figur den vordersten Gegner für 1.","Chain: when an ally applies bleed, every other figure hits the front enemy for 1."
+RELIC_BLOOD_RITE_DESC,Setzt ein Verbündeter Blutung: alle anderen treffen den vordersten Gegner für 1.,An ally applies bleed: all others hit the front enemy for 1.
 RELIC_SPRING_CHOIR,Quellchor,Spring Choir
-RELIC_SPRING_CHOIR_DESC,"Kette: Wird ein Verbündeter geheilt, erhält jede andere Figur 1 Schild.","Chain: when an ally is healed, every other figure gains 1 shield."
+RELIC_SPRING_CHOIR_DESC,Wird ein Verbündeter geheilt: alle anderen Schild 1.,An ally is healed: all others shield 1.
 UI_LEDGER_OVERKILL,Overkill,Overkill
 UI_CHAIN,Kette ×%d,Chain ×%d
 UI_WHEEL_TITLE,Glücksrad,Wheel of Fortune
@@ -937,13 +937,13 @@ UI_WHEEL_RESULT_LOSE,Die Figur ist verloren.,The figure is lost.
 UI_WHEEL_RESULT_LEVEL,Die Figur steigt eine Stufe auf!,The figure levels up!
 UI_WHEEL_RESULT_LEGEND,Jackpot! Die Figur wird zum Ass ihrer Familie!,Jackpot! The figure becomes the ace of its family!
 TALENT_NOV_TOUGH,Dicke Haut,Thick Skin
-TALENT_NOV_TOUGH_DESC,"Held: +6 Leben","Hero: +6 health"
+TALENT_NOV_TOUGH_DESC,Held: +6 Leben,Hero: +6 health
 TALENT_NOV_SHARP,Erste Klinge,First Blade
-TALENT_NOV_SHARP_DESC,"Held: +3 Angriff","Hero: +3 attack"
+TALENT_NOV_SHARP_DESC,Held: +3 Angriff,Hero: +3 attack
 TALENT_NOV_GUARD,Schützende Hand,Guarding Hand
-TALENT_NOV_GUARD_DESC,Held – Kampfbeginn: alle Verbündeten: Schild 2,Hero – Battle start: all allies: shield 2
+TALENT_NOV_GUARD_DESC,Held – Kampfbeginn: alle Verbündeten Schild 2,Hero – Battle start: all allies shield 2
 TALENT_NOV_RALLY,Trotz,Defiance
-TALENT_NOV_RALLY_DESC,Held – Stirbt ein Verbündeter: sich selbst: +2/+2,Hero – When an ally dies: itself: +2/+2
+TALENT_NOV_RALLY_DESC,Held – Stirbt ein Verbündeter: +2/+2,Hero – When an ally dies: +2/+2
 TALENT_NOV_COINS,Münzschwur,Coin Oath
 TALENT_NOV_COINS_DESC,Münz-Figuren: +1/+2,coin figures: +1/+2
 TALENT_NOV_CUPS,Kelchschwur,Cup Oath
@@ -961,7 +961,7 @@ TALENT_USU_CAP2_DESC,Zinsgrenze +3,Interest cap +3
 TALENT_USU_WIN,Schuldeneintreiber,Debt Collector
 TALENT_USU_WIN_DESC,+2 Gold nach jedem Sieg,+2 gold after every win
 TALENT_USU_SHIELD,Goldene Deckung,Golden Cover
-TALENT_USU_SHIELD_DESC,Münz-Figuren – Kampfbeginn: sich selbst: Schild 3,coin figures – Battle start: itself: shield 3
+TALENT_USU_SHIELD_DESC,Münz-Figuren – Kampfbeginn: Schild 3,coin figures – Battle start: shield 3
 TALENT_USU_HEAVY,Prall gefüllt,Well-Fed
 TALENT_USU_HEAVY_DESC,"Held: +2 Angriff, +5 Leben","Hero: +2 attack, +5 health"
 TALENT_USU_MULT,Pfandrecht,Lien
@@ -971,17 +971,17 @@ TALENT_USU_CHEST_DESC,Erhalte das Relikt Kriegskasse,Gain the relic War Chest
 TALENT_USU_PURSE,Geizhals,Miser
 TALENT_USU_PURSE_DESC,Erhalte das Relikt Geizhals-Beutel,Gain the relic Miser's Purse
 TALENT_USU_TAXES,Strafzoll,Penalty Toll
-TALENT_USU_TAXES_DESC,Held – Wenn getroffen: der Angreifer: 2 Schaden,Hero – When hit: the attacker: 2 damage
+TALENT_USU_TAXES_DESC,Held – Wenn getroffen: Angreifer 2 Schaden,Hero – When hit: attacker 2 damage
 TALENT_FEN_BLEED,Erster Schnitt,First Cut
-TALENT_FEN_BLEED_DESC,Held – Kampfbeginn: alle Gegner: Blutung 1,Hero – Battle start: all enemies: bleed 1
+TALENT_FEN_BLEED_DESC,Held – Kampfbeginn: alle Gegner Blutung 1,Hero – Battle start: all enemies bleed 1
 TALENT_FEN_RIPOSTE,Riposte,Riposte
-TALENT_FEN_RIPOSTE_DESC,Held – Wenn getroffen: der Angreifer: Blutung 2,Hero – When hit: the attacker: bleed 2
+TALENT_FEN_RIPOSTE_DESC,Held – Wenn getroffen: Angreifer Blutung 2,Hero – When hit: attacker bleed 2
 TALENT_FEN_EDGE,Feinschliff,Honed Edge
-TALENT_FEN_EDGE_DESC,"Held: +4 Angriff","Hero: +4 attack"
+TALENT_FEN_EDGE_DESC,Held: +4 Angriff,Hero: +4 attack
 TALENT_FEN_MULT,Todesstoß,Deathblow
 TALENT_FEN_MULT_DESC,"Held: Schaden ×1,4",Hero: damage ×1.4
 TALENT_FEN_SQUAD,Fechtschule,Fencing School
-TALENT_FEN_SQUAD_DESC,Schwert-Figuren – Nach dem Angriff: das Ziel: Blutung 1,sword figures – After attacking: the target: bleed 1
+TALENT_FEN_SQUAD_DESC,Schwert-Figuren – Nach dem Angriff: Ziel Blutung 1,sword figures – After attacking: target bleed 1
 TALENT_FEN_WHET,Klingenpflege,Blade Care
 TALENT_FEN_WHET_DESC,Erhalte das Relikt Wetzstein,Gain the relic Whetstone
 TALENT_FEN_SEAL,Blutschwur,Blood Oath
@@ -989,17 +989,17 @@ TALENT_FEN_SEAL_DESC,Erhalte das Relikt Blutsiegel,Gain the relic Blood Seal
 TALENT_FEN_RITE,Rote Ernte,Red Harvest
 TALENT_FEN_RITE_DESC,Erhalte das Relikt Blutritus,Gain the relic Blood Rite
 TALENT_FEN_GUARD,Parade,Parry
-TALENT_FEN_GUARD_DESC,"Held: +8 Leben","Hero: +8 health"
+TALENT_FEN_GUARD_DESC,Held: +8 Leben,Hero: +8 health
 TALENT_EMB_WAVE,Feuersturm,Firestorm
-TALENT_EMB_WAVE_DESC,Held – Kampfbeginn: alle Gegner: Brennen 2,Hero – Battle start: all enemies: burn 2
+TALENT_EMB_WAVE_DESC,Held – Kampfbeginn: alle Gegner Brennen 2,Hero – Battle start: all enemies burn 2
 TALENT_EMB_PYRE,Scheiterhaufen,Pyre
-TALENT_EMB_PYRE_DESC,Held – Zugbeginn: vorderster Gegner: Brennen 1,Hero – Turn start: front enemy: burn 1
+TALENT_EMB_PYRE_DESC,Held – Zugbeginn: vorderster Gegner Brennen 1,Hero – Turn start: front enemy burn 1
 TALENT_EMB_COALS,Glühende Kohlen,Glowing Coals
 TALENT_EMB_COALS_DESC,"Held: +2 Angriff, +4 Leben","Hero: +2 attack, +4 health"
 TALENT_EMB_MULT,Mutterglut,Mother's Blaze
 TALENT_EMB_MULT_DESC,"Held: Schaden ×1,4",Hero: damage ×1.4
 TALENT_EMB_CHOIR,Funkenkinder,Spark Children
-TALENT_EMB_CHOIR_DESC,Stab-Figuren – Kampfbeginn: vorderster Gegner: Brennen 1,wand figures – Battle start: front enemy: burn 1
+TALENT_EMB_CHOIR_DESC,Stab-Figuren – Kampfbeginn: vorderster Gegner Brennen 1,wand figures – Battle start: front enemy burn 1
 TALENT_EMB_EMBER,Ewige Flamme,Undying Flame
 TALENT_EMB_EMBER_DESC,Erhalte das Relikt Ewige Glut,Gain the relic Eternal Ember
 TALENT_EMB_COLL,Aschensammler,Ash Gatherer
@@ -1007,17 +1007,17 @@ TALENT_EMB_COLL_DESC,Erhalte das Relikt Glutsammler,Gain the relic Ember Collect
 TALENT_EMB_FUSE,Lunte,Fuse
 TALENT_EMB_FUSE_DESC,Erhalte das Relikt Zündschnur,Gain the relic Fuse Cord
 TALENT_EMB_HEART,Flammenherz,Heart of Flame
-TALENT_EMB_HEART_DESC,Held – Verteilt ein Verbündeter Brand: sich selbst: +1 Angriff,Hero – When an ally applies burn: itself: +1 attack
+TALENT_EMB_HEART_DESC,Held – Setzt ein Verbündeter Brennen: +1 Angriff,Hero – When an ally applies burn: +1 attack
 TALENT_TID_WAVE,Gezeitenhauch,Tidal Breath
-TALENT_TID_WAVE_DESC,Held – Zugbeginn: alle Verbündeten: heilt 1,Hero – Turn start: all allies: heals 1
+TALENT_TID_WAVE_DESC,Held – Zugbeginn: alle Verbündeten heilt 1,Hero – Turn start: all allies heals 1
 TALENT_TID_SHELL,Muschelpanzer,Shell Armor
-TALENT_TID_SHELL_DESC,Held – Kampfbeginn: alle Verbündeten: Schild 3,Hero – Battle start: all allies: shield 3
+TALENT_TID_SHELL_DESC,Held – Kampfbeginn: alle Verbündeten Schild 3,Hero – Battle start: all allies shield 3
 TALENT_TID_DEEP,Tiefsee,Deep Sea
 TALENT_TID_DEEP_DESC,"Held: +1 Angriff, +10 Leben","Hero: +1 attack, +10 health"
 TALENT_TID_MULT,Sturmflut,Storm Surge
 TALENT_TID_MULT_DESC,"Held: Schaden ×1,3",Hero: damage ×1.3
 TALENT_TID_FONT,Taufe,Baptism
-TALENT_TID_FONT_DESC,Kelch-Figuren – Zugbeginn: sich selbst: heilt 1,cup figures – Turn start: itself: heals 1
+TALENT_TID_FONT_DESC,Kelch-Figuren – Zugbeginn: heilt 1,cup figures – Turn start: heals 1
 TALENT_TID_CHALICE,Opferkelch,Offering Cup
 TALENT_TID_CHALICE_DESC,Erhalte das Relikt Blutkelch,Gain the relic Blood Chalice
 TALENT_TID_WELL,Urquelle,First Spring
@@ -1025,7 +1025,7 @@ TALENT_TID_WELL_DESC,Erhalte das Relikt Lebensquell,Gain the relic Wellspring
 TALENT_TID_CHOIR,Quellgesang,Spring Song
 TALENT_TID_CHOIR_DESC,Erhalte das Relikt Quellchor,Gain the relic Spring Choir
 TALENT_TID_TIDE,Steigende Flut,Rising Tide
-TALENT_TID_TIDE_DESC,Held – Wird ein Verbündeter geheilt: sich selbst: +1 Angriff,Hero – When an ally is healed: itself: +1 attack
+TALENT_TID_TIDE_DESC,Held – Wird ein Verbündeter geheilt: +1 Angriff,Hero – When an ally is healed: +1 attack
 TALENT_GRA_BELL,Letztes Geläut,Final Toll
 TALENT_GRA_BELL_DESC,Erhalte das Relikt Totenglocke,Gain the relic Death Bell
 TALENT_GRA_BOOK,Grabinschrift,Epitaph
@@ -1035,15 +1035,15 @@ TALENT_GRA_BONES_DESC,Erhalte das Relikt Knochenzähler,Gain the relic Bone Coun
 TALENT_GRA_RETURN,Ausgegraben,Unearthed
 TALENT_GRA_RETURN_DESC,Held – Stirbt ein Verbündeter: kehrt einmal mit halbem Leben zurück,Hero – When an ally dies: returns once with half health
 TALENT_GRA_GRIEF,Totenklage,Lament
-TALENT_GRA_GRIEF_DESC,Held – Stirbt ein Verbündeter: alle Gegner: 2 Schaden,Hero – When an ally dies: all enemies: 2 damage
+TALENT_GRA_GRIEF_DESC,Held – Stirbt ein Verbündeter: alle Gegner 2 Schaden,Hero – When an ally dies: all enemies 2 damage
 TALENT_GRA_SHOVEL,Spatenhieb,Spade Strike
 TALENT_GRA_SHOVEL_DESC,"Held: +3 Angriff, +3 Leben","Hero: +3 attack, +3 health"
 TALENT_GRA_MULT,Letzte Ruhe,Final Rest
 TALENT_GRA_MULT_DESC,"Held: Schaden ×1,4",Hero: damage ×1.4
 TALENT_GRA_HARVEST,Leichenfledderer,Grave Robber
-TALENT_GRA_HARVEST_DESC,Held – Stirbt ein Gegner: sich selbst: +1/+1,Hero – When an enemy dies: itself: +1/+1
+TALENT_GRA_HARVEST_DESC,Held – Stirbt ein Gegner: +1/+1,Hero – When an enemy dies: +1/+1
 TALENT_GRA_GRAVE,Grabeskälte,Grave Chill
-TALENT_GRA_GRAVE_DESC,"Held: +8 Leben","Hero: +8 health"
+TALENT_GRA_GRAVE_DESC,Held: +8 Leben,Hero: +8 health
 TALENT_FOR_ANVIL,Amboss,Anvil
 TALENT_FOR_ANVIL_DESC,"Held: +2 Angriff, +6 Leben","Hero: +2 attack, +6 health"
 TALENT_FOR_TEMPER,Gehärteter Stahl,Tempered Steel
@@ -1051,15 +1051,15 @@ TALENT_FOR_TEMPER_DESC,Fusionen: +2/+2,Fusions: +2/+2
 TALENT_FOR_MULT,Meisterstück,Masterpiece
 TALENT_FOR_MULT_DESC,"Held: Schaden ×1,4",Hero: damage ×1.4
 TALENT_FOR_SPARKS,Funkenflug,Flying Sparks
-TALENT_FOR_SPARKS_DESC,Held – Nach dem Angriff: alle Gegner: 1 Schaden,Hero – After attacking: all enemies: 1 damage
+TALENT_FOR_SPARKS_DESC,Held – Nach dem Angriff: alle Gegner 1 Schaden,Hero – After attacking: all enemies 1 damage
 TALENT_FOR_PLATE,Plattenpanzer,Plate Armor
-TALENT_FOR_PLATE_DESC,Held – Kampfbeginn: alle Verbündeten: Schild 2,Hero – Battle start: all allies: shield 2
+TALENT_FOR_PLATE_DESC,Held – Kampfbeginn: alle Verbündeten Schild 2,Hero – Battle start: all allies shield 2
 TALENT_FOR_JEWEL,Kronschmied,Crownsmith
 TALENT_FOR_JEWEL_DESC,Erhalte das Relikt Kronjuwel,Gain the relic Crown Jewel
 TALENT_FOR_BANNER,Fahnenschmied,Bannersmith
 TALENT_FOR_BANNER_DESC,Erhalte das Relikt Vorhut-Banner,Gain the relic Vanguard Banner
 TALENT_FOR_HAMMER,Hammerschlag,Hammer Blow
-TALENT_FOR_HAMMER_DESC,Held – Wenn getroffen: sich selbst: +1 Angriff,Hero – When hit: itself: +1 attack
+TALENT_FOR_HAMMER_DESC,Held – Wenn getroffen: +1 Angriff,Hero – When hit: +1 attack
 TALENT_FOR_PURSE,Auftragslohn,Commission
 TALENT_FOR_PURSE_DESC,+1 Gold nach jedem Sieg,+1 gold after every win
 TALENT_LUCK_LUCK,Glückspilz,Lucky Devil
@@ -1071,15 +1071,15 @@ TALENT_LUCK_MASK_DESC,Erhalte das Relikt Narrenmaske,Gain the relic Fool's Mask
 TALENT_LUCK_DICE,Doppelsechs,Double Six
 TALENT_LUCK_DICE_DESC,"Held: Schaden ×1,5",Hero: damage ×1.5
 TALENT_LUCK_COIN,Kopf oder Zahl,Heads or Tails
-TALENT_LUCK_COIN_DESC,Held – Stirbt ein Gegner: sich selbst: +1 Angriff,Hero – When an enemy dies: itself: +1 attack
+TALENT_LUCK_COIN_DESC,Held – Stirbt ein Gegner: +1 Angriff,Hero – When an enemy dies: +1 attack
 TALENT_LUCK_RICH,Hoher Einsatz,High Stakes
 TALENT_LUCK_RICH_DESC,Zinsgrenze +2,Interest cap +2
 TALENT_LUCK_BOLD,Tollkühn,Reckless
-TALENT_LUCK_BOLD_DESC,"Held: +4 Angriff","Hero: +4 attack"
+TALENT_LUCK_BOLD_DESC,Held: +4 Angriff,Hero: +4 attack
 TALENT_LUCK_CHARM,Glücksbringer,Lucky Charm
-TALENT_LUCK_CHARM_DESC,Held – Kampfbeginn: alle Verbündeten: Schild 2,Hero – Battle start: all allies: shield 2
+TALENT_LUCK_CHARM_DESC,Held – Kampfbeginn: alle Verbündeten Schild 2,Hero – Battle start: all allies shield 2
 TALENT_LUCK_TOUGH,Zähes Glück,Stubborn Luck
-TALENT_LUCK_TOUGH_DESC,"Held: +8 Leben","Hero: +8 health"
+TALENT_LUCK_TOUGH_DESC,Held: +8 Leben,Hero: +8 health
 OCC_NOVICE,Der Novize,The Novice
 OCC_NOVICE_RULE,"Kämpft mit, für alle Familien offen: seine Talente stärken jede Familie.","Fights along, open to every family: his talents strengthen any family."
 HERO_NOVICE,Der Novize,The Novice
@@ -1136,8 +1136,8 @@ UI_WHEEL_PICK,Wähle deinen Einsatz.,Choose your stake.
 UI_WHEEL_STAKE_GOLD,Gold setzen,Bet gold
 UI_WHEEL_STAKE_FIGURE,Oder eine Figur setzen,Or bet a figure
 UI_WHEEL_SPIN,Drehen!,Spin!
-UI_WHEEL_GOLD_ODDS,"×0 verloren · ×1 zurück · ×2 · ×3 · ×6 Jackpot","×0 lost · ×1 back · ×2 · ×3 · ×6 jackpot"
-UI_WHEEL_FIGURE_ODDS,"WEG: Figur verloren · +1 Stufe · ASS: wird zum Ass","GONE: figure lost · +1 level · ACE: becomes the ace"
+UI_WHEEL_GOLD_ODDS,×0 verloren · ×1 zurück · ×2 · ×3 · ×6 Jackpot,×0 lost · ×1 back · ×2 · ×3 · ×6 jackpot
+UI_WHEEL_FIGURE_ODDS,WEG: Figur verloren · +1 Stufe · ASS: wird zum Ass,GONE: figure lost · +1 level · ACE: becomes the ace
 UI_DETAILS_MORE,Details +,Details +
 UI_DETAILS_LESS,Weniger −,Less −
 OCC_NOVICE_TAG,Stärkt jede Familie,Boosts every family
@@ -1149,51 +1149,51 @@ OCC_GRAVEDIGGER_TAG,Tod und Wiederkehr,Death and return
 OCC_FORGEMASTER_TAG,Fusionen · Schutz,Fusions · protection
 OCC_FORTUNE_KNIGHT_TAG,Glück · viel Gold,Luck · lots of gold
 FIG_GOLD_GUARD,Goldwache,Gold Guard
-ABIL_GOLD_GUARD,"Kampfbeginn: Schild {v} und Schild 1 je paar Gold im Besitz.","Battle start: shield {v} and 1 shield per few gold owned."
+ABIL_GOLD_GUARD,"Kampfbeginn: Schild {v}, plus mehr Schild, je mehr Gold du hast.","Battle start: shield {v}, plus more shield the more gold you own."
 SPECIAL_GOLD_GUARD,Goldener Wall,Golden Wall
 FIG_GOLDEN_BASTION,Goldene Bastion,Golden Bastion
-ABIL_GOLDEN_BASTION,"Kampfbeginn: Schild {v}, Schild je Gold und je Münzfigur; stärkt die Figur dahinter.","Battle start: shield {v}, shield per gold and per coin figure; strengthens the figure behind."
+ABIL_GOLDEN_BASTION,"Kampfbeginn: Schild {v}, plus Schild je Gold und je Münz-Figur.","Battle start: shield {v}, plus shield per gold and per coin figure."
 SPECIAL_GOLDEN_BASTION,Uneinnehmbar,Impregnable
 FIG_MIDAS_THRONE,Thron des Midas,Throne of Midas
-ABIL_MIDAS_THRONE,"Kampfbeginn: alle Verbündeten Angriff ×{v}, mehr mit viel Gold; Schild je Gold.","Battle start: all allies attack ×{v}, more with lots of gold; shield per gold."
+ABIL_MIDAS_THRONE,"Kampfbeginn: alle Verbündeten Angriff ×{v} (mehr bei viel Gold), dazu Schild je Gold.","Battle start: all allies attack ×{v} (more with lots of gold), plus shield per gold."
 SPECIAL_MIDAS_THRONE,Alles wird Gold,All Turns to Gold
 FIG_SPARK_FURY,Funkenzorn,Spark Fury
-ABIL_SPARK_FURY,"Angriff: Ziel Brennen {v}. Wenn getroffen: Angreifer Brennen {v}.","Attack: target burn {v}. When hit: attacker burn {v}."
+ABIL_SPARK_FURY,Nach Angriff: Ziel Brennen {v}. Wenn getroffen: Angreifer Brennen {v}.,After attacking: target burn {v}. When hit: attacker burn {v}.
 SPECIAL_SPARK_FURY,Funkenregen,Spark Rain
 FIG_INFERNO_MISTRESS,Herrin des Infernos,Mistress of the Inferno
-ABIL_INFERNO_MISTRESS,"Angriff und Treffer setzen Brennen {v}; Brennen an Gegnern wirkt stärker.","Attacks and hits apply burn {v}; burn on enemies hits harder."
+ABIL_INFERNO_MISTRESS,Nach Angriff und wenn getroffen: Brennen {v}. Brennen an Gegnern wirkt stärker.,After attacking and when hit: burn {v}. Burn on enemies hits harder.
 SPECIAL_INFERNO_MISTRESS,Inferno,Inferno
 FIG_ASH_THRONE,Aschenthron,Ash Throne
-ABIL_ASH_THRONE,"Brennen an Gegnern ×{v}; Treffer Brennen 3, Brennen springt auf Gegner über.","Burn on enemies ×{v}; hits burn 3, burn spreads to enemies."
+ABIL_ASH_THRONE,Brennen an Gegnern ×{v}. Nach Angriff: Brennen 3. Stirbt ein Gegner: sein Brennen springt über.,Burn on enemies ×{v}. After attacking: burn 3. An enemy dies: its burn jumps on.
 SPECIAL_ASH_THRONE,Aschesturm,Ash Storm
 FIG_PHOENIX_KING,Phönixkönig,Phoenix King
-ABIL_PHOENIX_KING,"Brennen ×{v}, springt weiter, Treffer Brennen 3, Angreifer brennen.","Burn ×{v}, spreads, hits burn 3, attackers burn."
+ABIL_PHOENIX_KING,Brennen an Gegnern ×{v} und springt über. Nach Angriff: Brennen 3. Angreifer brennen.,Burn on enemies ×{v} and jumps on. After attacking: burn 3. Attackers burn.
 SPECIAL_PHOENIX_KING,Wiedergeburt in Flammen,Rebirth in Flames
 FIG_BLOOD_CHAPLAIN,Blutkaplan,Blood Chaplain
-ABIL_BLOOD_CHAPLAIN,"Zugbeginn: heilt die Figur vor sich um {v}; Treffer heilen ihn selbst.","Turn start: heals the figure in front by {v}; hits heal himself."
+ABIL_BLOOD_CHAPLAIN,Zugbeginn: heilt die Figur vor sich um {v}. Nach Angriff: heilt sich selbst.,Turn start: heals the figure in front by {v}. After attacking: heals itself.
 SPECIAL_BLOOD_CHAPLAIN,Blutsegen,Blood Blessing
 FIG_CRIMSON_GRAIL,Karmesin-Gral,Crimson Grail
-ABIL_CRIMSON_GRAIL,"Heilt vorn um {v}, saugt Leben, holt gefallene Verbündete zurück.","Heals the front by {v}, drains life, brings fallen allies back."
+ABIL_CRIMSON_GRAIL,Zugbeginn: heilt vorn um {v}. Nach Angriff: heilt sich. Gefallene kehren einmal zurück.,Turn start: heals the front by {v}. After attacking: heals itself. The fallen return once.
 SPECIAL_CRIMSON_GRAIL,Gral des Lebens,Grail of Life
 FIG_TIDE_LORD,Gezeitenfürst,Tide Lord
-ABIL_TIDE_LORD,"Verbündeter stirbt: kehrt mit {v} Leben zurück, er nimmt seine Kraft auf.","Ally dies: returns with {v} health, he absorbs its strength."
+ABIL_TIDE_LORD,"Stirbt ein Verbündeter: kehrt mit {v} Leben zurück, er erhält einen Teil seiner Kraft.","An ally dies: returns with {v} health, he gains part of its strength."
 SPECIAL_TIDE_LORD,Flut der Seelen,Flood of Souls
 FIG_ABYSS_SOVEREIGN,Herrscher der Tiefe,Sovereign of the Deep
-ABIL_ABYSS_SOVEREIGN,"Gefallene kehren mit {v} Leben zurück; nimmt ihre Kraft auf, heilt vorn.","The fallen return with {v} health; absorbs their strength, heals the front."
+ABIL_ABYSS_SOVEREIGN,"Gefallene kehren mit {v} Leben zurück, er erhält ihre Kraft. Zugbeginn: heilt vorn.","The fallen return with {v} health, he gains their strength. Turn start: heals the front."
 SPECIAL_ABYSS_SOVEREIGN,Abgrund,Abyss
 FIG_HEADSMAN_BLADE,Henkersklinge,Headsman's Blade
-ABIL_HEADSMAN_BLADE,"Angriff: Blutung {v}; Ziele mit wenig Leben sterben sofort.","Attack: bleed {v}; targets low on health die at once."
+ABIL_HEADSMAN_BLADE,Nach Angriff: Blutung {v}. Ziele mit wenig Leben sterben sofort.,After attacking: bleed {v}. Targets low on health die at once.
 SPECIAL_HEADSMAN_BLADE,Richtbeil,Executioner's Axe
 FIG_REAPER_OF_CROWNS,Kronenschnitter,Reaper of Crowns
-ABIL_REAPER_OF_CROWNS,"Blutung {v}, richtet Geschwächte hin, macht Schilde zu Blutung.","Bleed {v}, executes the weak, turns shields into bleed."
+ABIL_REAPER_OF_CROWNS,"Kampfbeginn: Schilde werden Blutung. Nach Angriff: Blutung {v}, Geschwächte sterben sofort.","Battle start: shields become bleed. After attacking: bleed {v}, the weakened die at once."
 SPECIAL_REAPER_OF_CROWNS,Kronenfall,Fall of Crowns
 FIG_VERDICT_KNIGHT,Urteilsritter,Verdict Knight
-ABIL_VERDICT_KNIGHT,"Schilde werden Blutung; Treffer lassen Blutung ×{v} zuschlagen.","Shields become bleed; hits make bleed strike ×{v}."
+ABIL_VERDICT_KNIGHT,Kampfbeginn: Schilde werden Blutung. Nach Angriff: Blutung trifft sofort ×{v}.,Battle start: shields become bleed. After attacking: bleed strikes at once ×{v}.
 SPECIAL_VERDICT_KNIGHT,Urteilsspruch,Verdict
 FIG_FINAL_JUDGMENT,Jüngstes Gericht,Final Judgment
-ABIL_FINAL_JUDGMENT,"Schilde werden Blutung {v}; Treffer setzen Blutung und lassen sie zuschlagen.","Shields become bleed {v}; hits apply bleed and make it strike."
+ABIL_FINAL_JUDGMENT,Kampfbeginn: Schilde werden Blutung {v}. Nach Angriff: setzt Blutung und lässt sie sofort zuschlagen.,Battle start: shields become bleed {v}. After attacking: applies bleed and makes it strike at once.
 SPECIAL_FINAL_JUDGMENT,Letztes Urteil,Last Verdict
-UI_FUSION_NONE,"Keine Fusion möglich. Sammle die Figuren eines Fusionswegs (rechts).","No fusion possible. Collect the figures of a fusion path (right)."
+UI_FUSION_NONE,Keine Fusion möglich. Sammle die Figuren eines Fusionswegs (rechts).,No fusion possible. Collect the figures of a fusion path (right).
 UI_FUSION_LATER,Später,Later
 UI_FUSION_ALTAR_COST,Jeder Schritt kostet Seelen.,Every step costs souls.
 UI_FUSION_FREE_LEFT,Gratis-Fusionen: %d,Free fusions: %d
@@ -1205,6 +1205,6 @@ UI_FUSE_FOR_SOULS,Fusionieren (%d Seelen),Fuse (%d souls)
 UI_FUSION_BOOK,Fusionswege,Fusion paths
 UI_TALENT_TREE,Talentbaum,Talent tree
 UI_TALENT_TREE_TITLE,Talente: %s,Talents: %s
-UI_TALENT_TREE_HINT,"Gold = gewählt. Bei jedem Stufenaufstieg wählst du 1 von 3.","Gold = chosen. On every level-up you pick 1 of 3."
+UI_TALENT_TREE_HINT,Gold = gewählt. Bei jedem Stufenaufstieg wählst du 1 von 3.,Gold = chosen. On every level-up you pick 1 of 3.
 UI_HERO_OBJECTS,"Der Held trägt eine Waffe und einen Segen (Stärke, Stern, Sonne).","The hero carries one weapon and one blessing (Strength, Star, Sun)."
 UI_OBJECT_PLACES,Plätze:,Places:
