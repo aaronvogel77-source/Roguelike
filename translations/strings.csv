@@ -1138,3 +1138,13 @@ UI_WHEEL_STAKE_FIGURE,Oder eine Figur setzen,Or bet a figure
 UI_WHEEL_SPIN,Drehen!,Spin!
 UI_WHEEL_GOLD_ODDS,"×0 verloren · ×1 zurück · ×2 · ×3 · ×6 Jackpot","×0 lost · ×1 back · ×2 · ×3 · ×6 jackpot"
 UI_WHEEL_FIGURE_ODDS,"WEG: Figur verloren · +1 Stufe · ASS: wird zum Ass","GONE: figure lost · +1 level · ACE: becomes the ace"
+UI_DETAILS_MORE,Details +,Details +
+UI_DETAILS_LESS,Weniger −,Less −
+OCC_NOVICE_TAG,Stärkt jede Familie,Boosts every family
+OCC_USURER_TAG,Münzen · hohe Zinsen,Coins · high interest
+OCC_FENCER_TAG,Schwerter · Blutung,Swords · bleeding
+OCC_EMBER_MOTHER_TAG,Stäbe · Brennen,Wands · burning
+OCC_TIDE_PRIESTESS_TAG,Kelche · Heilung,Cups · healing
+OCC_GRAVEDIGGER_TAG,Tod und Wiederkehr,Death and return
+OCC_FORGEMASTER_TAG,Fusionen · Schutz,Fusions · protection
+OCC_FORTUNE_KNIGHT_TAG,Glück · viel Gold,Luck · lots of gold

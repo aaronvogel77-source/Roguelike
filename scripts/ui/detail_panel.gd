@@ -20,6 +20,13 @@ static var _db: ContentDb
 ## bonus explanations; the suits of the unit shown right now.
 static var suit_counts: Dictionary = {}
 var _pending_suits: Array = []
+## Compact view: big stat numbers and object symbols; everything else sits
+## behind the "Details" button.
+var _stat_row: HBoxContainer
+var _items_row: HBoxContainer
+var _details_button: Button
+var _details: RichTextLabel
+var _keyword_text := ""
 
 ## Colors of the object categories, used everywhere the category is named.
 const CATEGORY_COLORS := {
@@ -84,6 +91,15 @@ func _init() -> void:
 	_body.add_theme_font_size_override("bold_font_size", 24)
 	_body.add_theme_color_override("default_color", Palette.PARCHMENT)
 	column.add_child(_body)
+	_stat_row = HBoxContainer.new()
+	_stat_row.add_theme_constant_override("separation", 18)
+	_stat_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_stat_row)
+	column.move_child(_stat_row, column.get_child_count() - 2)  # above the ability text
+	_items_row = HBoxContainer.new()
+	_items_row.add_theme_constant_override("separation", 10)
+	_items_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_items_row)
 	_legend = HBoxContainer.new()
 	_legend.add_theme_constant_override("separation", 8)
 	column.add_child(_legend)
@@ -95,6 +111,27 @@ func _init() -> void:
 	_explain.add_theme_color_override("default_color", Palette.MUTED)
 	_explain.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_explain)
+	_details_button = Button.new()
+	_details_button.text = tr("UI_DETAILS_MORE")
+	_details_button.custom_minimum_size = Vector2(0, 44)
+	_details_button.add_theme_font_size_override("font_size", 18)
+	_details_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_details_button.pressed.connect(func() -> void:
+		_details.visible = not _details.visible
+		for chip in _legend.get_children():
+			if chip.has_meta("keyword"):
+				chip.visible = _details.visible
+		_details_button.text = tr("UI_DETAILS_LESS") if _details.visible else tr("UI_DETAILS_MORE"))
+	column.add_child(_details_button)
+	_details = RichTextLabel.new()
+	_details.bbcode_enabled = true
+	_details.fit_content = true
+	_details.scroll_active = false
+	_details.add_theme_font_size_override("normal_font_size", 19)
+	_details.add_theme_font_size_override("bold_font_size", 19)
+	_details.add_theme_color_override("default_color", Palette.PARCHMENT)
+	_details.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_details)
 	_action = Button.new()
 	_action.custom_minimum_size = Vector2(300, 56)
 	_action.add_theme_font_size_override("font_size", 22)
@@ -158,7 +195,7 @@ func show_unit(definition: Dictionary, snapshot: Dictionary, is_enemy: bool, ext
 	if extras.has("base_attack") and (int(extras["base_attack"]) != int(snapshot["effective_attack"])
 			or int(extras["base_health"]) != int(snapshot["max_health"])):
 		stats += "  [color=#%s]%s[/color]" % [Palette.MUTED.to_html(false), tr("UI_STATS_BASE") % [extras["base_attack"], extras["base_health"]]]
-	lines.append(Keywords.colorize(stats))
+	var details: Array[String] = [Keywords.colorize(stats)]
 	var statuses: Dictionary = snapshot.get("statuses", {})
 	var status_parts: Array = []
 	for status in UnitCard.STATUS_ORDER:
@@ -171,22 +208,22 @@ func show_unit(definition: Dictionary, snapshot: Dictionary, is_enemy: bool, ext
 	if not figure.is_empty():
 		# Every category in its own color; equipment also shows its rarity.
 		if figure.has("xp") and RunState.objects_on(figure) > 0:  # object slots only when something is equipped
-			lines.append("[color=#%s]%s[/color]" % [Palette.MUTED.to_html(false),
+			details.append("[color=#%s]%s[/color]" % [Palette.MUTED.to_html(false),
 				tr("UI_OBJECT_SLOTS") % [RunState.objects_on(figure), RunState.slots_for(figure)]])
 		if figure.has("equipment"):
 			var item: Dictionary = figure["equipment"]
 			var rarity := int(item["rarity"])
 			var rarity_color: Color = ItemText.RARITY_COLORS[rarity]
-			lines.append("%s [color=#%s][b]%s[/b] · %s[/color]" % [_tag("UI_CAT_EQUIPMENT", CATEGORY_COLORS["equipment"]),
+			details.append("%s [color=#%s][b]%s[/b] · %s[/color]" % [_tag("UI_CAT_EQUIPMENT", CATEGORY_COLORS["equipment"]),
 				rarity_color.to_html(false), ItemText.equipment_name(item), ItemText.rarity_line(rarity)])
 			for line in ItemText.equipment_lines(extras["db"], item):
-				lines.append("   " + Keywords.colorize(line))
+				details.append("   " + Keywords.colorize(line))
 		if figure.has("blessing"):
-			lines.append("%s [color=#%s][b]%s[/b][/color] – %s" % [_tag("UI_CAT_BLESSING", CATEGORY_COLORS["blessing"]),
+			details.append("%s [color=#%s][b]%s[/b][/color] – %s" % [_tag("UI_CAT_BLESSING", CATEGORY_COLORS["blessing"]),
 				CATEGORY_COLORS["blessing"].to_html(false), ItemText.tarot_name(figure["blessing"]),
 				Keywords.colorize(ItemText.tarot_text(figure["blessing"]))])
 		if int(figure.get("bonus_attack", 0)) != 0 or int(figure.get("bonus_health", 0)) != 0:
-			lines.append("%s %s" % [_tag("UI_CAT_STRENGTH", CATEGORY_COLORS["tarot"]),
+			details.append("%s %s" % [_tag("UI_CAT_STRENGTH", CATEGORY_COLORS["tarot"]),
 				Keywords.colorize(tr("UI_BONUS_STATS") % [figure.get("bonus_attack", 0), figure.get("bonus_health", 0)])])
 		var relic_names: Array = []
 		var pact_names: Array = []
@@ -195,9 +232,9 @@ func show_unit(definition: Dictionary, snapshot: Dictionary, is_enemy: bool, ext
 			if source == "tarot_strength":
 				continue
 			elif source in ["plague", "curse_fog"]:
-				lines.append("%s %s" % [_tag("UI_CAT_DANGER", Color(0.7, 0.45, 0.85)), Keywords.colorize(tr("SOURCE_" + String(source).to_upper()))])
+				details.append("%s %s" % [_tag("UI_CAT_DANGER", Color(0.7, 0.45, 0.85)), Keywords.colorize(tr("SOURCE_" + String(source).to_upper()))])
 			elif String(source).begins_with("region_"):
-				lines.append("%s %s" % [_tag("UI_CAT_BLESSING", CATEGORY_COLORS["blessing"]), tr("SOURCE_" + String(source).to_upper())])
+				details.append("%s %s" % [_tag("UI_CAT_BLESSING", CATEGORY_COLORS["blessing"]), tr("SOURCE_" + String(source).to_upper())])
 			elif String(source).begins_with("suit_"):
 				suit_names.append(tr("SUIT_" + String(source).substr(5).to_upper()))
 			elif source in extras["db"].items["pacts"]:
@@ -205,18 +242,79 @@ func show_unit(definition: Dictionary, snapshot: Dictionary, is_enemy: bool, ext
 			else:
 				relic_names.append(ItemText.relic_name(source))
 		if not suit_names.is_empty():
-			lines.append("%s %s" % [_tag("UI_CAT_SUIT_BONUS", CATEGORY_COLORS["ability"]), ", ".join(suit_names)])
+			details.append("%s %s" % [_tag("UI_CAT_SUIT_BONUS", CATEGORY_COLORS["ability"]), ", ".join(suit_names)])
 		if not relic_names.is_empty():
-			lines.append("%s [color=#%s]%s[/color]" % [_tag("UI_CAT_RELICS", CATEGORY_COLORS["relic"]),
+			details.append("%s [color=#%s]%s[/color]" % [_tag("UI_CAT_RELICS", CATEGORY_COLORS["relic"]),
 				CATEGORY_COLORS["relic"].to_html(false), ", ".join(relic_names)])
 		if not pact_names.is_empty():
-			lines.append("%s [color=#%s]%s[/color]" % [_tag("UI_CAT_PACTS", CATEGORY_COLORS["pact"]),
+			details.append("%s [color=#%s]%s[/color]" % [_tag("UI_CAT_PACTS", CATEGORY_COLORS["pact"]),
 				CATEGORY_COLORS["pact"].to_html(false), ", ".join(pact_names)])
 	_body.text = "\n".join(lines)
+	_details.text = "\n".join(details)
+	_keyword_text = _body.text + _details.text
+	_details.visible = false
+	_details_button.text = tr("UI_DETAILS_MORE")
+	_details_button.visible = true
+	_fill_stat_row(snapshot)
+	_fill_items_row(extras.get("figure", {}), extras.get("sources", []))
 	var level_card := UnitCard.for_definition(definition, level, is_enemy)
 	_set_visual(level_card, 1.15)
 	_pending_suits = [] if is_enemy else snapshot.get("suits", [snapshot.get("suit", definition.get("suit", ""))])
 	_open()
+
+
+## Big attack / health (/ multiplier) numbers with their emblems.
+func _fill_stat_row(snapshot: Dictionary) -> void:
+	for child in _stat_row.get_children():
+		child.queue_free()
+	var parts := [["attack", str(snapshot["effective_attack"])],
+		["life", "%d/%d" % [maxi(snapshot["health"], 0), snapshot["max_health"]]]]
+	var multiplier: float = snapshot.get("multiplier", 1.0)
+	for part in parts:
+		var box := HBoxContainer.new()
+		box.add_theme_constant_override("separation", 6)
+		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_child(Emblem.create(part[0], 34))
+		var label := Label.new()
+		label.text = part[1]
+		label.add_theme_font_size_override("font_size", 30)
+		label.add_theme_color_override("font_color", Palette.PARCHMENT)
+		box.add_child(label)
+		_stat_row.add_child(box)
+	if absf(multiplier - 1.0) > 0.001:
+		var mult := Label.new()
+		mult.text = "×" + NumberFormat.decimal(multiplier)
+		mult.add_theme_font_size_override("font_size", 30)
+		mult.add_theme_color_override("font_color", Palette.GOLD)
+		_stat_row.add_child(mult)
+
+
+## Objects on the figure as symbols (equipment in its rarity colour,
+## blessing, Strength cards, relics and pacts that act on it).
+func _fill_items_row(figure: Dictionary, sources: Array) -> void:
+	for child in _items_row.get_children():
+		child.queue_free()
+	if figure.has("equipment"):
+		var gear := Emblem.create(Emblem.EQUIPMENT_KINDS.get(figure["equipment"]["base"], "sword"), 34)
+		gear.color = ItemText.RARITY_COLORS[int(figure["equipment"]["rarity"])]
+		_items_row.add_child(gear)
+	if figure.has("blessing"):
+		_items_row.add_child(Emblem.create("blessing_" + String(figure["blessing"]), 34))
+	if int(figure.get("strength", 0)) > 0 or "tarot_strength" in sources:
+		_items_row.add_child(Emblem.create("tarot", 34))
+	var relic_count := 0
+	for source in sources:
+		if _db != null and (String(source) in _db.items.get("pacts", {})):
+			continue
+		if not (String(source).begins_with("suit_") or String(source).begins_with("region_") or source in ["tarot_strength", "plague", "curse_fog", "hero"]):
+			relic_count += 1
+	if relic_count > 0:
+		var relics := Label.new()
+		relics.text = "✦ %d" % relic_count
+		relics.add_theme_font_size_override("font_size", 24)
+		relics.add_theme_color_override("font_color", CATEGORY_COLORS["relic"])
+		_items_row.add_child(relics)
+	_items_row.visible = _items_row.get_child_count() > 0
 
 
 ## Fusion: stage, contained figures, kept abilities and the master ability.
@@ -241,7 +339,20 @@ func _fusion_lines(fusion: Dictionary, level: int) -> Array[String]:
 
 
 ## A plain message (title + text), e.g. instructions.
+## Messages and objects show no stat row, symbols or details.
+func _clear_unit_parts() -> void:
+	for row in [_stat_row, _items_row]:
+		for child in row.get_children():
+			child.queue_free()
+	_items_row.visible = false
+	_details.text = ""
+	_details.visible = false
+	_details_button.visible = false
+	_keyword_text = ""
+
+
 func show_message(title_text: String, text: String) -> void:
+	_clear_unit_parts()
 	_title.text = title_text
 	for child in _subtitle.get_children():
 		child.queue_free()
@@ -257,6 +368,7 @@ func show_hint(text: String) -> void:
 
 ## Shows an object (relic, tarot, equipment) in the same panel.
 func show_object(object_card: ObjectCard) -> void:
+	_clear_unit_parts()
 	_title.text = object_card.title
 	for child in _subtitle.get_children():
 		child.queue_free()
@@ -292,7 +404,8 @@ func _open() -> void:
 	for child in _legend.get_children():
 		child.queue_free()
 	_explain.text = ""
-	var found := RegEx.create_from_string("keywords/(\\w+)\\.png").search_all(_body.text)
+	var found := RegEx.create_from_string("keywords/(\\w+)\\.png").search_all(_body.text if _keyword_text == "" else _keyword_text)
+	_keyword_text = ""
 	var kinds: Array = []
 	for match in found:
 		if not match.get_string(1) in kinds:
@@ -305,6 +418,8 @@ func _open() -> void:
 		chip.custom_minimum_size = Vector2(0, 48)
 		chip.pressed.connect(func() -> void:
 			_explain.text = "%s [b]%s:[/b] %s" % [Keywords.icon(kind, 22), tr(LEGEND_NAMES[kind]), tr(LEGEND_DESCS[kind])])
+		chip.set_meta("keyword", true)
+		chip.visible = not _details_button.visible  # with a details button: only when opened
 		_legend.add_child(chip)
 	# Suit bonus of the figure's family (all suits for a fusion).
 	for suit in _pending_suits:

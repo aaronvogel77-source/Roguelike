@@ -452,13 +452,24 @@ func _hero_card(entry: Dictionary) -> Control:
 	var owned := id in _meta.occultists
 	var card := _panel(Vector2(260, 250), Palette.GOLD if owned else Color(1, 1, 1, 0.2))
 	var box := _box(card)
-	box.add_child(_centered(_hero_picture(id, owned)))
-	box.add_child(_text_label(tr("OCC_" + id.to_upper()), 20, Palette.GOLD if owned else Palette.MUTED))
-	box.add_child(_rich(tr("OCC_" + id.to_upper() + "_RULE"), 13))
+	var picture := _hero_picture(id, owned)
+	picture.custom_minimum_size = Vector2(96, 96)
+	box.add_child(_centered(picture))
+	box.add_child(_text_label(tr("OCC_" + id.to_upper()), 22, Palette.GOLD if owned else Palette.MUTED))
+	# One short line instead of the full rule (the rule is in the portrait gallery).
+	box.add_child(_text_label(tr("OCC_" + id.to_upper() + "_TAG"), 16, Palette.PARCHMENT if owned else Palette.MUTED))
 	if owned:
 		box.add_child(_button(tr("UI_CHOOSE"), Vector2(170, 48), func() -> void: start_run.emit(id)))
 	else:
-		box.add_child(_rich("[color=#%s]%s[/color]" % [Palette.MUTED.to_html(false), _quest_text(entry)], 14))
+		var quest: Dictionary = entry.get("quest", {})
+		if not quest.is_empty():
+			var bar := ProgressBar.new()
+			bar.max_value = int(quest["amount"])
+			bar.value = mini(_meta.quest_value(String(quest["stat"])), int(quest["amount"]))
+			bar.show_percentage = false
+			bar.custom_minimum_size = Vector2(200, 12)
+			box.add_child(_centered(bar))
+			box.add_child(_text_label(tr("QUEST_" + String(quest["stat"]).to_upper()) % int(quest["amount"]), 13, Palette.MUTED))
 	return card
 
 
