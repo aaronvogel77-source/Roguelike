@@ -25,7 +25,7 @@ var _style: StyleBoxFlat
 var _face: Dictionary = {}
 var _overlay: Panel
 var _glow_style: StyleBoxFlat
-var _level_seal: Label
+var _level_seal: RankSeal
 var _identity: HBoxContainer
 var _chips: HFlowContainer
 var _attack_label: Label
@@ -122,7 +122,9 @@ func setup(initial: Dictionary, unit_definition: Dictionary, enemy: bool) -> voi
 	_overlay.add_theme_stylebox_override("panel", _style)
 	body.add_child(_overlay)
 	# Level seal top centre in the rarity colour.
-	_level_seal = _seal_label(Vector2(card_size.x / 2 - 15, 6))
+	_level_seal = RankSeal.create(30)
+	_level_seal.position = Vector2(roundf(card_size.x / 2 - 15), 4)
+	_overlay.add_child(_level_seal)
 	# Fusions show no seal: the vortex behind the figure marks them.
 
 	# No name on the card (it is in the info panel); the level seal sits on top.
@@ -154,7 +156,7 @@ func setup(initial: Dictionary, unit_definition: Dictionary, enemy: bool) -> voi
 	_attack_label = _add_stat_badge(stats, "attack")
 	_attack_label.get_parent().position = Vector2(3, card_size.y - BADGE - 3)
 	_health_label = _add_stat_badge(stats, "life")
-	_health_label.get_parent().position = Vector2(card_size.x - BADGE - 3, card_size.y - BADGE - 3)
+	_health_label.get_parent().position = Vector2(card_size.x - BADGE_WIDTH - 3, card_size.y - BADGE - 3)
 
 	apply_snapshot(initial)
 
@@ -376,7 +378,7 @@ func _rebuild_identity(level: int) -> void:
 		child.queue_free()
 	# Rank, suit and enemy marks live in the info panel only; the card shows
 	# the level as a roman numeral seal and the objects on the figure.
-	_level_seal.text = ["I", "II", "III"][clampi(level, 1, 3) - 1]
+	_level_seal.level = level
 	# Equipment and blessing marks for row figures.
 	var figure: Dictionary = extras.get("figure", {})
 	if figure.has("equipment"):
@@ -402,57 +404,36 @@ static func identity_kinds(unit_definition: Dictionary, enemy: bool, suit: Strin
 	return ["rank_" + rank, "suit_" + suit]
 
 
-func _seal_label(at: Vector2) -> Label:
-	var label := Label.new()
-	label.position = at
-	label.size = Vector2(30, 22)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 15)
-	# A medallion in the card's rarity colour behind the numeral.
-	var accent: Color = _face.get("accent", Palette.GOLD)
-	var medal := StyleBoxFlat.new()
-	medal.bg_color = accent.darkened(0.55)
-	medal.border_color = accent.lightened(0.25)
-	medal.set_border_width_all(2)
-	medal.set_corner_radius_all(11)
-	medal.shadow_color = Color(0, 0, 0, 0.5)
-	medal.shadow_size = 2
-	var seal := FigureActor._trial_sprite("ui_seal")
-	if seal != null:  # PixelLab medallion behind the numeral
-		var seal_box := StyleBoxTexture.new()
-		seal_box.texture = seal
-		label.size = Vector2(30, 30)
-		label.position.y -= 3
-		label.add_theme_stylebox_override("normal", seal_box)
-	else:
-		label.add_theme_stylebox_override("normal", medal)
-	label.add_theme_color_override("font_color", Color("ffe08a"))
-	label.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.02))
-	label.add_theme_constant_override("outline_size", 5)
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_overlay.add_child(label)
-	return label
-
-
-## Attack / health: the number sits in the middle of its emblem.
-const BADGE := 36.0
+## Attack / health: a small PixelLab plate, the symbol on the left and the
+## number beside it (never on top of each other).
+const BADGE := 28.0
+const BADGE_WIDTH := 52.0
 
 
 func _add_stat_badge(parent: Control, kind: String) -> Label:
-	var holder := Control.new()
-	holder.custom_minimum_size = Vector2(BADGE, BADGE)
-	holder.size = Vector2(BADGE, BADGE)
+	var holder := Panel.new()
+	holder.custom_minimum_size = Vector2(BADGE_WIDTH, BADGE)
+	holder.size = Vector2(BADGE_WIDTH, BADGE)
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var plate := UiTheme.empty_box()
+	if plate != null:
+		plate.texture_margin_left = 8
+		plate.texture_margin_right = 8
+		plate.texture_margin_top = 8
+		plate.texture_margin_bottom = 8
+		holder.add_theme_stylebox_override("panel", plate)
 	parent.add_child(holder)
-	holder.add_child(Emblem.create(kind, int(BADGE)))
+	var icon := Emblem.create(kind, 18)
+	icon.position = Vector2(5, (BADGE - 18) / 2)
+	holder.add_child(icon)
 	var label := Label.new()
-	label.size = Vector2(BADGE, BADGE)
+	label.position = Vector2(23, 0)
+	label.size = Vector2(BADGE_WIDTH - 26, BADGE)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 20)
+	label.add_theme_font_size_override("font_size", 18)
 	label.add_theme_color_override("font_color", Color.WHITE)
 	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	label.add_theme_constant_override("outline_size", 5)
+	label.add_theme_constant_override("outline_size", 4)
 	holder.add_child(label)
 	return label

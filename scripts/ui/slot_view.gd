@@ -60,6 +60,7 @@ func set_card(new_card: UnitCard) -> void:
 		card.mouse_filter = Control.MOUSE_FILTER_PASS
 		card.body.mouse_filter = Control.MOUSE_FILTER_PASS
 		add_child(card)
+	_frame.visible = card == null  # no frame lines around a card (layout rule)
 
 
 func set_selected(selected: bool) -> void:
@@ -67,6 +68,7 @@ func set_selected(selected: bool) -> void:
 	_frame_style.set_border_width_all(4 if selected else 2)
 	_frame.position = Vector2(-5, -5) if selected else Vector2.ZERO
 	_frame.size = UnitCard.CARD_SIZE + (Vector2(10, 10) if selected else Vector2.ZERO)
+	_frame.visible = selected or card == null
 	if card != null:
 		card.position.y = -8.0 if selected else 0.0
 
@@ -147,7 +149,7 @@ func _draw() -> void:
 		var pulse := 0.65 + 0.35 * sin(Time.get_ticks_msec() / 160.0)
 		draw_rect(Rect2(Vector2(-5, -5), size + Vector2(10, 10)), Color(color, 0.18 * pulse))
 		draw_rect(Rect2(Vector2(-5, -5), size + Vector2(10, 10)), Color(color, pulse), false, 4.0)
-		var font := ThemeDB.fallback_font
+		var font := ThemeDB.get_project_theme().default_font if ThemeDB.get_project_theme() != null else ThemeDB.fallback_font
 		var merging := _drop_state == "merge" and _hover_zone == "center"
 		if merging:
 			# Over the card: it glows gold and promises the level-up.

@@ -812,7 +812,7 @@ func _add_resource_chips(bar: Control) -> void:
 	bar.add_child(_resource_chip("coin", str(_run.gold), Palette.GOLD, tr("UI_RES_GOLD") % [_run.gold, _run.interest()],
 		"+%d" % _run.interest() if _run.interest() > 0 else ""))
 	bar.add_child(_resource_chip("soul", str(_run.souls), Emblem.COLORS["soul"], tr("UI_RES_SOULS") % _run.souls))
-	bar.add_child(_resource_chip("level", "%d/%d" % [_filled_slots(), _run.slot_count()], Palette.PARCHMENT,
+	bar.add_child(_resource_chip("slots", "%d/%d" % [_filled_slots(), _run.slot_count()], Palette.PARCHMENT,
 		tr("UI_RES_SLOTS") % [_filled_slots(), _run.slot_count()]))
 
 
@@ -830,7 +830,7 @@ func _resource_boxes(columns: int = 3) -> Control:
 	if _run.souls == 0:
 		souls_box.modulate = Color(1, 1, 1, 0.55)  # nothing to spend: quiet
 	grid.add_child(souls_box)
-	grid.add_child(_resource_box("level", "%d/%d" % [_filled_slots(), _run.slot_count()], tr("UI_BOX_SLOTS"), Palette.PARCHMENT, "",
+	grid.add_child(_resource_box("slots", "%d/%d" % [_filled_slots(), _run.slot_count()], tr("UI_BOX_SLOTS"), Palette.PARCHMENT, "",
 		tr("UI_RES_SLOTS") % [_filled_slots(), _run.slot_count()]))
 	return grid
 
@@ -986,7 +986,12 @@ func _shop_counter() -> Control:
 
 ## A framed shelf inside the shop counter with a small heading.
 func _shelf(title: String) -> Control:
-	var panel := _elegant_panel(0.45)
+	var panel := PanelContainer.new()  # no frame of its own: it sits inside the counter frame
+	var shade := StyleBoxFlat.new()
+	shade.bg_color = Color(0, 0, 0, 0.22)
+	shade.set_corner_radius_all(6)
+	shade.set_content_margin_all(8)
+	panel.add_theme_stylebox_override("panel", shade)
 	var column := VBoxContainer.new()
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_theme_constant_override("separation", 6)
@@ -1039,22 +1044,11 @@ func _item_shelf() -> Control:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 10)
 	panel.add_child(column)
-	var first := true
 	for group in [["relic", _run.relic_slots, _run.relics], ["tarot", RunState.MAX_TAROTS, _run.tarots],
 			["pact", RunState.MAX_PACTS, _run.pacts], ["equipment", RunState.MAX_STASH, _run.stash]]:
-		if not first:
-			var line := ColorRect.new()
-			line.color = Color(Palette.GOLD, 0.3)
-			line.custom_minimum_size = Vector2(0, 1)
-			column.add_child(line)
-		first = false
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
-		var symbol := Emblem.create(STASH_EMBLEM if group[0] == "equipment" else group[0], 20)
-		if group[0] == "equipment":
-			symbol.color = STASH_COLOR
-		symbol.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(symbol)
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
 		for i in int(group[1]):
 			var list: Array = group[2]
 			if group[0] == "equipment":
@@ -1066,6 +1060,16 @@ func _item_shelf() -> Control:
 
 
 const STASH_EMBLEM := "sword"
+
+
+## An empty place: only the PixelLab box, no symbol in or beside it.
+func _empty_place(side: float) -> Control:
+	var empty := Panel.new()
+	empty.custom_minimum_size = Vector2(side, side)
+	var box := UiTheme.empty_box()
+	if box != null:
+		empty.add_theme_stylebox_override("panel", box)
+	return empty
 const STASH_COLOR := Color("b8c8dc")
 
 
@@ -1073,21 +1077,7 @@ const STASH_COLOR := Color("b8c8dc")
 ## a figure, or onto the sell field).
 func _stash_slot(index: int, item: Dictionary, side: float) -> Control:
 	if item.is_empty():
-		var empty := Panel.new()
-		empty.custom_minimum_size = Vector2(side, side)
-		var style := StyleBoxFlat.new()
-		style.bg_color = Color(STASH_COLOR, 0.07)
-		style.border_color = Color(STASH_COLOR, 0.45)
-		style.set_border_width_all(2)
-		style.set_corner_radius_all(9)
-		empty.add_theme_stylebox_override("panel", style)
-		var hint := Emblem.create(STASH_EMBLEM, side * 0.5)
-		hint.color = STASH_COLOR
-		hint.modulate.a = 0.3
-		hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		hint.position = Vector2(side * 0.25, side * 0.25)
-		empty.add_child(hint)
-		return empty
+		return _empty_place(side)
 	var card := ObjectCard.create(_db, {"kind": "equipment", "item": item}, Vector2(side, side), true)
 	card.tapped.connect(func(c: ObjectCard) -> void:
 		_detail_panel.show_object(c)
@@ -2300,21 +2290,7 @@ var _pack_pick := -1  # pack item waiting for a target figure/slot
 
 func _strip_slot(kind: String, index: int, id: String, side: float = 52.0) -> Control:
 	if id == "":
-		var empty := Panel.new()
-		empty.custom_minimum_size = Vector2(side, side)
-		var style := StyleBoxFlat.new()
-		style.bg_color = Color(Emblem.COLORS.get(kind, Color.WHITE), 0.07)
-		style.border_color = Color(Emblem.COLORS.get(kind, Color.WHITE), 0.45)
-		style.set_border_width_all(2)
-		style.set_corner_radius_all(9)
-		empty.add_theme_stylebox_override("panel", style)
-		# A faint symbol shows what belongs here, without a word.
-		var hint := Emblem.create(kind, side * 0.5)
-		hint.modulate.a = 0.3
-		hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		hint.position = Vector2(side * 0.25, side * 0.25)
-		empty.add_child(hint)
-		return empty
+		return _empty_place(side)
 	var object_entry := {"kind": kind, "id": id}
 	if kind == "relic" and RunState.GROWTH.has(id):
 		object_entry["growth"] = {"steps": _run.growth_steps(id), "count": int(_run.relic_growth.get(id, 0)),
@@ -3404,8 +3380,6 @@ func _build_reward() -> void:
 	# A big, centred "Victory!" - no resource bar on this screen.
 	var title := _label(tr("UI_VICTORY"), 60, Palette.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_color_override("font_shadow_color", Color(1.0, 0.75, 0.2, 0.45))
-	title.add_theme_constant_override("shadow_outline_size", 14)
 	title.add_theme_constant_override("outline_size", 6)
 	title.add_theme_color_override("font_outline_color", Color(0.25, 0.1, 0.02))
 	title.set_meta("text_fixed", true)

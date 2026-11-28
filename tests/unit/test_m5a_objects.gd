@@ -290,24 +290,25 @@ func test_team_entries_list_what_modifies_a_figure() -> void:
 	assert_does_not_have(team[1]["sources"], "beggars_bowl", "gold relics affect no figure")
 
 
-func test_object_slots_grow_with_level_and_fusion() -> void:
+func test_every_figure_has_weapon_and_blessing_places_extra_from_level_and_fusion() -> void:
 	var run := _planning_run()
 	run.row[0] = _fig("coin_squire")
-	run.tarots = ["strength", "strength"]
-	assert_true(run.use_tarot(0, 0))
-	assert_false(run.use_tarot(0, 0), "a new figure has one slot")
+	assert_eq(run.object_limit(run.row[0]), 2, "a new figure: weapon + blessing place")
 	var blade := {"base": "blade", "rarity": 0, "affixes": [], "drawback": {}}
 	run.stash = [blade]
-	assert_false(run.equip_from_stash(0, 0))
+	assert_true(run.equip_from_stash(0, 0), "the weapon place is free")
+	run.tarots = ["star", "strength", "strength"]
+	assert_true(run.use_tarot(0, 0), "the blessing place is free next to the weapon")
+	assert_false(run.use_tarot(0, 0), "blessing place taken, no extra place yet")
 	run.row[0]["xp"] = RunState.XP_FOR_LEVEL[2]
-	assert_eq(run.object_limit(run.row[0]), 2, "level 3: two slots")
-	assert_true(run.equip_from_stash(0, 0))
+	assert_eq(run.object_limit(run.row[0]), 3, "level III: one extra place")
+	assert_true(run.use_tarot(0, 0), "Strength goes into the extra place")
 	var fused := {"uid": 7, "def_id": "coin_squire", "xp": 0, "fusion": {"parts": ["coin_squire", "spark_bearer"],
 		"suits": ["coins", "wands"], "abilities": [], "attack": 3, "health": 3}}
-	assert_eq(run.object_limit(fused), 2, "F1 at level 1: 1 + 1")
+	assert_eq(run.object_limit(fused), 3, "fusion stage 1: one extra place")
 	fused["fusion"]["parts"] = ["coin_squire", "spark_bearer", "altar_server", "executioner"]
 	fused["xp"] = RunState.XP_FOR_LEVEL[2]
-	assert_eq(run.object_limit(fused), 3, "capped at three")
+	assert_eq(run.object_limit(fused), 4, "extra places capped at two")
 
 
 func test_reroll_keeps_the_packs() -> void:

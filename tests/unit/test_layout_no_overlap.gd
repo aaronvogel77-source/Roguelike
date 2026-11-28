@@ -21,7 +21,13 @@ func _view() -> Node:
 
 func _check(view: Node, screen: String) -> void:
 	var controls: Array = []
-	for node in view.find_children("*", "Control", true, false):
+	# A full-screen overlay (wheel, fusion) covers the screen: only its own content counts.
+	var root: Node = view
+	for node in view.get_tree().get_nodes_in_group("modal"):
+		if node is Control and view.is_ancestor_of(node) and (node as Control).is_visible_in_tree() \
+				and (node as Control).size.x >= 1200 and not node is DetailPanel:
+			root = node
+	for node in root.find_children("*", "Control", true, false):
 		var c := node as Control
 		if c.is_visible_in_tree() and not c.is_queued_for_deletion() and (c is Button or c is UnitCard):
 			controls.append(c)
@@ -58,4 +64,35 @@ func test_planning_and_enemy_choice_have_no_overlaps() -> void:
 	view._on_choose_enemy(0)
 	await wait_frames(4)
 	_check(view, "planning")
+	Hints.enabled = hints_on
+
+
+func _planning_view() -> Node:
+	var view := _view()
+	view._new_run()
+	await wait_frames(4)
+	for b in view.find_children("*", "Button", true, false):
+		if (b as Button).text == tr("UI_ENTER_REGION") and b.is_visible_in_tree():
+			(b as Button).pressed.emit()
+	await wait_frames(4)
+	view._on_choose_enemy(0)
+	await wait_frames(4)
+	return view
+
+
+func test_event_fusion_and_wheel_have_no_overlaps() -> void:
+	var hints_on := Hints.enabled
+	Hints.enabled = false
+	var view: Node = await _planning_view()
+	view._debug_event()
+	await wait_frames(4)
+	_check(view, "event")
+	view = await _planning_view()
+	view._debug_fusion()
+	await wait_frames(4)
+	_check(view, "fusion")
+	view = await _planning_view()
+	view._debug_wheel()
+	await wait_frames(4)
+	_check(view, "wheel")
 	Hints.enabled = hints_on

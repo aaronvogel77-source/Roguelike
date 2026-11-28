@@ -13,7 +13,7 @@ static func obstacles(root: Node, exclude: Array) -> Array:
 		var control := node as Control
 		if not control.is_visible_in_tree():
 			continue
-		if not (control is Button or control is Label or control is RichTextLabel or control is UnitCard or control is ObjectCard):
+		if not (control is Button or control is Label or control is RichTextLabel or control is UnitCard or control is ObjectCard or control is SlotView):
 			continue
 		var skip := false
 		for other in exclude:

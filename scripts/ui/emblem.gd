@@ -25,6 +25,7 @@ const COLORS := {
 	"rank_queen": Color(0.95, 0.78, 0.35),
 	"rank_king": Color(1.0, 0.85, 0.3),
 	"level": Color(0.95, 0.78, 0.35),
+	"slots": Color(0.95, 0.78, 0.35),
 	"enemy": Color(0.75, 0.25, 0.28),
 	"tarot": Color(0.8, 0.65, 0.95),
 	"relic": Color(0.4, 0.85, 0.8),
@@ -82,7 +83,9 @@ static func kind_for_effect(effect: String) -> String:
 
 ## PixelLab symbols for the main kinds (fire, blood, life, attack, shield, curse).
 const PIXEL_ICONS := {"burn": "kw_burn", "bleed": "kw_bleed", "attack": "kw_attack", "life": "kw_health",
-	"heart": "kw_health", "shield": "kw_shield", "curse": "kw_curse"}
+	"heart": "kw_health", "shield": "kw_shield", "curse": "kw_curse",
+	"coin": "res_coins", "soul": "res_souls", "slots": "res_slots", "relic": "res_relic",
+	"tarot": "res_tarot", "pact": "res_pact"}
 
 
 var _icon: Texture2D  # loaded before drawing (loading inside _draw shows white on the web)

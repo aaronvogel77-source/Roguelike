@@ -222,8 +222,6 @@ func _build_vault(column: VBoxContainer) -> void:
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_theme_constant_override("separation", 20)
 	var title := _label(tr("UI_VAULT_TITLE"), 40, Palette.GOLD)
-	title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
-	title.add_theme_constant_override("shadow_offset_y", 3)
 	top.add_child(title)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -455,7 +453,7 @@ func _hero_card(entry: Dictionary) -> Control:
 	var picture := _hero_picture(id, owned)
 	picture.custom_minimum_size = Vector2(96, 96)
 	box.add_child(_centered(picture))
-	box.add_child(_text_label(tr("OCC_" + id.to_upper()), 22, Palette.GOLD if owned else Palette.MUTED))
+	box.add_child(_text_label(tr("OCC_" + id.to_upper()), 18, Palette.GOLD if owned else Palette.MUTED))
 	# One short line instead of the full rule (the rule is in the portrait gallery).
 	box.add_child(_text_label(tr("OCC_" + id.to_upper() + "_TAG"), 16, Palette.PARCHMENT if owned else Palette.MUTED))
 	if owned:

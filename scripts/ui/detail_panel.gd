@@ -44,6 +44,7 @@ func _init() -> void:
 	custom_minimum_size = Vector2(860, 0)
 	z_index = 20  # above every screen element (band frames, glows, the guide frame)
 	add_to_group("guide_blocker")
+	add_to_group("modal")  # hint notes step aside while an info window is open
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.08, 0.07, 0.1, 1.0)
 	style.border_color = Palette.GOLD
@@ -309,20 +310,28 @@ func _fill_stat_row(snapshot: Dictionary) -> void:
 func _fill_items_row(figure: Dictionary, sources: Array) -> void:
 	for child in _items_row.get_children():
 		child.queue_free()
-	var objects: Array = []  # [emblem kind, colour]
+	# Fixed places like the hero: weapon, blessing, then the extra places
+	# (level III, fusion stages) for Strength cards. Empty places stay empty boxes.
+	var objects: Array = [[], []]  # [emblem kind, colour] or [] for an empty place
 	if figure.has("equipment"):
-		objects.append([Emblem.EQUIPMENT_KINDS.get(figure["equipment"]["base"], "sword"),
-			ItemText.RARITY_COLORS[int(figure["equipment"]["rarity"])]])
+		objects[0] = [Emblem.EQUIPMENT_KINDS.get(figure["equipment"]["base"], "sword"),
+			ItemText.RARITY_COLORS[int(figure["equipment"]["rarity"])]]
 	if figure.has("blessing"):
-		objects.append(["blessing_" + String(figure["blessing"]), Color.WHITE])
+		objects[1] = ["blessing_" + String(figure["blessing"]), Color.WHITE]
 	for i in int(figure.get("strength", 0)):
-		objects.append(["tarot", Color.WHITE])
-	var places := RunState.slots_for(figure) if figure.has("xp") else objects.size()
-	if places > 0 or not objects.is_empty():
-		var label := _label_small(tr("UI_OBJECT_PLACES"))
-		_items_row.add_child(label)
-	for i in maxi(places, objects.size()):
-		_items_row.add_child(_socket(objects[i] if i < objects.size() else []))
+		if objects[1].is_empty():
+			objects[1] = ["tarot", Color.WHITE]  # Strength in the blessing place
+		else:
+			objects.append(["tarot", Color.WHITE])
+	if figure.has("xp"):
+		while objects.size() < RunState.slots_for(figure):
+			objects.append([])
+	else:
+		objects = objects.filter(func(o: Array) -> bool: return not o.is_empty())
+	if not objects.is_empty():
+		_items_row.add_child(_label_small(tr("UI_OBJECT_PLACES")))
+	for object in objects:
+		_items_row.add_child(_socket(object))
 	var relic_count := 0
 	for source in sources:
 		if _db != null and (String(source) in _db.items.get("pacts", {})):
@@ -340,22 +349,17 @@ func _fill_items_row(figure: Dictionary, sources: Array) -> void:
 
 ## One object place: the PixelLab socket, with the object's symbol when filled.
 func _socket(object: Array) -> Control:
-	var holder := Control.new()
-	holder.custom_minimum_size = Vector2(40, 48)
-	var tex := FigureActor._trial_sprite("ui_slot")
-	if tex != null:
-		var frame := TextureRect.new()
-		frame.texture = tex
-		frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		frame.stretch_mode = TextureRect.STRETCH_SCALE
-		frame.size = Vector2(40, 48)
-		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		holder.add_child(frame)
+	var holder := Panel.new()
+	holder.custom_minimum_size = Vector2(44, 44)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var box := UiTheme.empty_box()  # the PixelLab place, empty or holding the object
+	if box != null:
+		holder.add_theme_stylebox_override("panel", box)
 	if not object.is_empty():
 		var emblem := Emblem.create(object[0], 28)
 		if object[1] != Color.WHITE:
 			emblem.color = object[1]
-		emblem.position = Vector2(6, 10)
+		emblem.position = Vector2(8, 8)
 		holder.add_child(emblem)
 	return holder
 

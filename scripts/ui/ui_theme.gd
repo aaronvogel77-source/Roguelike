@@ -137,7 +137,16 @@ static func panel_frame() -> StyleBoxTexture:
 
 ## The value box (gold, souls, slots ...): the plain plate of the buttons.
 static func value_frame() -> StyleBoxTexture:
-	return _frame("ui_button", 16)
+	var box := _frame("box_empty", 12)
+	return box if box != null else _frame("ui_button", 16)
+
+
+## An empty PixelLab place (relic, tarot, pact, equipment): the box only.
+static func empty_box() -> StyleBoxTexture:
+	var box := _frame("box_empty", 12)
+	if box != null:
+		box.set_content_margin_all(0)
+	return box
 
 
 ## The PixelLab title plaque (stage titles, turn counter), or null.

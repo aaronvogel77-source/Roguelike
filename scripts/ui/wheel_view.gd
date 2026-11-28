@@ -53,7 +53,7 @@ func _init() -> void:
 	_front = Node2D.new()
 	_front.draw.connect(_draw_front)
 	_view.add_child(_front)
-	_font = ThemeDB.fallback_font
+	_font = ThemeDB.get_project_theme().default_font if ThemeDB.get_project_theme() != null else ThemeDB.fallback_font
 
 
 func set_segments(new_segments: Array) -> void:

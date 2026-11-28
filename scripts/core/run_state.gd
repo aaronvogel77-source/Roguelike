@@ -47,10 +47,9 @@ const DEATH_SOUL_CHANCE := 0.05
 ## Objects per figure (equipment, blessing, each Strength card).
 ## Object slots (equipment, blessing, Strength cards - any mix): 1 at the
 ## start, 2 from level 3, +1 per fusion stage, at most 3 (plus event bonuses).
-const BASE_OBJECTS := 1
 ## The hero's own object place (equipment, blessing, Strength): index for the object functions.
 const HERO_SLOT := -2
-const MAX_OBJECTS := 3
+const MAX_EXTRA_OBJECTS := 2
 const KILL_SOUL_CHANCE := 0.25  # Soul Hunger pact
 ## Negative events: what they take and give.
 const NEGATIVE_EVENTS := ["tax_raid", "plague", "ambush", "curse_fog"]
@@ -286,9 +285,16 @@ func object_limit(figure: Dictionary) -> int:
 	return slots_for(figure)
 
 
+## Every figure has a weapon place and a blessing place (like the hero);
+## level III and each fusion stage add an extra place for another tarot card.
 static func slots_for(figure: Dictionary) -> int:
-	var slots := BASE_OBJECTS + (1 if level_for_xp(int(figure["xp"])) >= 3 else 0) + Fusion.stage_of(figure)
-	return mini(slots, MAX_OBJECTS) + int(figure.get("extra_object_slots", 0))
+	return 2 + extra_slots(figure)
+
+
+## The extra places (Strength cards): level III, fusion stages, hero bonus.
+static func extra_slots(figure: Dictionary) -> int:
+	var extra := (1 if level_for_xp(int(figure["xp"])) >= 3 else 0) + Fusion.stage_of(figure)
+	return mini(extra, MAX_EXTRA_OBJECTS) + int(figure.get("extra_object_slots", 0))
 
 
 static func objects_on(figure: Dictionary) -> int:
@@ -297,11 +303,13 @@ static func objects_on(figure: Dictionary) -> int:
 
 ## Whether a new object fits (replacing equipment/blessing does not count).
 func can_add_object(figure: Dictionary, kind: String) -> bool:
-	if kind == "equipment" and figure.has("equipment"):
-		return true
+	if kind == "equipment":
+		return true  # its own place (a new one replaces the old)
+	# Tarot cards (Star, Sun, Strength) use the blessing place and the extra places.
+	var cards := (1 if figure.has("blessing") else 0) + int(figure.get("strength", 0))
 	if kind == "blessing" and figure.has("blessing"):
-		return true
-	return figure_objects(figure) < object_limit(figure)
+		return true  # replaces the old blessing
+	return cards < 1 + extra_slots(figure)
 
 
 ## Tarot suit of a figure (the Wheel of Fortune can change it).
