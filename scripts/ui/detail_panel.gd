@@ -51,7 +51,11 @@ func _init() -> void:
 	style.set_corner_radius_all(12)
 	for side in [SIDE_LEFT, SIDE_RIGHT, SIDE_TOP, SIDE_BOTTOM]:
 		style.set_content_margin(side, 16)
-	add_theme_stylebox_override("panel", style)
+	var frame := UiTheme.panel_frame()  # PixelLab panel; opaque behind it
+	if frame != null:
+		add_theme_stylebox_override("panel", frame)
+	else:
+		add_theme_stylebox_override("panel", style)
 
 	var outer := HBoxContainer.new()
 	outer.add_theme_constant_override("separation", 18)

@@ -734,6 +734,9 @@ func _resource_boxes(columns: int = 3) -> Control:
 
 func _resource_box(kind: String, value: String, name: String, color: Color, extra: String, explanation: String) -> Control:
 	var panel := _elegant_panel(0.6)
+	var plate := UiTheme.value_frame()  # PixelLab value box
+	if plate != null:
+		panel.add_theme_stylebox_override("panel", plate)
 	panel.custom_minimum_size = Vector2(224, 72)
 	panel.get_theme_stylebox("panel").set_content_margin_all(12)
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -2317,6 +2320,17 @@ func _seal(text: String, diameter: float, color_kind: String, callback: Callable
 		style.shadow_size = 4
 		style.shadow_offset = Vector2(0, 4)
 		button.add_theme_stylebox_override(state, style)
+	if color_kind == "red" and FigureActor._trial_sprite("ui_action") != null:
+		# PixelLab: a red gem in a gold setting, one picture per state.
+		var pictures := {"normal": "ui_action", "hover": "ui_action_hover", "pressed": "ui_action_pressed",
+			"disabled": "ui_action_disabled"}
+		for state in pictures:
+			var gem := StyleBoxTexture.new()
+			gem.texture = FigureActor._trial_sprite(pictures[state])
+			button.add_theme_stylebox_override(state, gem)
+		button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+		button.add_theme_color_override("font_outline_color", Color(0.1, 0.0, 0.02))
+		button.add_theme_constant_override("outline_size", 6)
 	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		button.add_theme_color_override(key, c[2])
 	button.add_theme_color_override("font_disabled_color", Color(c[2], 0.4))

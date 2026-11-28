@@ -5,19 +5,28 @@ extends RefCounted
 
 static func build() -> Theme:
 	var theme := Theme.new()
-	# Pixel-art buttons in the style of the figures: dark stone with a gold rim,
-	# rivets in the corners and a bevel, drawn at 3 screen pixels per art pixel.
-	theme.set_stylebox("normal", "Button", pixel_button("normal"))
-	theme.set_stylebox("hover", "Button", pixel_button("hover"))
-	theme.set_stylebox("pressed", "Button", pixel_button("pressed"))
-	theme.set_stylebox("hover_pressed", "Button", pixel_button("pressed"))
-	theme.set_stylebox("disabled", "Button", pixel_button("disabled"))
+	# PixelLab buttons: dark stone plates with gold trim and rivets (nine-patch),
+	# one picture per state.
+	var normal := _frame("ui_button", 16)
+	if normal != null:
+		var states := {"normal": "ui_button", "hover": "ui_button_hover", "pressed": "ui_button_pressed",
+			"hover_pressed": "ui_button_pressed", "disabled": "ui_button_disabled"}
+		for state in states:
+			var box := _frame(states[state], 16)
+			if state in ["pressed", "hover_pressed"]:
+				box.content_margin_top += 2
+				box.content_margin_bottom -= 2
+			theme.set_stylebox(state, "Button", box)
+	else:  # fallback: the drawn pixel buttons
+		for state in ["normal", "hover", "pressed", "disabled"]:
+			theme.set_stylebox(state, "Button", pixel_button(state))
+		theme.set_stylebox("hover_pressed", "Button", pixel_button("pressed"))
 	theme.set_stylebox("focus", "Button", StyleBoxEmpty.new())
 	theme.set_color("font_color", "Button", Palette.PARCHMENT)
 	theme.set_color("font_hover_color", "Button", Color("fff1c4"))
 	theme.set_color("font_pressed_color", "Button", Palette.GOLD)
 	theme.set_color("font_hover_pressed_color", "Button", Palette.GOLD)
-	theme.set_color("font_disabled_color", "Button", Color(1, 1, 1, 0.3))
+	theme.set_color("font_disabled_color", "Button", Color(1, 1, 1, 0.55))
 	theme.set_color("font_outline_color", "Button", Color(0.05, 0.02, 0.04))
 	theme.set_constant("outline_size", "Button", 4)
 	return theme
@@ -110,8 +119,8 @@ static func _frame(id: String, margin: int) -> StyleBoxTexture:
 	box.texture_margin_right = margin
 	box.texture_margin_top = margin
 	box.texture_margin_bottom = margin
-	box.content_margin_left = 14
-	box.content_margin_right = 14
+	box.content_margin_left = maxi(14, margin)
+	box.content_margin_right = maxi(14, margin)
 	box.content_margin_top = 6
 	box.content_margin_bottom = 6
 	return box
@@ -119,4 +128,13 @@ static func _frame(id: String, margin: int) -> StyleBoxTexture:
 
 ## The decorative panel frame (ui_panel), or null.
 static func panel_frame() -> StyleBoxTexture:
-	return _frame("ui_panel", 48)
+	var box := _frame("ui_panel", 30)
+	if box != null:
+		for side in [SIDE_LEFT, SIDE_RIGHT, SIDE_TOP, SIDE_BOTTOM]:
+			box.set_content_margin(side, 22)
+	return box
+
+
+## The value box (gold, souls, slots ...): the plain plate of the buttons.
+static func value_frame() -> StyleBoxTexture:
+	return _frame("ui_button", 16)

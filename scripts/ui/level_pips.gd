@@ -5,6 +5,7 @@ extends Control
 
 var progress := 0.0  # 0..3 diamonds
 var maxed := false
+var _built := false
 var color := Color("8fd8ff")
 
 
@@ -21,6 +22,13 @@ static func create(figure: Dictionary, run: RunState) -> LevelPips:
 
 
 func _draw() -> void:
+	var empty := FigureActor._trial_sprite("ui_pip_empty")
+	var full := FigureActor._trial_sprite("ui_pip_full")
+	if empty != null and full != null:
+		if not _built:
+			_built = true
+			_build_gems.call_deferred(empty, full)
+		return
 	var gap := 22.0
 	var start := size.x / 2 - gap
 	for i in 3:
@@ -41,3 +49,33 @@ func _draw() -> void:
 				clipped.append(Vector2(p.x, maxf(p.y, top)))
 			draw_colored_polygon(clipped, color)
 		draw_polyline(PackedVector2Array([shape[0], shape[1], shape[2], shape[3], shape[0]]), Color(1, 1, 1, 0.6), 1.5)
+
+
+## PixelLab gems: an empty socket, filled from the bottom with the gold gem
+## (picture nodes; the fill is a clipped box over the socket).
+func _build_gems(empty: Texture2D, full: Texture2D) -> void:
+	var gem := Vector2(18, 19)
+	var gap := 22.0
+	for i in 3:
+		var fill := 1.0 if maxed else clampf(progress - i, 0.0, 1.0)
+		var at := Vector2(size.x / 2 - gap + i * gap, size.y / 2) - gem / 2
+		add_child(_picture(empty, at, gem))
+		if fill > 0.0:
+			var clip := Control.new()
+			clip.clip_contents = true
+			clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			clip.position = at + Vector2(0, gem.y * (1.0 - fill))
+			clip.size = Vector2(gem.x, gem.y * fill)
+			clip.add_child(_picture(full, Vector2(0, -gem.y * (1.0 - fill)), gem))
+			add_child(clip)
+
+
+func _picture(tex: Texture2D, at: Vector2, picture_size: Vector2) -> TextureRect:
+	var rect := TextureRect.new()
+	rect.texture = tex
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_SCALE
+	rect.position = at
+	rect.size = picture_size
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return rect

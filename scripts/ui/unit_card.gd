@@ -418,7 +418,15 @@ func _seal_label(at: Vector2) -> Label:
 	medal.set_corner_radius_all(11)
 	medal.shadow_color = Color(0, 0, 0, 0.5)
 	medal.shadow_size = 2
-	label.add_theme_stylebox_override("normal", medal)
+	var seal := FigureActor._trial_sprite("ui_seal")
+	if seal != null:  # PixelLab medallion behind the numeral
+		var seal_box := StyleBoxTexture.new()
+		seal_box.texture = seal
+		label.size = Vector2(30, 30)
+		label.position.y -= 3
+		label.add_theme_stylebox_override("normal", seal_box)
+	else:
+		label.add_theme_stylebox_override("normal", medal)
 	label.add_theme_color_override("font_color", Color("ffe08a"))
 	label.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.02))
 	label.add_theme_constant_override("outline_size", 5)
