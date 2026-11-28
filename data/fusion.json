@@ -249,10 +249,131 @@
   "recipes": [
     {
       "parts": [
-        "king_midas",
+        "coin_squire",
+        "gold_armored"
+      ],
+      "result": "gold_guard",
+      "chain": "golden_bastion"
+    },
+    {
+      "parts": [
+        "gold_guard",
         "golden_scales"
       ],
-      "result": "midas_scales"
+      "result": "golden_bastion",
+      "chain": "golden_bastion"
+    },
+    {
+      "parts": [
+        "golden_scales",
+        "king_midas"
+      ],
+      "result": "midas_scales",
+      "chain": "midas_throne"
+    },
+    {
+      "parts": [
+        "midas_scales",
+        "gold_armored"
+      ],
+      "result": "midas_throne",
+      "chain": "midas_throne"
+    },
+    {
+      "parts": [
+        "spark_bearer",
+        "enraged_one"
+      ],
+      "result": "spark_fury",
+      "chain": "inferno_mistress"
+    },
+    {
+      "parts": [
+        "spark_fury",
+        "mistress_of_embers"
+      ],
+      "result": "inferno_mistress",
+      "chain": "inferno_mistress"
+    },
+    {
+      "parts": [
+        "mistress_of_embers",
+        "ash_king"
+      ],
+      "result": "ash_throne",
+      "chain": "phoenix_king"
+    },
+    {
+      "parts": [
+        "ash_throne",
+        "enraged_one"
+      ],
+      "result": "phoenix_king",
+      "chain": "phoenix_king"
+    },
+    {
+      "parts": [
+        "altar_server",
+        "blood_drinker"
+      ],
+      "result": "blood_chaplain",
+      "chain": "crimson_grail"
+    },
+    {
+      "parts": [
+        "blood_chaplain",
+        "chalice_of_return"
+      ],
+      "result": "crimson_grail",
+      "chain": "crimson_grail"
+    },
+    {
+      "parts": [
+        "chalice_of_return",
+        "drowned_king"
+      ],
+      "result": "tide_lord",
+      "chain": "abyss_sovereign"
+    },
+    {
+      "parts": [
+        "tide_lord",
+        "altar_server"
+      ],
+      "result": "abyss_sovereign",
+      "chain": "abyss_sovereign"
+    },
+    {
+      "parts": [
+        "blade_apprentice",
+        "executioner"
+      ],
+      "result": "headsman_blade",
+      "chain": "reaper_of_crowns"
+    },
+    {
+      "parts": [
+        "headsman_blade",
+        "clear_blade"
+      ],
+      "result": "reaper_of_crowns",
+      "chain": "reaper_of_crowns"
+    },
+    {
+      "parts": [
+        "clear_blade",
+        "the_judge"
+      ],
+      "result": "verdict_knight",
+      "chain": "final_judgment"
+    },
+    {
+      "parts": [
+        "verdict_knight",
+        "blade_apprentice"
+      ],
+      "result": "final_judgment",
+      "chain": "final_judgment"
     },
     {
       "parts": [
@@ -261,5 +382,15 @@
       ],
       "result": "ash_flood_king"
     }
+  ],
+  "chains": [
+    "golden_bastion",
+    "midas_throne",
+    "inferno_mistress",
+    "phoenix_king",
+    "crimson_grail",
+    "abyss_sovereign",
+    "reaper_of_crowns",
+    "final_judgment"
   ]
 }

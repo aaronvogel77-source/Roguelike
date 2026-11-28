@@ -322,9 +322,9 @@ const MAX_IMPRINT := 3
 
 
 func can_merge_into(target: Dictionary, def_id: String) -> bool:
-	# A fusion levels with copies of its main figure (whose def id it keeps).
-	return target["def_id"] == def_id and not target.has("recipe_parts") \
-		and (figure_level(target) < 3 or int(target.get("imprint", 0)) < MAX_IMPRINT)
+	# A fusion form levels with copies of any figure inside it.
+	var same: bool = target["def_id"] == def_id or def_id in target.get("recipe_parts", [])
+	return same and (figure_level(target) < 3 or int(target.get("imprint", 0)) < MAX_IMPRINT)
 
 
 func price_of(def_id: String) -> int:
@@ -1215,8 +1215,11 @@ func fuse(main_index: int, partner_index: int, keep: Array = []) -> bool:
 	var main: Dictionary = row[main_index]
 	var result: Dictionary
 	if preview["recipe"] != "":
+		var partner: Dictionary = row[partner_index]
 		result = _new_figure(preview["recipe"])
-		result["recipe_parts"] = [main["def_id"], row[partner_index]["def_id"]]
+		# Every plain figure inside (sell value), the higher level of the two.
+		result["recipe_parts"] = main.get("recipe_parts", [main["def_id"]]) + partner.get("recipe_parts", [partner["def_id"]])
+		result["xp"] = maxi(int(main.get("xp", 0)), int(partner.get("xp", 0)))
 	else:
 		var candidates: Array = preview["candidates"].duplicate()
 		var kept: Array = []
@@ -1244,7 +1247,7 @@ func fuse(main_index: int, partner_index: int, keep: Array = []) -> bool:
 	row[main_index] = result
 	row[partner_index] = null
 	flags["fusions"] = int(flags.get("fusions", 0)) + 1
-	if Fusion.stage_of(result) >= 3:
+	if db.figures[result["def_id"]].get("final", false):  # a final form counts for the forge quest
 		run_stats["fusion_f3"] = int(run_stats.get("fusion_f3", 0)) + 1
 	# Fusions chain: the occasion stays open (the player ends it), unless
 	# nothing more can be fused.

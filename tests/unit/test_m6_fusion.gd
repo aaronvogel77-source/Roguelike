@@ -27,70 +27,69 @@ func _events(result: Dictionary, type: String) -> Array:
 
 # --- Rules ---------------------------------------------------------------------------
 
-func test_fusion_takes_higher_stats_plus_one_and_restarts_at_level_one() -> void:
-	var run := _run_with([_fig("spark_bearer", 18), _fig("executioner"), null])
+func test_two_figures_of_a_path_become_the_intermediate_form() -> void:
+	var run := _run_with([_fig("spark_bearer", 6), _fig("enraged_one"), null])
 	var preview := Fusion.preview(run, 0, 1)
-	assert_eq(preview["attack"], 5, "max(2, 4) + 1")
-	assert_eq(preview["health"], 4, "max(2, 3) + 1")
+	assert_eq(preview["recipe"], "spark_fury")
 	assert_eq(preview["stage"], 1)
+	assert_eq(preview["chain"], "inferno_mistress")
 	assert_true(run.fuse(0, 1))
 	var fused: Dictionary = run.row[0]
+	assert_eq(fused["def_id"], "spark_fury")
 	assert_null(run.row[1])
-	assert_eq(run.figure_level(fused), 1)
-	assert_eq(fused["fusion"]["abilities"], ["spark_bearer", "executioner"])
+	assert_eq(int(fused["xp"]), 6, "keeps the higher level of its parts")
 	assert_true(run.fusion_offer.is_empty(), "offer used up")
-	var entry: Dictionary = run.player_battle_team()[0]
-	assert_eq(entry["def"]["attack"], 5)
-	var own: Array = entry["abilities"].filter(func(a: Dictionary) -> bool: return not a.get("suit_bonus", false))
-	assert_eq(own.size(), 2)
-	assert_eq(entry["suits"], ["wands", "swords"])
-	assert_eq(entry["def"]["fusion_name"], tr("NAME_STEM_EXECUTIONER") + "-" + tr("NAME_CORE_SPARK_BEARER"))
 
 
-func test_more_than_two_abilities_need_a_choice() -> void:
-	var run := _run_with([_fig("spark_bearer"), _fig("executioner"), _fig("blood_drinker"), _fig("coin_squire")], "blood_moon")
+func test_the_third_figure_makes_the_final_form() -> void:
+	var run := _run_with([_fig("spark_bearer"), _fig("enraged_one"), _fig("mistress_of_embers")], "blood_moon")
 	run.fusion_offer = {"source": "blood_moon", "left": 2, "total": 2}
 	assert_true(run.fuse(0, 1))
-	assert_true(run.fuse(2, 3))
-	assert_eq(int(run.fusion_offer["left"]), 0, "both free steps used; the occasion stays open for chaining")
 	var preview := Fusion.preview(run, 0, 2)
-	assert_eq(preview["candidates"].size(), 4)
-	assert_eq(preview["keep"], 2)
-	assert_eq(preview["stage"], 3, "two F1 make F3")
-	run.fusion_offer = {"source": "boss", "left": 1, "total": 1}
-	assert_false(run.fuse(0, 2), "a choice of 2 is needed")
-	assert_false(run.fuse(0, 2, ["spark_bearer"]), "too few")
-	assert_true(run.fuse(0, 2, ["spark_bearer", "blood_drinker"]))
-	assert_eq(run.row[0]["fusion"]["abilities"], ["spark_bearer", "blood_drinker"])
-	assert_eq(Fusion.stage_of(run.row[0]), 3)
+	assert_eq(preview["recipe"], "inferno_mistress")
+	assert_eq(preview["stage"], 2)
+	assert_true(run.fuse(0, 2))
+	assert_eq(run.row[0]["def_id"], "inferno_mistress")
+	assert_eq(run.row[0]["recipe_parts"], ["spark_bearer", "enraged_one", "mistress_of_embers"])
+	assert_eq(int(run.run_stats.get("fusion_f3", 0)), 1, "a final form counts for the forge quest")
 
 
-func test_no_more_than_four_figures_and_no_duplicate_merge() -> void:
-	var run := _run_with([_fig("spark_bearer"), _fig("executioner"), _fig("coin_squire"), _fig("altar_server"), _fig("blade_apprentice")])
-	run.fusion_offer = {"source": "blood_moon", "left": 2, "total": 2}
-	assert_true(run.fuse(0, 1))
-	assert_true(run.fuse(0, 2, ["spark_bearer", "coin_squire"]))
-	run.fusion_offer = {"source": "boss", "left": 1, "total": 1}
-	assert_true(run.fuse(0, 3, ["spark_bearer", "altar_server"]))
-	run.fusion_offer = {"source": "boss", "left": 1, "total": 1}
-	assert_eq(run.fusion_block(0, 4), "too_many")
-	assert_true(run.can_place("spark_bearer", 0), "copies of the main figure level the fusion")
-	assert_false(run.can_place("executioner", 0), "copies of a partner do not")
+func test_only_fixed_paths_fuse() -> void:
+	var run := _run_with([_fig("spark_bearer"), _fig("executioner"), _fig("coin_squire")])
+	assert_eq(run.fusion_block(0, 1), "no_path")
+	assert_false(run.fuse(0, 1))
+	assert_false(run.any_fusion_possible())
+
+
+func test_final_forms_fuse_no_further() -> void:
+	var run := _run_with([_fig("inferno_mistress"), _fig("spark_bearer"), null])
+	assert_eq(run.fusion_block(0, 1), "final")
+
+
+func test_every_path_is_complete() -> void:
+	var chains := Fusion.chains(_db)
+	assert_eq(chains.size(), 8, "2 per family")
+	for chain in chains:
+		assert_eq(chain["steps"].size(), 2, chain["end"])
+		assert_true(_db.figures[chain["end"]].get("final", false), chain["end"])
+		assert_eq(chain["steps"][1][0], chain["steps"][0][2], "the second step starts from the intermediate")
+		for id in chain["steps"][0].slice(0, 2) + [chain["steps"][1][1]]:
+			assert_false(_db.figures[id].get("recipe", false), "path parts are shop figures: " + id)
 
 
 func test_altar_costs_souls_by_stage() -> void:
-	var run := _run_with([_fig("spark_bearer"), _fig("executioner"), null], "altar")
+	var run := _run_with([_fig("spark_bearer"), _fig("enraged_one"), null], "altar")
 	run.souls = 1
 	assert_eq(run.fusion_block(0, 1), "souls")
 	run.souls = 5
 	assert_true(run.fuse(0, 1))
-	assert_eq(run.souls, 3, "F1 costs 2")
+	assert_eq(run.souls, 3, "the intermediate costs 2")
 
 
 func test_main_keeps_objects_partner_loses_them() -> void:
 	var main := _fig("spark_bearer")
 	main["blessing"] = "sun"
-	var partner := _fig("executioner")
+	var partner := _fig("enraged_one")
 	partner["equipment"] = {"base": "blade", "rarity": 0, "affixes": [], "drawback": {}}
 	var run := _run_with([main, partner, null])
 	assert_true(run.fuse(0, 1))
@@ -99,17 +98,16 @@ func test_main_keeps_objects_partner_loses_them() -> void:
 
 
 func test_sell_value_is_the_sum_of_parts() -> void:
-	var run := _run_with([_fig("king_midas"), _fig("executioner"), null])
+	var run := _run_with([_fig("king_midas"), _fig("golden_scales"), null])
 	assert_true(run.fuse(0, 1))
-	assert_eq(run.sell_value(run.row[0]), 4 + 2 + 1, "parts halved + fusion stage 1")
+	var expected := run.price_of("king_midas") / 2 + run.price_of("golden_scales") / 2
+	assert_eq(run.sell_value(run.row[0]), expected, "parts halved")
 
 
 func test_secret_recipe_makes_a_final_figure() -> void:
-	var run := _run_with([_fig("golden_scales"), _fig("king_midas"), _fig("coin_squire")])
-	var preview := Fusion.preview(run, 0, 1)
-	assert_eq(preview["recipe"], "midas_scales")
+	var run := _run_with([_fig("ash_king"), _fig("drowned_king"), _fig("coin_squire")])
+	assert_eq(Fusion.preview(run, 0, 1)["recipe"], "ash_flood_king")
 	assert_true(run.fuse(0, 1))
-	assert_eq(run.row[0]["def_id"], "midas_scales")
 	run.fusion_offer = {"source": "boss", "left": 1, "total": 1}
 	assert_eq(run.fusion_block(0, 2), "final")
 	assert_false("midas_scales" in _db.legendary_figures().map(func(f: Dictionary) -> String: return f["id"]))
@@ -229,14 +227,14 @@ func test_recipe_figures_fight() -> void:
 
 func test_altar_event_and_candle() -> void:
 	var run := RunState.new_run(_db, 4)
-	run.row = [_fig("spark_bearer"), _fig("executioner"), null]
+	run.row = [_fig("spark_bearer"), _fig("enraged_one"), null]
 	run.souls = 4
 	run.start_event("fusion_altar")
 	assert_true(run.resolve_event("fuse"))
 	assert_eq(run.fusion_offer["source"], "altar")
 	assert_true(run.fuse(0, 1))
 	assert_true(run.event["resolved"])
-	var candle_run := _run_with([_fig("spark_bearer"), _fig("executioner"), null], "")
+	var candle_run := _run_with([_fig("spark_bearer"), _fig("enraged_one"), null], "")
 	candle_run.fusion_offer = {}
 	candle_run.tarots = ["ritual_candle"]
 	assert_true(candle_run.start_candle_fusion())
@@ -248,51 +246,11 @@ func test_altar_event_and_candle() -> void:
 
 
 func test_fusion_survives_serialization() -> void:
-	var run := _run_with([_fig("spark_bearer"), _fig("executioner"), null])
+	var run := _run_with([_fig("spark_bearer"), _fig("enraged_one"), null])
 	run.fuse(0, 1)
 	var copy := RunState.from_dict(_db, run.to_dict())
-	assert_eq(copy.row[0]["fusion"]["parts"], ["spark_bearer", "executioner"])
-
-
-func test_kept_abilities_keep_their_figures_level() -> void:
-	# A level-3 Spark Bearer (burn 3) fused with an Executioner: the fused figure
-	# starts at level 1, but the burn stays at its level-3 value.
-	var run := _run_with([_fig("spark_bearer", RunState.XP_FOR_LEVEL[2]), _fig("executioner"), null])
-	assert_true(run.fuse(0, 1))
-	var fused: Dictionary = run.row[0]
-	assert_eq(fused["fusion"]["ability_levels"]["spark_bearer"], 3)
-	assert_eq(fused["fusion"]["ability_levels"]["executioner"], 1)
-	var entry: Dictionary = run.player_battle_team()[0]
-	var unit := BattleSimulator.preview_unit(entry, BattleSimulator.PLAYER)
-	var burn: Dictionary = unit.abilities.filter(func(a: Dictionary) -> bool: return a["effect"] == "apply_burn" and a.get("level", 0) == 3)[0]
-	assert_eq(unit.level_value(burn), 3.0, "burn at level 3")
-
-
-func test_fusions_chain_at_one_occasion() -> void:
-	var run := _run_with([_fig("spark_bearer"), _fig("executioner"), _fig("coin_squire"), _fig("altar_server")])
-	run.souls = 3
-	assert_true(run.fuse(0, 1), "first step is free")
-	assert_false(run.fusion_offer.is_empty(), "the occasion stays open")
-	assert_eq(run.souls, 3)
-	assert_true(run.fuse(0, 2, ["spark_bearer", "coin_squire"]), "second step costs souls")
-	assert_eq(run.souls, 3 - RunState.CHAIN_SOULS)
-	assert_eq(Fusion.stage_of(run.row[0]), 2)
-	assert_eq(run.fusion_block(0, 3), "souls", "not enough souls for a third step")
-	run.souls = 2
-	assert_true(run.fuse(0, 3, ["spark_bearer", "altar_server"]))
-	assert_eq(Fusion.stage_of(run.row[0]), 3, "F3 reached at one occasion")
-	assert_true(run.fusion_offer.is_empty(), "nothing left to fuse: the occasion ends")
-
-
-func test_altar_charges_every_chained_step() -> void:
-	var run := _run_with([_fig("spark_bearer"), _fig("executioner"), _fig("coin_squire")], "altar")
-	run.souls = 10
-	assert_true(run.fuse(0, 1))
-	var costs: Array = _db.fusion["altar_costs"]
-	assert_eq(run.souls, 10 - int(costs[1]))
-	assert_true(run.fuse(0, 2, ["spark_bearer", "coin_squire"]))
-	assert_eq(run.souls, 10 - int(costs[1]) - int(costs[2]))
-
+	assert_eq(copy.row[0]["def_id"], "spark_fury")
+	assert_eq(copy.row[0]["recipe_parts"], ["spark_bearer", "enraged_one"])
 
 func test_coin_thrower_throws_every_second_turn() -> void:
 	var thrower: Dictionary = _db.enemies["coin_thrower"]
@@ -315,7 +273,7 @@ func test_coin_thrower_throws_every_second_turn() -> void:
 
 func test_candle_works_right_after_buying_it_at_the_black_market() -> void:
 	var run := RunState.new_run(_db, 7)
-	run.row = [_fig("spark_bearer"), _fig("executioner"), null]
+	run.row = [_fig("spark_bearer"), _fig("enraged_one"), null]
 	run.gold = 30
 	run.flags["force_candle"] = true
 	run.start_event("black_market")
@@ -328,3 +286,23 @@ func test_candle_works_right_after_buying_it_at_the_black_market() -> void:
 	run.tarots = ["ritual_candle"]
 	run.open_pack = {"items": [{"kind": "tarot", "id": "fool"}]}
 	assert_false(run.start_candle_fusion(), "not while a pack is open")
+
+
+func test_fusions_chain_at_one_occasion() -> void:
+	var run := _run_with([_fig("spark_bearer"), _fig("enraged_one"), _fig("mistress_of_embers")])
+	run.souls = 3
+	assert_true(run.fuse(0, 1), "first step is free")
+	assert_false(run.fusion_offer.is_empty(), "the next step of the path is possible: the occasion stays open")
+	assert_true(run.fuse(0, 2), "second step costs souls")
+	assert_eq(run.souls, 3 - RunState.CHAIN_SOULS)
+	assert_true(run.fusion_offer.is_empty(), "nothing left to fuse: the occasion ends")
+
+
+func test_altar_charges_every_chained_step() -> void:
+	var run := _run_with([_fig("spark_bearer"), _fig("enraged_one"), _fig("mistress_of_embers")], "altar")
+	run.souls = 10
+	assert_true(run.fuse(0, 1))
+	var costs: Array = _db.fusion["altar_costs"]
+	assert_eq(run.souls, 10 - int(costs[1]))
+	assert_true(run.fuse(0, 2))
+	assert_eq(run.souls, 10 - int(costs[1]) - int(costs[2]))

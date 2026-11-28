@@ -1,27 +1,994 @@
 {
   "version": 3,
   "figures": [
-    {"id": "coin_squire", "suit": "coins", "rank": "page", "attack": 1, "health": 4, "ability": {"trigger": "battle_start", "target": "self", "effect": "gain_shield", "values": [2, 4, 6]}, "win_gold": [1, 1, 2]},
-    {"id": "gold_armored", "suit": "coins", "rank": "knight", "attack": 3, "health": 4, "ability": {"trigger": "battle_start", "target": "self", "effect": "shield_per_gold", "values": [4, 3, 2]}},
-    {"id": "golden_scales", "suit": "coins", "rank": "queen", "attack": 3, "health": 4, "ability": {"trigger": "battle_start", "target": "self", "effect": "shield_per_suit", "values": [2, 3, 4], "suit": "coins"}, "extra_abilities": [{"trigger": "battle_start", "target": "back_ally", "effect": "scales_gold", "values": [0.05, 0.05, 0.05]}]},
-    {"id": "king_midas", "suit": "coins", "rank": "king", "attack": 4, "health": 6, "ability": {"trigger": "battle_start", "target": "self", "effect": "midas", "values": [10, 7, 5]}},
-    {"id": "spark_bearer", "suit": "wands", "rank": "page", "attack": 2, "health": 3, "ability": {"trigger": "on_attack", "target": "attack_target", "effect": "apply_burn", "values": [1, 2, 3]}},
-    {"id": "enraged_one", "suit": "wands", "rank": "knight", "attack": 4, "health": 3, "ability": {"trigger": "on_hit", "target": "attacker", "effect": "apply_burn", "values": [1, 2, 3]}},
-    {"id": "mistress_of_embers", "suit": "wands", "rank": "queen", "attack": 3, "health": 5, "ability": {"trigger": "aura", "target": "all_enemies", "effect": "burn_mult", "values": [1.5, 2, 2.5]}},
-    {"id": "ash_king", "suit": "wands", "rank": "king", "attack": 6, "health": 4, "ability": {"trigger": "on_enemy_death", "target": "self", "effect": "spread_burn_and_mult", "values": [1.1, 1.2, 1.3]}, "extra_abilities": [{"trigger": "on_attack", "target": "attack_target", "effect": "apply_burn", "values": [3, 3, 3]}]},
-    {"id": "altar_server", "suit": "cups", "rank": "page", "attack": 1, "health": 4, "ability": {"trigger": "turn_start", "target": "ally_in_front", "effect": "heal", "values": [2, 3, 4]}},
-    {"id": "blood_drinker", "suit": "cups", "rank": "knight", "attack": 3, "health": 4, "ability": {"trigger": "on_attack", "target": "self", "effect": "lifesteal", "values": [0.5, 0.75, 1.0]}},
-    {"id": "chalice_of_return", "suit": "cups", "rank": "queen", "attack": 1, "health": 5, "ability": {"trigger": "on_ally_death", "target": "dying_unit", "effect": "revive", "values": [1, 2, 3]}},
-    {"id": "drowned_king", "suit": "cups", "rank": "king", "attack": 4, "health": 8, "ability": {"trigger": "on_ally_death", "target": "self", "effect": "absorb", "values": [0.25, 0.5, 0.8]}},
-    {"id": "blade_apprentice", "suit": "swords", "rank": "page", "attack": 2, "health": 2, "ability": {"trigger": "on_attack", "target": "attack_target", "effect": "apply_bleed", "values": [1, 2, 3]}},
-    {"id": "executioner", "suit": "swords", "rank": "knight", "attack": 4, "health": 3, "ability": {"trigger": "on_attack", "target": "attack_target", "effect": "execute", "values": [3, 4, 5]}},
-    {"id": "clear_blade", "suit": "swords", "rank": "queen", "attack": 4, "health": 3, "ability": {"trigger": "battle_start", "target": "all_enemies", "effect": "shields_to_bleed", "values": [1, 2, 3], "late": true}},
-    {"id": "the_judge", "suit": "swords", "rank": "king", "attack": 5, "health": 4, "ability": {"trigger": "on_attack", "target": "attack_target", "effect": "detonate_bleed", "values": [2, 3, 4]}},
-    {"id": "ace_of_coins", "suit": "coins", "rank": "legend", "attack": 4, "health": 10, "pack_only": true, "ability": {"trigger": "battle_start", "target": "all_allies", "effect": "shield_from_interest", "values": [2, 2, 2]}},
-    {"id": "ace_of_wands", "suit": "wands", "rank": "legend", "attack": 7, "health": 7, "pack_only": true, "ability": {"trigger": "on_attack", "target": "all_enemies", "effect": "apply_burn", "values": [2, 2, 2]}},
-    {"id": "ace_of_cups", "suit": "cups", "rank": "legend", "attack": 4, "health": 12, "pack_only": true, "ability": {"trigger": "on_ally_death", "target": "dying_unit", "effect": "revive_half", "values": [1, 1, 1]}},
-    {"id": "ace_of_swords", "suit": "swords", "rank": "legend", "attack": 7, "health": 7, "pack_only": true, "pierce": true, "ability": {"trigger": "on_attack", "target": "attack_target", "effect": "double_bleed", "values": [2, 2, 2]}},
-    {"id": "midas_scales", "suit": "coins", "rank": "legend", "recipe": true, "attack": 6, "health": 9, "ability": {"trigger": "battle_start", "target": "all_allies", "effect": "midas_scales", "values": [1.2, 1.2, 1.2], "late": true}},
-    {"id": "ash_flood_king", "suit": "wands", "rank": "legend", "recipe": true, "attack": 8, "health": 11, "ability": {"trigger": "on_ally_death", "target": "all_enemies", "effect": "apply_burn", "values": [2, 2, 2]}, "extra_abilities": [{"trigger": "on_ally_death", "target": "self", "effect": "absorb", "values": [0.5, 0.5, 0.5]}]}
+    {
+      "id": "coin_squire",
+      "suit": "coins",
+      "rank": "page",
+      "attack": 1,
+      "health": 4,
+      "ability": {
+        "trigger": "battle_start",
+        "target": "self",
+        "effect": "gain_shield",
+        "values": [
+          2,
+          4,
+          6
+        ]
+      },
+      "win_gold": [
+        1,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "gold_armored",
+      "suit": "coins",
+      "rank": "knight",
+      "attack": 3,
+      "health": 4,
+      "ability": {
+        "trigger": "battle_start",
+        "target": "self",
+        "effect": "shield_per_gold",
+        "values": [
+          4,
+          3,
+          2
+        ]
+      }
+    },
+    {
+      "id": "golden_scales",
+      "suit": "coins",
+      "rank": "queen",
+      "attack": 3,
+      "health": 4,
+      "ability": {
+        "trigger": "battle_start",
+        "target": "self",
+        "effect": "shield_per_suit",
+        "values": [
+          2,
+          3,
+          4
+        ],
+        "suit": "coins"
+      },
+      "extra_abilities": [
+        {
+          "trigger": "battle_start",
+          "target": "back_ally",
+          "effect": "scales_gold",
+          "values": [
+            0.05,
+            0.05,
+            0.05
+          ]
+        }
+      ]
+    },
+    {
+      "id": "king_midas",
+      "suit": "coins",
+      "rank": "king",
+      "attack": 4,
+      "health": 6,
+      "ability": {
+        "trigger": "battle_start",
+        "target": "self",
+        "effect": "midas",
+        "values": [
+          10,
+          7,
+          5
+        ]
+      }
+    },
+    {
+      "id": "spark_bearer",
+      "suit": "wands",
+      "rank": "page",
+      "attack": 2,
+      "health": 3,
+      "ability": {
+        "trigger": "on_attack",
+        "target": "attack_target",
+        "effect": "apply_burn",
+        "values": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "enraged_one",
+      "suit": "wands",
+      "rank": "knight",
+      "attack": 4,
+      "health": 3,
+      "ability": {
+        "trigger": "on_hit",
+        "target": "attacker",
+        "effect": "apply_burn",
+        "values": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "mistress_of_embers",
+      "suit": "wands",
+      "rank": "queen",
+      "attack": 3,
+      "health": 5,
+      "ability": {
+        "trigger": "aura",
+        "target": "all_enemies",
+        "effect": "burn_mult",
+        "values": [
+          1.5,
+          2,
+          2.5
+        ]
+      }
+    },
+    {
+      "id": "ash_king",
+      "suit": "wands",
+      "rank": "king",
+      "attack": 6,
+      "health": 4,
+      "ability": {
+        "trigger": "on_enemy_death",
+        "target": "self",
+        "effect": "spread_burn_and_mult",
+        "values": [
+          1.1,
+          1.2,
+          1.3
+        ]
+      },
+      "extra_abilities": [
+        {
+          "trigger": "on_attack",
+          "target": "attack_target",
+          "effect": "apply_burn",
+          "values": [
+            3,
+            3,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "altar_server",
+      "suit": "cups",
+      "rank": "page",
+      "attack": 1,
+      "health": 4,
+      "ability": {
+        "trigger": "turn_start",
+        "target": "ally_in_front",
+        "effect": "heal",
+        "values": [
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "id": "blood_drinker",
+      "suit": "cups",
+      "rank": "knight",
+      "attack": 3,
+      "health": 4,
+      "ability": {
+        "trigger": "on_attack",
+        "target": "self",
+        "effect": "lifesteal",
+        "values": [
+          0.5,
+          0.75,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "chalice_of_return",
+      "suit": "cups",
+      "rank": "queen",
+      "attack": 1,
+      "health": 5,
+      "ability": {
+        "trigger": "on_ally_death",
+        "target": "dying_unit",
+        "effect": "revive",
+        "values": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "drowned_king",
+      "suit": "cups",
+      "rank": "king",
+      "attack": 4,
+      "health": 8,
+      "ability": {
+        "trigger": "on_ally_death",
+        "target": "self",
+        "effect": "absorb",
+        "values": [
+          0.25,
+          0.5,
+          0.8
+        ]
+      }
+    },
+    {
+      "id": "blade_apprentice",
+      "suit": "swords",
+      "rank": "page",
+      "attack": 2,
+      "health": 2,
+      "ability": {
+        "trigger": "on_attack",
+        "target": "attack_target",
+        "effect": "apply_bleed",
+        "values": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "executioner",
+      "suit": "swords",
+      "rank": "knight",
+      "attack": 4,
+      "health": 3,
+      "ability": {
+        "trigger": "on_attack",
+        "target": "attack_target",
+        "effect": "execute",
+        "values": [
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "id": "clear_blade",
+      "suit": "swords",
+      "rank": "queen",
+      "attack": 4,
+      "health": 3,
+      "ability": {
+        "trigger": "battle_start",
+        "target": "all_enemies",
+        "effect": "shields_to_bleed",
+        "values": [
+          1,
+          2,
+          3
+        ],
+        "late": true
+      }
+    },
+    {
+      "id": "the_judge",
+      "suit": "swords",
+      "rank": "king",
+      "attack": 5,
+      "health": 4,
+      "ability": {
+        "trigger": "on_attack",
+        "target": "attack_target",
+        "effect": "detonate_bleed",
+        "values": [
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "id": "ace_of_coins",
+      "suit": "coins",
+      "rank": "legend",
+      "attack": 4,
+      "health": 10,
+      "pack_only": true,
+      "ability": {
+        "trigger": "battle_start",
+        "target": "all_allies",
+        "effect": "shield_from_interest",
+        "values": [
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "ace_of_wands",
+      "suit": "wands",
+      "rank": "legend",
+      "attack": 7,
+      "health": 7,
+      "pack_only": true,
+      "ability": {
+        "trigger": "on_attack",
+        "target": "all_enemies",
+        "effect": "apply_burn",
+        "values": [
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "ace_of_cups",
+      "suit": "cups",
+      "rank": "legend",
+      "attack": 4,
+      "health": 12,
+      "pack_only": true,
+      "ability": {
+        "trigger": "on_ally_death",
+        "target": "dying_unit",
+        "effect": "revive_half",
+        "values": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "ace_of_swords",
+      "suit": "swords",
+      "rank": "legend",
+      "attack": 7,
+      "health": 7,
+      "pack_only": true,
+      "pierce": true,
+      "ability": {
+        "trigger": "on_attack",
+        "target": "attack_target",
+        "effect": "double_bleed",
+        "values": [
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "midas_scales",
+      "suit": "coins",
+      "rank": "legend",
+      "recipe": true,
+      "attack": 6,
+      "health": 9,
+      "ability": {
+        "trigger": "battle_start",
+        "target": "all_allies",
+        "effect": "midas_scales",
+        "values": [
+          1.2,
+          1.2,
+          1.2
+        ],
+        "late": true
+      }
+    },
+    {
+      "id": "ash_flood_king",
+      "suit": "wands",
+      "rank": "legend",
+      "recipe": true,
+      "attack": 8,
+      "health": 11,
+      "ability": {
+        "trigger": "on_ally_death",
+        "target": "all_enemies",
+        "effect": "apply_burn",
+        "values": [
+          2,
+          2,
+          2
+        ]
+      },
+      "extra_abilities": [
+        {
+          "trigger": "on_ally_death",
+          "target": "self",
+          "effect": "absorb",
+          "values": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      ],
+      "final": true
+    },
+    {
+      "id": "gold_guard",
+      "suit": "coins",
+      "rank": "legend",
+      "recipe": true,
+      "attack": 4,
+      "health": 8,
+      "ability": {
+        "trigger": "battle_start",
+        "target": "self",
+        "effect": "gain_shield",
+        "values": [
+          2,
+          4,
+          6
+        ]
+      },
+      "extra_abilities": [
+        {
+          "trigger": "battle_start",
+          "target": "self",
+          "effect": "shield_per_gold",
+          "values": [
+            4,
+            3,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "golden_bastion",
+      "suit": "coins",
+      "rank": "legend",
+      "recipe": true,
+      "attack": 6,
+      "health": 14,
+      "ability": {
+        "trigger": "battle_start",
+        "target": "self",
+        "effect": "gain_shield",
+        "values": [
+          2,
+          4,
+          6
+        ]
+      },
+      "extra_abilities": [
+        {
+          "trigger": "battle_start",
+          "target": "self",
+          "effect": "shield_per_gold",
+          "values": [
+            4,
+            3,
+            2
+          ]
+        },
+        {
+          "trigger": "battle_start",
+          "target": "self",
+          "effect": "shield_per_suit",
+          "values": [
+            2,
+            3,
+            4
+          ],
+          "suit": "coins"
+        },
+        {
+          "trigger": "battle_start",
+          "target": "back_ally",
+          "effect": "scales_gold",
+          "values": [
+            0.05,
+            0.05,
+            0.05
+          ]
+        }
+      ],
+      "final": true
+    },
+    {
+      "id": "midas_throne",
+      "suit": "coins",
+      "rank": "legend",
+      "recipe": true,
+      "attack": 9,
+      "health": 14,
+      "ability": {
+        "trigger": "battle_start",
+        "target": "all_allies",
+        "effect": "midas_scales",
+        "values": [
+          1.2,
+          1.2,
+          1.2
+        ],
+        "late": true
+      },
+      "extra_abilities": [
+        {
+          "trigger": "battle_start",
+          "target": "self",
+          "effect": "shield_per_gold",
+          "values": [
+            4,
+            3,
+            2
+          ]
+        }
+      ],
+      "final": true
+    },
+    {
+      "id": "spark_fury",
+      "suit": "wands",
+      "rank": "legend",
+      "recipe": true,
+      "attack": 5,
+      "health": 6,
+      "ability": {
+        "trigger": "on_attack",
+        "target": "attack_target",
+        "effect": "apply_burn",
+        "values": [
+          1,
+          2,
+          3
+        ]
+      },
+      "extra_abilities": [
+        {
+          "trigger": "on_hit",
+          "target": "attacker",
+          "effect": "apply_burn",
+          "values": [
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inferno_mistress",
+      "suit": "wands",
+      "rank": "legend",
+      "recipe": true,
+      "attack": 7,
+      "health": 10,
+      "ability": {
+        "trigger": "on_attack",
+        "target": "attack_target",
+        "effect": "apply_burn",
+        "values": [
+          1,
+          2,
+          3
+        ]
+      },
+      "extra_abilities": [
+        {
+          "trigger": "on_hit",
+          "target": "attacker",
+          "effect": "apply_burn",
+          "values": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "trigger": "aura",
+          "target": "all_enemies",
+          "effect": "burn_mult",
+          "values": [
+            1.5,
+            2,
+            2.5
+          ]
+        }
+      ],
+      "final": true
+    },
+    {
+      "id": "ash_throne",
+      "suit": "wands",
+      "rank": "legend",
+      "recipe": true,
+      "attack": 7,
+      "health": 8,
+      "ability": {
+        "trigger": "aura",
+        "target": "all_enemies",
+        "effect": "burn_mult",
+        "values": [
+          1.5,
+          2,
+          2.5
+        ]
+      },
+      "extra_abilities": [
+        {
+          "trigger": "on_enemy_death",
+          "target": "self",
+          "effect": "spread_burn_and_mult",
+          "values": [
+            1.1,
+            1.2,
+            1.3
+          ]
+        },
+        {
+          "trigger": "on_attack",
+          "target": "attack_target",
+          "effect": "apply_burn",
+          "values": [
+            3,
+            3,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phoenix_king",
+      "suit": "wands",
+      "rank": "legend",
+      "recipe": true,
+      "attack": 10,
+      "health": 10,
+      "ability": {
+        "trigger": "aura",
+        "target": "all_enemies",
+        "effect": "burn_mult",
+        "values": [
+          1.5,
+          2,
+          2.5
+        ]
+      },
+      "extra_abilities": [
+        {
+          "trigger": "on_enemy_death",
+          "target": "self",
+          "effect": "spread_burn_and_mult",
+          "values": [
+            1.1,
+            1.2,
+            1.3
+          ]
+        },
+        {
+          "trigger": "on_attack",
+          "target": "attack_target",
+          "effect": "apply_burn",
+          "values": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "trigger": "on_hit",
+          "target": "attacker",
+          "effect": "apply_burn",
+          "values": [
+            1,
+            2,
+            3
+          ]
+        }
+      ],
+      "final": true
+    },
+    {
+      "id": "blood_chaplain",
+      "suit": "cups",
+      "rank": "legend",
+      "recipe": true,
+      "attack": 4,
+      "health": 8,
+      "ability": {
+        "trigger": "turn_start",
+        "target": "ally_in_front",
+        "effect": "heal",
+        "values": [
+          2,
+          3,
+          4
+        ]
+      },
+      "extra_abilities": [
+        {
+          "trigger": "on_attack",
+          "target": "self",
+          "effect": "lifesteal",
+          "values": [
+            0.5,
+            0.75,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crimson_grail",
+      "suit": "cups",
+      "rank": "legend",
+      "recipe": true,
+      "attack": 5,
+      "health": 13,
+      "ability": {
+        "trigger": "turn_start",
+        "target": "ally_in_front",
+        "effect": "heal",
+        "values": [
+          2,
+          3,
+          4
+        ]
+      },
+      "extra_abilities": [
+        {
+          "trigger": "on_attack",
+          "target": "self",
+          "effect": "lifesteal",
+          "values": [
+            0.5,
+            0.75,
+            1.0
+          ]
+        },
+        {
+          "trigger": "on_ally_death",
+          "target": "dying_unit",
+          "effect": "revive",
+          "values": [
+            1,
+            2,
+            3
+          ]
+        }
+      ],
+      "final": true
+    },
+    {
+      "id": "tide_lord",
+      "suit": "cups",
+      "rank": "legend",
+      "recipe": true,
+      "attack": 5,
+      "health": 12,
+      "ability": {
+        "trigger": "on_ally_death",
+        "target": "dying_unit",
+        "effect": "revive",
+        "values": [
+          1,
+          2,
+          3
+        ]
+      },
+      "extra_abilities": [
+        {
+          "trigger": "on_ally_death",
+          "target": "self",
+          "effect": "absorb",
+          "values": [
+            0.25,
+            0.5,
+            0.8
+          ]
+        }
+      ]
+    },
+    {
+      "id": "abyss_sovereign",
+      "suit": "cups",
+      "rank": "legend",
+      "recipe": true,
+      "attack": 7,
+      "health": 17,
+      "ability": {
+        "trigger": "on_ally_death",
+        "target": "dying_unit",
+        "effect": "revive",
+        "values": [
+          1,
+          2,
+          3
+        ]
+      },
+      "extra_abilities": [
+        {
+          "trigger": "on_ally_death",
+          "target": "self",
+          "effect": "absorb",
+          "values": [
+            0.25,
+            0.5,
+            0.8
+          ]
+        },
+        {
+          "trigger": "turn_start",
+          "target": "ally_in_front",
+          "effect": "heal",
+          "values": [
+            2,
+            3,
+            4
+          ]
+        }
+      ],
+      "final": true
+    },
+    {
+      "id": "headsman_blade",
+      "suit": "swords",
+      "rank": "legend",
+      "recipe": true,
+      "attack": 6,
+      "health": 5,
+      "ability": {
+        "trigger": "on_attack",
+        "target": "attack_target",
+        "effect": "apply_bleed",
+        "values": [
+          1,
+          2,
+          3
+        ]
+      },
+      "extra_abilities": [
+        {
+          "trigger": "on_attack",
+          "target": "attack_target",
+          "effect": "execute",
+          "values": [
+            3,
+            4,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reaper_of_crowns",
+      "suit": "swords",
+      "rank": "legend",
+      "recipe": true,
+      "attack": 8,
+      "health": 8,
+      "ability": {
+        "trigger": "on_attack",
+        "target": "attack_target",
+        "effect": "apply_bleed",
+        "values": [
+          1,
+          2,
+          3
+        ]
+      },
+      "extra_abilities": [
+        {
+          "trigger": "on_attack",
+          "target": "attack_target",
+          "effect": "execute",
+          "values": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "trigger": "battle_start",
+          "target": "all_enemies",
+          "effect": "shields_to_bleed",
+          "values": [
+            1,
+            2,
+            3
+          ],
+          "late": true
+        }
+      ],
+      "final": true
+    },
+    {
+      "id": "verdict_knight",
+      "suit": "swords",
+      "rank": "legend",
+      "recipe": true,
+      "attack": 7,
+      "health": 6,
+      "ability": {
+        "trigger": "battle_start",
+        "target": "all_enemies",
+        "effect": "shields_to_bleed",
+        "values": [
+          1,
+          2,
+          3
+        ],
+        "late": true
+      },
+      "extra_abilities": [
+        {
+          "trigger": "on_attack",
+          "target": "attack_target",
+          "effect": "detonate_bleed",
+          "values": [
+            2,
+            3,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "final_judgment",
+      "suit": "swords",
+      "rank": "legend",
+      "recipe": true,
+      "attack": 10,
+      "health": 8,
+      "ability": {
+        "trigger": "battle_start",
+        "target": "all_enemies",
+        "effect": "shields_to_bleed",
+        "values": [
+          1,
+          2,
+          3
+        ],
+        "late": true
+      },
+      "extra_abilities": [
+        {
+          "trigger": "on_attack",
+          "target": "attack_target",
+          "effect": "detonate_bleed",
+          "values": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "trigger": "on_attack",
+          "target": "attack_target",
+          "effect": "apply_bleed",
+          "values": [
+            1,
+            2,
+            3
+          ]
+        }
+      ],
+      "final": true
+    }
   ]
 }

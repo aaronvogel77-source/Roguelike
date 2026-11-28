@@ -31,7 +31,7 @@ static func parts_of(run: RunState, figure: Dictionary) -> Dictionary:
 		"ability_levels": {figure["def_id"]: run.figure_level(figure)},
 		"attack": int(definition["attack"]),
 		"health": int(definition["health"]),
-		"final": definition.get("recipe", false),
+		"final": definition.get("final", false),
 	}
 
 
@@ -51,8 +51,10 @@ static func recipe_for(db: ContentDb, a: String, b: String) -> String:
 
 
 ## Everything about a planned fusion; "reason" is "" when it is possible.
-## Keys: reason, recipe, stage, attack, health, suits, parts, candidates
-## (def ids whose ability can be kept), keep (how many may stay), master, cost.
+## Only fixed paths fuse (data/fusion.json "recipes"): two figures of a path
+## become its intermediate form, the intermediate plus the third figure its
+## final form. Keys: reason, recipe, stage (1 intermediate, 2 final), attack,
+## health, cost, chain (the final form the path leads to).
 static func preview(run: RunState, main_index: int, partner_index: int) -> Dictionary:
 	var result := {"reason": ""}
 	if main_index == partner_index or main_index < 0 or partner_index < 0 \
@@ -62,47 +64,51 @@ static func preview(run: RunState, main_index: int, partner_index: int) -> Dicti
 		return result
 	var main: Dictionary = run.row[main_index]
 	var partner: Dictionary = run.row[partner_index]
-	var a := parts_of(run, main)
-	var b := parts_of(run, partner)
-	if a["final"] or b["final"] or main.has("recipe_parts") or partner.has("recipe_parts"):
-		result["reason"] = "final"
+	if main.has("fusion") or partner.has("fusion"):
+		result["reason"] = "final"  # fusions from older saves stay as they are
 		return result
-	var parts: Array = a["parts"] + b["parts"]
-	if parts.size() > int(run.db.fusion["max_parts"]):
-		result["reason"] = "too_many"
-		return result
-	result["parts"] = parts
-	result["suits"] = a["suits"] + b["suits"]
-	result["stage"] = parts.size() - 1
-	var costs: Array = run.db.fusion["altar_costs"]
-	result["cost"] = int(costs[mini(result["stage"], costs.size() - 1)])
-	# Secret recipe: two plain figures of a recipe pair.
-	if a["parts"].size() == 1 and b["parts"].size() == 1:
-		var recipe := recipe_for(run.db, a["parts"][0], b["parts"][0])
-		if recipe != "":
-			var definition: Dictionary = run.db.figures[recipe]
-			result["recipe"] = recipe
-			result["stage"] = 1
-			result["cost"] = int(costs[1])
-			result["attack"] = int(definition["attack"])
-			result["health"] = int(definition["health"])
-			result["candidates"] = []
-			result["keep"] = 0
-			result["master"] = ""
+	for figure in [main, partner]:
+		if run.db.figures[figure["def_id"]].get("final", false):
+			result["reason"] = "final"
 			return result
-	result["recipe"] = ""
-	var bonus := int(run.db.fusion["stat_bonus"])
-	result["attack"] = maxi(int(a["attack"]), int(b["attack"])) + bonus
-	result["health"] = maxi(int(a["health"]), int(b["health"])) + bonus
-	result["candidates"] = a["abilities"] + b["abilities"]
-	var levels: Dictionary = a.get("ability_levels", {}).duplicate()
-	for id in b.get("ability_levels", {}):
-		levels[id] = maxi(int(levels.get(id, 1)), int(b["ability_levels"][id]))
-	result["ability_levels"] = levels
-	result["keep"] = mini(result["candidates"].size(), int(run.db.fusion["max_abilities"]))
-	var master := master_for(run.db, result["suits"]) if result["stage"] >= 3 else {}
-	result["master"] = master.get("id", "")
+	var recipe := recipe_for(run.db, String(main["def_id"]), String(partner["def_id"]))
+	if recipe == "":
+		result["reason"] = "no_path"
+		return result
+	var definition: Dictionary = run.db.figures[recipe]
+	var costs: Array = run.db.fusion["altar_costs"]
+	result["recipe"] = recipe
+	result["stage"] = 2 if definition.get("final", false) else 1
+	result["cost"] = int(costs[mini(int(result["stage"]), costs.size() - 1)])
+	result["attack"] = int(definition["attack"])
+	result["health"] = int(definition["health"])
+	result["chain"] = chain_of(run.db, recipe)
+	result["candidates"] = []
+	result["keep"] = 0
+	result["master"] = ""
+	result["parts"] = [main["def_id"], partner["def_id"]]
+	result["suits"] = [definition["suit"]]
 	return result
+
+
+## The final form a recipe result belongs to (itself when it is final).
+static func chain_of(db: ContentDb, result_id: String) -> String:
+	for recipe in db.fusion["recipes"]:
+		if recipe["result"] == result_id:
+			return String(recipe.get("chain", result_id))
+	return result_id
+
+
+## The fusion paths: [{"end", "steps": [[a, b, intermediate], [intermediate, c, end]]}].
+static func chains(db: ContentDb) -> Array:
+	var out: Array = []
+	for end in db.fusion.get("chains", []):
+		var steps: Array = []
+		for recipe in db.fusion["recipes"]:
+			if String(recipe.get("chain", "")) == end:
+				steps.append([recipe["parts"][0], recipe["parts"][1], recipe["result"]])
+		out.append({"end": end, "steps": steps})
+	return out
 
 
 ## Master ability of a suit combination: a suit present 3+ times counts pure,

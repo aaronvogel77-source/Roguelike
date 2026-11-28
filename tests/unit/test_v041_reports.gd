@@ -34,7 +34,7 @@ func test_second_chained_fusion_keeps_its_buttons_on_screen() -> void:
 	for scale in [1.3, 1.5]:
 		var run := RunState.new_run(_db, 7)
 		run.choose_enemy(0)
-		run.row = [_fig("ash_king"), _fig("golden_scales"), _fig("ace_of_cups"), _fig("clear_blade"), null]
+		run.row = [_fig("spark_bearer"), _fig("enraged_one"), _fig("mistress_of_embers"), _fig("clear_blade"), _fig("the_judge")]
 		run.fusion_offer = {"source": "blood_moon", "left": 2, "total": 2}
 		assert_true(run.fuse(0, 1), "first step")
 		var holder := Control.new()
@@ -45,16 +45,12 @@ func test_second_chained_fusion_keeps_its_buttons_on_screen() -> void:
 		var view := FusionView.create(run, _db, detail)
 		holder.add_child(view)
 		await wait_frames(1)
-		view._on_card(0)
-		await wait_frames(1)
-		view._on_card(2)
-		await wait_frames(1)
 		UiText.scale = scale
 		for node in view.find_children("*", "Control", true, false):
 			UiText._apply(node)
 		await wait_frames(3)
 		var buttons := _buttons(view)
-		assert_eq(buttons.size(), 2, "fuse + done")
+		assert_eq(buttons.size(), 3, "two fusions possible + done")
 		for button: Button in buttons:
 			var rect := button.get_global_rect()
 			assert_true(rect.position.y >= 0.0 and rect.end.y <= 720.0,

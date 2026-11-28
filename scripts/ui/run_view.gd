@@ -1111,7 +1111,7 @@ func _debug_unique() -> void:
 ## Blood Moon: two free fusions right away (plus a fuller row to fuse).
 func _debug_fusion() -> void:
 	# Fill empty slots so there is something to fuse (incl. a recipe pair).
-	var picks := ["king_midas", "golden_scales", "executioner", "blood_drinker", "spark_bearer"]
+	var picks := ["spark_bearer", "enraged_one", "mistress_of_embers", "golden_scales", "king_midas"]
 	for i in _run.row.size():
 		if _run.row[i] == null and not picks.is_empty():
 			_run.row[i] = _run._new_figure(picks.pop_front())

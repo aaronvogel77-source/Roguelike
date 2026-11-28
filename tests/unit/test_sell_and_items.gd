@@ -59,13 +59,14 @@ func test_three_tarots_and_selling() -> void:
 
 func test_copy_levels_a_fusion() -> void:
 	var run := _run()
-	run.row = [{"uid": 1, "def_id": "king_midas", "xp": 0}, {"uid": 2, "def_id": "executioner", "xp": 0}, null]
+	run.row = [{"uid": 1, "def_id": "king_midas", "xp": 0}, {"uid": 2, "def_id": "golden_scales", "xp": 0}, null]
 	run.fusion_offer = {"source": "boss", "left": 1, "total": 1}
 	assert_true(run.fuse(0, 1))
-	assert_true(run.can_merge_into(run.row[0], "king_midas"))
+	assert_eq(run.row[0]["def_id"], "midas_scales")
+	assert_true(run.can_merge_into(run.row[0], "king_midas"), "copies of a part level the fusion")
 	assert_false(run.can_merge_into(run.row[0], "executioner"))
 	run.gold = 50
 	run.shop[0] = "king_midas"
 	assert_true(run.buy(0, 0))
-	assert_true(run.row[0].has("fusion"))
+	assert_eq(run.row[0]["def_id"], "midas_scales")
 	assert_gt(int(run.row[0]["xp"]), 0)

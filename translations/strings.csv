@@ -1109,7 +1109,7 @@ QUEST_RUNS_WON,Gewinne %d Run,Win %d run
 QUEST_BURN_IN_RUN,Verteile %d Brand in einem Run,Apply %d burn in one run
 QUEST_HEAL_IN_RUN,Heile %d Leben in einem Run,Heal %d health in one run
 QUEST_OWN_DEATHS,Lass %d eigene Figuren sterben,Let %d of your figures die
-QUEST_FUSION_F3,Baue %d F3-Fusion,Build %d F3 fusion
+QUEST_FUSION_F3,Baue %d Endform,Build %d final form
 QUEST_WHEEL_JACKPOT,Gewinne %d Jackpot am Glücksrad,Win %d jackpot on the wheel
 UI_TALENT_TITLE,Talent für %s,Talent for %s
 UI_HERO_LEVEL,Stufe %d,Level %d
@@ -1148,3 +1148,58 @@ OCC_TIDE_PRIESTESS_TAG,Kelche · Heilung,Cups · healing
 OCC_GRAVEDIGGER_TAG,Tod und Wiederkehr,Death and return
 OCC_FORGEMASTER_TAG,Fusionen · Schutz,Fusions · protection
 OCC_FORTUNE_KNIGHT_TAG,Glück · viel Gold,Luck · lots of gold
+FIG_GOLD_GUARD,Goldwache,Gold Guard
+ABIL_GOLD_GUARD,"Kampfbeginn: Schild {v} und Schild 1 je paar Gold im Besitz.","Battle start: shield {v} and 1 shield per few gold owned."
+SPECIAL_GOLD_GUARD,Goldener Wall,Golden Wall
+FIG_GOLDEN_BASTION,Goldene Bastion,Golden Bastion
+ABIL_GOLDEN_BASTION,"Kampfbeginn: Schild {v}, Schild je Gold und je Münzfigur; stärkt die Figur dahinter.","Battle start: shield {v}, shield per gold and per coin figure; strengthens the figure behind."
+SPECIAL_GOLDEN_BASTION,Uneinnehmbar,Impregnable
+FIG_MIDAS_THRONE,Thron des Midas,Throne of Midas
+ABIL_MIDAS_THRONE,"Kampfbeginn: alle Verbündeten Angriff ×{v}, mehr mit viel Gold; Schild je Gold.","Battle start: all allies attack ×{v}, more with lots of gold; shield per gold."
+SPECIAL_MIDAS_THRONE,Alles wird Gold,All Turns to Gold
+FIG_SPARK_FURY,Funkenzorn,Spark Fury
+ABIL_SPARK_FURY,"Angriff: Ziel Brennen {v}. Wenn getroffen: Angreifer Brennen {v}.","Attack: target burn {v}. When hit: attacker burn {v}."
+SPECIAL_SPARK_FURY,Funkenregen,Spark Rain
+FIG_INFERNO_MISTRESS,Herrin des Infernos,Mistress of the Inferno
+ABIL_INFERNO_MISTRESS,"Angriff und Treffer setzen Brennen {v}; Brennen an Gegnern wirkt stärker.","Attacks and hits apply burn {v}; burn on enemies hits harder."
+SPECIAL_INFERNO_MISTRESS,Inferno,Inferno
+FIG_ASH_THRONE,Aschenthron,Ash Throne
+ABIL_ASH_THRONE,"Brennen an Gegnern ×{v}; Treffer Brennen 3, Brennen springt auf Gegner über.","Burn on enemies ×{v}; hits burn 3, burn spreads to enemies."
+SPECIAL_ASH_THRONE,Aschesturm,Ash Storm
+FIG_PHOENIX_KING,Phönixkönig,Phoenix King
+ABIL_PHOENIX_KING,"Brennen ×{v}, springt weiter, Treffer Brennen 3, Angreifer brennen.","Burn ×{v}, spreads, hits burn 3, attackers burn."
+SPECIAL_PHOENIX_KING,Wiedergeburt in Flammen,Rebirth in Flames
+FIG_BLOOD_CHAPLAIN,Blutkaplan,Blood Chaplain
+ABIL_BLOOD_CHAPLAIN,"Zugbeginn: heilt die Figur vor sich um {v}; Treffer heilen ihn selbst.","Turn start: heals the figure in front by {v}; hits heal himself."
+SPECIAL_BLOOD_CHAPLAIN,Blutsegen,Blood Blessing
+FIG_CRIMSON_GRAIL,Karmesin-Gral,Crimson Grail
+ABIL_CRIMSON_GRAIL,"Heilt vorn um {v}, saugt Leben, holt gefallene Verbündete zurück.","Heals the front by {v}, drains life, brings fallen allies back."
+SPECIAL_CRIMSON_GRAIL,Gral des Lebens,Grail of Life
+FIG_TIDE_LORD,Gezeitenfürst,Tide Lord
+ABIL_TIDE_LORD,"Verbündeter stirbt: kehrt mit {v} Leben zurück, er nimmt seine Kraft auf.","Ally dies: returns with {v} health, he absorbs its strength."
+SPECIAL_TIDE_LORD,Flut der Seelen,Flood of Souls
+FIG_ABYSS_SOVEREIGN,Herrscher der Tiefe,Sovereign of the Deep
+ABIL_ABYSS_SOVEREIGN,"Gefallene kehren mit {v} Leben zurück; nimmt ihre Kraft auf, heilt vorn.","The fallen return with {v} health; absorbs their strength, heals the front."
+SPECIAL_ABYSS_SOVEREIGN,Abgrund,Abyss
+FIG_HEADSMAN_BLADE,Henkersklinge,Headsman's Blade
+ABIL_HEADSMAN_BLADE,"Angriff: Blutung {v}; Ziele mit wenig Leben sterben sofort.","Attack: bleed {v}; targets low on health die at once."
+SPECIAL_HEADSMAN_BLADE,Richtbeil,Executioner's Axe
+FIG_REAPER_OF_CROWNS,Kronenschnitter,Reaper of Crowns
+ABIL_REAPER_OF_CROWNS,"Blutung {v}, richtet Geschwächte hin, macht Schilde zu Blutung.","Bleed {v}, executes the weak, turns shields into bleed."
+SPECIAL_REAPER_OF_CROWNS,Kronenfall,Fall of Crowns
+FIG_VERDICT_KNIGHT,Urteilsritter,Verdict Knight
+ABIL_VERDICT_KNIGHT,"Schilde werden Blutung; Treffer lassen Blutung ×{v} zuschlagen.","Shields become bleed; hits make bleed strike ×{v}."
+SPECIAL_VERDICT_KNIGHT,Urteilsspruch,Verdict
+FIG_FINAL_JUDGMENT,Jüngstes Gericht,Final Judgment
+ABIL_FINAL_JUDGMENT,"Schilde werden Blutung {v}; Treffer setzen Blutung und lassen sie zuschlagen.","Shields become bleed {v}; hits apply bleed and make it strike."
+SPECIAL_FINAL_JUDGMENT,Letztes Urteil,Last Verdict
+UI_FUSION_NONE,"Keine Fusion möglich. Sammle die Figuren eines Fusionswegs (rechts).","No fusion possible. Collect the figures of a fusion path (right)."
+UI_FUSION_LATER,Später,Later
+UI_FUSION_ALTAR_COST,Jeder Schritt kostet Seelen.,Every step costs souls.
+UI_FUSION_FREE_LEFT,%d Fusion gratis,%d free fusion
+UI_FUSION_CHAIN_COST,Weitere Schritte: %d Seelen,Further steps: %d souls
+UI_FUSION_FINAL_FORM,Endform,Final form
+UI_FUSION_INTERMEDIATE,"Zwischenform, kann zur Endform werden","Intermediate form, can become the final form"
+UI_FUSE_FREE,Fusionieren,Fuse
+UI_FUSE_FOR_SOULS,Fusionieren (%d Seelen),Fuse (%d souls)
+UI_FUSION_BOOK,Fusionswege,Fusion paths
