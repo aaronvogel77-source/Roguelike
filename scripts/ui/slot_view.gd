@@ -81,7 +81,7 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _drag_data(_at: Vector2) -> Variant:
-	if card == null:
+	if card == null or kind == "hero":
 		return null
 	_press_position = Vector2.INF
 	var preview := UnitCard.for_definition(card.definition, card.snapshot.get("level", 1), false)
@@ -94,7 +94,9 @@ func _drag_data(_at: Vector2) -> Variant:
 
 
 func _can_drop(at: Vector2, data: Variant) -> bool:
-	var ok: bool = accepts_drops and kind == "row" and data is Dictionary and data.has("kind")
+	var ok: bool = accepts_drops and kind in ["row", "hero"] and data is Dictionary and data.has("kind")
+	if ok and kind == "hero":  # the hero takes objects only (equipment, tarot)
+		ok = String(data["kind"]) in ["tarot", "stash", "pack"]
 	var zone := _zone(at, data) if ok else ""
 	if zone != _hover_zone:
 		_hover_zone = zone
@@ -125,7 +127,7 @@ func _zone(at: Vector2, data: Dictionary) -> String:
 
 func _notification(what: int) -> void:
 	# While anything is dragged, every row place shows what a drop would do.
-	if what == NOTIFICATION_DRAG_BEGIN and kind == "row" and drop_check.is_valid():
+	if what == NOTIFICATION_DRAG_BEGIN and kind in ["row", "hero"] and drop_check.is_valid():
 		var data: Variant = get_viewport().gui_get_drag_data()
 		_drop_state = String(drop_check.call(data, index)) if data is Dictionary else ""
 		queue_redraw()

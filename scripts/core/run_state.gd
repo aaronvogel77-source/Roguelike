@@ -48,6 +48,8 @@ const DEATH_SOUL_CHANCE := 0.05
 ## Object slots (equipment, blessing, Strength cards - any mix): 1 at the
 ## start, 2 from level 3, +1 per fusion stage, at most 3 (plus event bonuses).
 const BASE_OBJECTS := 1
+## The hero's own object place (equipment, blessing, Strength): index for the object functions.
+const HERO_SLOT := -2
 const MAX_OBJECTS := 3
 const KILL_SOUL_CHANCE := 0.25  # Soul Hunger pact
 ## Negative events: what they take and give.
@@ -1067,12 +1069,26 @@ func take_pack_item(item_index: int, target_index: int = -1) -> bool:
 	return true
 
 
-## Puts stashed equipment on a row figure. Equipment it already wears goes
-## back into the stash in its place.
+## What carries the objects at an index: a row figure, or (HERO_SLOT) the
+## hero's gear - one weapon and one blessing place, like a figure.
+func object_holder(index: int) -> Variant:
+	if index == HERO_SLOT:
+		if hero.is_empty():
+			return null
+		if not hero.has("gear"):
+			hero["gear"] = {"xp": 0, "extra_object_slots": 1, "hero": true}
+		return hero["gear"]
+	if index < 0 or index >= row.size():
+		return null
+	return row[index]
+
+
+## Puts stashed equipment on a row figure (or the hero). Equipment it already
+## wears goes back into the stash in its place.
 func equip_from_stash(stash_index: int, row_index: int) -> bool:
-	if stash_index < 0 or stash_index >= stash.size() or row_index < 0 or row_index >= row.size():
+	if stash_index < 0 or stash_index >= stash.size():
 		return false
-	var figure: Variant = row[row_index]
+	var figure: Variant = object_holder(row_index)
 	if figure == null or not can_add_object(figure, "equipment"):
 		return false
 	var item: Dictionary = stash[stash_index]
@@ -1086,21 +1102,21 @@ func equip_from_stash(stash_index: int, row_index: int) -> bool:
 
 ## Takes the equipment off a row figure into the stash (if there is room).
 func unequip(row_index: int) -> bool:
-	if row_index < 0 or row_index >= row.size() or row[row_index] == null:
+	var figure: Variant = object_holder(row_index)
+	if figure == null or not figure.has("equipment") or stash.size() >= MAX_STASH:
 		return false
-	if not row[row_index].has("equipment") or stash.size() >= MAX_STASH:
-		return false
-	stash.append(row[row_index]["equipment"])
-	row[row_index].erase("equipment")
+	stash.append(figure["equipment"])
+	figure.erase("equipment")
 	return true
 
 
 ## Sells the equipment a row figure wears for half its price.
 func sell_equipment(row_index: int) -> bool:
-	if row_index < 0 or row_index >= row.size() or row[row_index] == null or not row[row_index].has("equipment"):
+	var figure: Variant = object_holder(row_index)
+	if figure == null or not figure.has("equipment"):
 		return false
-	gold += Items.equipment_price(db, row[row_index]["equipment"]) / 2
-	row[row_index].erase("equipment")
+	gold += Items.equipment_price(db, figure["equipment"]) / 2
+	figure.erase("equipment")
 	return true
 
 
@@ -1139,10 +1155,13 @@ func sell_relic(index: int) -> bool:
 func use_tarot(tarot_index: int, row_index: int) -> bool:
 	if stage != Stage.PLANNING or tarot_index < 0 or tarot_index >= tarots.size():
 		return false
-	if row_index < 0 or row_index >= row.size() or row[row_index] == null:
+	var holder: Variant = object_holder(row_index)
+	if holder == null:
 		return false
-	var figure: Dictionary = row[row_index]
+	var figure: Dictionary = holder
 	var card: String = tarots[tarot_index]
+	if row_index == HERO_SLOT and not card in ["strength", "star", "sun"]:
+		return false  # the hero takes Strength and the blessings only
 	if card == "strength" and not can_add_object(figure, "strength"):
 		return false
 	if card in ["star", "sun"] and not can_add_object(figure, "blessing"):

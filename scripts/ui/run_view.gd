@@ -532,6 +532,53 @@ func _build_talent_choice() -> void:
 		choices.add_child(panel)
 
 
+## The hero's talent tree: all nine talents, the chosen ones lit in gold.
+func _build_talent_tree() -> void:
+	var overlay := ColorRect.new()
+	overlay.color = Color(0.02, 0.01, 0.03, 0.95)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.add_to_group("modal")
+	_screen.add_child(overlay)
+	var column := VBoxContainer.new()
+	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override("separation", 14)
+	overlay.add_child(column)
+	var hero_name := tr("HERO_" + String(_run.hero["id"]).to_upper())
+	var title := _label(tr("UI_TALENT_TREE_TITLE") % hero_name + "  ·  " + tr("UI_HERO_LEVEL") % _run.hero_level(), 32, Palette.GOLD)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 14)
+	var grid_box := CenterContainer.new()
+	grid_box.add_child(grid)
+	column.add_child(grid_box)
+	var taken: Array = _run.hero.get("talents", [])
+	for talent in _run.occultist.get("talents", []):
+		var id := String(talent["id"])
+		var owned := id in taken
+		var panel := _elegant_panel(0.85)
+		panel.custom_minimum_size = Vector2(330, 120)
+		panel.modulate = Color.WHITE if owned else Color(0.55, 0.55, 0.6)
+		var box := VBoxContainer.new()
+		box.add_theme_constant_override("separation", 4)
+		panel.add_child(box)
+		var name_label := _label(tr("TALENT_" + id.to_upper()), 20, Palette.GOLD if owned else Palette.PARCHMENT)
+		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		box.add_child(name_label)
+		var desc := _rich_line(tr("TALENT_" + id.to_upper() + "_DESC"), 15)
+		desc.custom_minimum_size = Vector2(290, 0)
+		box.add_child(desc)
+		grid.add_child(panel)
+	var hint := _label(tr("UI_TALENT_TREE_HINT"), 18, Palette.MUTED)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(hint)
+	column.add_child(_centered(_button(tr("UI_CLOSE"), Vector2(220, 56), overlay.queue_free)))
+
+
 ## Wheel of fortune: pick a stake (3/6/10 gold or one figure), then spin;
 ## or walk on. The wheel shows the segments of the chosen stake.
 func _build_wheel(_figure_mode := false) -> void:
@@ -1694,8 +1741,15 @@ func _hero_slot() -> Control:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 2)
 	var card := UnitCard.for_entry(entry, entry["figure"], _db)
-	card.tapped.connect(_detail_panel.show_card)
-	box.add_child(card)
+	# A drop place for equipment and tarot cards (the hero cannot be moved).
+	var slot := SlotView.new("hero", RunState.HERO_SLOT)
+	slot.set_card(card)
+	slot.dropped.connect(_on_slot_dropped)
+	slot.drop_check = _drop_state
+	slot.tapped.connect(func(_s: SlotView) -> void:
+		_detail_panel.show_card(card)
+		_detail_panel.show_action(tr("UI_TALENT_TREE"), _build_talent_tree))
+	box.add_child(slot)
 	var xp := int(_run.hero["xp"])
 	var level := _run.hero_level()
 	var next_text := ""
@@ -1848,18 +1902,28 @@ func _use_tarot_on(tarot_index: int, row_index: int) -> void:
 			_event_targets.clear()
 			_show_stage()
 		return
-	var before_xp := int(_run.row[row_index]["xp"]) if _run.row[row_index] != null else 0
+	var holder: Variant = _run.object_holder(row_index)
+	var before_xp := int(holder["xp"]) if holder != null else 0
 	var snapshot := _run.to_dict()
 	if _run.use_tarot(tarot_index, row_index):
 		_undo.append(snapshot)  # tarot use can be undone (the RNG state is restored too)
 		_show_stage()
-		if card_id == "magician" and _run.row[row_index] != null:
+		if card_id == "magician" and row_index >= 0 and _run.row[row_index] != null:
 			_show_merge(_run.row[row_index]["def_id"], before_xp, int(_run.row[row_index]["xp"]))
+	elif row_index == RunState.HERO_SLOT:
+		_detail_panel.show_message(ItemText.tarot_name(card_id), tr("UI_HERO_OBJECTS"))
 	elif _run.row[row_index] != null:
 		_detail_panel.show_message(ItemText.tarot_name(card_id), tr("UI_OBJECT_LIMIT"))
 
 
 func _on_slot_dropped(data: Dictionary, slot: SlotView) -> void:
+	if slot.index == RunState.HERO_SLOT and data["kind"] == "pack":
+		# Pack equipment straight onto the hero: into the stash, then on.
+		var entry: Dictionary = _run.open_pack["items"][data["index"]]
+		if entry["kind"] == "equipment" and _run.take_pack_item(data["index"], -1):
+			_run.equip_from_stash(_run.stash.size() - 1, RunState.HERO_SLOT)
+			_show_stage()
+		return
 	if data["kind"] == "tarot":
 		_use_tarot_on(data["index"], slot.index)
 	elif data["kind"] == "stash":
@@ -1868,7 +1932,7 @@ func _on_slot_dropped(data: Dictionary, slot: SlotView) -> void:
 			_undo.append(snapshot)
 			Sound.play("card_place")
 			_show_stage()
-		elif _run.row[slot.index] != null:
+		elif _run.object_holder(slot.index) != null:
 			_detail_panel.show_message(tr("UI_CAT_EQUIPMENT"), tr("UI_OBJECT_LIMIT"))
 	elif data["kind"] == "shop":
 		_buy(data["index"], slot.index)
@@ -1900,6 +1964,19 @@ func _on_slot_inserted(data: Dictionary, slot: SlotView, side: String) -> void:
 
 ## What dropping the dragged thing on a row place would do (for the glow).
 func _drop_state(data: Dictionary, index: int) -> String:
+	if _run != null and index == RunState.HERO_SLOT:
+		var gear: Variant = _run.object_holder(index)
+		match String(data.get("kind", "")):
+			"stash", "pack":
+				return "free" if gear != null and _run.can_add_object(gear, "equipment") else "no"
+			"tarot":
+				var card := String(_run.tarots[data["index"]]) if int(data["index"]) < _run.tarots.size() else ""
+				if card == "strength":
+					return "free" if _run.can_add_object(gear, "strength") else "no"
+				if card in ["star", "sun"]:
+					return "free" if _run.can_add_object(gear, "blessing") else "no"
+				return "no"
+		return ""
 	if _run == null or index >= _run.row.size():
 		return ""
 	var target: Variant = _run.row[index]

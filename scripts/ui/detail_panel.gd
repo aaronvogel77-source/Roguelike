@@ -303,19 +303,26 @@ func _fill_stat_row(snapshot: Dictionary) -> void:
 		_stat_row.add_child(mult)
 
 
-## Objects on the figure as symbols (equipment in its rarity colour,
-## blessing, Strength cards, relics and pacts that act on it).
+## Object places of the figure (or the hero): weapon, blessing and Strength
+## cards as symbols in PixelLab sockets, free places as empty sockets; relics
+## that act on it as a count.
 func _fill_items_row(figure: Dictionary, sources: Array) -> void:
 	for child in _items_row.get_children():
 		child.queue_free()
+	var objects: Array = []  # [emblem kind, colour]
 	if figure.has("equipment"):
-		var gear := Emblem.create(Emblem.EQUIPMENT_KINDS.get(figure["equipment"]["base"], "sword"), 34)
-		gear.color = ItemText.RARITY_COLORS[int(figure["equipment"]["rarity"])]
-		_items_row.add_child(gear)
+		objects.append([Emblem.EQUIPMENT_KINDS.get(figure["equipment"]["base"], "sword"),
+			ItemText.RARITY_COLORS[int(figure["equipment"]["rarity"])]])
 	if figure.has("blessing"):
-		_items_row.add_child(Emblem.create("blessing_" + String(figure["blessing"]), 34))
-	if int(figure.get("strength", 0)) > 0 or "tarot_strength" in sources:
-		_items_row.add_child(Emblem.create("tarot", 34))
+		objects.append(["blessing_" + String(figure["blessing"]), Color.WHITE])
+	for i in int(figure.get("strength", 0)):
+		objects.append(["tarot", Color.WHITE])
+	var places := RunState.slots_for(figure) if figure.has("xp") else objects.size()
+	if places > 0 or not objects.is_empty():
+		var label := _label_small(tr("UI_OBJECT_PLACES"))
+		_items_row.add_child(label)
+	for i in maxi(places, objects.size()):
+		_items_row.add_child(_socket(objects[i] if i < objects.size() else []))
 	var relic_count := 0
 	for source in sources:
 		if _db != null and (String(source) in _db.items.get("pacts", {})):
@@ -324,11 +331,42 @@ func _fill_items_row(figure: Dictionary, sources: Array) -> void:
 			relic_count += 1
 	if relic_count > 0:
 		var relics := Label.new()
-		relics.text = "✦ %d" % relic_count
-		relics.add_theme_font_size_override("font_size", 24)
+		relics.text = "  ✦ %d" % relic_count
+		relics.add_theme_font_size_override("font_size", 22)
 		relics.add_theme_color_override("font_color", CATEGORY_COLORS["relic"])
 		_items_row.add_child(relics)
 	_items_row.visible = _items_row.get_child_count() > 0
+
+
+## One object place: the PixelLab socket, with the object's symbol when filled.
+func _socket(object: Array) -> Control:
+	var holder := Control.new()
+	holder.custom_minimum_size = Vector2(40, 48)
+	var tex := FigureActor._trial_sprite("ui_slot")
+	if tex != null:
+		var frame := TextureRect.new()
+		frame.texture = tex
+		frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		frame.stretch_mode = TextureRect.STRETCH_SCALE
+		frame.size = Vector2(40, 48)
+		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		holder.add_child(frame)
+	if not object.is_empty():
+		var emblem := Emblem.create(object[0], 28)
+		if object[1] != Color.WHITE:
+			emblem.color = object[1]
+		emblem.position = Vector2(6, 10)
+		holder.add_child(emblem)
+	return holder
+
+
+func _label_small(text: String) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", 16)
+	label.add_theme_color_override("font_color", Palette.MUTED)
+	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return label
 
 
 ## Fusion: stage, contained figures, kept abilities and the master ability.

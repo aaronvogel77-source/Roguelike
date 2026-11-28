@@ -1203,3 +1203,8 @@ UI_FUSION_INTERMEDIATE,"Zwischenform, kann zur Endform werden","Intermediate for
 UI_FUSE_FREE,Fusionieren,Fuse
 UI_FUSE_FOR_SOULS,Fusionieren (%d Seelen),Fuse (%d souls)
 UI_FUSION_BOOK,Fusionswege,Fusion paths
+UI_TALENT_TREE,Talentbaum,Talent tree
+UI_TALENT_TREE_TITLE,Talente: %s,Talents: %s
+UI_TALENT_TREE_HINT,"Gold = gewählt. Bei jedem Stufenaufstieg wählst du 1 von 3.","Gold = chosen. On every level-up you pick 1 of 3."
+UI_HERO_OBJECTS,"Der Held trägt eine Waffe und einen Segen (Stärke, Stern, Sonne).","The hero carries one weapon and one blessing (Strength, Star, Sun)."
+UI_OBJECT_PLACES,Plätze:,Places:

@@ -104,3 +104,20 @@ func test_hero_stands_on_the_battle_stage() -> void:
 	stage.setup(start, _db)
 	var hero_uid := int(start["player"][0]["uid"])
 	assert_not_null(stage.actor(hero_uid), "the hero has an actor on the stage")
+
+
+func test_hero_wears_equipment_and_blessing() -> void:
+	var run := _run()
+	run.stage = RunState.Stage.PLANNING
+	var base := TeamBuilder.hero_entry(run)
+	run.stash = [{"base": "blade", "rarity": 0, "affixes": [], "drawback": {}}]
+	assert_true(run.equip_from_stash(0, RunState.HERO_SLOT), "the hero takes a weapon")
+	run.tarots = ["star", "magician"]
+	assert_true(run.use_tarot(0, RunState.HERO_SLOT), "and a blessing")
+	assert_false(run.use_tarot(0, RunState.HERO_SLOT), "but not the Magician")
+	var entry := TeamBuilder.hero_entry(run)
+	assert_gt(int(entry["bonus_attack"]) + int(entry["bonus_health"]), int(base["bonus_attack"]) + int(base["bonus_health"]) - 1)
+	assert_true(entry["abilities"].any(func(a: Dictionary) -> bool: return a["effect"] == "gain_shield"), "star: shield")
+	assert_eq(entry["figure"]["equipment"]["base"], "blade")
+	var loaded := RunState.from_dict(_db, run.to_dict())
+	assert_eq(loaded.hero["gear"]["blessing"], "star", "saved with the run")

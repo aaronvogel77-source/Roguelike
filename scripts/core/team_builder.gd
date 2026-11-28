@@ -66,7 +66,7 @@ static func hero_entry(run: RunState) -> Dictionary:
 	}
 	var entry := {"def": definition, "level": mini(level, 3), "bonus_attack": 0, "bonus_health": 0,
 		"multipliers": [], "abilities": [], "suit": definition["suit"], "suits": [definition["suit"]] if suit != "" else [],
-		"sources": ["hero"], "figure": {"hero": true}}
+		"sources": ["hero"], "figure": run.hero.get("gear", {"hero": true})}
 	for talent in run.hero_talents():
 		match String(talent["type"]):
 			"stats":
@@ -76,6 +76,8 @@ static func hero_entry(run: RunState) -> Dictionary:
 				entry["abilities"].append(talent["ability"].duplicate(true))
 			"mult":
 				entry["multipliers"].append(float(talent["value"]))
+	if run.hero.has("gear"):
+		_apply_objects(run, entry, run.hero["gear"])  # the hero's weapon, blessing, Strength
 	return entry
 
 
@@ -216,6 +218,12 @@ static func _figure_entry(run: RunState, figure: Dictionary) -> Dictionary:
 	if fused:
 		entry["abilities"].append_array(Fusion.abilities(run.db, figure))
 		entry["pierce"] = Fusion.pierces(run.db, figure)
+	_apply_objects(run, entry, figure)
+	return entry
+
+
+## Equipment, Strength cards, blessing and curses of a figure (or the hero's gear).
+static func _apply_objects(run: RunState, entry: Dictionary, figure: Dictionary) -> void:
 	if int(figure.get("bonus_attack", 0)) != 0 or int(figure.get("bonus_health", 0)) != 0:
 		entry["sources"].append("tarot_strength")
 	if figure.has("equipment"):
@@ -238,7 +246,6 @@ static func _figure_entry(run: RunState, figure: Dictionary) -> Dictionary:
 			entry["abilities"].append(_ability("battle_start", "self", "gain_shield", 3))
 		"sun":
 			entry["multipliers"].append(1.25)
-	return entry
 
 
 ## Kronjuwel: damage factor per owned relic.
