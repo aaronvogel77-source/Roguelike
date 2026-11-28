@@ -39,7 +39,7 @@ const ACT1_MAX_TEAM := 3
 static var ACT1_FACTOR := 1.0
 ## From act 2 on: budgets a little lower since the boss reward screens
 ## (treasury, crown, free fusion, wheel) are gone.
-static var LATER_FACTOR := 0.8
+static var LATER_FACTOR := 0.72
 
 
 ## Antes 3+: the budget only grows a little (a full row of elites is the
