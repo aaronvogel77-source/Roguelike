@@ -114,7 +114,7 @@ func _offer_row(main: int, partner: int) -> Control:
 	row.add_child(_scaled(_row_card(main), 0.62))
 	row.add_child(_sign("+"))
 	row.add_child(_scaled(_row_card(partner), 0.62))
-	row.add_child(_sign("→"))
+	row.add_child(_sign("»"))
 	var result_id := String(preview["recipe"])
 	var definition: Dictionary = _db.figures[result_id]
 	var result_card := UnitCard.for_definition(definition, _run.figure_level(_run.row[main]), false)
@@ -172,7 +172,7 @@ func _book() -> Control:
 		if figure != null:
 			owned.append(String(figure["def_id"]))
 	var grid := GridContainer.new()
-	grid.columns = 2
+	grid.columns = 1
 	grid.add_theme_constant_override("h_separation", 14)
 	grid.add_theme_constant_override("v_separation", 6)
 	column.add_child(grid)
@@ -180,8 +180,8 @@ func _book() -> Control:
 		var steps: Array = chain["steps"]
 		var line := HBoxContainer.new()
 		line.add_theme_constant_override("separation", 2)
-		for id in [steps[0][0], steps[0][1], "→", steps[0][2], "+", steps[1][1], "→", chain["end"]]:
-			if id in ["→", "+"]:
+		for id in [steps[0][0], steps[0][1], "»", steps[0][2], "+", steps[1][1], "»", chain["end"]]:
+			if id in ["»", "+"]:
 				line.add_child(_label(id, 14, Palette.MUTED))
 			else:
 				line.add_child(_mini(String(id), String(id) in owned))
@@ -199,7 +199,7 @@ func _mini(id: String, lit: bool) -> Control:
 	rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	rect.custom_minimum_size = Vector2(34, 34)
+	rect.custom_minimum_size = Vector2(40, 40)
 	rect.modulate = Color.WHITE if lit else Color(0.35, 0.33, 0.4)
 	rect.tooltip_text = tr(ContentDb.name_key(_db.figures[id]))
 	return rect

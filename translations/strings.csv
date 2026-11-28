@@ -1196,7 +1196,7 @@ SPECIAL_FINAL_JUDGMENT,Letztes Urteil,Last Verdict
 UI_FUSION_NONE,"Keine Fusion möglich. Sammle die Figuren eines Fusionswegs (rechts).","No fusion possible. Collect the figures of a fusion path (right)."
 UI_FUSION_LATER,Später,Later
 UI_FUSION_ALTAR_COST,Jeder Schritt kostet Seelen.,Every step costs souls.
-UI_FUSION_FREE_LEFT,%d Fusion gratis,%d free fusion
+UI_FUSION_FREE_LEFT,Gratis-Fusionen: %d,Free fusions: %d
 UI_FUSION_CHAIN_COST,Weitere Schritte: %d Seelen,Further steps: %d souls
 UI_FUSION_FINAL_FORM,Endform,Final form
 UI_FUSION_INTERMEDIATE,"Zwischenform, kann zur Endform werden","Intermediate form, can become the final form"
