@@ -13,7 +13,7 @@ static func obstacles(root: Node, exclude: Array) -> Array:
 		var control := node as Control
 		if not control.is_visible_in_tree():
 			continue
-		if not (control is Button or control is Label or control is RichTextLabel or control is UnitCard or control is ObjectCard or control is SlotView):
+		if not (control is Button or control is Label or control is RichTextLabel or control is UnitCard or control is ObjectCard or control is SlotView or control.has_meta("obstacle")):
 			continue
 		var skip := false
 		for other in exclude:
@@ -51,4 +51,31 @@ static func find(box_size: Vector2, target: Rect2, avoid: Array, view: Vector2, 
 		if score < best_score - 0.5:
 			best_score = score
 			best = p
+	if best_score <= 0.5:
+		return best
+	# Nothing free right next to the target: search the whole screen for a
+	# free place, the nearest one to the target wins.
+	var step := 24.0
+	var best_distance := INF
+	var y := 8.0
+	while y <= view.y - box_size.y - 8:
+		var x := 8.0
+		while x <= view.x - box_size.x - 8:
+			var at := Vector2(x, y)
+			if cover(at, box_size, target, avoid) <= 0.5:
+				var distance := (Rect2(at, box_size).get_center() - target.get_center()).length()
+				if distance < best_distance:
+					best_distance = distance
+					best = at
+			x += step
+		y += step
 	return best
+
+
+## How much of `avoid` (and of the target, weighted) a box at `at` covers.
+static func cover(at: Vector2, box_size: Vector2, target: Rect2, avoid: Array) -> float:
+	var box := Rect2(at, box_size)
+	var score := box.intersection(target).get_area() * 20.0
+	for r: Rect2 in avoid:
+		score += box.intersection(r).get_area()
+	return score

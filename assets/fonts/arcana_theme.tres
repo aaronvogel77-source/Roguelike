@@ -6,10 +6,10 @@
 default_font = ExtResource("1_a2ahj")
 default_font_size = 18
 Button/colors/font_outline_color = Color(0.04, 0.02, 0.03, 1)
-Button/constants/outline_size = 4
+Button/constants/outline_size = 3
 Label/colors/font_outline_color = Color(0.04, 0.02, 0.03, 1)
-Label/constants/outline_size = 4
+Label/constants/outline_size = 3
 LineEdit/colors/font_outline_color = Color(0.04, 0.02, 0.03, 1)
-LineEdit/constants/outline_size = 4
+LineEdit/constants/outline_size = 3
 RichTextLabel/colors/font_outline_color = Color(0.04, 0.02, 0.03, 1)
-RichTextLabel/constants/outline_size = 4
+RichTextLabel/constants/outline_size = 3

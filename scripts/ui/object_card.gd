@@ -116,7 +116,7 @@ func _build(db: ContentDb, card_size: Vector2, compact: bool) -> void:
 	var category_keys := {"equipment": "UI_CAT_EQUIPMENT", "tarot": "UI_CAT_TAROT", "relic": "UI_CAT_RELIC", "pact": "UI_CAT_PACT"}
 	if category_keys.has(kind) and kind != "tarot":
 		var category_color: Color = DetailPanel.CATEGORY_COLORS[kind] if kind != "tarot" else Emblem.COLORS["tarot"]
-		column.add_child(_label(TranslationServer.translate(category_keys[kind]).to_upper(), 12, category_color))
+		column.add_child(_label(TranslationServer.translate(category_keys[kind]).to_upper(), 13, category_color))
 	var heading := _label(title, 18 if card_size.y >= 240 else 16, Palette.PARCHMENT if _dark_face else Color("2a1a10"))
 	heading.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85) if _dark_face else Color(1, 0.97, 0.9, 0.9))
 	heading.add_theme_constant_override("outline_size", 4)
@@ -133,7 +133,7 @@ func _build(db: ContentDb, card_size: Vector2, compact: bool) -> void:
 	text.fit_content = true
 	text.scroll_active = false
 	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	text.add_theme_font_size_override("normal_font_size", 13 if card_size.y >= 240 else 12)
+	text.add_theme_font_size_override("normal_font_size", 14 if card_size.y >= 240 else 13)
 	if kind in ["tarot", "relic", "pact", "equipment"]:  # a dark plate keeps the text readable on the card art
 		var plate := StyleBoxFlat.new()
 		plate.bg_color = Color(0.03, 0.02, 0.06, 0.82)
@@ -290,7 +290,7 @@ func _build_tarot(card_size: Vector2, margin: int) -> void:
 	text.bbcode_enabled = true
 	text.scroll_active = false
 	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	text.add_theme_font_size_override("normal_font_size", 12 if h < 240 else 13)
+	text.add_theme_font_size_override("normal_font_size", 13 if h < 240 else 14)
 	text.add_theme_color_override("default_color", Color("f6f0e2"))
 	text.text = "[center]" + "\n".join(lines.map(func(l: String) -> String: return Keywords.colorize(l, true, 15))) + "[/center]"
 	place.call(text, CardArt.TAROT_TEXT[0] + 0.01, CardArt.TAROT_TEXT[1] - 0.005, 18.0)

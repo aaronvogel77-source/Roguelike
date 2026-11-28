@@ -74,6 +74,7 @@ func _dismiss() -> void:
 
 ## Below the target if there is room, otherwise above; kept on screen.
 var _side := 0  # 0 above/below, 1 right of the target, -1 left of it
+var _spotlight := false
 
 
 func _place() -> void:
@@ -86,6 +87,11 @@ func _place() -> void:
 	# Layout rule: the note sits where it covers no button, card or text.
 	var avoid := FreeSpot.obstacles(get_tree().root, [self, _target])
 	var at := FreeSpot.find(note_size, rect, avoid, view, ARROW)
+	# No free place on a full screen: the note becomes a small dialog - the
+	# screen is dimmed except the explained element, so nothing is half covered.
+	_spotlight = FreeSpot.cover(at, note_size, rect, avoid) > 1.0
+	if _spotlight:
+		at = FreeSpot.find(note_size, rect, [], view, ARROW)
 	_panel.global_position = at
 	var box := Rect2(at, note_size)
 	_below = box.position.y >= rect.end.y
@@ -118,6 +124,14 @@ func _draw() -> void:
 	var rect := _target.get_global_rect()
 	rect.position -= global_position  # draw in this note's own space
 	var panel_pos := _panel.global_position - global_position
+	if _spotlight:  # dim everything but the target, gold edge around it
+		var dim := Color(0, 0, 0, 0.62)
+		var full := Rect2(Vector2.ZERO, size)
+		draw_rect(Rect2(0, 0, full.size.x, rect.position.y), dim)
+		draw_rect(Rect2(0, rect.end.y, full.size.x, full.size.y - rect.end.y), dim)
+		draw_rect(Rect2(0, rect.position.y, rect.position.x, rect.size.y), dim)
+		draw_rect(Rect2(rect.end.x, rect.position.y, full.size.x - rect.end.x, rect.size.y), dim)
+		draw_rect(rect.grow(2), Palette.GOLD, false, 3.0)
 	if _side != 0:  # arrow points sideways at the target
 		var tip_y_side := clampf(rect.get_center().y, panel_pos.y + 16, panel_pos.y + _panel.size.y - 16)
 		var base_x := panel_pos.x if _side > 0 else panel_pos.x + _panel.size.x

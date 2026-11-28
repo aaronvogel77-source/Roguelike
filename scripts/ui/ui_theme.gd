@@ -26,7 +26,7 @@ static func build() -> Theme:
 	theme.set_color("font_hover_color", "Button", Color("fff1c4"))
 	theme.set_color("font_pressed_color", "Button", Palette.GOLD)
 	theme.set_color("font_hover_pressed_color", "Button", Palette.GOLD)
-	theme.set_color("font_disabled_color", "Button", Color(1, 1, 1, 0.55))
+	theme.set_color("font_disabled_color", "Button", Color(0.78, 0.74, 0.68, 0.9))
 	theme.set_color("font_outline_color", "Button", Color(0.05, 0.02, 0.04))
 	theme.set_constant("outline_size", "Button", 4)
 	return theme

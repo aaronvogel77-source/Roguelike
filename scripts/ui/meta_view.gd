@@ -110,7 +110,7 @@ func _build_menu(column: VBoxContainer) -> void:
 	buttons.add_child(_button(tr("UI_MENU_NEW_RUN"), Vector2(360, 66), _show.bind("occultists")))
 	buttons.add_child(_button(tr("UI_MENU_VAULT"), Vector2(360, 66), _show.bind("vault")))
 	buttons.add_child(_button(tr("UI_MENU_GRIMOIRE"), Vector2(360, 66), _show.bind("grimoire")))
-	buttons.add_child(_button(tr("UI_MENU_SETTINGS"), Vector2(360, 52), _show.bind("settings")))
+	buttons.add_child(_button(tr("UI_MENU_SETTINGS"), Vector2(360, 66), _show.bind("settings")))
 	if _debug:
 		buttons.add_child(_button("+50 Seelenglut", Vector2(360, 48), func() -> void:
 			_meta.glut += 50
@@ -397,7 +397,7 @@ func _find_face(found: Dictionary) -> Control:
 			var box := _box(panel)
 			box.add_child(_centered(Emblem.create("skull", 46)))
 			box.add_child(_text_label(_content_name(kind, id), 20, Palette.GOLD))
-			box.add_child(_text_label(tr("CHEST_EVENTS"), 13, Palette.MUTED))
+			box.add_child(_text_label(tr("CHEST_EVENTS"), 14, Palette.MUTED))
 			face = panel
 	var column := VBoxContainer.new()
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -467,7 +467,7 @@ func _hero_card(entry: Dictionary) -> Control:
 			bar.show_percentage = false
 			bar.custom_minimum_size = Vector2(200, 12)
 			box.add_child(_centered(bar))
-			box.add_child(_text_label(tr("QUEST_" + String(quest["stat"]).to_upper()) % int(quest["amount"]), 13, Palette.MUTED))
+			box.add_child(_text_label(tr("QUEST_" + String(quest["stat"]).to_upper()) % int(quest["amount"]), 14, Palette.MUTED))
 	return card
 
 

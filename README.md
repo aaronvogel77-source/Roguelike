@@ -12,3 +12,6 @@ godot --headless --import
 godot --headless --export-release "Web" build/web/index.html
 python3 -m http.server -d build/web 8000
 ```
+
+## Font
+Alegreya Sans Bold by Juan Pablo del Peral / Huerta Tipográfica, SIL Open Font License 1.1 (assets/fonts/AlegreyaSans-OFL.txt).

@@ -419,11 +419,7 @@ func _show_title_card() -> void:
 				color = Palette.DANGER
 				emblem = "skull"
 		RunState.Stage.EVENT:
-			key = "event:%d:%d:%s" % [_run.act, _run.fight, _run.event.get("id", "")]
-			title = tr("EVENT_" + String(_run.event.get("id", "")).to_upper())
-			subtitle = tr("UI_TITLE_DANGER") if _run.is_negative_event() else tr("UI_TITLE_EVENT")
-			color = Palette.DANGER if _run.is_negative_event() else Palette.MYSTIC
-			emblem = "curse" if _run.is_negative_event() else "tarot"
+			return  # the event screen shows its name big in the middle: no card over its text
 	if key == "" or key == _last_title_key:
 		return
 	if is_instance_valid(_region_intro) and _region_intro.is_inside_tree():
@@ -996,6 +992,9 @@ func _shelf(title: String) -> Control:
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_theme_constant_override("separation", 6)
 	column.add_child(_label(title, 16, Palette.GOLD))
+	var tag_room := Control.new()  # room for the "Rare!/Epic!" tag above a card
+	tag_room.custom_minimum_size = Vector2(0, 18)
+	column.add_child(tag_room)
 	panel.add_child(column)
 	return panel
 
@@ -1004,6 +1003,7 @@ func _shelf(title: String) -> Control:
 ## soft shadow (team stage, item shelf, shop counter).
 func _elegant_panel(alpha: float) -> PanelContainer:
 	var panel := PanelContainer.new()
+	panel.set_meta("obstacle", true)  # notes never lie on a frame
 	var frame := UiTheme.panel_frame()  # style trial: finished pixel frame
 	if frame != null:
 		frame.modulate_color = Color(1, 1, 1, clampf(alpha + 0.25, 0.0, 1.0))
@@ -1065,6 +1065,7 @@ const STASH_EMBLEM := "sword"
 ## An empty place: only the PixelLab box, no symbol in or beside it.
 func _empty_place(side: float) -> Control:
 	var empty := Panel.new()
+	empty.set_meta("obstacle", true)  # notes never cover a place
 	empty.custom_minimum_size = Vector2(side, side)
 	var box := UiTheme.empty_box()
 	if box != null:
@@ -2513,12 +2514,12 @@ func _pack_plate(title: String, line: String, line_color: Color, edge: Color) ->
 	texts.add_theme_constant_override("separation", 0)
 	plate.add_child(texts)
 	inner.add_child(plate)
-	var name := _label(title, 13, Palette.PARCHMENT)
+	var name := _label(title, 15, Palette.PARCHMENT)
 	name.autowrap_mode = TextServer.AUTOWRAP_WORD
 	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texts.add_child(name)
-	var content := _label(line, 11, line_color)
+	var content := _label(line, 13, line_color)
 	content.autowrap_mode = TextServer.AUTOWRAP_WORD
 	content.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.mouse_filter = Control.MOUSE_FILTER_IGNORE

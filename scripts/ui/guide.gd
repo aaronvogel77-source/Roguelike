@@ -113,9 +113,10 @@ func _blocked() -> bool:
 		if node is CanvasItem and node.is_visible_in_tree():
 			_placed_for = Rect2()
 			return true
-	for node in get_tree().get_nodes_in_group("guide_blocker"):
-		if node is CanvasItem and node.is_visible_in_tree():
-			return true
+	for group in ["guide_blocker", "modal"]:  # overlays (wheel, warnings, info) have the stage
+		for node in get_tree().get_nodes_in_group(group):
+			if node is CanvasItem and node.is_visible_in_tree():
+				return true
 	return false
 
 

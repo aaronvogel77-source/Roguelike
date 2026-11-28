@@ -197,6 +197,8 @@ func apply_snapshot(new_snapshot: Dictionary) -> void:
 	_style.border_color = base_border_color()
 	_attack_label.text = str(snapshot["effective_attack"])
 	_health_label.text = str(maxi(snapshot["health"], 0))
+	for label in [_attack_label, _health_label]:  # three digits (bosses) still fit the plate
+		label.add_theme_font_size_override("font_size", 18 if label.text.length() < 3 else 14)
 	# Values raised by equipment, tarot, relics or suit bonuses glow green with
 	# a "+", lowered ones (plague, curse) red with a "-"; the info panel names the sources.
 	if extras.has("base_attack"):
@@ -213,19 +215,7 @@ func _mark_change(label: Label, delta: int) -> void:
 	elif delta < 0:
 		color = Color("ff6a5a")
 	label.add_theme_color_override("font_color", color)
-	label.tooltip_text = ""
-	var marker: Label = label.get_meta("marker") if label.has_meta("marker") else null
-	if marker == null:
-		marker = Label.new()
-		marker.add_theme_font_size_override("font_size", 12)
-		marker.add_theme_color_override("font_outline_color", Color.BLACK)
-		marker.add_theme_constant_override("outline_size", 3)
-		marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		marker.position = Vector2(label.size.x - 10, -4)
-		label.add_child(marker)
-		label.set_meta("marker", marker)
-	marker.text = ("+%d" % delta) if delta > 0 else (str(delta) if delta < 0 else "")
-	marker.add_theme_color_override("font_color", color)
+	label.tooltip_text = ""  # the colour alone marks a change (no extra +N on the plate edge)
 
 
 ## F3: the glow slowly cycles through the fused suits' colors.
@@ -313,7 +303,7 @@ func _make_chip(kind: String, text: String) -> Control:
 
 func _small_label(color: Color) -> Label:
 	var label := Label.new()
-	label.add_theme_font_size_override("font_size", 11)
+	label.add_theme_font_size_override("font_size", 12)
 	label.add_theme_color_override("font_color", color)
 	return label
 

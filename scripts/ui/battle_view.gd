@@ -35,6 +35,7 @@ var _url_seed_used := false
 var _playback_token := 0  # increments to cancel an older playback
 
 var _turn_label: Label
+var _turn_plate: Control  # the plaque, hidden while there is no turn yet
 var _gold_label: Label
 var _detail_panel: DetailPanel
 var _seed_label: Label
@@ -81,6 +82,8 @@ func play_battle(player_team: Array, enemy_team: Array, gold: int, info: String,
 	_seed_label.text = info
 	_set_gold(gold)
 	_turn_label.text = ""
+	if _turn_plate != null:
+		_turn_plate.visible = false
 	_banner.text = ""
 	_start_button.hide()
 	_new_button.text = tr("UI_CONTINUE")
@@ -213,6 +216,8 @@ func _build_top_bar() -> Control:
 		plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		plate.add_child(_turn_label)
 		center.add_child(plate)
+		_turn_plate = plate
+		plate.visible = false
 	else:
 		center.add_child(_turn_label)
 	_banner = _make_label("", 20, Palette.PARCHMENT)
@@ -366,6 +371,8 @@ func _new_battle() -> void:
 	_seed_label.text = "v%s · %s" % [ProjectSettings.get_setting("application/config/version"), tr("UI_SEED") % seed_value]
 	_set_gold(_battle_gold)
 	_turn_label.text = ""
+	if _turn_plate != null:
+		_turn_plate.visible = false
 	_banner.text = ""
 	_banner.add_theme_color_override("font_color", Palette.PARCHMENT)
 	_start_button.disabled = false
@@ -483,6 +490,8 @@ func _play_events(token: int) -> void:
 				if i > 1:
 					await _wait(0.3)  # breathing room between turns
 				_turn_label.text = tr("UI_TURN") % event["turn"]
+				if _turn_plate != null:
+					_turn_plate.visible = true
 				_banner.text = ""
 			"burn_tick":
 				Sound.play("burn", -8.0)

@@ -1084,7 +1084,7 @@ func object_holder(index: int) -> Variant:
 		if hero.is_empty():
 			return null
 		if not hero.has("gear"):
-			hero["gear"] = {"xp": 0, "extra_object_slots": 1, "hero": true}
+			hero["gear"] = {"xp": 0, "hero": true}
 		return hero["gear"]
 	if index < 0 or index >= row.size():
 		return null

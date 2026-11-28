@@ -8,7 +8,7 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [ ] No white frame lines around cards in slots
 - [ ] No frame inside a frame (shop sub-panels, left items panel)
 - [ ] Attack/health badge: number readable, not covered by the icon
-- [ ] Font: PixelLab style 3 for all letters (A–Z, Ä Ö Ü, a–z, ß) and digits, applied everywhere
+- [ ] Font: readable font chosen by owner (Alegreya Sans Bold), applied everywhere (PixelLab cannot generate a consistent alphabet)
 - [ ] Left menu (relics, tarot, pacts, equipment): only empty boxes, no small symbol beside the rows; new PixelLab boxes
 - [ ] New PixelLab symbols/boxes: relics, tarot, souls, coins, slots, pacts
 - [ ] All figures: equipment + blessing slots like the hero, plus extra slots from fusion and level-up, visible in the info panel
