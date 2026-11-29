@@ -116,7 +116,8 @@ func level_value(ability: Dictionary) -> float:
 	# least by half the level-III value for whole amounts.
 	var last := float(values[values.size() - 1])
 	var step := last - float(values[values.size() - 2]) if values.size() > 1 else 0.0
-	var whole := is_equal_approx(last, floorf(last)) and last >= 1.0
+	# Whole amounts only when every value is whole (lifesteal 0.5/0.75/1.0 is a share).
+	var whole := last >= 1.0 and values.all(func(v) -> bool: return is_equal_approx(float(v), floorf(float(v))))
 	if whole:
 		step = maxf(step, ceilf(last * 0.5))
 	return last + step * (at - values.size())

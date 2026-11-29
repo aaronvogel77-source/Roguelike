@@ -330,8 +330,25 @@ func test_fusion_bond_and_chain_echo() -> void:
 	assert_gt(int(mistress["bonus_health"]), 0, "Fusionsbund: two fusion figures strengthen each other")
 	var spark: Dictionary = team.filter(func(e): return e["def"]["id"] == "spark_bearer")[0]
 	assert_false(spark["sources"].has("fusion_bond"), "plain figures get nothing")
-	var a := {"def": _db.figures["golden_bastion"], "level": 1}
-	var b := {"def": _db.figures["crimson_grail"], "level": 1}
+	var a := {"def": _db.figures["midas_apotheosis"], "level": 1}  # turn start: +attack
+	var b := {"def": _db.figures["crimson_grail"], "level": 1}  # turn start: heals the one in front
 	var result := BattleSimulator.simulate([a, b], [{"def": {"id": "dummy", "attack": 1, "health": 60}, "level": 1}], 0)
 	var echoes: Array = result["events"].filter(func(e): return e["type"] == "echo")
 	assert_false(echoes.is_empty(), "Ketten-Echo: the second fusion figure answers the first")
+
+
+func test_chain_echo_does_not_stack_battle_start_buffs() -> void:
+	var a := {"def": _db.figures["sun_inferno"], "level": 3}
+	var b := {"def": _db.figures["midas_apotheosis"], "level": 3}
+	var result := BattleSimulator.simulate([a, b], [{"def": {"id": "dummy", "attack": 1, "health": 3000}, "level": 1}], 30)
+	var biggest := 0
+	for e in result["events"]:
+		if e["type"] == "damage" and int(e["uid"]) == 3:
+			biggest = maxi(biggest, int(e["amount"]))
+	assert_lt(biggest, 400, "no runaway multipliers from repeated echoes (was 1411)")
+
+
+func test_lifesteal_share_grows_gently_on_endless_levels() -> void:
+	var unit := BattleUnit.from_definition({"id": "t", "attack": 1, "health": 5}, BattleSimulator.PLAYER, 1, 5)
+	assert_almost_eq(unit.level_value({"values": [0.5, 0.75, 1.0]}), 1.5, 0.001, "a share: +0.25 per level")
+	assert_eq(int(unit.level_value({"values": [1, 2, 3]})), 7, "an amount: grows by at least half per level")

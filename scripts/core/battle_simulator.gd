@@ -501,6 +501,8 @@ func _fire_trigger(trigger: String, late_only: bool) -> void:
 
 
 func _fire_unit_abilities(unit: BattleUnit, trigger: String, context: Dictionary, late_only: bool = false) -> void:
+	if trigger in ["battle_start", "turn_start"]:
+		context = context.merged({"trigger": trigger})
 	for ability in unit.abilities.duplicate():
 		if ability["trigger"] != trigger:
 			continue
@@ -538,10 +540,13 @@ func _execute(owner: BattleUnit, ability: Dictionary, context: Dictionary) -> vo
 ## Ketten-Echo: when a fusion figure's ability fires, the next fusion figure
 ## of the row fires its main ability too - once per turn each (owner 29.11.).
 func _chain_echo(owner: BattleUnit, context: Dictionary) -> void:
-	if not owner.flags.get("fusion", false) or context.get("echo", false):
+	if not owner.flags.get("fusion", false) or context.get("echo", false) \
+			or not String(context.get("trigger", "")) in ["battle_start", "turn_start"]:
 		return
 	var allies: Array = rows[owner.side].filter(func(u: BattleUnit) -> bool: return u.is_alive())
 	var index := allies.find(owner)
+	if index < 0:
+		return  # the owner just died
 	for i in range(index + 1, allies.size()):
 		var next: BattleUnit = allies[i]
 		if not next.flags.get("fusion", false):
@@ -550,12 +555,15 @@ func _chain_echo(owner: BattleUnit, context: Dictionary) -> void:
 			return
 		next.flags["echo_turn"] = turn
 		for ability in next.abilities:
-			# Only abilities that work without a situation (no death, no hit, no aura).
+			# Only abilities with the same kind of moment (battle start answers battle
+			# start, turn answers turn) - a battle-start buff never repeats each turn.
+			var trigger := String(ability.get("trigger", ""))
+			var own_trigger := String(context.get("trigger", ""))
 			if String(ability["target"]) in ["attack_target", "attacker", "dying_unit"] \
-					or not String(ability.get("trigger", "")) in ["battle_start", "turn_start", "on_attack"]:
+					or not trigger in ["battle_start", "turn_start"] or (own_trigger != "" and trigger != own_trigger):
 				continue
 			events.append({"type": "echo", "from": owner.uid, "uid": next.uid})
-			_execute(next, ability, {"echo": true})
+			_execute(next, ability, {"echo": true, "trigger": trigger})
 			break
 		return
 
