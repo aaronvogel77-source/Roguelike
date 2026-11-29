@@ -1,8 +1,8 @@
 class_name FusionView
 extends ColorRect
 ## Full-screen fusion overlay. Left: every fusion the row allows right now
-## (A + B -> result, with its ability and a button). Right: the fusion book,
-## all eight paths as small pictures, the figures the row already has lit.
+## (A + B -> result, with its ability and a button). The button "Fusionswege"
+## opens all eight paths as a big table of cards (tap one for its info).
 ## Shown whenever the run has a fusion offer (altar, ritual candle, blood moon).
 
 ## The run changed (a fusion happened or the offer ended): rebuild the screen.
@@ -73,12 +73,14 @@ func _rebuild() -> void:
 	_big_rows = pairs.size() <= 2
 	for pair in pairs:
 		offers.add_child(_offer_row(pair[0], pair[1]))
-	# Right: the fusion book.
-	body.add_child(_book())
-	var done := _button(tr("UI_FUSION_DONE") if int(_run.fusion_offer.get("done", 0)) > 0 else tr("UI_FUSION_LATER"),
-		Vector2(260, 60), _on_skip)
-	done.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	column.add_child(done)
+	# The fusion paths open as their own big table (owner: not squeezed in here).
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 24)
+	buttons.add_child(_button(tr("UI_FUSION_BOOK"), Vector2(260, 60), _open_book))
+	buttons.add_child(_button(tr("UI_FUSION_DONE") if int(_run.fusion_offer.get("done", 0)) > 0 else tr("UI_FUSION_LATER"),
+		Vector2(260, 60), _on_skip))
+	column.add_child(buttons)
 
 
 ## "1 free fusion" / "costs 2 souls per step" for the current occasion.
@@ -170,17 +172,25 @@ func _row_card(index: int) -> UnitCard:
 	return card
 
 
-## The fusion book: each path as pictures, lit where the row has the figure.
-func _book() -> Control:
-	var panel := PanelContainer.new()
-	var frame := UiTheme.panel_frame()
-	if frame != null:
-		panel.add_theme_stylebox_override("panel", frame)
-	panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN  # as tall as its paths, no empty frame
+## The fusion paths as a big table over the fusion screen: every path as
+## cards (A + B » intermediate + C » final form), tap a card for its info.
+## Figures the row already has are bright, the others dimmed.
+func _open_book() -> void:
+	var layer := ColorRect.new()
+	layer.color = Color(0.03, 0.01, 0.04, 1.0)
+	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.mouse_filter = Control.MOUSE_FILTER_STOP
+	layer.add_to_group("modal")
+	add_child(layer)
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 16)
+	layer.add_child(margin)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 4)
-	panel.add_child(column)
-	var title := _label(tr("UI_FUSION_BOOK"), 24, Palette.GOLD)
+	column.add_theme_constant_override("separation", 8)
+	margin.add_child(column)
+	var title := _label(tr("UI_FUSION_BOOK"), 34, Palette.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
 	var owned: Array = []
@@ -188,37 +198,34 @@ func _book() -> Control:
 		if figure != null:
 			owned.append(String(figure["def_id"]))
 	var grid := GridContainer.new()
-	grid.columns = 1
-	grid.add_theme_constant_override("h_separation", 14)
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 40)
 	grid.add_theme_constant_override("v_separation", 6)
+	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(grid)
 	for chain in Fusion.chains(_db):
 		var steps: Array = chain["steps"]
 		var line := HBoxContainer.new()
-		line.add_theme_constant_override("separation", 2)
-		for id in [steps[0][0], steps[0][1], "»", steps[0][2], "+", steps[1][1], "»", chain["end"]]:
+		line.add_theme_constant_override("separation", 4)
+		line.alignment = BoxContainer.ALIGNMENT_CENTER
+		for id in [steps[0][0], "+", steps[0][1], "»", steps[0][2], "+", steps[1][1], "»", chain["end"]]:
 			if id in ["»", "+"]:
-				line.add_child(_label(id, 14, Palette.MUTED))
+				line.add_child(_sign(id))
 			else:
-				line.add_child(_mini(String(id), String(id) in owned))
+				line.add_child(_path_card(String(id), String(id) in owned))
 		grid.add_child(line)
-	return panel
+	var close := _button(tr("UI_CLOSE"), Vector2(220, 52), layer.queue_free)
+	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	column.add_child(close)
 
 
-## A small picture of a figure (bright when the row has it).
-func _mini(id: String, lit: bool) -> Control:
-	var tex := FigureActor._trial_sprite(id)
-	if tex == null:
-		return _label(tr(ContentDb.name_key(_db.figures[id])).substr(0, 3), 12, Palette.PARCHMENT)
-	var rect := TextureRect.new()
-	rect.texture = tex
-	rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	rect.custom_minimum_size = Vector2(40, 40)
-	rect.modulate = Color.WHITE if lit else Color(0.35, 0.33, 0.4)
-	rect.tooltip_text = tr(ContentDb.name_key(_db.figures[id]))
-	return rect
+## One figure in the paths table: its card, small; tap for the info window.
+func _path_card(id: String, lit: bool) -> Control:
+	var card := UnitCard.for_definition(_db.figures[id], 1, false)
+	card.tapped.connect(_detail.show_card)
+	card.modulate = Color.WHITE if lit else Color(0.55, 0.52, 0.6)
+	return _scaled(card, 0.66)
 
 
 func _on_fuse(main: int, partner: int) -> void:

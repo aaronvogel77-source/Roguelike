@@ -39,6 +39,7 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] Fusion view: rows use only the top half, texts small
 - [x] Wegweiser badge verified in a real shop
 - [ ] Supervisor checks everything again
+- [x] Fusion paths table: opened by a button (not squeezed into the fusion screen), large, tap a figure for its info
 
 ## 29.11. Feedback (owner, live build v0.49)
 - [x] Relic buy animation and relic card front: wrong look and wrong font (new PixelLab front; reveal showed a white box instead of the chest: fixed, now also after the treasury; debug "Relikt")
