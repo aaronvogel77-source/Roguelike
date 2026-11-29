@@ -183,7 +183,7 @@ func show_unit(definition: Dictionary, snapshot: Dictionary, is_enemy: bool, ext
 		tr("SUIT_" + String(snapshot.get("suit", definition["suit"])).to_upper()),
 	]
 	kinds.append("level")
-	texts.append(tr("UI_LEVEL") % level)
+	texts.append(tr("UI_LEVEL_ROMAN") % ["", "I", "II", "III", "IV", "V"][clampi(level, 1, 5)])
 	for i in kinds.size():
 		if i > 0:
 			_subtitle.add_child(_subtitle_text("·"))
@@ -199,8 +199,10 @@ func show_unit(definition: Dictionary, snapshot: Dictionary, is_enemy: bool, ext
 		lines.append_array(_fusion_lines(definition["fusion"], level))
 	elif definition.has("ability"):
 		var ability: Dictionary = definition["ability"]
-		var values: Array = ability["values"]
-		var value: float = values[mini(level, values.size()) - 1]
+		# The battle's own value (levels IV and V keep growing, like in the fight).
+		var probe := BattleUnit.new()
+		probe.level = level
+		var value: float = probe.level_value(ability)
 		var text := tr("ABIL_" + String(definition["id"]).to_upper())
 		lines.append("[b]" + Keywords.colorize(text.replace("{v}", NumberFormat.ability_value(ability["effect"], value))) + "[/b]")
 	var stats := tr("UI_STATS") % [snapshot["effective_attack"], maxi(snapshot["health"], 0), snapshot["max_health"]]
@@ -245,6 +247,8 @@ func show_unit(definition: Dictionary, snapshot: Dictionary, is_enemy: bool, ext
 				continue
 			elif source in ["plague", "curse_fog"]:
 				details.append("%s %s" % [_tag("UI_CAT_DANGER", Color(0.7, 0.45, 0.85)), Keywords.colorize(tr("SOURCE_" + String(source).to_upper()))])
+			elif source in ["fusion_bond", "ante_blessing"]:
+				details.append("%s %s" % [_tag("UI_CAT_BLESSING", CATEGORY_COLORS["blessing"]), Keywords.colorize(tr("SOURCE_" + String(source).to_upper()))])
 			elif String(source).begins_with("region_"):
 				details.append("%s %s" % [_tag("UI_CAT_BLESSING", CATEGORY_COLORS["blessing"]), tr("SOURCE_" + String(source).to_upper())])
 			elif String(source).begins_with("suit_"):
@@ -348,7 +352,7 @@ func _fill_items_row(figure: Dictionary, sources: Array) -> void:
 	for source in sources:
 		if _db != null and (String(source) in _db.items.get("pacts", {})):
 			continue
-		if not (String(source).begins_with("suit_") or String(source).begins_with("region_") or source in ["tarot_strength", "plague", "curse_fog", "hero", "ante_blessing", "fusion_bond"]):
+		if not (String(source).begins_with("suit_") or String(source).begins_with("region_") or source in ["tarot_strength", "plague", "curse_fog", "hero"]):
 			relic_count += 1
 	if relic_count > 0:
 		# PixelLab relic symbol + count (the font has no star glyph: it showed a box).
@@ -398,11 +402,12 @@ func _fusion_lines(fusion: Dictionary, level: int) -> Array[String]:
 	_figures = figures
 	for id in fusion["abilities"]:
 		var ability: Dictionary = figures[id]["ability"]
-		var values: Array = ability["values"]
 		var at := maxi(level, int(fusion.get("ability_levels", {}).get(id, 1)))
-		var value: float = values[mini(at, values.size()) - 1]
+		var probe := BattleUnit.new()
+		probe.level = at
+		var value: float = probe.level_value(ability)
 		var text := tr("ABIL_" + String(id).to_upper()).replace("{v}", NumberFormat.ability_value(ability["effect"], value))
-		lines.append("[b]" + Keywords.colorize(text) + "[/b] " + tr("UI_ABILITY_LEVEL") % ["", "I", "II", "III"][clampi(at, 1, 3)])
+		lines.append("[b]" + Keywords.colorize(text) + "[/b] " + tr("UI_ABILITY_LEVEL") % ["", "I", "II", "III", "IV", "V"][clampi(at, 1, 5)])
 	if fusion.get("master", "") != "":
 		var key := "MASTER_" + String(fusion["master"]).to_upper()
 		lines.append(Keywords.colorize(tr("UI_FUSION_MASTER") % ("[b]%s[/b]" % tr(key)) + " – " + tr(key + "_DESC")))

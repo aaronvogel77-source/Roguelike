@@ -1949,7 +1949,7 @@ func _xp_hint_row() -> HBoxContainer:
 
 func _xp_text(figure: Dictionary) -> String:
 	var level := _run.figure_level(figure)
-	if level >= 3:
+	if level >= _run.max_level():
 		return tr("UI_MAX_LEVEL")
 	var xp := int(figure["xp"])
 	var needed: int = RunState.XP_FOR_LEVEL[level]

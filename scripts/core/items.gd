@@ -92,7 +92,7 @@ static func equipment_modifiers(db: ContentDb, item: Dictionary) -> Dictionary:
 
 
 ## Equipment grows with the ante it drops in (owner 29.11.): ante 1 x1,
-## each further ante +35 % (ante 8 about x3.5, endless keeps growing).
+## each further ante +20 % (ante 8 x2.4, endless keeps growing).
 static func power_of(ante: int) -> float:
 	return 1.0 + POWER_STEP * maxf(ante - 1, 0)
 

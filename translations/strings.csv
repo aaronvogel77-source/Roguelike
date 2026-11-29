@@ -1318,3 +1318,6 @@ SPECIAL_DEATH_SOVEREIGN,Blutige Ernte,Bloody Harvest
 ABIL_LAST_JUDGMENT,Kampfbeginn: Schilde werden Blutung {v}. Nach Angriff: setzt Blutung und lässt sie sofort zuschlagen. Nach dem Angriff: Ziel 3/4/5 Schaden.,Battle start: shields become bleed {v}. After attacking: applies bleed and makes it strike at once. After attacking: target takes 3/4/5 damage.
 SPECIAL_LAST_JUDGMENT,Urteilsspruch,Verdict
 UI_ECHO,Echo!,Echo!
+UI_LEVEL_ROMAN,Stufe %s,Level %s
+SOURCE_FUSION_BOND,"Fusionsbund: +10 % Angriff und Leben je weitere Fusionsfigur.","Fusion bond: +10 % attack and health per further fusion figure."
+SOURCE_ANTE_BLESSING,Segen der Tiefe wirkt auf diese Figur.,Blessing of the depths affects this figure.
