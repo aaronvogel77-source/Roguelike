@@ -779,7 +779,7 @@ func _build_blessing_choice() -> void:
 		var panel := _elegant_panel(0.8)
 		panel.custom_minimum_size = Vector2(300, 300)
 		var box := VBoxContainer.new()
-		box.alignment = BoxContainer.ALIGNMENT_CENTER
+		box.alignment = BoxContainer.ALIGNMENT_BEGIN  # buttons on one line
 		box.add_theme_constant_override("separation", 14)
 		panel.add_child(box)
 		box.add_child(_centered(Emblem.create(String(BLESSING_ICONS.get(id, "star")), 72)))
@@ -794,6 +794,9 @@ func _build_blessing_choice() -> void:
 		var taken := _run.ante_blessings.count(id)
 		if taken > 0:
 			box.add_child(_label(tr("UI_BLESSING_TAKEN") % taken, 15, Palette.MUTED))
+		var push := Control.new()
+		push.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		box.add_child(push)
 		var blessing_id: String = id
 		var pick := _button(tr("UI_CHOOSE"), Vector2(180, 50), func() -> void:
 			if _run.take_ante_blessing(blessing_id):
@@ -1240,7 +1243,7 @@ func _show_debug_tools() -> void:
 	column.add_theme_constant_override("h_separation", 4)
 	column.add_theme_constant_override("v_separation", 4)
 	panel.add_child(column)
-	var entries := [["+10 Gold", _debug_gold], ["Boss", _debug_to_boss], [tr("UI_DEBUG_EVENT"), _debug_event], ["+5 " + tr("UI_PACTS_SOULS"), _debug_souls], ["Unikat", _debug_unique], ["Fusion", _debug_fusion], ["+50 Glut", _debug_glut], ["Schatz", _debug_treasure], ["Beute", _debug_loot], ["Wachstum", _debug_growth], ["Glücksrad", _debug_wheel], ["Talent", _debug_talent], ["Relikt", _debug_relic]]
+	var entries := [["+10 Gold", _debug_gold], ["Boss", _debug_to_boss], [tr("UI_DEBUG_EVENT"), _debug_event], ["+5 " + tr("UI_PACTS_SOULS"), _debug_souls], ["Unikat", _debug_unique], ["Fusion", _debug_fusion], ["+50 Glut", _debug_glut], ["Schatz", _debug_treasure], ["Beute", _debug_loot], ["Wachstum", _debug_growth], ["Glücksrad", _debug_wheel], ["Talent", _debug_talent], ["Relikt", _debug_relic], ["Endlos", _debug_endless]]
 	if _run.stage == RunState.Stage.PLANNING:
 		entries.insert(2, ["Legende", _debug_legend])
 	for entry in entries:
@@ -1260,6 +1263,22 @@ func _show_debug_tools() -> void:
 
 
 # --- Debug tools ("?debug=1" in the address) ---------------------------------------
+
+## Jumps into the endless antes: ante 10, the row's figures at level IV/V,
+## an ascended form and an endless blessing to choose (layout checks).
+func _debug_endless() -> void:
+	_run.endless = true
+	_run.act = RunState.ACTS + 2
+	for i in _run.row.size():
+		if _run.row[i] != null:
+			_run.row[i]["xp"] = RunState.XP_FOR_LEVEL[3 + (i % 2)]
+	if _run.row.size() < 4:
+		_run.row.resize(4)
+	_run.row[_run.row.size() - 1] = _run._new_figure("sun_inferno")
+	_run._roll_ante_blessings()
+	_run._roll_shop()
+	_show_stage()
+
 
 ## A random relic with its reveal animation (to check the relic card and flight).
 func _debug_relic() -> void:
