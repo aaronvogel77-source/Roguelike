@@ -9,7 +9,7 @@
     3,
     4
   ],
-  "candle_chance": 0.05,
+  "candle_chance": 0.1,
   "market_candle_chance": 0.35,
   "market_candle_price": 5,
   "blood_moon_chance": 0.03,

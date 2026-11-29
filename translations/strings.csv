@@ -1258,3 +1258,5 @@ ENEMY_BELL_RINGER,Glöckner der Tiefe,Bell Ringer of the Deep
 ABIL_BRINE_ACOLYTE,Nach dem Angriff: Ziel Fluch {v}.,After attacking: target {v} curse.
 ABIL_EEL_SWARM,Getroffen: Angreifer Blutung {v}.,When hit: the attacker gets {v} bleed.
 ABIL_BELL_RINGER,Zugbeginn: vorderster Verbündeter Schild {v}.,Turn start: front ally {v} shield.
+UI_LEDGER_CANDLE,Ritualkerze (Fusion),Ritual candle (fusion)
+"UI_FUSION_PATH_MARK","Passt zu einem Fusionsweg mit {name}.","Continues a fusion path with {name}."

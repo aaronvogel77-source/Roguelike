@@ -1406,6 +1406,14 @@ func apply_battle_result(result: Dictionary) -> Stage:
 		last_income["souls"] = int(last_income.get("souls", 0)) + BOSS_SOULS
 		gold += BOSS_GOLD
 		last_income["extra"] = int(last_income.get("extra", 0)) + BOSS_GOLD
+		# A ritual candle from every boss: a fusion the player can plan for
+		# (kept until the pair stands). A full tarot place: 2 souls instead.
+		if tarots.size() < MAX_TAROTS:
+			tarots.append("ritual_candle")
+			last_income["candle"] = true
+		else:
+			souls += 2
+			last_income["souls"] = int(last_income.get("souls", 0)) + 2
 		# No extra reward screens after a boss any more: souls and one more
 		# team slot only (talents come with hero levels, the wheel is an event).
 		if slot_count() < MAX_SLOTS:
@@ -1733,6 +1741,7 @@ func _roll_shop() -> void:
 		var knights := _figure_ids_of_rank("knight")
 		for i in 2:
 			shop[i] = knights[rng.stream("shop").randi_range(0, knights.size() - 1)]
+	_offer_path_partner()
 	free_rerolls = 2 if "free_rerolls" in next_shop else 0
 	next_shop.clear()
 
@@ -1741,6 +1750,27 @@ func _roll_rewards() -> void:
 	rewards.clear()
 	for i in REWARD_CHOICES:
 		rewards.append(_random_figure_id(rng.stream("rewards")))
+
+
+## Wegweiser: with this chance one shop place shows a fusion partner for the row.
+const PATH_PARTNER_CHANCE := 0.25
+
+
+func _offer_path_partner() -> void:
+	var stream := rng.stream("path_partner")  # its own stream: the shop rolls stay the same
+	if stream.randf() >= PATH_PARTNER_CHANCE or shop.is_empty():
+		return
+	var row_ids: Array = []
+	for figure in row:
+		if figure != null:
+			row_ids.append(String(figure["def_id"]))
+	var buyable: Array = []
+	for rank in RANKS:
+		buyable.append_array(_figure_ids_of_rank(rank))
+	var partners := Fusion.path_partners(db, row_ids).filter(func(id: String) -> bool: return id in buyable)
+	if partners.is_empty():
+		return
+	shop[stream.randi_range(0, shop.size() - 1)] = partners[stream.randi_range(0, partners.size() - 1)]
 
 
 func _random_figure_id(stream: RandomNumberGenerator) -> String:

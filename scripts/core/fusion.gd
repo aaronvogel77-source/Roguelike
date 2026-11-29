@@ -99,6 +99,29 @@ static func chain_of(db: ContentDb, result_id: String) -> String:
 	return result_id
 
 
+## Wegweiser: the row figure that def_id continues a fusion path with, or "".
+static func path_partner(db: ContentDb, row_ids: Array, def_id: String) -> String:
+	for recipe in db.fusion["recipes"]:
+		var parts: Array = recipe["parts"]
+		if def_id == parts[0] and parts[1] in row_ids:
+			return String(parts[1])
+		if def_id == parts[1] and parts[0] in row_ids:
+			return String(parts[0])
+	return ""
+
+
+## Every figure that would continue a fusion path with the row.
+static func path_partners(db: ContentDb, row_ids: Array) -> Array:
+	var out: Array = []
+	for recipe in db.fusion["recipes"]:
+		var parts: Array = recipe["parts"]
+		for k in 2:
+			var other := String(parts[1 - k])
+			if String(parts[k]) in row_ids and not other in out and not other in row_ids:
+				out.append(other)
+	return out
+
+
 ## The fusion paths: [{"end", "steps": [[a, b, intermediate], [intermediate, c, end]]}].
 static func chains(db: ContentDb) -> Array:
 	var out: Array = []

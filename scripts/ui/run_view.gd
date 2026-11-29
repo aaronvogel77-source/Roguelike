@@ -3547,6 +3547,8 @@ func _reward_ledger() -> Control:
 		_ledger_line(grid, "soul", Emblem.COLORS["soul"], tr("UI_BOX_SOULS"), "+%d" % int(income["souls"]))
 	if income.get("slot", false):
 		_ledger_line(grid, "level", Palette.PARCHMENT, tr("UI_LEDGER_SLOT"), "+1")
+	if income.get("candle", false):  # the boss's ritual candle (a planned fusion)
+		_ledger_line(grid, "tarot", Emblem.COLORS["tarot"], tr("UI_LEDGER_CANDLE"), "+1")
 	if int(income.get("overkill", 0)) > 0:
 		gold += int(income["overkill"])
 		_ledger_line(grid, "attack", Palette.GOLD, tr("UI_LEDGER_OVERKILL"), "%+d" % int(income["overkill"]))
