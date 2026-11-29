@@ -217,7 +217,10 @@ func _row_need(row_widths: Array, staggered: bool) -> float:
 func _move(actor: FigureActor, x: float, duration: float, back := false) -> void:
 	actor.home_x = x
 	var y := FLOOR - (BACK_LIFT if back else 0)
-	actor.z_index = 0 if back else 1  # the back line stands behind the front line (both above the backdrop)
+	# The back line stands behind the front line (both above the backdrop); own
+	# figures one layer above the enemies, so an attacker is never hidden
+	# behind a wide boss when it strikes.
+	actor.z_index = (0 if back else 1) + (0 if actor.is_enemy else 1)
 	actor.set_meta("line_z", actor.z_index)
 	if duration <= 0.0:
 		actor.position = Vector2(x, y)
@@ -419,7 +422,7 @@ func special(uid: int, speed: float) -> void:
 	for other in _actors.values():
 		if other != a:
 			(other as FigureActor).modulate = Color(0.35, 0.35, 0.4)
-	a.z_index = 2
+	a.z_index = 4  # the special attack stands above everyone
 	var focus := a.center()
 	var tween := create_tween().set_parallel(true)
 	tween.tween_method(func(v: float) -> void: _dim_amount = v, 0.0, 0.55, duration * 0.25)

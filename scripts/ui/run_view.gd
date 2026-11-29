@@ -2758,7 +2758,9 @@ func _build_pack_overlay() -> void:
 	items.add_theme_constant_override("separation", 28)
 	for i in open["items"].size():
 		items.add_child(_pack_item_box(i))
-	var items_fit := _fitted(_with_margin(items, 40, 0), 2.0)  # room at the edges (rarity labels, glow)
+	# Room at the edges and on top: the rarity tags ("Legendär!") stand above
+	# the cards and must not reach the title.
+	var items_fit := _fitted(_with_margin(items, 40, 34), 1.8)
 	items_fit.size_flags_stretch_ratio = 2.0
 	column.add_child(items_fit)
 

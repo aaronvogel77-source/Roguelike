@@ -35,7 +35,7 @@ Tick an item only when verified (screenshot or test). Newest on top.
 ## 29.11. Next round (owner choice: Restpunkte Optik, Balance messen, Fusion-Bots)
 - [x] Full battle with staggered rows checked in screenshots (attacks, specials, deaths)
 - [x] Pack opening: title not shown twice during the animation
-- [x] "Legendär!" not behind "Ass-Pack" (treasury / legend pack)
+- [x] "Legendär!" not behind "Ass-Pack" (treasury / legend pack) (fixed after supervisor: room above the card row, verified in screenshot)
 - [x] Shop hint note does not cover the hero card
 - [x] Relic reveal glow: PixelLab instead of drawn circles
 - [x] Fusion bot: recipe-aware buying, candles/souls/altars

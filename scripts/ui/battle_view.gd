@@ -763,7 +763,16 @@ func _animate_removed(event: Dictionary) -> void:
 
 func _float_on(uid: int, text: String, color: Color, font_size := 28) -> void:
 	if _stage.actor(uid) != null and not _skipping:
-		_float_number(text, _stage.screen_top(uid), color, font_size)
+		# Several numbers on one figure at once stack upwards instead of overlapping.
+		var now := Time.get_ticks_msec()
+		var recent: Array = _float_times.get(uid, []).filter(func(t: int) -> bool: return now - t < 450)
+		recent.append(now)
+		_float_times[uid] = recent
+		var lift := Vector2(0, -(recent.size() - 1) * (font_size + 6))
+		_float_number(text, _stage.screen_top(uid) + lift, color, font_size)
+
+
+var _float_times := {}  # uid -> msec of its recent floating numbers
 
 
 ## Lowest top edge a floating number may reach (below the turn plate).
@@ -925,6 +934,8 @@ func _process(_delta: float) -> void:
 			var fit := clampf((room - 6.0) / maxf(panel.size.x, 1.0), 0.55, 1.0)
 			panel.scale = Vector2(fit, fit)
 			panel.position = feet + Vector2(-panel.size.x * fit / 2, 6)
+			# Zoomed (specials): a plate whose bottom leaves the stage hides.
+			panel.visible = _stage.shows(panel.position + Vector2(panel.size.x * fit / 2, panel.size.y * fit))
 	# The status rows follow their figures (which run, jump and die).
 	for uid in _status_boxes:
 		var box: HBoxContainer = _status_boxes[uid]

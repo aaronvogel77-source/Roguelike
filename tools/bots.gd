@@ -164,8 +164,8 @@ func _plan() -> void:
 		if not run.fusion_offer.is_empty():
 			_handle_fusion()
 	# Pacts for souls (all bots that can afford them, except the cautious saver).
-	# (The fusionist keeps its souls for chained fusions.)
-	if knobs["save"] < 25 and not knobs["fuse"] and run.souls >= run.soul_pack_price() and run.pacts.size() < RunState.MAX_PACTS:
+	# (The fusionist keeps enough souls for one chained fusion.)
+	if knobs["save"] < 25 and run.souls >= run.soul_pack_price() + (RunState.CHAIN_SOULS if knobs["fuse"] else 0) and run.pacts.size() < RunState.MAX_PACTS:
 		if run.buy_soul_pack():
 			_handle_pack()
 	var rerolls := 0
@@ -217,7 +217,7 @@ func _buy_best_figure() -> bool:
 		var target := run.reward_target(id)
 		var score := _figure_value(id)
 		# The fusionist buys the pieces of its fusion paths (Wegweiser).
-		var path_piece: bool = knobs["fuse"] and Fusion.path_partner(run.db, _row_ids(), id) != ""
+		var path_piece: bool = knobs["fuse"] and Fusion.path_partner(run.db, _row_ids(true), id) != ""
 		if path_piece:
 			score *= 3.0
 		if target >= 0 and run.row[target] != null:
@@ -614,7 +614,7 @@ func _event() -> void:
 		"black_market":
 			tries = [["buy_relic"], ["buy_candle"] if style == "fusion" else ["buy_pack"]]
 		"altar":
-			tries = [["sacrifice_one", [_weakest()]]] if _filled() >= 4 else []
+			tries = [["sacrifice_one", [_weakest()]]] if _filled() >= 4 and _weakest() >= 0 else []
 		"fusion_altar":
 			tries = [["fuse"]] if knobs["fuse"] else []
 		"blood_moon":
@@ -693,11 +693,16 @@ func _handle_fusion() -> void:
 var _chain_depth := 0
 
 
-func _row_ids() -> Array:
+## Def ids of the row; open_paths: only figures that can still fuse further
+## (not final forms), so the fusionist does not buy pieces that bring nothing.
+func _row_ids(open_paths := false) -> Array:
 	var ids: Array = []
 	for figure in run.row:
-		if figure != null:
-			ids.append(String(figure["def_id"]))
+		if figure == null:
+			continue
+		if open_paths and figure.get("fusion", {}).get("final", false):
+			continue
+		ids.append(String(figure["def_id"]))
 	return ids
 
 
@@ -707,6 +712,6 @@ func _has_fusable_pair() -> bool:
 		for b in range(a + 1, run.row.size()):
 			if run.row[a] == null or run.row[b] == null:
 				continue
-			if String(Fusion.preview(run, a, b)["reason"]) in ["", "souls"]:
+			if String(Fusion.preview(run, a, b)["reason"]) == "":
 				return true
 	return false
