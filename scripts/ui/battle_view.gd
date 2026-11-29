@@ -99,37 +99,53 @@ func play_battle(player_team: Array, enemy_team: Array, gold: int, info: String,
 	_start_battle()
 
 
-## Full-width stripe with the boss name and rule, before the first turn.
+## The boss banner (PixelLab, drawn at a fixed pixel scale so its ornaments
+## stay sharp) slides in with the boss name and rule, before the first turn.
 func _announce_boss(boss_name: String, rule_text: String) -> void:
-	var stripe := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.32, 0.04, 0.07, 0.94)
-	style.border_color = Palette.GOLD
-	style.border_width_top = 4
-	style.border_width_bottom = 4
-	style.content_margin_top = 18
-	style.content_margin_bottom = 18
-	stripe.add_theme_stylebox_override("panel", style)
+	var tex := FigureActor._trial_sprite("ui_boss_banner")
+	var scale_factor := 7.0
+	var view := get_viewport_rect().size  # (the view may not have its size yet)
+	var banner_size := Vector2(128, 48) * scale_factor if tex == null else Vector2(tex.get_size()) * scale_factor
+	banner_size *= minf(1.0, (view.x - 32.0) / banner_size.x)  # narrow screens: smaller
+	var stripe := Control.new()
 	stripe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stripe.size = banner_size
 	add_child(stripe)
-	stripe.set_anchors_and_offsets_preset(Control.PRESET_HCENTER_WIDE)
+	if tex != null:
+		var art := TextureRect.new()
+		art.texture = tex
+		art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_SCALE
+		art.size = banner_size
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		stripe.add_child(art)
+	# The text sits inside the banner's dark field (inside the gold trim).
 	var column := VBoxContainer.new()
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override("separation", 2)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.position = Vector2(banner_size.x * 0.12, banner_size.y * 0.2)
+	column.size = Vector2(banner_size.x * 0.76, banner_size.y * 0.6)
 	stripe.add_child(column)
-	for line in [[tr("UI_BOSS_APPEARS"), 26, Palette.PARCHMENT], [boss_name, 64, Palette.GOLD], [rule_text, 24, Palette.PARCHMENT]]:
+	var inner_width := banner_size.x * 0.76
+	for line in [[tr("UI_BOSS_APPEARS"), 22, Palette.PARCHMENT], [boss_name, 48, Palette.GOLD], [rule_text, 20, Palette.PARCHMENT]]:
+		if String(line[0]) == "":
+			continue
 		var label := _make_label(line[0], line[1], line[2])
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.custom_minimum_size = Vector2(inner_width, 0)
 		label.add_theme_color_override("font_outline_color", Color.BLACK)
-		label.add_theme_constant_override("outline_size", 8)
+		label.add_theme_constant_override("outline_size", 6)
 		column.add_child(label)
-	await get_tree().process_frame
-	var height := stripe.size.y
-	stripe.position = Vector2(-size.x, (size.y - height) / 2)
-	stripe.size.x = size.x
+	stripe.z_index = 20
+	var y := (view.y - banner_size.y) / 2
+	stripe.position = Vector2(-banner_size.x, y)
 	var tween := create_tween()
-	tween.tween_property(stripe, "position:x", 0.0, 0.35).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+	tween.tween_property(stripe, "position:x", (view.x - banner_size.x) / 2, 0.35).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
 	tween.tween_interval(2.0)
-	tween.tween_property(stripe, "position:x", size.x, 0.35).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_IN)
+	tween.tween_property(stripe, "position:x", view.x, 0.35).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_IN)
 	tween.tween_callback(stripe.queue_free)
 	await tween.finished
 
@@ -143,20 +159,26 @@ func _build_layout() -> void:
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 
-	var root := VBoxContainer.new()
-	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.add_theme_constant_override("separation", 12)
-	add_child(root)
-
-	root.add_child(_build_top_bar())
-
-	# The pixel battle stage fills the space between the bars.
+	# Full screen (owner 29.11.): the pixel stage fills the whole screen; the
+	# turn plate, the rule and the menu lie over its top edge, the buttons over
+	# its bottom edge - no separate bars around it.
 	_stage = BattleStage.new()
-	_stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_stage.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_stage.unit_tapped.connect(_on_unit_tapped)
-	root.add_child(_stage)
+	add_child(_stage)
 
-	root.add_child(_build_bottom_bar())
+	var top := _build_top_bar()
+	add_child(top)
+	top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	top.offset_top = 8
+	top.offset_bottom = 8 + top.custom_minimum_size.y
+
+	var bottom := _build_bottom_bar()
+	add_child(bottom)
+	bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	var bottom_height := maxf(bottom.get_combined_minimum_size().y, 64.0)
+	bottom.offset_top = -bottom_height - 8
+	bottom.offset_bottom = -8
 
 	_status_layer = Control.new()
 	_status_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -385,6 +407,9 @@ func _new_battle() -> void:
 	_start_button.disabled = false
 	_detail_panel.hide()
 	_show_start_state(_battle["events"][0])
+	if OS.has_feature("web") and str(JavaScriptBridge.eval("window.location.search", true)).contains("banner=1"):
+		get_tree().create_timer(12.0).timeout.connect(func() -> void:  # layout check of the boss banner
+			_announce_boss(tr("BOSS_LEVIATHAN"), tr("BOSS_LEVIATHAN_RULE")))
 
 
 ## Details of a tapped figure; own figures also show equipment, blessings and
