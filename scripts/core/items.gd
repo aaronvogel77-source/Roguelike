@@ -112,7 +112,7 @@ static func scaled_value(part: Dictionary, value: Variant, power: float) -> Vari
 	return maxi(int(ceil(float(value) * power)), int(value))
 
 
-const POWER_STEP := 0.35
+const POWER_STEP := 0.2
 const SCALING_EFFECTS := ["gain_shield", "apply_burn", "apply_bleed", "apply_curse", "heal", "damage", "gain_attack", "gain_stats"]
 
 
