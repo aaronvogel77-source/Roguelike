@@ -62,6 +62,9 @@ func play(db: ContentDb, seed_value: int, options: Dictionary = {}) -> RunState:
 		if not run.talent_offer.is_empty():
 			run.take_talent(run.talent_offer[0])
 			continue
+		if not run.blessing_offer.is_empty():  # endless blessing: the first one
+			run.take_ante_blessing(run.blessing_offer[0])
+			continue
 		if run.wheel_offer:  # bots do not gamble
 			run.skip_wheel()
 			continue

@@ -359,6 +359,8 @@ func _show_stage() -> void:
 	# Crown choice (after the bosses of antes 4 and 6): team place or relic place.
 	elif _run.crown_offer and _run.stage not in [RunState.Stage.WON, RunState.Stage.LOST]:
 		_build_crown_choice()
+	elif not _run.blessing_offer.is_empty() and _run.stage not in [RunState.Stage.WON, RunState.Stage.LOST]:
+		_build_blessing_choice()
 	# After a boss (and its fusion): the treasury, choose one treasure.
 	elif not _run.treasure.is_empty() and _run.stage not in [RunState.Stage.WON, RunState.Stage.LOST]:
 		var treasury := TreasuryView.create(_run, _db, _detail_panel)
@@ -747,6 +749,58 @@ func _build_wheel(_figure_mode := false) -> void:
 	spin_button.disabled = true
 	actions.add_child(spin_button)
 	actions.add_child(skip)
+
+
+## Endless: after each boss, 1 of 3 lasting team blessings.
+const BLESSING_ICONS := {"vigor": "heart", "fury": "attack", "bulwark": "shield", "tithe": "coin",
+	"relic_place": "relic", "soulfire": "soul"}
+
+
+func _build_blessing_choice() -> void:
+	var overlay := ColorRect.new()
+	overlay.color = Color(0.02, 0.01, 0.03, 0.94)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.add_to_group("modal")
+	_screen.add_child(overlay)
+	var column := VBoxContainer.new()
+	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override("separation", 26)
+	overlay.add_child(column)
+	var title := _label(tr("UI_BLESSING_TITLE"), 40, Palette.GOLD)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var choices := HBoxContainer.new()
+	choices.alignment = BoxContainer.ALIGNMENT_CENTER
+	choices.add_theme_constant_override("separation", 30)
+	column.add_child(choices)
+	for id in _run.blessing_offer:
+		var panel := _elegant_panel(0.8)
+		panel.custom_minimum_size = Vector2(300, 300)
+		var box := VBoxContainer.new()
+		box.alignment = BoxContainer.ALIGNMENT_CENTER
+		box.add_theme_constant_override("separation", 14)
+		panel.add_child(box)
+		box.add_child(_centered(Emblem.create(String(BLESSING_ICONS.get(id, "star")), 72)))
+		var name := _label(tr("BLESSING_" + String(id).to_upper()), 26, Palette.GOLD)
+		name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		box.add_child(name)
+		var desc := _label(tr("BLESSING_" + String(id).to_upper() + "_DESC"), 18, Palette.PARCHMENT)
+		desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		desc.autowrap_mode = TextServer.AUTOWRAP_WORD
+		desc.custom_minimum_size = Vector2(260, 0)
+		box.add_child(desc)
+		var taken := _run.ante_blessings.count(id)
+		if taken > 0:
+			box.add_child(_label(tr("UI_BLESSING_TAKEN") % taken, 15, Palette.MUTED))
+		var blessing_id: String = id
+		var pick := _button(tr("UI_CHOOSE"), Vector2(180, 50), func() -> void:
+			if _run.take_ante_blessing(blessing_id):
+				Sound.play("bell")
+				_show_stage())
+		box.add_child(_centered(pick))
+		choices.add_child(panel)
 
 
 func _build_crown_choice() -> void:

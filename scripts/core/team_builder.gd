@@ -22,7 +22,27 @@ static func player_team(run: RunState, with_hero := false) -> Array:
 	_apply_relics(run, team)
 	_apply_pacts(run, team)
 	_apply_hero_to_row(run, team)
+	_apply_ante_blessings(run, team)
 	return team
+
+
+## Endless blessings on every fighter (they stack): +25 % health, x1.2 attack,
+## battle start +6 shield.
+static func _apply_ante_blessings(run: RunState, team: Array) -> void:
+	var vigor := run.ante_blessings.count("vigor")
+	var fury := run.ante_blessings.count("fury")
+	var bulwark := run.ante_blessings.count("bulwark")
+	if vigor + fury + bulwark == 0:
+		return
+	for entry in team:
+		var health := int(entry["def"]["health"]) + int(entry["bonus_health"])
+		entry["bonus_health"] += int(ceil(health * 0.25 * vigor))
+		for i in fury:
+			entry["multipliers"].append(1.2)
+		if bulwark > 0:
+			entry["abilities"].append({"trigger": "battle_start", "target": "self", "effect": "gain_shield",
+				"values": [6 * bulwark, 6 * bulwark, 6 * bulwark], "blessing": true})
+		entry["sources"].append("ante_blessing")
 
 
 ## Hero synergy and talents that strengthen the row's figures.

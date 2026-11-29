@@ -197,3 +197,20 @@ func test_endless_unlocks_levels_four_and_five() -> void:
 	assert_gt(five.max_health, three.max_health + 2, "level V: clearly more than +2")
 	var ability: Dictionary = def["ability"]
 	assert_gt(five.level_value(ability), three.level_value(ability), "the ability keeps growing")
+
+
+func test_endless_boss_offers_lasting_blessings() -> void:
+	var run := RunState.new_run(_db, 6)
+	run.endless = true
+	run._roll_ante_blessings()
+	assert_eq(run.blessing_offer.size(), 3)
+	run.row = [{"uid": 1, "def_id": "coin_squire", "xp": 0}, null, null]
+	var before: Dictionary = run.player_battle_team()[0]
+	var health_before := int(before["bonus_health"])
+	run.blessing_offer = ["vigor", "fury", "tithe"]
+	assert_true(run.take_ante_blessing("vigor"))
+	assert_true(run.blessing_offer.is_empty())
+	var after: Dictionary = run.player_battle_team()[0]
+	assert_gt(int(after["bonus_health"]), health_before, "vigor: more health")
+	var loaded := RunState.from_dict(_db, run.to_dict())
+	assert_eq(loaded.ante_blessings, ["vigor"], "saved with the run")

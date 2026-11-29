@@ -1271,3 +1271,17 @@ ABIL_EEL_SWARM,Getroffen: Angreifer Blutung {v}.,When hit: the attacker gets {v}
 ABIL_BELL_RINGER,Zugbeginn: vorderster Verbündeter Schild {v}.,Turn start: front ally {v} shield.
 UI_LEDGER_CANDLE,Ritualkerze (Fusion),Ritual candle (fusion)
 "UI_FUSION_PATH_MARK","Passt zu einem Fusionsweg mit {name}.","Continues a fusion path with {name}."
+UI_BLESSING_TITLE,Segen der Tiefe – wähle einen,Blessing of the depths – choose one
+UI_BLESSING_TAKEN,schon %d× gewählt,already taken %d×
+BLESSING_VIGOR,Lebenskraft,Vigor
+BLESSING_VIGOR_DESC,Alle Figuren: +25 % Leben.,All figures: +25 % health.
+BLESSING_FURY,Raserei,Fury
+BLESSING_FURY_DESC,"Alle Figuren: Angriff ×1,2.",All figures: attack ×1.2.
+BLESSING_BULWARK,Bollwerk,Bulwark
+BLESSING_BULWARK_DESC,Kampfbeginn: alle Figuren +6 Schild.,Battle start: all figures +6 shield.
+BLESSING_TITHE,Zehnt,Tithe
+BLESSING_TITHE_DESC,+6 Gold nach jedem Sieg.,+6 gold after every win.
+BLESSING_RELIC_PLACE,Reliquienschrein,Reliquary
+BLESSING_RELIC_PLACE_DESC,+1 Reliktplatz.,+1 relic place.
+BLESSING_SOULFIRE,Seelenfeuer,Soulfire
+BLESSING_SOULFIRE_DESC,+3 Seelen nach jedem Sieg.,+3 souls after every win.

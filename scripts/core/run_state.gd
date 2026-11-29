@@ -121,6 +121,9 @@ var relic_slots := MAX_RELICS
 ## Crown choice after the bosses of antes 4 and 6: +1 team place (up to 7)
 ## or +1 relic place (up to 4). Open while true.
 var crown_offer := false
+## Endless: after each boss 1 of 3 lasting team blessings (owner 29.11.).
+var blessing_offer: Array = []
+var ante_blessings: Array = []
 ## After every boss: the wheel of fortune (bet gold or a figure, or pass).
 var wheel_offer := false
 ## The last spin, for the view: {"kind", "segment", "gold", "row_index"}.
@@ -1386,6 +1389,8 @@ func apply_battle_result(result: Dictionary) -> Stage:
 	# Overkill pays: 1 gold per OVERKILL_PER damage beyond the last health point.
 	var overkill_gold := mini(int(result.get("stats", {}).get("overkill", 0)) / OVERKILL_PER, OVERKILL_MAX)
 	extra += overkill_gold
+	extra += ANTE_BLESSING_GOLD * ante_blessings.count("tithe")  # endless blessing: tithe
+	souls += ANTE_BLESSING_SOULS * ante_blessings.count("soulfire")
 	gold = maxi(gold + BASE_INCOME + bonus + paid_interest + extra, 0)
 	last_income = {"base": BASE_INCOME, "bonus": bonus, "interest": paid_interest, "extra": extra - overkill_gold}
 	if overkill_gold > 0:
@@ -1411,6 +1416,8 @@ func apply_battle_result(result: Dictionary) -> Stage:
 	if is_boss_fight():
 		souls += BOSS_SOULS
 		last_income["souls"] = int(last_income.get("souls", 0)) + BOSS_SOULS
+		if endless:
+			_roll_ante_blessings()
 		gold += BOSS_GOLD
 		last_income["extra"] = int(last_income.get("extra", 0)) + BOSS_GOLD
 		# A ritual candle from every boss: a fusion the player can plan for
@@ -1572,6 +1579,34 @@ func _roll_omen() -> void:
 
 
 ## Takes the crown choice: "slot" (+1 team place) or "relic" (+1 relic place).
+## The endless blessings (stack when taken again).
+const ANTE_BLESSINGS := ["vigor", "fury", "bulwark", "tithe", "relic_place", "soulfire"]
+const ANTE_BLESSING_GOLD := 6
+const ANTE_BLESSING_SOULS := 3
+
+
+func _roll_ante_blessings() -> void:
+	var pool := ANTE_BLESSINGS.duplicate()
+	if relic_slots >= CROWN_MAX_RELICS + 2:
+		pool.erase("relic_place")
+	var stream := rng.stream("blessings")
+	blessing_offer.clear()
+	while blessing_offer.size() < 3 and not pool.is_empty():
+		var id: String = pool[stream.randi_range(0, pool.size() - 1)]
+		pool.erase(id)
+		blessing_offer.append(id)
+
+
+func take_ante_blessing(id: String) -> bool:
+	if not id in blessing_offer:
+		return false
+	ante_blessings.append(id)
+	if id == "relic_place":
+		relic_slots += 1
+	blessing_offer.clear()
+	return true
+
+
 func take_crown(choice: String) -> bool:
 	if not crown_offer:
 		return false
@@ -1811,7 +1846,7 @@ func to_dict() -> Dictionary:
 	return {
 		"rng": rng.to_dict(), "stage": stage, "region": region, "region_order": region_order.duplicate(), "act": act, "fight": fight, "gold": gold,
 		"row": row.duplicate(true), "shop": shop.duplicate(), "packs": packs.duplicate(true),
-		"open_pack": open_pack.duplicate(true), "relics": relics.duplicate(), "relic_growth": relic_growth.duplicate(), "hero": hero.duplicate(true), "talent_offer": talent_offer.duplicate(), "run_stats": run_stats.duplicate(), "relic_slots": relic_slots, "crown_offer": crown_offer, "wheel_offer": wheel_offer, "endless": endless, "omen": omen, "stash": stash.duplicate(true), "tarots": tarots.duplicate(),
+		"open_pack": open_pack.duplicate(true), "relics": relics.duplicate(), "relic_growth": relic_growth.duplicate(), "hero": hero.duplicate(true), "talent_offer": talent_offer.duplicate(), "run_stats": run_stats.duplicate(), "relic_slots": relic_slots, "crown_offer": crown_offer, "blessing_offer": blessing_offer.duplicate(), "ante_blessings": ante_blessings.duplicate(), "wheel_offer": wheel_offer, "endless": endless, "omen": omen, "stash": stash.duplicate(true), "tarots": tarots.duplicate(),
 		"pacts": pacts.duplicate(), "souls": souls, "next_shop": next_shop.duplicate(), "flags": flags.duplicate(),
 		"event": event.duplicate(true), "fights_since_event": fights_since_event,
 		"reroll_count": reroll_count, "free_rerolls": free_rerolls, "enemy_options": enemy_options.duplicate(true), "choice_step": choice_step,
@@ -1842,6 +1877,8 @@ static func from_dict(content: ContentDb, data: Dictionary) -> RunState:
 	run.stash = data.get("stash", []).duplicate(true)
 	run.relic_slots = int(data.get("relic_slots", MAX_RELICS))
 	run.crown_offer = bool(data.get("crown_offer", false))
+	run.blessing_offer = data.get("blessing_offer", []).duplicate()
+	run.ante_blessings = data.get("ante_blessings", []).duplicate()
 	run.wheel_offer = bool(data.get("wheel_offer", false))
 	run.endless = bool(data.get("endless", false))
 	run.omen = String(data.get("omen", ""))
