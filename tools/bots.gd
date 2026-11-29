@@ -159,12 +159,13 @@ func _plan() -> void:
 	if main_suit == "":
 		main_suit = run.figure_suit(run.row[0]) if run.row[0] != null else "coins"
 	_use_tarots()
-	if "ritual_candle" in run.tarots and knobs["fuse"] and _filled() >= 2:
+	if "ritual_candle" in run.tarots and knobs["fuse"] and _has_fusable_pair():
 		run.start_candle_fusion()
 		if not run.fusion_offer.is_empty():
 			_handle_fusion()
 	# Pacts for souls (all bots that can afford them, except the cautious saver).
-	if knobs["save"] < 25 and run.souls >= run.soul_pack_price() and run.pacts.size() < RunState.MAX_PACTS:
+	# (The fusionist keeps its souls for chained fusions.)
+	if knobs["save"] < 25 and not knobs["fuse"] and run.souls >= run.soul_pack_price() and run.pacts.size() < RunState.MAX_PACTS:
 		if run.buy_soul_pack():
 			_handle_pack()
 	var rerolls := 0
@@ -215,6 +216,10 @@ func _buy_best_figure() -> bool:
 			continue
 		var target := run.reward_target(id)
 		var score := _figure_value(id)
+		# The fusionist buys the pieces of its fusion paths (Wegweiser).
+		var path_piece: bool = knobs["fuse"] and Fusion.path_partner(run.db, _row_ids(), id) != ""
+		if path_piece:
+			score *= 3.0
 		if target >= 0 and run.row[target] != null:
 			score *= float(knobs.get("merge_bias", 1.6))  # merging levels up
 		elif target >= 0:
@@ -222,7 +227,7 @@ func _buy_best_figure() -> bool:
 			var empty := run.row.size() - _filled()
 			score *= 1.0 + 1.2 * empty
 		if target < 0:
-			if not knobs["sell"]:
+			if not knobs["sell"] and not path_piece:
 				continue
 			var weakest := _weakest()
 			if weakest < 0 or _row_value(run.row[weakest]) * 1.4 > score:
@@ -244,9 +249,13 @@ func _buy_best_figure() -> bool:
 func _weakest() -> int:
 	var weakest := -1
 	var value := INF
+	var ids := _row_ids()
 	for i in run.row.size():
 		var figure = run.row[i]
 		if figure == null or figure.has("fusion"):
+			continue
+		# The fusionist never sells a piece that still has a partner on its path.
+		if knobs["fuse"] and Fusion.path_partner(run.db, ids, String(figure["def_id"])) != "":
 			continue
 		var v := _row_value(figure)
 		if v < value:
@@ -670,5 +679,34 @@ func _handle_fusion() -> void:
 	var keep: Array = preview.get("candidates", []).slice(0, int(preview.get("keep", 2)))
 	if run.fuse(best_pair[0], best_pair[1], keep):
 		log["fusions"] += 1
+		# Chains: as long as the occasion allows another step (free or for
+		# souls), the fusionist goes on to the final form.
+		if not run.fusion_offer.is_empty() and _chain_depth < 3:
+			_chain_depth += 1
+			_handle_fusion()
+			_chain_depth -= 1
+			return
 	if not run.fusion_offer.is_empty():
-		run.decline_fusion()  # bots take one step per occasion
+		run.decline_fusion()
+
+
+var _chain_depth := 0
+
+
+func _row_ids() -> Array:
+	var ids: Array = []
+	for figure in run.row:
+		if figure != null:
+			ids.append(String(figure["def_id"]))
+	return ids
+
+
+## Whether any two row figures could fuse right now (a candle is not wasted).
+func _has_fusable_pair() -> bool:
+	for a in run.row.size():
+		for b in range(a + 1, run.row.size()):
+			if run.row[a] == null or run.row[b] == null:
+				continue
+			if String(Fusion.preview(run, a, b)["reason"]) in ["", "souls"]:
+				return true
+	return false
