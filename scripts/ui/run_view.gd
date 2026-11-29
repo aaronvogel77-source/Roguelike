@@ -1167,8 +1167,10 @@ func _show_debug_tools() -> void:
 	style.set_corner_radius_all(8)
 	style.set_content_margin_all(6)
 	panel.add_theme_stylebox_override("panel", style)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 4)
+	var column := GridContainer.new()  # two columns: the list fits on the screen
+	column.columns = 2
+	column.add_theme_constant_override("h_separation", 4)
+	column.add_theme_constant_override("v_separation", 4)
 	panel.add_child(column)
 	var entries := [["+10 Gold", _debug_gold], ["Boss", _debug_to_boss], [tr("UI_DEBUG_EVENT"), _debug_event], ["+5 " + tr("UI_PACTS_SOULS"), _debug_souls], ["Unikat", _debug_unique], ["Fusion", _debug_fusion], ["+50 Glut", _debug_glut], ["Schatz", _debug_treasure], ["Beute", _debug_loot], ["Wachstum", _debug_growth], ["Glücksrad", _debug_wheel], ["Talent", _debug_talent]]
 	if _run.stage == RunState.Stage.PLANNING:
@@ -2975,7 +2977,7 @@ func _build_event() -> void:
 	column.add_child(upper)
 
 	var options := VBoxContainer.new()
-	options.add_theme_constant_override("separation", 10)
+	options.add_theme_constant_override("separation", 18)  # clear of the scene frame and the team below
 	options.alignment = BoxContainer.ALIGNMENT_CENTER
 	if event["resolved"]:
 		var result_key: String = event.get("result", "")
