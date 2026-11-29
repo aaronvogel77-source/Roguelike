@@ -32,6 +32,9 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] CLAUDE.md with standing orders + self-check (done: file created)
 - [x] arcana-supervisor agent: monitors all agents and me, regular status reports with improvement proposals, double-checks
 
+## 29.11. After v0.50 deploy
+- [x] Many figures on the stage: no shrinking (loses detail and feel); stagger them up/down instead (verified: Goldene Mauer 7 vs 1, arena seed 7)
+
 ## 29.11. Before deploy (owner: "Zuerst korrigieren dann deployen")
 - [x] Turm (final boss A8) win rate fell 67 % -> 47 %: find cause, fix (no change: v0.48 51 %, v0.49 ~57 %; 67 % was a small lucky sample, now more and weaker teams reach him after the Leviathan fix)
 - [x] Pack "Nehmen" buttons still look big in the scaled pack view

@@ -14,7 +14,9 @@ const PLAYER_FRONT := 134.0
 const ENEMY_FRONT := 166.0
 ## Space between the two front figures, and how small a crowded stage may draw them.
 const MIDDLE_GAP := 8.0
-const FIT_MIN := 0.62
+## Crowded rows: neighbours stand this much closer, every second one lifted.
+const STAGGER_STEP := 0.62
+const BACK_LIFT := 12
 
 var _db: ContentDb
 var _viewport: SubViewport
@@ -159,10 +161,11 @@ func swap(uid_a: int, uid_b: int, duration: float) -> void:
 ## Slot positions: front units stand next to the middle; boss figures take
 ## 2-3 slots. duration 0 places instantly, otherwise the figures walk.
 func _layout(duration: float) -> void:
-	# Every figure takes its footprint. When both rows together are wider than
-	# the stage, all figures shrink evenly (down to FIT_MIN) instead of standing
-	# on top of each other, and the middle moves so both rows fit; only then
-	# would a row still squeeze. Nothing overlaps faces (owner rule 29.11.).
+	# Every figure keeps its full size (pixel detail, owner 29.11.). When a row
+	# is too long for its half, it stands in two staggered lines: every second
+	# figure a little higher and behind, so the figures can stand closer without
+	# hiding faces. The middle moves if one side needs more room; only then
+	# would a row still squeeze.
 	var own_widths: Array = []
 	var own_total := 0.0
 	for uid in _player_order:
@@ -176,38 +179,53 @@ func _layout(duration: float) -> void:
 		var w := maxf(unit.footprint(), float(unit.definition.get("width", 1)) * SLOT)
 		widths.append(w)
 		total += w
-	var usable := float(VIEW.x) - 12.0 - MIDDLE_GAP
-	var fit := clampf(usable / maxf(own_total + total, 1.0), FIT_MIN, 1.0)
 	for uid in _actors:
-		(_actors[uid] as FigureActor).scale = Vector2(fit, fit)
-	# The middle line: the classic split, unless the rows need it moved.
+		(_actors[uid] as FigureActor).scale = Vector2.ONE
+	var usable := float(VIEW.x) - 12.0 - MIDDLE_GAP
 	var own_room := PLAYER_FRONT + SLOT / 2.0 - 6.0
 	var enemy_room := float(VIEW.x) - ENEMY_FRONT + SLOT / 2.0 - 6.0
+	var own_stagger := own_total > own_room and _player_order.size() > 2
+	var enemy_stagger := total > enemy_room and _enemy_order.size() > 2
+	var own_need := _row_need(own_widths, own_stagger)
+	var enemy_need := _row_need(widths, enemy_stagger)
 	var own_front_x := PLAYER_FRONT + SLOT / 2.0
-	if own_total * fit > own_room or total * fit > enemy_room:
-		var share := own_total / maxf(own_total + total, 1.0)
-		own_front_x = 6.0 + usable * share
+	if own_need > own_room or enemy_need > enemy_room:
+		own_front_x = 6.0 + usable * own_need / maxf(own_need + enemy_need, 1.0)
 	var enemy_front_x := own_front_x + MIDDLE_GAP  # classic: 146 / 154
-	var own_squeeze := minf(1.0, (own_front_x - 6.0) / maxf(own_total * fit, 1.0))
+	var own_squeeze := minf(1.0, (own_front_x - 6.0) / maxf(own_need, 1.0))
 	var own_cursor := own_front_x
 	for i in _player_order.size():
-		var w: float = own_widths[i] * fit * own_squeeze
-		_move(_actors[_player_order[i]], own_cursor - w / 2.0, duration)
+		var w: float = own_widths[i] * (STAGGER_STEP if own_stagger and i > 0 else 1.0) * own_squeeze
+		_move(_actors[_player_order[i]], own_cursor - w / 2.0, duration, own_stagger and i % 2 == 1)
 		own_cursor -= w
-	var squeeze := minf(1.0, (float(VIEW.x) - 6.0 - enemy_front_x) / maxf(total * fit, 1.0))
+	var squeeze := minf(1.0, (float(VIEW.x) - 6.0 - enemy_front_x) / maxf(enemy_need, 1.0))
 	var cursor := enemy_front_x
 	for i in _enemy_order.size():
-		var w: float = widths[i] * fit * squeeze
-		_move(_actors[_enemy_order[i]], cursor + w / 2.0, duration)
+		var w: float = widths[i] * (STAGGER_STEP if enemy_stagger and i > 0 else 1.0) * squeeze
+		_move(_actors[_enemy_order[i]], cursor + w / 2.0, duration, enemy_stagger and i % 2 == 1)
 		cursor += w
 
 
-func _move(actor: FigureActor, x: float, duration: float) -> void:
+## Width a row needs: staggered rows let neighbours stand closer.
+func _row_need(row_widths: Array, staggered: bool) -> float:
+	var need := 0.0
+	for i in row_widths.size():
+		need += float(row_widths[i]) * (STAGGER_STEP if staggered and i > 0 else 1.0)
+	return need
+
+
+func _move(actor: FigureActor, x: float, duration: float, back := false) -> void:
 	actor.home_x = x
+	var y := FLOOR - (BACK_LIFT if back else 0)
+	actor.z_index = 0 if back else 1  # the back line stands behind the front line (both above the backdrop)
+	actor.set_meta("line_z", actor.z_index)
 	if duration <= 0.0:
-		actor.position = Vector2(x, FLOOR)
-	elif absf(actor.position.x - x) > 0.5:
-		actor.run_to(x, duration)
+		actor.position = Vector2(x, y)
+	else:
+		if absf(actor.position.x - x) > 0.5:
+			actor.run_to(x, duration)
+		if absf(actor.position.y - y) > 0.5:
+			create_tween().tween_property(actor, "position:y", float(y), duration)
 
 
 func actor(uid: int) -> FigureActor:
@@ -420,7 +438,7 @@ func special(uid: int, speed: float) -> void:
 		back.tween_property(other, "modulate", Color.WHITE, duration * 0.2)
 	await back.finished
 	if is_instance_valid(a):
-		a.z_index = 0
+		a.z_index = int(a.get_meta("line_z", 1))  # back to its line (staggered rows)
 
 
 # --- Input ---------------------------------------------------------------------------
