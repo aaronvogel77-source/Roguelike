@@ -532,6 +532,32 @@ func _execute(owner: BattleUnit, ability: Dictionary, context: Dictionary) -> vo
 			if owner.side == PLAYER:
 				count("chain", 1)
 		events.insert(insert_at, trigger_event)
+		_chain_echo(owner, context)
+
+
+## Ketten-Echo: when a fusion figure's ability fires, the next fusion figure
+## of the row fires its main ability too - once per turn each (owner 29.11.).
+func _chain_echo(owner: BattleUnit, context: Dictionary) -> void:
+	if not owner.flags.get("fusion", false) or context.get("echo", false):
+		return
+	var allies: Array = rows[owner.side].filter(func(u: BattleUnit) -> bool: return u.is_alive())
+	var index := allies.find(owner)
+	for i in range(index + 1, allies.size()):
+		var next: BattleUnit = allies[i]
+		if not next.flags.get("fusion", false):
+			continue
+		if int(next.flags.get("echo_turn", -1)) == turn:
+			return
+		next.flags["echo_turn"] = turn
+		for ability in next.abilities:
+			# Only abilities that work without a situation (no death, no hit, no aura).
+			if String(ability["target"]) in ["attack_target", "attacker", "dying_unit"] \
+					or not String(ability.get("trigger", "")) in ["battle_start", "turn_start", "on_attack"]:
+				continue
+			events.append({"type": "echo", "from": owner.uid, "uid": next.uid})
+			_execute(next, ability, {"echo": true})
+			break
+		return
 
 
 func _resolve_targets(owner: BattleUnit, target: String, context: Dictionary) -> Array:

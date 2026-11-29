@@ -1067,6 +1067,436 @@
           5
         ]
       }
+    },
+    {
+      "id": "aureate_citadel",
+      "suit": "coins",
+      "rank": "legend",
+      "recipe": true,
+      "attack": 14,
+      "health": 24,
+      "ability": {
+        "trigger": "battle_start",
+        "target": "self",
+        "effect": "gain_shield",
+        "values": [
+          4,
+          6,
+          8
+        ]
+      },
+      "extra_abilities": [
+        {
+          "trigger": "battle_start",
+          "target": "self",
+          "effect": "shield_per_gold",
+          "values": [
+            3,
+            2,
+            1
+          ]
+        },
+        {
+          "trigger": "battle_start",
+          "target": "self",
+          "effect": "shield_per_suit",
+          "values": [
+            2,
+            3,
+            4
+          ],
+          "suit": "coins"
+        },
+        {
+          "trigger": "battle_start",
+          "target": "back_ally",
+          "effect": "scales_gold",
+          "values": [
+            0.1,
+            0.1,
+            0.1
+          ]
+        },
+        {
+          "trigger": "battle_start",
+          "target": "all_allies",
+          "effect": "gain_shield",
+          "values": [
+            3,
+            4,
+            5
+          ]
+        }
+      ],
+      "final": true,
+      "ascended": true
+    },
+    {
+      "id": "midas_apotheosis",
+      "suit": "coins",
+      "rank": "legend",
+      "recipe": true,
+      "attack": 15,
+      "health": 24,
+      "ability": {
+        "trigger": "battle_start",
+        "target": "all_allies",
+        "effect": "midas_scales",
+        "values": [
+          1.2,
+          1.2,
+          1.2
+        ],
+        "late": true
+      },
+      "extra_abilities": [
+        {
+          "trigger": "battle_start",
+          "target": "self",
+          "effect": "shield_per_gold",
+          "values": [
+            4,
+            3,
+            2
+          ]
+        },
+        {
+          "trigger": "turn_start",
+          "target": "self",
+          "effect": "gain_attack",
+          "values": [
+            2,
+            3,
+            4
+          ]
+        }
+      ],
+      "final": true,
+      "ascended": true
+    },
+    {
+      "id": "sun_inferno",
+      "suit": "wands",
+      "rank": "legend",
+      "recipe": true,
+      "attack": 12,
+      "health": 17,
+      "ability": {
+        "trigger": "on_attack",
+        "target": "attack_target",
+        "effect": "apply_burn",
+        "values": [
+          1,
+          2,
+          3
+        ]
+      },
+      "extra_abilities": [
+        {
+          "trigger": "on_hit",
+          "target": "attacker",
+          "effect": "apply_burn",
+          "values": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "trigger": "aura",
+          "target": "all_enemies",
+          "effect": "burn_mult",
+          "values": [
+            1.5,
+            2,
+            2.5
+          ]
+        },
+        {
+          "trigger": "battle_start",
+          "target": "all_enemies",
+          "effect": "apply_burn",
+          "values": [
+            3,
+            4,
+            5
+          ]
+        }
+      ],
+      "final": true,
+      "ascended": true
+    },
+    {
+      "id": "eternal_phoenix",
+      "suit": "wands",
+      "rank": "legend",
+      "recipe": true,
+      "attack": 17,
+      "health": 17,
+      "ability": {
+        "trigger": "aura",
+        "target": "all_enemies",
+        "effect": "burn_mult",
+        "values": [
+          1.5,
+          2,
+          2.5
+        ]
+      },
+      "extra_abilities": [
+        {
+          "trigger": "on_enemy_death",
+          "target": "self",
+          "effect": "spread_burn_and_mult",
+          "values": [
+            1.1,
+            1.2,
+            1.3
+          ]
+        },
+        {
+          "trigger": "on_attack",
+          "target": "attack_target",
+          "effect": "apply_burn",
+          "values": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "trigger": "on_hit",
+          "target": "attacker",
+          "effect": "apply_burn",
+          "values": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "trigger": "on_death",
+          "target": "dying_unit",
+          "effect": "revive_half",
+          "values": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "final": true,
+      "ascended": true
+    },
+    {
+      "id": "holy_grail",
+      "suit": "cups",
+      "rank": "legend",
+      "recipe": true,
+      "attack": 8,
+      "health": 22,
+      "ability": {
+        "trigger": "turn_start",
+        "target": "ally_in_front",
+        "effect": "heal",
+        "values": [
+          2,
+          3,
+          4
+        ]
+      },
+      "extra_abilities": [
+        {
+          "trigger": "on_attack",
+          "target": "self",
+          "effect": "lifesteal",
+          "values": [
+            0.5,
+            0.75,
+            1.0
+          ]
+        },
+        {
+          "trigger": "on_ally_death",
+          "target": "dying_unit",
+          "effect": "revive",
+          "values": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "trigger": "turn_start",
+          "target": "all_allies",
+          "effect": "heal",
+          "values": [
+            2,
+            3,
+            4
+          ]
+        }
+      ],
+      "final": true,
+      "ascended": true
+    },
+    {
+      "id": "abyss_emperor",
+      "suit": "cups",
+      "rank": "legend",
+      "recipe": true,
+      "attack": 12,
+      "health": 29,
+      "ability": {
+        "trigger": "on_ally_death",
+        "target": "dying_unit",
+        "effect": "revive",
+        "values": [
+          1,
+          2,
+          3
+        ]
+      },
+      "extra_abilities": [
+        {
+          "trigger": "on_ally_death",
+          "target": "self",
+          "effect": "absorb",
+          "values": [
+            0.25,
+            0.5,
+            0.8
+          ]
+        },
+        {
+          "trigger": "turn_start",
+          "target": "ally_in_front",
+          "effect": "heal",
+          "values": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "trigger": "battle_start",
+          "target": "all_enemies",
+          "effect": "apply_curse",
+          "values": [
+            2,
+            3,
+            4
+          ]
+        }
+      ],
+      "final": true,
+      "ascended": true
+    },
+    {
+      "id": "death_sovereign",
+      "suit": "swords",
+      "rank": "legend",
+      "recipe": true,
+      "attack": 14,
+      "health": 14,
+      "ability": {
+        "trigger": "on_attack",
+        "target": "attack_target",
+        "effect": "apply_bleed",
+        "values": [
+          1,
+          2,
+          3
+        ]
+      },
+      "extra_abilities": [
+        {
+          "trigger": "on_attack",
+          "target": "attack_target",
+          "effect": "execute",
+          "values": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "trigger": "battle_start",
+          "target": "all_enemies",
+          "effect": "shields_to_bleed",
+          "values": [
+            1,
+            2,
+            3
+          ],
+          "late": true
+        },
+        {
+          "trigger": "battle_start",
+          "target": "all_enemies",
+          "effect": "apply_bleed",
+          "values": [
+            3,
+            4,
+            5
+          ]
+        }
+      ],
+      "final": true,
+      "ascended": true
+    },
+    {
+      "id": "last_judgment",
+      "suit": "swords",
+      "rank": "legend",
+      "recipe": true,
+      "attack": 17,
+      "health": 14,
+      "ability": {
+        "trigger": "battle_start",
+        "target": "all_enemies",
+        "effect": "shields_to_bleed",
+        "values": [
+          1,
+          2,
+          3
+        ],
+        "late": true
+      },
+      "extra_abilities": [
+        {
+          "trigger": "on_attack",
+          "target": "attack_target",
+          "effect": "apply_bleed",
+          "values": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "trigger": "on_attack",
+          "target": "attack_target",
+          "effect": "detonate_bleed",
+          "values": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "trigger": "on_attack",
+          "target": "attack_target",
+          "effect": "damage",
+          "values": [
+            3,
+            4,
+            5
+          ]
+        }
+      ],
+      "final": true,
+      "ascended": true
     }
   ]
 }

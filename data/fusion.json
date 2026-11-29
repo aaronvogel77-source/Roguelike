@@ -381,6 +381,70 @@
         "drowned_king"
       ],
       "result": "ash_flood_king"
+    },
+    {
+      "parts": [
+        "golden_bastion",
+        "ace_of_coins"
+      ],
+      "result": "aureate_citadel",
+      "chain": "golden_bastion"
+    },
+    {
+      "parts": [
+        "midas_throne",
+        "ace_of_coins"
+      ],
+      "result": "midas_apotheosis",
+      "chain": "midas_throne"
+    },
+    {
+      "parts": [
+        "inferno_mistress",
+        "ace_of_wands"
+      ],
+      "result": "sun_inferno",
+      "chain": "inferno_mistress"
+    },
+    {
+      "parts": [
+        "phoenix_king",
+        "ace_of_wands"
+      ],
+      "result": "eternal_phoenix",
+      "chain": "phoenix_king"
+    },
+    {
+      "parts": [
+        "crimson_grail",
+        "ace_of_cups"
+      ],
+      "result": "holy_grail",
+      "chain": "crimson_grail"
+    },
+    {
+      "parts": [
+        "abyss_sovereign",
+        "ace_of_cups"
+      ],
+      "result": "abyss_emperor",
+      "chain": "abyss_sovereign"
+    },
+    {
+      "parts": [
+        "reaper_of_crowns",
+        "ace_of_swords"
+      ],
+      "result": "death_sovereign",
+      "chain": "reaper_of_crowns"
+    },
+    {
+      "parts": [
+        "final_judgment",
+        "ace_of_swords"
+      ],
+      "result": "last_judgment",
+      "chain": "final_judgment"
     }
   ],
   "chains": [

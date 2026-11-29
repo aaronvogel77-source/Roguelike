@@ -348,7 +348,7 @@ func _fill_items_row(figure: Dictionary, sources: Array) -> void:
 	for source in sources:
 		if _db != null and (String(source) in _db.items.get("pacts", {})):
 			continue
-		if not (String(source).begins_with("suit_") or String(source).begins_with("region_") or source in ["tarot_strength", "plague", "curse_fog", "hero", "ante_blessing"]):
+		if not (String(source).begins_with("suit_") or String(source).begins_with("region_") or source in ["tarot_strength", "plague", "curse_fog", "hero", "ante_blessing", "fusion_bond"]):
 			relic_count += 1
 	if relic_count > 0:
 		# PixelLab relic symbol + count (the font has no star glyph: it showed a box).

@@ -1292,3 +1292,29 @@ RELIC_ETERNAL_ENGINE,Ewiges Uhrwerk,Eternal Clockwork
 RELIC_ETERNAL_ENGINE_DESC,Alle Figuren: Angriff +8 % je Endlos-Ante.,All figures: attack +8 % per endless ante.
 RELIC_VOID_WARD,Leerenschild,Void Ward
 RELIC_VOID_WARD_DESC,Kampfbeginn: alle Figuren +3 Schild je Endlos-Ante.,Battle start: all figures +3 shield per endless ante.
+UI_FUSION_ASCENDED,"Aufgestiegene Form, höchste Stufe","Ascended form, highest stage"
+FIG_AUREATE_CITADEL,Goldene Zitadelle,Aureate Citadel
+FIG_MIDAS_APOTHEOSIS,Midas' Verklärung,Midas Apotheosis
+FIG_SUN_INFERNO,Sonnen-Inferno,Sun Inferno
+FIG_ETERNAL_PHOENIX,Ewiger Phönix,Eternal Phoenix
+FIG_HOLY_GRAIL,Heiliger Gral,Holy Grail
+FIG_ABYSS_EMPEROR,Abgrundkaiser,Abyss Emperor
+FIG_DEATH_SOVEREIGN,Todesherrscher,Death Sovereign
+FIG_LAST_JUDGMENT,Letztes Gericht,Last Judgment
+ABIL_AUREATE_CITADEL,"Kampfbeginn: Schild {v}, dazu 1 Schild je 3 / 2 / 1 Gold und je Münz-Figur. Hinterste Figur: +10 % Angriff je 5 Gold. Kampfbeginn: alle Verbündeten Schild 3/4/5.","Battle start: shield {v}, plus 1 shield per 3 / 2 / 1 gold and per coin figure. Rearmost figure: +10 % attack per 5 gold. Battle start: all allies shield 3/4/5."
+SPECIAL_AUREATE_CITADEL,Goldenes Bollwerk,Golden Bulwark
+ABIL_MIDAS_APOTHEOSIS,"Kampfbeginn: alle Verbündeten Angriff ×{v} (mehr bei viel Gold), dazu Schild je Gold. Zugbeginn: +2/3/4 Angriff.","Battle start: all allies attack ×{v} (more with lots of gold), plus shield per gold. Turn start: +2/3/4 attack."
+SPECIAL_MIDAS_APOTHEOSIS,Goldrausch,Gold Rush
+ABIL_SUN_INFERNO,"Nach Angriff und wenn getroffen: Brennen {v}. Brennen an Gegnern wirkt ×1,5 / 2 / 2,5. Kampfbeginn: alle Gegner Brand 3/4/5.",After attacking and when hit: burn {v}. Burn on enemies hits ×1.5 / 2 / 2.5. Battle start: all enemies burn 3/4/5.
+SPECIAL_SUN_INFERNO,Sonnensturm,Sun Storm
+ABIL_ETERNAL_PHOENIX,Brennen an Gegnern ×{v} und springt über. Nach Angriff: Brennen 3. Angreifer brennen. Stirbt er: einmal mit halbem Leben zurück.,Burn on enemies ×{v} and jumps on. After attacking: burn 3. Attackers burn. On death: returns once with half health.
+SPECIAL_ETERNAL_PHOENIX,Wiedergeburt,Rebirth
+ABIL_HOLY_GRAIL,Zugbeginn: heilt vorn um {v}. Nach Angriff: heilt sich. Gefallene kehren einmal zurück. Zugbeginn: alle Verbündeten heilen 2/3/4.,Turn start: heals the front by {v}. After attacking: heals itself. The fallen return once. Turn start: all allies heal 2/3/4.
+SPECIAL_HOLY_GRAIL,Gralslicht,Grail Light
+ABIL_ABYSS_EMPEROR,"Gefallene kehren mit {v} Leben zurück, er erhält ihre Kraft. Zugbeginn: heilt vorn. Kampfbeginn: alle Gegner Fluch 2/3/4.","The fallen return with {v} health, he gains their strength. Turn start: heals the front. Battle start: all enemies curse 2/3/4."
+SPECIAL_ABYSS_EMPEROR,Abgrundsfluch,Abyss Curse
+ABIL_DEATH_SOVEREIGN,"Kampfbeginn: Schilde werden Blutung. Nach Angriff: Blutung {v}, Geschwächte sterben sofort. Kampfbeginn: alle Gegner Blutung 3/4/5.","Battle start: shields become bleed. After attacking: bleed {v}, the weakened die at once. Battle start: all enemies bleed 3/4/5."
+SPECIAL_DEATH_SOVEREIGN,Blutige Ernte,Bloody Harvest
+ABIL_LAST_JUDGMENT,Kampfbeginn: Schilde werden Blutung {v}. Nach Angriff: setzt Blutung und lässt sie sofort zuschlagen. Nach dem Angriff: Ziel 3/4/5 Schaden.,Battle start: shields become bleed {v}. After attacking: applies bleed and makes it strike at once. After attacking: target takes 3/4/5 damage.
+SPECIAL_LAST_JUDGMENT,Urteilsspruch,Verdict
+UI_ECHO,Echo!,Echo!

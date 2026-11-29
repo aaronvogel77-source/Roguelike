@@ -142,7 +142,7 @@ func _offer_row(main: int, partner: int) -> Control:
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(info)
-	var stage_key := "UI_FUSION_FINAL_FORM" if int(preview["stage"]) >= 2 else "UI_FUSION_INTERMEDIATE"
+	var stage_key := "UI_FUSION_ASCENDED" if int(preview["stage"]) >= 3 else ("UI_FUSION_FINAL_FORM" if int(preview["stage"]) >= 2 else "UI_FUSION_INTERMEDIATE")
 	info.add_child(_label(tr(ContentDb.name_key(definition)), 28 if _big_rows else 24, Palette.GOLD))
 	info.add_child(_label(tr(stage_key), 18 if _big_rows else 16, Palette.MUTED))
 	var ability: Dictionary = definition["ability"]
@@ -200,7 +200,7 @@ func _open_book() -> void:
 		if figure != null:
 			owned.append(String(figure["def_id"]))
 	var grid := GridContainer.new()
-	grid.columns = 2
+	grid.columns = 1  # one path per line: with the ascended forms a path has 7 cards
 	grid.add_theme_constant_override("h_separation", 40)
 	grid.add_theme_constant_override("v_separation", 6)
 	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -211,7 +211,10 @@ func _open_book() -> void:
 		var line := HBoxContainer.new()
 		line.add_theme_constant_override("separation", 4)
 		line.alignment = BoxContainer.ALIGNMENT_CENTER
-		for id in [steps[0][0], "+", steps[0][1], "»", steps[0][2], "+", steps[1][1], "»", chain["end"]]:
+		var path: Array = [steps[0][0], "+", steps[0][1], "»", steps[0][2], "+", steps[1][1], "»", chain["end"]]
+		if steps.size() > 2:  # the ascended form: final form + the ace of its suit
+			path.append_array(["+", steps[2][1], "»", steps[2][2]])
+		for id in path:
 			if id in ["»", "+"]:
 				line.add_child(_sign(id))
 			else:
@@ -227,7 +230,7 @@ func _path_card(id: String, lit: bool) -> Control:
 	var card := UnitCard.for_definition(_db.figures[id], 1, false)
 	card.tapped.connect(_detail.show_card)
 	card.modulate = Color.WHITE if lit else Color(0.55, 0.52, 0.6)
-	return _scaled(card, 0.66)
+	return _scaled(card, 0.44)
 
 
 func _on_fuse(main: int, partner: int) -> void:

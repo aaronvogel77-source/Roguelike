@@ -49,6 +49,8 @@ static func from_definition(definition: Dictionary, unit_side: int, unit_uid: in
 		unit.attack += int(ceil(int(definition["attack"]) * 0.5 * (unit.level - 3)))
 		unit.health += int(ceil(int(definition["health"]) * 0.5 * (unit.level - 3)))
 	unit.max_health = unit.health
+	if definition.get("recipe", false):
+		unit.flags["fusion"] = true  # Ketten-Echo: fusion figures set each other off
 	if definition.has("ability"):
 		unit.abilities.append(definition["ability"])
 	unit.abilities.append_array(definition.get("extra_abilities", []))

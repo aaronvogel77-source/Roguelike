@@ -67,18 +67,20 @@ static func preview(run: RunState, main_index: int, partner_index: int) -> Dicti
 	if main.has("fusion") or partner.has("fusion"):
 		result["reason"] = "final"  # fusions from older saves stay as they are
 		return result
+	var recipe := recipe_for(run.db, String(main["def_id"]), String(partner["def_id"]))
+	# A final form only fuses on to its ascended form (with the ace of its suit).
 	for figure in [main, partner]:
-		if run.db.figures[figure["def_id"]].get("final", false):
+		if run.db.figures[figure["def_id"]].get("ascended", false) \
+				or (run.db.figures[figure["def_id"]].get("final", false) and recipe == ""):
 			result["reason"] = "final"
 			return result
-	var recipe := recipe_for(run.db, String(main["def_id"]), String(partner["def_id"]))
 	if recipe == "":
 		result["reason"] = "no_path"
 		return result
 	var definition: Dictionary = run.db.figures[recipe]
 	var costs: Array = run.db.fusion["altar_costs"]
 	result["recipe"] = recipe
-	result["stage"] = 2 if definition.get("final", false) else 1
+	result["stage"] = 3 if definition.get("ascended", false) else (2 if definition.get("final", false) else 1)
 	result["cost"] = int(costs[mini(int(result["stage"]), costs.size() - 1)])
 	result["attack"] = int(definition["attack"])
 	result["health"] = int(definition["health"])

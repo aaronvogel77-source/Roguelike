@@ -23,7 +23,24 @@ static func player_team(run: RunState, with_hero := false) -> Array:
 	_apply_pacts(run, team)
 	_apply_hero_to_row(run, team)
 	_apply_ante_blessings(run, team)
+	_apply_fusion_bond(team)
 	return team
+
+
+## Fusionsbund: every further fusion figure in the team gives all fusion
+## figures +10 % attack and health (owner 29.11.).
+static func _apply_fusion_bond(team: Array) -> void:
+	var fused := team.filter(func(e: Dictionary) -> bool: return e["def"].get("recipe", false))
+	if fused.size() < 2:
+		return
+	var share := FUSION_BOND * (fused.size() - 1)
+	for entry in fused:
+		entry["bonus_attack"] += int(ceil((int(entry["def"]["attack"]) + int(entry["bonus_attack"])) * share))
+		entry["bonus_health"] += int(ceil((int(entry["def"]["health"]) + int(entry["bonus_health"])) * share))
+		entry["sources"].append("fusion_bond")
+
+
+const FUSION_BOND := 0.1
 
 
 ## Endless blessings on every fighter (they stack): +25 % health, x1.2 attack,

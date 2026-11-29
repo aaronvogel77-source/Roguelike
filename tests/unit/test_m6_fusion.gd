@@ -70,7 +70,10 @@ func test_every_path_is_complete() -> void:
 	var chains := Fusion.chains(_db)
 	assert_eq(chains.size(), 8, "2 per family")
 	for chain in chains:
-		assert_eq(chain["steps"].size(), 2, chain["end"])
+		assert_eq(chain["steps"].size(), 3, chain["end"] + ": intermediate, final, ascended")
+		assert_eq(chain["steps"][2][0], chain["end"], "the third step starts from the final form")
+		assert_true(String(chain["steps"][2][1]).begins_with("ace_of_"), "with the ace of its suit")
+		assert_true(_db.figures[chain["steps"][2][2]].get("ascended", false))
 		assert_true(_db.figures[chain["end"]].get("final", false), chain["end"])
 		assert_eq(chain["steps"][1][0], chain["steps"][0][2], "the second step starts from the intermediate")
 		for id in chain["steps"][0].slice(0, 2) + [chain["steps"][1][1]]:
@@ -306,3 +309,29 @@ func test_altar_charges_every_chained_step() -> void:
 	assert_eq(run.souls, 10 - int(costs[1]))
 	assert_true(run.fuse(0, 2))
 	assert_eq(run.souls, 10 - int(costs[1]) - int(costs[2]))
+
+
+func test_final_form_ascends_with_its_ace() -> void:
+	var run := _run_with([_fig("inferno_mistress"), _fig("ace_of_wands"), null])
+	run.fusion_offer = {"source": "altar", "left": 1}
+	var preview := Fusion.preview(run, 0, 1)
+	assert_eq(preview["reason"], "")
+	assert_eq(preview["recipe"], "sun_inferno")
+	assert_eq(int(preview["stage"]), 3)
+	var ascended := _run_with([_fig("sun_inferno"), _fig("ace_of_wands"), null])
+	ascended.fusion_offer = {"source": "altar", "left": 1}
+	assert_eq(Fusion.preview(ascended, 0, 1)["reason"], "final", "the ascended form is the end")
+
+
+func test_fusion_bond_and_chain_echo() -> void:
+	var run := _run_with([_fig("inferno_mistress"), _fig("golden_bastion"), _fig("spark_bearer")])
+	var team := run.player_battle_team()
+	var mistress: Dictionary = team.filter(func(e): return e["def"]["id"] == "inferno_mistress")[0]
+	assert_gt(int(mistress["bonus_health"]), 0, "Fusionsbund: two fusion figures strengthen each other")
+	var spark: Dictionary = team.filter(func(e): return e["def"]["id"] == "spark_bearer")[0]
+	assert_false(spark["sources"].has("fusion_bond"), "plain figures get nothing")
+	var a := {"def": _db.figures["golden_bastion"], "level": 1}
+	var b := {"def": _db.figures["crimson_grail"], "level": 1}
+	var result := BattleSimulator.simulate([a, b], [{"def": {"id": "dummy", "attack": 1, "health": 60}, "level": 1}], 0)
+	var echoes: Array = result["events"].filter(func(e): return e["type"] == "echo")
+	assert_false(echoes.is_empty(), "Ketten-Echo: the second fusion figure answers the first")
