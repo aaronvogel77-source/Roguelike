@@ -268,11 +268,22 @@ func _show_region_intro() -> void:
 
 
 var _ambience: Control
+var _backdrop_frames: Array = []  # the event scene's animation frames (empty: still picture)
+var _backdrop_time := 0.0
+
+
+func _process(delta: float) -> void:
+	if _backdrop_frames.is_empty() or _run == null or _run.stage != RunState.Stage.EVENT:
+		_backdrop_frames = [] if _run == null or _run.stage != RunState.Stage.EVENT else _backdrop_frames
+		return
+	_backdrop_time += delta
+	_backdrop.texture = _backdrop_frames[int(_backdrop_time * 7.0) % _backdrop_frames.size()]
 
 
 func _show_stage() -> void:
 	_backdrop.texture = FigureActor._trial_sprite("region_" + _run.region) if _run != null else null
 	_backdrop.modulate = Color(0.32, 0.28, 0.34)
+	_backdrop_frames = []
 	if is_instance_valid(_ambience):
 		_ambience.queue_free()
 	if _run != null and _run.stage == RunState.Stage.EVENT:
@@ -282,9 +293,22 @@ func _show_stage() -> void:
 		if scene_tex != null:
 			_backdrop.texture = scene_tex
 			_backdrop.modulate = Color(0.85, 0.82, 0.86)  # the event scene is the star here
-		_ambience = EventAmbience.create(event_id)
-		add_child(_ambience)
-		move_child(_ambience, _backdrop.get_index() + 1)
+		# The PixelLab animation loop of the scene (8 frames in one strip).
+		var strip := FigureActor._trial_sprite("ev_%s_anim" % event_id)
+		if strip != null:
+			_backdrop_frames = []
+			var frame_w := strip.get_height() * 16 / 9
+			for i in strip.get_width() / frame_w:
+				var frame := AtlasTexture.new()
+				frame.atlas = strip
+				frame.region = Rect2(i * frame_w, 0, frame_w, strip.get_height())
+				_backdrop_frames.append(frame)
+			_backdrop.texture = _backdrop_frames[0]
+			_backdrop.modulate = Color(0.85, 0.82, 0.86)
+		else:
+			_ambience = EventAmbience.create(event_id)  # fallback until the loop exists
+			add_child(_ambience)
+			move_child(_ambience, _backdrop.get_index() + 1)
 	_screen.visible = _battle_view == null
 	_autosave()
 	DetailPanel.suit_counts = TeamBuilder.suit_counts(_run.player_battle_team()) if _run != null else {}
@@ -1152,7 +1176,8 @@ func _show_debug_tools() -> void:
 		column.add_child(button)
 	add_child(panel)
 	panel.reset_size()
-	panel.position = Vector2(get_viewport_rect().size.x - panel.size.x - 12, 64)
+	# Debug only: left of the resource column, so gold, souls and places stay visible.
+	panel.position = Vector2(get_viewport_rect().size.x - SIDE_COLUMN - panel.size.x - 36, 64)
 	_debug_panel = panel
 
 

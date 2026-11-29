@@ -3,10 +3,12 @@
 Tick an item only when verified (screenshot or test). Newest on top.
 
 ## 28.11. (v0.49, after v0.48)
-- [ ] Every event gets its own background and animation (PixelLab)
+- [ ] Every event gets its own background and animation (PixelLab) — owner chose real PixelLab animation loops (not code particles)
+- [ ] Legendary shine regenerated calmer (owner choice)
+- [ ] Vault mirror: buttons bottom-aligned, second row fully visible, no purple spots
 - [ ] Unlockable veils/skins and effects in the vault shop reworked (PixelLab)
 - [ ] Rarity effects of rare, epic and legendary figures redone with PixelLab
-- [ ] Continue automatically when the owner's usage limit resets
+- [x] Continue automatically when the owner's usage limit resets (scheduled continuation set)
 
 ## 28.11. (v0.48)
 - [x] Hint notes: no black outline on dark ink (done, verify)

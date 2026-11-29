@@ -519,7 +519,7 @@ func _cosmetic_card(entry: Dictionary) -> Control:
 	var id: String = entry["id"]
 	var owned := id in _meta.cosmetics
 	var worn := _is_worn(entry)
-	var card := _panel(Vector2(270, 260), Palette.GOLD if worn else (Palette.PARCHMENT if owned else Color(1, 1, 1, 0.2)))
+	var card := _panel(Vector2(270, 250), Palette.GOLD if worn else (Palette.PARCHMENT if owned else Color(1, 1, 1, 0.2)))
 	var box := _box(card)
 	box.add_child(_text_label(tr("COSMETIC_KIND_" + String(entry["kind"]).to_upper()), 14, Palette.MUTED))
 	box.add_child(_text_label(tr("COSMETIC_" + id.to_upper()), 20, Palette.GOLD if owned else Palette.PARCHMENT))
@@ -545,6 +545,10 @@ func _cosmetic_card(entry: Dictionary) -> Control:
 		for suit in CardBackArt.SUITS:
 			backs.add_child(CardBackArt.rect(id, suit, Vector2(48, 70)))
 		box.add_child(backs)
+	box.alignment = BoxContainer.ALIGNMENT_BEGIN
+	var push := Control.new()  # the buttons of all cards on one line at the bottom
+	push.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(push)
 	if owned:
 		box.add_child(_button(tr("UI_WORN") if worn else tr("UI_WEAR"), Vector2(170, 48), func() -> void:
 			_meta.equip(_db, id)
