@@ -92,7 +92,9 @@ static func power_of(ante: int) -> float:
 ## An equipment value with the item's power: amounts grow (stats, burn, bleed,
 ## shields ...), factors and counts stay (multipliers, gold per ten ...).
 static func scaled_value(part: Dictionary, value: Variant, power: float) -> Variant:
-	if power <= 1.0 or value is float or part.get("mult", false) or part.has("run_gold"):
+	# (JSON numbers arrive as floats: whole numbers are amounts, fractions are factors.)
+	var fraction: bool = value is float and not is_equal_approx(float(value), floorf(float(value)))
+	if power <= 1.0 or fraction or part.get("mult", false) or part.has("run_gold"):
 		return value
 	if part.has("ability"):
 		var ability: Variant = part["ability"]
