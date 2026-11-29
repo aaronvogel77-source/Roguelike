@@ -46,10 +46,10 @@ static var LATER_FACTOR := 0.72
 ## ceiling); the strength comes from a stat factor per ante instead.
 static var LATE_BUDGET_STEP := 0.2
 static var LATE_BUDGET_MAX := 1.8
-static var ANTE_ATTACK := 1.2
+static var ANTE_ATTACK := 1.24
 static var ANTE_HEALTH := 1.35
 ## Act-1 boss types return "awakened" in later antes (odd antes from 3).
-static var AWAKENED := Vector2(1.1, 1.25)
+static var AWAKENED := Vector2(1.15, 1.4)
 ## Stat factor of the bosses (unit only) in antes 1 and 2 (the rising funnel:
 ## the first bosses are no wall any more).
 static var EARLY_BOSS := [Vector2(1.0, 0.95), Vector2(0.6, 0.45)]
