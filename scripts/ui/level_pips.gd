@@ -12,10 +12,12 @@ var color := Color("8fd8ff")
 static func create(figure: Dictionary, run: RunState) -> LevelPips:
 	var pips := LevelPips.new()
 	var level := run.figure_level(figure)
-	pips.maxed = level >= 3
+	pips.maxed = level >= run.max_level()
 	if not pips.maxed:
+		# Three diamonds to the next level (IV and V need more experience each).
 		var start: int = RunState.XP_FOR_LEVEL[level - 1]
-		pips.progress = (int(figure["xp"]) - start) / 3.0
+		var need: int = RunState.XP_FOR_LEVEL[level] - start
+		pips.progress = (int(figure["xp"]) - start) * 3.0 / maxf(need, 1.0)
 	pips.custom_minimum_size = Vector2(UnitCard.CARD_SIZE.x, 20)
 	pips.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return pips

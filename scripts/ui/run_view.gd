@@ -3688,7 +3688,7 @@ func _show_merge(def_id: String, old_xp: int, new_xp: int) -> void:
 	var bar := ProgressBar.new()
 	bar.custom_minimum_size = Vector2(420, 26)
 	bar.show_percentage = false
-	var threshold: int = RunState.XP_FOR_LEVEL[mini(old_level, 2)]
+	var threshold: int = RunState.XP_FOR_LEVEL[mini(old_level, RunState.XP_FOR_LEVEL.size() - 1)]
 	var start: int = RunState.XP_FOR_LEVEL[old_level - 1]
 	bar.min_value = start
 	bar.max_value = maxi(threshold, start + 1)

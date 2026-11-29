@@ -181,3 +181,19 @@ func test_enemy_abilities_grow_with_the_ante() -> void:
 	if String(base["ability"]["effect"]) in EnemyGenerator.SCALING_EFFECTS:
 		assert_gt(int(scaled["ability"]["values"][0]), int(base["ability"]["values"][0]), "burn doubles")
 	assert_eq(int(base["ability"]["values"][0]), int(_db.enemies["pyre_preacher"]["ability"]["values"][0]), "the database stays untouched")
+
+
+func test_endless_unlocks_levels_four_and_five() -> void:
+	var run := RunState.new_run(_db, 2)
+	run.row = [{"uid": 1, "def_id": "coin_squire", "xp": RunState.XP_FOR_LEVEL[2]}, null, null]
+	assert_false(run.can_merge_into(run.row[0], "coin_squire"), "normal run: III is the top")
+	run.endless = true
+	assert_true(run.can_merge_into(run.row[0], "coin_squire"), "endless: III goes on to IV")
+	assert_eq(RunState.level_for_xp(RunState.XP_FOR_LEVEL[3]), 4)
+	assert_eq(RunState.level_for_xp(RunState.XP_FOR_LEVEL[4] + 50), 5)
+	var def: Dictionary = _db.figures["coin_squire"]
+	var three := BattleUnit.from_definition(def, BattleSimulator.PLAYER, 1, 3)
+	var five := BattleUnit.from_definition(def, BattleSimulator.PLAYER, 2, 5)
+	assert_gt(five.max_health, three.max_health + 2, "level V: clearly more than +2")
+	var ability: Dictionary = def["ability"]
+	assert_gt(five.level_value(ability), three.level_value(ability), "the ability keeps growing")

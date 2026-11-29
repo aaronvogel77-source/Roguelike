@@ -40,10 +40,14 @@ static func from_definition(definition: Dictionary, unit_side: int, unit_uid: in
 	unit.def_id = definition["id"]
 	unit.suit = definition.get("suit", definition.get("region", ""))
 	unit.side = unit_side
-	unit.level = clampi(unit_level, 1, 3)
-	# Each level above 1 grants +1/+1.
+	unit.level = clampi(unit_level, 1, 5)
+	# Each level above 1 grants +1/+1; the endless levels IV and V add half the
+	# base values each on top (+50 % / +100 %).
 	unit.attack = int(definition["attack"]) + unit.level - 1
 	unit.health = int(definition["health"]) + unit.level - 1
+	if unit.level > 3:
+		unit.attack += int(ceil(int(definition["attack"]) * 0.5 * (unit.level - 3)))
+		unit.health += int(ceil(int(definition["health"]) * 0.5 * (unit.level - 3)))
 	unit.max_health = unit.health
 	if definition.has("ability"):
 		unit.abilities.append(definition["ability"])
@@ -104,7 +108,16 @@ func effective_attack() -> int:
 func level_value(ability: Dictionary) -> float:
 	var values: Array = ability["values"]
 	var at := maxi(level, int(ability.get("level", 1)))
-	return float(values[mini(at, values.size()) - 1])
+	if at <= values.size():
+		return float(values[at - 1])
+	# Levels IV and V (endless): the values keep growing by the last step, at
+	# least by half the level-III value for whole amounts.
+	var last := float(values[values.size() - 1])
+	var step := last - float(values[values.size() - 2]) if values.size() > 1 else 0.0
+	var whole := is_equal_approx(last, floorf(last)) and last >= 1.0
+	if whole:
+		step = maxf(step, ceilf(last * 0.5))
+	return last + step * (at - values.size())
 
 
 func snapshot() -> Dictionary:

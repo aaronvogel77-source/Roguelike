@@ -387,7 +387,7 @@ static func gold_after_win(run: RunState) -> int:
 		for id in sources:
 			var win_gold: Array = run.db.figures[id].get("win_gold", [])
 			if not win_gold.is_empty():
-				extra += int(win_gold[run.figure_level(figure) - 1])
+				extra += int(win_gold[mini(run.figure_level(figure), win_gold.size()) - 1])
 	return extra
 
 

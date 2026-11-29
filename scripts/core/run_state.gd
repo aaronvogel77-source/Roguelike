@@ -66,7 +66,8 @@ const REWARD_SKIP_GOLD := 2
 ## Experience is counted in thirds: a duplicate gives 3 (= 1 XP), a win 1 (= 1/3 XP).
 const XP_PER_DUPLICATE := 3
 const XP_PER_WIN := 1
-const XP_FOR_LEVEL := [0, 9, 18]
+## Levels I-III; IV and V only in the endless antes (owner 29.11.).
+const XP_FOR_LEVEL := [0, 9, 18, 30, 45]
 const RANKS := ["page", "knight", "queen", "king"]
 ## Shop rank odds in percent (page, knight, queen, king) from the given act on.
 const RANK_ODDS := [
@@ -257,11 +258,20 @@ func slot_count() -> int:
 
 
 static func level_for_xp(xp: int) -> int:
-	if xp >= XP_FOR_LEVEL[2]:
-		return 3
-	if xp >= XP_FOR_LEVEL[1]:
-		return 2
+	for level in range(XP_FOR_LEVEL.size(), 0, -1):
+		if xp >= XP_FOR_LEVEL[level - 1]:
+			return level
 	return 1
+
+
+## Highest figure level: III, in the endless antes V.
+func max_level() -> int:
+	return 5 if endless else 3
+
+
+## Experience at the highest level (merges stop there).
+func xp_cap() -> int:
+	return XP_FOR_LEVEL[max_level() - 1]
 
 
 func figure_level(figure: Dictionary) -> int:
@@ -339,7 +349,7 @@ const MAX_IMPRINT := 3
 func can_merge_into(target: Dictionary, def_id: String) -> bool:
 	# A fusion form levels with copies of any figure inside it.
 	var same: bool = target["def_id"] == def_id or def_id in target.get("recipe_parts", [])
-	return same and figure_level(target) < 3  # at the highest level there is nothing left to gain
+	return same and figure_level(target) < max_level()  # at the highest level there is nothing left to gain
 
 
 func price_of(def_id: String) -> int:
@@ -514,7 +524,7 @@ func move(from_index: int, to_index: int) -> bool:
 	var moving_plain: bool = not row[from_index].has("fusion") and not row[from_index].has("recipe_parts")
 	if target != null and moving_plain and can_merge_into(target, row[from_index]["def_id"]):
 		var combined := int(target["xp"]) + int(row[from_index]["xp"]) + XP_PER_DUPLICATE
-		target["xp"] = mini(combined, XP_FOR_LEVEL[2])
+		target["xp"] = mini(combined, xp_cap())
 		row[from_index] = null
 		return true
 	var moving: Variant = row[from_index]
@@ -623,7 +633,7 @@ func skip_fight() -> bool:
 		"experience":
 			for figure in row:
 				if figure != null:
-					figure["xp"] = mini(int(figure["xp"]) + XP_PER_DUPLICATE, XP_FOR_LEVEL[2])
+					figure["xp"] = mini(int(figure["xp"]) + XP_PER_DUPLICATE, xp_cap())
 		"mega_pack", "royal_shop", "free_rerolls":
 			next_shop.append(enemy_options[0]["skip_mark"])
 	_advance_fight()
@@ -900,7 +910,7 @@ func resolve_event(option: String, targets: Array = []) -> bool:
 			_place(row[targets[0]]["def_id"], copy_at)
 			row[copy_at]["xp"] = int(row[targets[0]]["xp"])
 		"train":
-			row[targets[0]]["xp"] = mini(int(row[targets[0]]["xp"]) + XP_PER_DUPLICATE, XP_FOR_LEVEL[2])
+			row[targets[0]]["xp"] = mini(int(row[targets[0]]["xp"]) + XP_PER_DUPLICATE, xp_cap())
 		"soul_to_gold":
 			_spend_souls(1)
 			gold += 5
@@ -1186,7 +1196,7 @@ func use_tarot(tarot_index: int, row_index: int) -> bool:
 			figure["bonus_health"] = int(figure.get("bonus_health", 0)) + 2
 			figure["strength"] = int(figure.get("strength", 0)) + 1
 		"magician":
-			figure["xp"] = mini(int(figure["xp"]) + XP_PER_DUPLICATE, XP_FOR_LEVEL[2])
+			figure["xp"] = mini(int(figure["xp"]) + XP_PER_DUPLICATE, xp_cap())
 		"star", "sun":
 			# Heiligenschein: a second blessing place before the first is replaced.
 			if figure.has("blessing") and "halo" in relics and not figure.has("blessing2"):
@@ -1369,7 +1379,7 @@ func apply_battle_result(result: Dictionary) -> Stage:
 	_collect_souls(result)
 	for figure in row:
 		if figure != null:
-			figure["xp"] = mini(int(figure["xp"]) + XP_PER_WIN, XP_FOR_LEVEL[2])
+			figure["xp"] = mini(int(figure["xp"]) + XP_PER_WIN, xp_cap())
 	var paid_interest := interest()
 	var bonus := int(chosen_enemy.get("bonus", 0))
 	var extra := TeamBuilder.gold_after_win(self) + int(result.get("fortress_gold", 0))
@@ -1510,7 +1520,7 @@ func skip_reward() -> bool:
 ## else a level-III copy (imprint).
 func reward_target(def_id: String) -> int:
 	for i in row.size():
-		if row[i] != null and can_merge_into(row[i], def_id) and figure_level(row[i]) < 3:
+		if row[i] != null and can_merge_into(row[i], def_id) and figure_level(row[i]) < max_level():
 			return i
 	for i in row.size():
 		if row[i] == null:
@@ -1534,10 +1544,10 @@ func _finish_reward() -> void:
 func _place(def_id: String, row_index: int) -> void:
 	if row[row_index] == null:
 		row[row_index] = _new_figure(def_id)
-	elif figure_level(row[row_index]) >= 3:
+	elif figure_level(row[row_index]) >= max_level():
 		_imprint(row[row_index])
 	else:
-		row[row_index]["xp"] = mini(int(row[row_index]["xp"]) + XP_PER_DUPLICATE, XP_FOR_LEVEL[2])
+		row[row_index]["xp"] = mini(int(row[row_index]["xp"]) + XP_PER_DUPLICATE, xp_cap())
 
 
 ## After the won final: play on into the endless antes (the win already counts).
@@ -1616,7 +1626,7 @@ func spin_wheel_figure(row_index: int) -> Dictionary:
 			row[row_index] = null
 		"level":
 			var level := figure_level(figure)
-			if level >= 3:
+			if level >= max_level():
 				_imprint(figure)
 			else:
 				figure["xp"] = XP_FOR_LEVEL[level]
