@@ -121,3 +121,16 @@ func test_hero_wears_equipment_and_blessing() -> void:
 	assert_eq(entry["figure"]["equipment"]["base"], "blade")
 	var loaded := RunState.from_dict(_db, run.to_dict())
 	assert_eq(loaded.hero["gear"]["blessing"], "star", "saved with the run")
+
+
+func test_hero_gets_strength_relics_and_fights_with_its_gear() -> void:
+	var run := _run()
+	run.stage = RunState.Stage.PLANNING
+	var before := int(run.fighting_team()[0]["bonus_attack"])
+	run.tarots = ["strength"]
+	assert_true(run.use_tarot(0, RunState.HERO_SLOT))
+	var hero: Dictionary = run.fighting_team()[0]
+	assert_true(hero["def"].get("hero", false), "the hero fights in front")
+	assert_eq(int(hero["bonus_attack"]) - before, 2, "Strength: +2 attack on the hero")
+	run.relics = ["vanguard_banner"]
+	assert_has(run.fighting_team()[0]["multipliers"], 1.5, "relics act on the hero too")

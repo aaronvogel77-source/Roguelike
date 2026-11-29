@@ -406,11 +406,7 @@ func player_battle_team() -> Array:
 ## The team that actually fights: the hero in its own place at the front,
 ## then the row.
 func fighting_team() -> Array:
-	var team := player_battle_team()
-	var entry := TeamBuilder.hero_entry(self)
-	if not entry.is_empty():
-		team.push_front(entry)
-	return team
+	return TeamBuilder.player_team(self, true)
 
 
 func enemy_battle_team() -> Array:

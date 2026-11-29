@@ -6,13 +6,18 @@ extends RefCounted
 
 ## Battle entries ({"def", "level", "bonus_attack", "bonus_health",
 ## "multipliers", "abilities", "suit"}), front first.
-static func player_team(run: RunState) -> Array:
+static func player_team(run: RunState, with_hero := false) -> Array:
 	var team: Array = []
 	for figure in run.row:
 		if figure != null:
 			team.append(_figure_entry(run, figure))
 	_apply_ritual_circle(run, team)
 	_apply_suit_bonus(team)
+	# The hero fights like a figure: region blessing, relics and pacts act on it too.
+	if with_hero:
+		var hero := hero_entry(run)
+		if not hero.is_empty():
+			team.push_front(hero)
 	_apply_region_blessing(run, team)
 	_apply_relics(run, team)
 	_apply_pacts(run, team)
@@ -36,7 +41,7 @@ static func _apply_hero_to_row(run: RunState, team: Array) -> void:
 					hit = String(effect.get("suit", "")) == "" or effect["suit"] in entry["suits"]
 				"fusion_stats":
 					hit = entry["figure"].has("fusion")
-			if not hit:
+			if not hit or entry["def"].get("hero", false):  # the hero's own talents are in hero_entry
 				continue
 			if effect["type"] == "team_ability":
 				entry["abilities"].append(effect["ability"].duplicate(true))
@@ -77,7 +82,10 @@ static func hero_entry(run: RunState) -> Dictionary:
 			"mult":
 				entry["multipliers"].append(float(talent["value"]))
 	if run.hero.has("gear"):
-		_apply_objects(run, entry, run.hero["gear"])  # the hero's weapon, blessing, Strength
+		var gear: Dictionary = run.hero["gear"]
+		entry["bonus_attack"] += int(gear.get("bonus_attack", 0))  # Strength cards
+		entry["bonus_health"] += int(gear.get("bonus_health", 0))
+		_apply_objects(run, entry, gear)  # the hero's weapon, blessing, Strength
 	return entry
 
 
