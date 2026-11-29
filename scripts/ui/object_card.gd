@@ -345,6 +345,7 @@ func _build_framed(card_size: Vector2, margin: int, emblem_kind: String, subtitl
 	text.text = "[center]" + "\n".join(lines.map(func(l: String) -> String: return _highlight_label(Keywords.colorize(l, true, 15)))) + "[/center]"
 	column.add_child(text)
 	place.call(column, split, window[1] - 0.01, w * 0.17)
+	_fit_text.call_deferred(text, h * (window[1] - 0.01 - split) - 4.0)
 	# The name shrinks until it fits on the plate.
 	var name_box: Array = layout["name"]
 	var font_size := 15 if h < 240 else 17
@@ -356,3 +357,14 @@ func _build_framed(card_size: Vector2, margin: int, emblem_kind: String, subtitl
 	name.autowrap_mode = TextServer.AUTOWRAP_OFF
 	name.clip_text = true
 	place.call(name, name_box[0], name_box[1], w * 0.15)
+
+
+## Long texts (pacts) shrink until they fit in the window, never over the plate.
+func _fit_text(text: RichTextLabel, room: float) -> void:
+	var font_size := text.get_theme_font_size("normal_font_size")
+	for i in 6:
+		if not is_instance_valid(text) or text.get_content_height() <= room or font_size <= 10:
+			return
+		font_size -= 1
+		text.add_theme_font_size_override("normal_font_size", font_size)
+		await get_tree().process_frame

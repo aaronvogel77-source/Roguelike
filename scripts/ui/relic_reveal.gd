@@ -11,10 +11,12 @@ var _lid_open := 0.0  # 0 closed .. 1 open
 var _glow := 0.0
 var _card: Control
 var _target := Vector2.ZERO
+var _chest_node: TextureRect
 
 
 static func play(parent: Control, db: ContentDb, relic_id: String, target: Vector2) -> RelicReveal:
 	var reveal := RelicReveal.new()
+	reveal.add_to_group("modal")  # hint notes step aside while the relic rises
 	reveal._target = target
 	parent.add_child(reveal)
 	reveal.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -41,7 +43,7 @@ func _process(delta: float) -> void:
 func _gui_input(event: InputEvent) -> void:
 	# The tap that bought the relic must not skip its own reveal (touch sends
 	# a late emulated click): skipping only works after a moment.
-	if event is InputEventMouseButton and event.pressed and _age > 0.5:
+	if event is InputEventMouseButton and event.pressed and _age > 1.0:
 		_finish()
 
 
@@ -102,9 +104,20 @@ func _draw() -> void:
 			var r := 60.0 + i * 34.0
 			draw_circle(Vector2(chest.get_center().x, chest.position.y), r, Color(1.0, 0.85, 0.45, 0.07 * _glow))
 	# Style trial: finished chest pictures (closed until the lid is half open).
-	var chest_tex := FigureActor._trial_sprite("chest_open" if _lid_open > 0.5 else "chest_closed")
+	var chest_tex := FigureActor._trial_sprite("chest_relics_open" if _lid_open > 0.5 else "chest_relics_closed")
 	if chest_tex != null:
-		draw_texture_rect(chest_tex, chest, false)
+		# The PixelLab chest is a TextureRect child (drawing it here showed a white box on the web).
+		if _chest_node == null:
+			_chest_node = TextureRect.new()
+			_chest_node.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			_chest_node.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			_chest_node.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			_chest_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			add_child(_chest_node)
+			move_child(_chest_node, 0)  # under the rising card
+		_chest_node.texture = chest_tex
+		_chest_node.position = chest.position
+		_chest_node.size = chest.size
 		return
 	var wood := Color("5a3a22")
 	var dark := Color("2e1c10")

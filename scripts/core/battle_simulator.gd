@@ -105,9 +105,10 @@ func _run(player_team: Array, enemy_team: Array, player_gold: int, options: Dict
 	for entry in enemy_team:
 		rows[ENEMY].append(_make_unit(entry, ENEMY))
 	if options.get("depths", false):
-		# Leviathan: every fallen enemy comes back once with half its health.
+		# Leviathan: every fallen enemy comes back once with a third of its health
+		# (half was a run killer in act 2: 31 % wins, balance 29.11.).
 		for unit: BattleUnit in rows[ENEMY]:
-			unit.abilities.append({"trigger": "on_death", "target": "dying_unit", "effect": "revive_half", "values": [1, 1, 1]})
+			unit.abilities.append({"trigger": "on_death", "target": "dying_unit", "effect": "revive_third", "values": [1, 1, 1]})
 
 	events.append({
 		"type": "start", "gold": real_gold,

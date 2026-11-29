@@ -151,6 +151,8 @@ static func apply(battle: BattleSimulator, owner: BattleUnit, effect: String, va
 			return _add_status(battle, owner, targets, BattleUnit.STATUS_SHIELD, shield)
 		"revive_half":
 			return _revive_half(battle, owner, int(value), targets)
+		"revive_third":  # Leviathan's depths: back once with a third of its health
+			return _revive_half(battle, owner, int(value), targets, 3)
 		# --- Fusion master abilities and secret recipes -------------------------
 		"fire_leap":
 			# Feuerspringen: a burning enemy's burn jumps doubled to the next one.
@@ -380,7 +382,7 @@ static func _revive(battle: BattleSimulator, owner: BattleUnit, health: int, tar
 
 
 ## Ace of Cups: a fallen ally returns with half its health (charges per battle).
-static func _revive_half(battle: BattleSimulator, owner: BattleUnit, charges: int, targets: Array) -> bool:
+static func _revive_half(battle: BattleSimulator, owner: BattleUnit, charges: int, targets: Array, divisor := 2) -> bool:
 	var used: int = owner.flags.get("revives_used", 0)
 	if used >= charges or targets.is_empty():
 		return false
@@ -388,7 +390,7 @@ static func _revive_half(battle: BattleSimulator, owner: BattleUnit, charges: in
 	if unit.is_alive():
 		return false
 	owner.flags["revives_used"] = used + 1
-	unit.health = maxi(unit.max_health / 2, 1)
+	unit.health = maxi(unit.max_health / divisor, 1)
 	unit.statuses.clear()
 	battle.events.append({"type": "revive", "uid": unit.uid, "health": unit.health})
 	battle.emit_update(unit)

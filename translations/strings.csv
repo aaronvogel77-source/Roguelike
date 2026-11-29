@@ -1246,7 +1246,7 @@ SOURCE_REGION_CUPS,Segen der Abtei,Blessing of the Abbey
 BOSS_DROWNED_ABBESS,Die Ertrunkene Äbtissin,The Drowned Abbess
 BOSS_DROWNED_ABBESS_RULE,Gezeiten: Jeden 3. Zug tauschen deine vorderste und hinterste Figur den Platz.,Tides: every 3rd turn your front and rear figure swap places.
 BOSS_LEVIATHAN,Der Leviathan,The Leviathan
-BOSS_LEVIATHAN_RULE,Tiefe: Besiegte Gegner kehren einmal mit halbem Leben zurück.,Depths: defeated enemies return once with half health.
+BOSS_LEVIATHAN_RULE,Tiefe: Besiegte Gegner kehren einmal mit einem Drittel Leben zurück.,Depths: defeated enemies return once with a third of their health.
 ENEMY_BOSS_DROWNED_ABBESS,Die Ertrunkene Äbtissin,The Drowned Abbess
 ENEMY_BOSS_LEVIATHAN,Der Leviathan,The Leviathan
 ABIL_BOSS_DROWNED_ABBESS,Treffer: Ziel Fluch {v}.,Hit: target {v} curse.

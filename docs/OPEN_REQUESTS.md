@@ -33,11 +33,11 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] arcana-supervisor agent: monitors all agents and me, regular status reports with improvement proposals, double-checks
 
 ## 29.11. Feedback (owner, live build v0.49)
-- [ ] Relic buy animation and relic card front: wrong look and wrong font (card front new PixelLab + layout verified; buy animation itself not yet screenshotted)
+- [x] Relic buy animation and relic card front: wrong look and wrong font (new PixelLab front; reveal showed a white box instead of the chest: fixed, now also after the treasury; debug "Relikt")
 - [x] Unknown symbol in the info window next to the equipment places
 - [x] Equipment, tarot and ×attack bonuses no longer on the card, only in the info window
 - [x] Max-level figures cannot be combined any more (no wasted XP)
-- [ ] Pact cards and forge card fronts: complete PixelLab rework (forge verified in screenshot; pact front installed, not yet seen in game)
+- [x] Pact cards and forge card fronts: complete PixelLab rework (supervisor saw pact front in game; long texts now shrink to fit)
 - [x] Shop buy button far too big, nothing centred
 - [x] Green pulsing dots on the screen (often)
 - [x] Vergoldeter Schnitter ability too weak (player fusion form)
@@ -57,7 +57,7 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] Relics: Heiligenschein (2nd blessing place), Seelenlaterne (growing), Bubenbanner
 - [x] Fusion: boss ritual candle, more candles/altars, Wegweiser in the shop (owner chose A + Wegweiser)
 - [x] Region 'Versunkene Abtei' (cups): blessing, bosses Ertrunkene Äbtissin (Gezeiten) + Leviathan (Tiefe), 6 enemies, PixelLab scenes
-- [ ] Balance measured with all new content
+- [x] Balance measured with all new content (supervisor 80 runs/bot; Leviathan outlier 31 % → depths now 1/3 health; new figures Leichenpfänder/Meuchler/Brunnenhexe look weak: open)
 - [x] Animated region scenes + battle backgrounds (done locally, verify in browser)
 - [x] Fusion view check with new font/frames
 

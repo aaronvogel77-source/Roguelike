@@ -34,3 +34,4 @@ func test_depths_bring_every_enemy_back_once() -> void:
 	var result := BattleSimulator.simulate([_unit(20, 200)], [_unit(1, 10, "a")], 0, {"depths": true})
 	var revives: Array = result["events"].filter(func(e): return e["type"] == "revive")
 	assert_eq(revives.size(), 1, "comes back exactly once")
+	assert_eq(int(revives[0]["health"]), 3, "back with a third of its health (10 / 3)")

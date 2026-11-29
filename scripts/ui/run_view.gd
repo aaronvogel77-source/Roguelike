@@ -363,9 +363,12 @@ func _show_stage() -> void:
 	elif not _run.treasure.is_empty() and _run.stage not in [RunState.Stage.WON, RunState.Stage.LOST]:
 		var treasury := TreasuryView.create(_run, _db, _detail_panel)
 		treasury.chosen.connect(func(index: int) -> void:
+			var picked: Dictionary = _run.treasure[index] if index < _run.treasure.size() else {}
 			_run.take_treasure(index)
 			_undo.clear()
-			_show_stage())
+			_show_stage()
+			if picked.get("kind", "") == "relic":  # the relic flies into its place, like a bought one
+				_reveal_relic(String(picked["id"])))
 		_screen.add_child(treasury)
 	# After a boss: the hero picks 1 of 3 talents.
 	elif not _run.talent_offer.is_empty() and _run.stage not in [RunState.Stage.WON, RunState.Stage.LOST]:
@@ -1183,7 +1186,7 @@ func _show_debug_tools() -> void:
 	column.add_theme_constant_override("h_separation", 4)
 	column.add_theme_constant_override("v_separation", 4)
 	panel.add_child(column)
-	var entries := [["+10 Gold", _debug_gold], ["Boss", _debug_to_boss], [tr("UI_DEBUG_EVENT"), _debug_event], ["+5 " + tr("UI_PACTS_SOULS"), _debug_souls], ["Unikat", _debug_unique], ["Fusion", _debug_fusion], ["+50 Glut", _debug_glut], ["Schatz", _debug_treasure], ["Beute", _debug_loot], ["Wachstum", _debug_growth], ["Glücksrad", _debug_wheel], ["Talent", _debug_talent]]
+	var entries := [["+10 Gold", _debug_gold], ["Boss", _debug_to_boss], [tr("UI_DEBUG_EVENT"), _debug_event], ["+5 " + tr("UI_PACTS_SOULS"), _debug_souls], ["Unikat", _debug_unique], ["Fusion", _debug_fusion], ["+50 Glut", _debug_glut], ["Schatz", _debug_treasure], ["Beute", _debug_loot], ["Wachstum", _debug_growth], ["Glücksrad", _debug_wheel], ["Talent", _debug_talent], ["Relikt", _debug_relic]]
 	if _run.stage == RunState.Stage.PLANNING:
 		entries.insert(2, ["Legende", _debug_legend])
 	for entry in entries:
@@ -1203,6 +1206,18 @@ func _show_debug_tools() -> void:
 
 
 # --- Debug tools ("?debug=1" in the address) ---------------------------------------
+
+## A random relic with its reveal animation (to check the relic card and flight).
+func _debug_relic() -> void:
+	var ids: Array = _db.items["relics"].map(func(r: Dictionary) -> String: return String(r["id"])).filter(
+		func(id: String) -> bool: return not id in _run.relics)
+	if ids.is_empty():
+		return
+	var id: String = ids[randi() % ids.size()]
+	_run.relics.append(id)
+	_show_stage()
+	_reveal_relic(id)
+
 
 ## Opens a hard band's loot pack right away.
 func _debug_loot() -> void:
@@ -2820,7 +2835,9 @@ func _pack_item_box(i: int) -> Control:
 	elif entry["kind"] == "equipment" and _run.stash.size() >= RunState.MAX_STASH:
 		text = tr("UI_STASH_FULL")
 		enabled = false
-	var take := _button(text, Vector2(150, 54), _on_pack_take.bind(i))
+	var take := _button(text, Vector2(110, 40), _on_pack_take.bind(i))
+	take.add_theme_font_size_override("font_size", 16)  # compact like the shop buy button (the pack view is scaled up)
+	take.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	take.disabled = not enabled
 	if _pack_pick == i:
 		take.add_theme_color_override("font_color", Palette.GOLD)

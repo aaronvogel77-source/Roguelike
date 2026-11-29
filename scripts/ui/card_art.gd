@@ -83,6 +83,19 @@ static func for_unit(definition: Dictionary, enemy: bool, suit: String, size_px:
 	return face
 
 
+## A PixelLab front ("front_<kind>") scaled to a card of size_px (2x art pixels).
+static func front_texture(kind: String, size_px: Vector2) -> Texture2D:
+	var front := FigureActor._trial_sprite("front_" + kind)
+	if front == null:
+		return null
+	var w := int(size_px.x / 2.0)
+	var h := int(size_px.y / 2.0)
+	var key := "front_tex:%s:%d:%d" % [kind, w, h]
+	if not _cache.has(key):
+		_cache[key] = ImageTexture.create_from_image(_nine_patch(front.get_image(), w, h, 12))
+	return _cache[key]
+
+
 ## Scales a frame picture to w x h art pixels: corners stay, the edges and the
 ## middle are stretched (nearest), so wide cards keep their ornaments.
 static func _nine_patch(src: Image, w: int, h: int, m: int) -> Image:

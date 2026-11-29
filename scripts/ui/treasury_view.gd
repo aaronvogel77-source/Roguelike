@@ -90,8 +90,9 @@ func _deal_cards() -> void:
 		box.add_child(face)
 		var take := Button.new()
 		take.text = tr("UI_CHOOSE")
-		take.custom_minimum_size = Vector2(CARD.x, 54)
-		take.add_theme_font_size_override("font_size", 22)
+		take.custom_minimum_size = Vector2(140, 44)  # compact, centred under the card
+		take.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		take.add_theme_font_size_override("font_size", 18)
 		take.pressed.connect(_on_choose.bind(i))
 		box.add_child(take)
 		add_child(box)
@@ -119,6 +120,9 @@ func _treasure_face(entry: Dictionary) -> Control:
 		card.position = Vector2.ZERO
 		card.size = CARD
 		return holder
+	var framed := _framed_treasure(entry)
+	if framed != null:
+		return framed
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = CARD
 	var style := StyleBoxFlat.new()
@@ -168,6 +172,68 @@ func _treasure_face(entry: Dictionary) -> Control:
 		label.custom_minimum_size = Vector2(CARD.x - 24, 0)
 		column.add_child(label)
 	return panel
+
+
+## Gold, souls and the ace pack on the golden PixelLab front (like the relic
+## card beside them): symbol in the window, text below it, name on the plate.
+func _framed_treasure(entry: Dictionary) -> Control:
+	var tex := CardArt.front_texture("hero", CARD)
+	if tex == null:
+		return null
+	var emblem_kind := "coin"
+	var color := Palette.GOLD
+	var title := ""
+	var text := ""
+	match entry["kind"]:
+		"legend_pack":
+			emblem_kind = "pack"
+			color = Color(0.45, 0.95, 0.88)
+			title = tr("PACK_LEGEND")
+			text = tr("UI_TREASURE_LEGEND_PACK")
+		"gold":
+			title = tr("UI_PLUS_GOLD") % int(entry["amount"])
+			text = tr("UI_TREASURE_GOLD")
+		"souls":
+			emblem_kind = "soul"
+			color = Emblem.COLORS["soul"]
+			title = tr("UI_INCOME_SOULS") % int(entry["amount"])
+			text = tr("UI_TREASURE_SOULS")
+	var holder := Control.new()
+	holder.custom_minimum_size = CARD
+	var face := TextureRect.new()
+	face.texture = tex
+	face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	face.stretch_mode = TextureRect.STRETCH_SCALE
+	face.size = CARD
+	holder.add_child(face)
+	var emblem := Emblem.create(emblem_kind, 64)
+	emblem.color = color
+	var center := CenterContainer.new()
+	center.position = Vector2(0, CARD.y * 0.14)
+	center.size = Vector2(CARD.x, CARD.y * 0.3)
+	center.add_child(emblem)
+	holder.add_child(center)
+	var body := Label.new()
+	body.text = text
+	body.add_theme_font_size_override("font_size", 16)
+	body.add_theme_color_override("font_color", Palette.PARCHMENT)
+	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	body.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.position = Vector2(CARD.x * 0.18, CARD.y * 0.45)
+	body.size = Vector2(CARD.x * 0.64, CARD.y * 0.3)
+	holder.add_child(body)
+	var name := Label.new()
+	name.text = title
+	name.add_theme_font_size_override("font_size", 18)
+	name.add_theme_color_override("font_color", color)
+	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	name.position = Vector2(CARD.x * 0.16, CARD.y * 0.8)
+	name.size = Vector2(CARD.x * 0.68, CARD.y * 0.12)
+	holder.add_child(name)
+	return holder
 
 
 func _on_choose(index: int) -> void:
