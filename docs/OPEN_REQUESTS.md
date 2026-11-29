@@ -2,7 +2,21 @@
 
 Tick an item only when verified (screenshot or test). Newest on top.
 
+## 28.11. (v0.49, after v0.48)
+- [ ] Every event gets its own background and animation (PixelLab)
+- [ ] Unlockable veils/skins and effects in the vault shop reworked (PixelLab)
+- [ ] Rarity effects of rare, epic and legendary figures redone with PixelLab
+- [ ] Continue automatically when the owner's usage limit resets
+
 ## 28.11. (v0.48)
+- [ ] Hint notes: no black outline on dark ink (done, verify)
+- [ ] Battle stats under figures in the game font (done, verify)
+- [ ] Debug / "Führung beenden" no overlap; dialogs centred; dim behind info window (done, verify)
+- [ ] Info window mini card shows the same values as the text
+- [ ] Event choice boxes equal height and aligned; no frame in frame at enemy choice/event
+- [ ] Crown and skull symbols from PixelLab
+- [ ] Wheel: ×6 label not squeezed; placed figure readable
+- [ ] Version 0.48.0 + GAME_DESIGN.md log row
 - [ ] No shadow behind any text or number (blurry): removed from theme and code
 - [ ] Rank seal: roman numeral exactly centred (now pixel strokes, RankSeal)
 - [ ] No white frame lines around cards in slots

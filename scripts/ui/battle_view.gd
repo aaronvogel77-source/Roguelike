@@ -47,6 +47,7 @@ var _fx_layer: Control
 ## Large status icons (shield, burn, bleed, curse) above each figure.
 var _status_layer: Control
 var _status_boxes: Dictionary = {}  # uid -> HBoxContainer
+var _stat_rows: Dictionary = {}  # uid -> [row, attack label, health label]
 ## Pause and step-by-step: a step plays until the next turn begins.
 var _paused := false
 var _step_requested := false
@@ -66,6 +67,7 @@ func _ready() -> void:
 	TranslationServer.set_locale("de")
 	theme = UiTheme.build()
 	FigureActor.draw_status_icons = false  # this screen shows them big
+	FigureActor.draw_stat_numbers = false  # and attack/health as readable text
 	_db = ContentDb.load_default()
 	_build_layout()
 	if sandbox:
@@ -405,6 +407,9 @@ func _show_start_state(start_event: Dictionary) -> void:
 	_names.clear()
 	_clash_pair = []
 	_last_trigger = -1
+	for entry in _stat_rows.values():
+		(entry[0] as Control).queue_free()
+	_stat_rows.clear()
 	for box in _status_boxes.values():
 		box.queue_free()
 	_status_boxes.clear()
@@ -835,7 +840,54 @@ func _refresh_status(uid: int) -> void:
 	box.reset_size()
 
 
+## Attack and health under a figure's feet in the game font.
+func _stat_row(uid: int) -> Array:
+	if _stat_rows.has(uid):
+		return _stat_rows[uid]
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 3)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var plate := UiTheme.empty_box()
+	var panel := PanelContainer.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if plate != null:
+		for side in [SIDE_LEFT, SIDE_RIGHT, SIDE_TOP, SIDE_BOTTOM]:
+			plate.set_texture_margin(side, 8)
+		plate.set_content_margin_all(4)
+		plate.content_margin_left = 8
+		plate.content_margin_right = 8
+		panel.add_theme_stylebox_override("panel", plate)
+	panel.add_child(row)
+	var labels: Array = []
+	for kind in ["attack", "life"]:
+		var icon := Emblem.create(kind, 20)
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(icon)
+		var label := _make_label("", 20, Color.WHITE)
+		label.add_theme_color_override("font_outline_color", Color.BLACK)
+		label.add_theme_constant_override("outline_size", 4)
+		row.add_child(label)
+		labels.append(label)
+	_status_layer.add_child(panel)
+	_stat_rows[uid] = [panel, labels[0], labels[1]]
+	return _stat_rows[uid]
+
+
 func _process(_delta: float) -> void:
+	# Attack and health follow their figures.
+	for uid in _stage.uids():
+		var unit := _stage.actor(uid)
+		var entry := _stat_row(uid)
+		var panel: Control = entry[0]
+		var shown := unit != null and not unit.dead and _stage.shows(_stage.screen_center(uid))
+		panel.visible = shown
+		if shown:
+			var snap: Dictionary = unit.snapshot
+			(entry[1] as Label).text = str(int(snap.get("effective_attack", 0)))
+			(entry[2] as Label).text = str(maxi(int(snap.get("health", 0)), 0))
+			panel.reset_size()
+			var feet := _stage.screen_center(uid) * 2.0 - _stage.screen_top(uid)
+			panel.position = feet + Vector2(-panel.size.x / 2, 6)
 	# The status rows follow their figures (which run, jump and die).
 	for uid in _status_boxes:
 		var box: HBoxContainer = _status_boxes[uid]

@@ -101,9 +101,13 @@ func _process(delta: float) -> void:
 		_placed_for = rect
 		var avoid := FreeSpot.obstacles(get_tree().root, [self, target])
 		_label.position = FreeSpot.find(_label.size, rect, avoid, size, 14.0)
-	_end.reset_size()
-	# Right edge, below the resource boxes (free on every screen, phone or tablet).
-	_end.position = Vector2(size.x - _end.size.x - 16, size.y * 0.4)
+		# "End guide" at the right edge, on a free spot (never on another button).
+		_end.reset_size()
+		var wish := Vector2(size.x - _end.size.x - 16, size.y * 0.4)
+		avoid.append(Rect2(_label.position, _label.size))
+		if FreeSpot.cover(wish, _end.size, Rect2(), avoid) > 0.5:
+			wish = FreeSpot.find(_end.size, Rect2(wish + _end.size / 2, Vector2.ONE), avoid, size, 4.0)
+		_end.position = wish
 	queue_redraw()
 
 

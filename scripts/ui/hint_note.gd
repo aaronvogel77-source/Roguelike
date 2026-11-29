@@ -44,6 +44,7 @@ func _ready() -> void:
 	title.text = tr("HINT_" + hint_id.to_upper() + "_TITLE")
 	title.add_theme_font_size_override("font_size", 22)
 	title.add_theme_color_override("font_color", Color(0.45, 0.12, 0.08))
+	title.add_theme_constant_override("outline_size", 0)  # dark ink on parchment: no black edge
 	column.add_child(title)
 	var text := Label.new()
 	text.text = tr("HINT_" + hint_id.to_upper())
@@ -51,6 +52,7 @@ func _ready() -> void:
 	text.custom_minimum_size = Vector2(WIDTH - 24, 0)
 	text.add_theme_font_size_override("font_size", 18)
 	text.add_theme_color_override("font_color", INK)
+	text.add_theme_constant_override("outline_size", 0)
 	column.add_child(text)
 	var ok := Button.new()
 	ok.text = tr("HINT_OK")

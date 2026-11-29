@@ -678,8 +678,14 @@ func _draw_icon(kind: String, at: Vector2, color: Color) -> void:
 				_fx.draw_rect(Rect2(at.x + x, at.y + y, 1, 1), color)
 
 
+## The battle screen shows attack and health as readable text itself.
+static var draw_stat_numbers := true
+
+
 ## Attack (red) and health (green) under the feet, each with a tiny icon.
 func _draw_stats(attack: int, health: int, attack_up := false, health_up := false) -> void:
+	if not draw_stat_numbers:
+		return
 	var attack_w := 4 + _number_width(attack)
 	var health_w := 4 + _number_width(health)
 	var total := attack_w + 3 + health_w

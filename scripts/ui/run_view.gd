@@ -2199,11 +2199,18 @@ func _confirm(title_text: String, text: String, ok_text: String, on_ok: Callable
 	overlay.add_to_group("modal")  # hint notes step aside
 	_screen.add_child(overlay)
 	var panel := _elegant_panel(0.95)
+	var inset := MarginContainer.new()  # clear of the ornamented edge
+	for side in ["left", "right", "top", "bottom"]:
+		inset.add_theme_constant_override("margin_" + side, 14)
+	panel.add_child(inset)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 14)
-	panel.add_child(column)
-	column.add_child(_label(title_text, 26, Palette.GOLD))
+	inset.add_child(column)
+	var heading := _label(title_text, 26, Palette.GOLD)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(heading)
 	var body := _label(text, 20, Palette.PARCHMENT)
+	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.custom_minimum_size = Vector2(520, 0)
 	column.add_child(body)

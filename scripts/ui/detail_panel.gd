@@ -58,6 +58,16 @@ func _init() -> void:
 	else:
 		add_theme_stylebox_override("panel", style)
 
+	# The screen behind the info window is dimmed, so nothing looks half covered.
+	var dim := Node2D.new()
+	dim.show_behind_parent = true
+	dim.draw.connect(func() -> void:
+		var view := get_viewport_rect().size
+		dim.draw_rect(Rect2(-global_position - Vector2(8, 8), view + Vector2(16, 16)), Color(0, 0, 0, 0.55)))
+	add_child(dim)
+	item_rect_changed.connect(dim.queue_redraw)
+	visibility_changed.connect(dim.queue_redraw)
+
 	var outer := HBoxContainer.new()
 	outer.add_theme_constant_override("separation", 18)
 	outer.mouse_filter = Control.MOUSE_FILTER_IGNORE
