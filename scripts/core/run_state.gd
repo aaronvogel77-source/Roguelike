@@ -555,6 +555,7 @@ func reroll() -> bool:
 	shop.clear()
 	for i in SHOP_FIGURE_SLOTS:
 		shop.append(_random_figure_id(rng.stream("shop")))
+	_offer_path_partner()  # Wegweiser: rerolls can bring a fusion partner too
 	return true
 
 

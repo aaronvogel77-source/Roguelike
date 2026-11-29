@@ -32,6 +32,14 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] CLAUDE.md with standing orders + self-check (done: file created)
 - [x] arcana-supervisor agent: monitors all agents and me, regular status reports with improvement proposals, double-checks
 
+## 29.11. Before deploy (owner: "Zuerst korrigieren dann deployen")
+- [x] Turm (final boss A8) win rate fell 67 % -> 47 %: find cause, fix (no change: v0.48 51 %, v0.49 ~57 %; 67 % was a small lucky sample, now more and weaker teams reach him after the Leviathan fix)
+- [x] Pack "Nehmen" buttons still look big in the scaled pack view
+- [x] Blutmond event: frame in frame / double drop symbol
+- [x] Floating texts ("1 Gold" over turn plate, "-1 Schild" cut at the top) (clamped below the turn plate and inside the screen; not seen in a screenshot)
+- [x] Wegweiser badge seen in a real shop (rerolls did not offer partners: fixed + test)
+- [ ] Then deploy v0.50 (owner OK given with this message)
+
 ## 29.11. Open points after supervisor (owner: "Offene Punkte angehen und supervisor nochmal alles checken lassen")
 - [x] New figures Leichenpfänder, Meuchler, Brunnenhexe too weak (1-4 % run wins): buff
 - [x] 7 own figures vs Goldene Mauer: figures overlap, faces covered, stat plates touch

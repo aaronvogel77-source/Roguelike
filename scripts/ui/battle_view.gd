@@ -766,6 +766,10 @@ func _float_on(uid: int, text: String, color: Color, font_size := 28) -> void:
 		_float_number(text, _stage.screen_top(uid), color, font_size)
 
 
+## Lowest top edge a floating number may reach (below the turn plate).
+const FLOAT_MIN_TOP := 64.0
+
+
 ## A number that pops up (grows, settles), rises and fades.
 func _float_number(text: String, at: Vector2, color: Color, font_size := 28) -> void:
 	var label := _make_label(text, font_size, color)
@@ -775,6 +779,11 @@ func _float_number(text: String, at: Vector2, color: Color, font_size := 28) -> 
 	label.reset_size()
 	label.pivot_offset = label.size / 2
 	label.position = at - Vector2(label.size.x / 2, label.size.y)
+	# It rises 56 px: start low enough that it never reaches the turn plate or
+	# the top edge, and stay inside the screen sideways.
+	var view := get_viewport_rect().size
+	label.position.y = maxf(label.position.y, FLOAT_MIN_TOP + 56.0)
+	label.position.x = clampf(label.position.x, 8.0, view.x - label.size.x - 8.0)
 	label.scale = Vector2(0.4, 0.4)
 	var pop := create_tween()
 	pop.tween_property(label, "scale", Vector2(1.2, 1.2), 0.12 / _speed)

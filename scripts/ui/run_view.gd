@@ -2835,8 +2835,10 @@ func _pack_item_box(i: int) -> Control:
 	elif entry["kind"] == "equipment" and _run.stash.size() >= RunState.MAX_STASH:
 		text = tr("UI_STASH_FULL")
 		enabled = false
-	var take := _button(text, Vector2(110, 40), _on_pack_take.bind(i))
-	take.add_theme_font_size_override("font_size", 16)  # compact like the shop buy button (the pack view is scaled up)
+	# The card row is scaled up (up to 2x) to fill the screen: this small button
+	# ends up about as large as "Rest verwerfen" below it.
+	var take := _button(text, Vector2(84, 28), _on_pack_take.bind(i))
+	take.add_theme_font_size_override("font_size", 12)
 	take.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	take.disabled = not enabled
 	if _pack_pick == i:
@@ -3138,13 +3140,8 @@ func _event_scene(id: String) -> Control:
 			cards.add_child(card)
 		champion.add_child(_scaled(cards, 0.75))
 		row.add_child(champion)
-	else:
-		var emblem := Emblem.create(look["emblem"], 90)
-		emblem.color = look["border"]
-		var holder := CenterContainer.new()
-		holder.custom_minimum_size = Vector2(110, 0)
-		holder.add_child(emblem)
-		row.add_child(holder)
+	# Other events: no extra big symbol on the left (it repeated the option's
+	# symbol and looked like a box in the frame); the PixelLab scene is behind.
 	for entry in EVENT_OPTIONS[id]:
 		var option: String = entry[0]
 		if option in ["leave", "decline", "small"] and id != "grave_robber":
