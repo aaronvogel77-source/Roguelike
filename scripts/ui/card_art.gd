@@ -165,7 +165,7 @@ static func for_object(kind: String, rarity: int, size_px: Vector2) -> Dictionar
 		return _cache[key]
 	var look: Dictionary
 	if kind == "equipment":
-		var tier: String = ITEM_TIERS[clampi(rarity, 0, 4)]
+		var tier: String = ITEM_TIERS[clampi(rarity, 0, ITEM_TIERS.size() - 1)]
 		look = UNIQUE if tier == "unique" else TIERS[tier]
 	else:
 		look = CATEGORY.get(kind, TIERS["page"])

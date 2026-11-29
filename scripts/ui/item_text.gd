@@ -3,7 +3,7 @@ extends RefCounted
 ## Names and description lines for objects (equipment, relics, tarot, packs).
 
 ## Common, magic, rare, cursed, unique (turquoise silver).
-const RARITY_COLORS := [Color(0.75, 0.72, 0.65), Color(0.4, 0.6, 1.0), Color(0.95, 0.78, 0.3), Color(0.75, 0.25, 0.85), Color(0.45, 0.95, 0.88)]
+const RARITY_COLORS := [Color(0.75, 0.72, 0.65), Color(0.4, 0.6, 1.0), Color(0.95, 0.78, 0.3), Color(0.75, 0.25, 0.85), Color(0.45, 0.95, 0.88), Color(1.0, 0.42, 0.28)]
 
 
 static func equipment_name(item: Dictionary) -> String:

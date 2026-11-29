@@ -377,3 +377,20 @@ func test_equipment_grows_with_the_ante() -> void:
 	var old_save := early.duplicate(true)
 	old_save.erase("power")
 	assert_eq(Items.equipment_modifiers(_db, old_save)["attack"], a["attack"], "older saves keep their values")
+
+
+func test_mythic_equipment_only_in_endless_antes() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var early := 0
+	var late := 0
+	for i in 200:
+		if int(Items.roll_equipment(_db, 8, rng)["rarity"]) == Items.RARITY_MYTHIC:
+			early += 1
+		var item := Items.roll_equipment(_db, 14, rng)
+		if int(item["rarity"]) == Items.RARITY_MYTHIC:
+			late += 1
+			assert_eq(item["affixes"].size(), 3)
+	assert_eq(early, 0, "no mythic before ante 9")
+	assert_gt(late, 20, "mythic shows up in the endless antes")
+	assert_gt(Items.equipment_price(_db, {"rarity": Items.RARITY_MYTHIC}), 9)

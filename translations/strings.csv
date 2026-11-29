@@ -398,6 +398,8 @@ COST_RISK,Vorderste Figur riskieren,Risk your front figure
 UI_CHAMPION,Der Champion,The champion
 RARITY_4,Einzigartig,Unique
 RARITY_4_DESC,"+2 Zusatzeffekte, 1 einzigartiger Effekt","+2 bonus effects, 1 unique effect"
+RARITY_5,Mythisch,Mythic
+RARITY_5_DESC,"+3 Zusatzeffekte, stärker (nur Endlos)","+3 bonus effects, stronger (endless only)"
 UI_UNIQUE_EFFECT,Einzigartig,Unique
 UI_RARE_UNIQUE,Einzigartig!,Unique!
 UNIQUE_PHOENIX_FEATHER,Phönixfeder – kehrt nach dem Tod 1× mit halbem Leben zurück,Phoenix Feather – returns once after death with half health

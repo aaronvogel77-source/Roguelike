@@ -5,14 +5,16 @@
     "magic",
     "rare",
     "cursed",
-    "unique"
+    "unique",
+    "mythic"
   ],
   "equipment_prices": [
     3,
     4,
     6,
     7,
-    9
+    9,
+    12
   ],
   "equipment": [
     {

@@ -12,7 +12,10 @@ const RARITY_RARE := 2
 const RARITY_CURSED := 3
 ## Only from the cursed well (10 gold, small chance): 2 affixes + 1 unique effect.
 const RARITY_UNIQUE := 4
-const AFFIX_COUNT := [0, 1, 2, 2, 2]
+## Endless antes only (from ante 9): 3 affixes and half again the power.
+const RARITY_MYTHIC := 5
+const AFFIX_COUNT := [0, 1, 2, 2, 2, 3]
+const MYTHIC_FROM_ANTE := 9
 ## Equipment rarity odds by act (common, magic, rare, cursed) - good items are rare.
 const RARITY_ODDS := [[1, [85, 13, 2, 0]], [2, [75, 19, 5, 1]], [3, [65, 24, 8, 3]]]
 
@@ -27,7 +30,11 @@ static func roll_equipment(db: ContentDb, act: int, rng: RandomNumberGenerator, 
 	var bases: Array = db.items["equipment"]
 	var base: Dictionary = bases[rng.randi_range(0, bases.size() - 1)]
 	var rarity := forced_rarity if forced_rarity >= 0 else mini(_roll_rarity(act, rng) + rarity_bonus, RARITY_CURSED)
-	var item := {"base": base["id"], "rarity": rarity, "affixes": [], "drawback": {}, "power": power_of(act)}
+	# Endless: mythic equipment (15 % at ante 9, +5 % per further ante, at most 50 %).
+	if forced_rarity < 0 and act >= MYTHIC_FROM_ANTE and rng.randf() < minf(0.15 + 0.05 * (act - MYTHIC_FROM_ANTE), 0.5):
+		rarity = RARITY_MYTHIC
+	var power := power_of(act) * (1.5 if rarity == RARITY_MYTHIC else 1.0)
+	var item := {"base": base["id"], "rarity": rarity, "affixes": [], "drawback": {}, "power": power}
 	var pool: Array = db.items["affixes"].filter(func(a: Dictionary) -> bool:
 		return rarity >= int(a.get("min_rarity", 0)) and not _same_effect(a, base["base"]))
 	for i in AFFIX_COUNT[rarity]:
@@ -57,7 +64,8 @@ static func _same_effect(affix: Dictionary, base: Dictionary) -> bool:
 
 
 static func equipment_price(db: ContentDb, item: Dictionary) -> int:
-	return db.items["equipment_prices"][int(item["rarity"])]
+	var prices: Array = db.items["equipment_prices"]
+	return int(prices[mini(int(item["rarity"]), prices.size() - 1)])
 
 
 ## Battle modifiers of an equipment: {"attack", "health", "abilities", "multipliers", "run_gold"}.

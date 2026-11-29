@@ -2715,7 +2715,7 @@ func _play_pack_opening(open: Dictionary) -> void:
 				suit = String(definition.get("suit", _run.region))
 			"equipment":
 				face = ObjectCard.create(_db, entry, Vector2(150, 222))
-				rarity = int(entry["item"]["rarity"])
+				rarity = mini(int(entry["item"]["rarity"]), 4)  # mythic shows like the best glow
 				suit = "forge"
 			"relic":
 				face = ObjectCard.create(_db, entry, Vector2(150, 222))
