@@ -85,5 +85,6 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] New skin sprites get matching PixelLab attack/hurt/death animations (old ones belonged to earlier designs)
 
 ## Deployed
+- v0.50.1 deployed 29.11. after owner OK (staggered rows)
 - v0.50 deployed 29.11. after owner OK ("Zuerst korrigieren dann deployen")
 - v0.47 + v0.48 + v0.49 deployed 29.11. after owner OK
