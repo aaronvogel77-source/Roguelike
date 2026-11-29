@@ -93,7 +93,8 @@ func _process(delta: float) -> void:
 	visible = true
 	var rect := target.get_global_rect()
 	position = Vector2.ZERO
-	size = get_viewport_rect().size
+	# The playing area is the parent's rect (the window can be larger).
+	size = (get_parent() as Control).size if get_parent() is Control else get_viewport_rect().size
 	_label.reset_size()
 	# Layout rule: the text goes where it covers no button, card or other text
 	# (looked up again only when the target moves).
@@ -105,6 +106,7 @@ func _process(delta: float) -> void:
 		_end.reset_size()
 		var wish := Vector2(size.x - _end.size.x - 16, size.y * 0.4)
 		avoid.append(Rect2(_label.position, _label.size))
+		avoid.append(rect.grow(8))  # never on the element the guide points at
 		if FreeSpot.cover(wish, _end.size, Rect2(), avoid) > 0.5:
 			wish = FreeSpot.find(_end.size, Rect2(wish + _end.size / 2, Vector2.ONE), avoid, size, 4.0)
 		_end.position = wish
