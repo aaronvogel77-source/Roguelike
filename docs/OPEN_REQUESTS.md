@@ -38,7 +38,7 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] Blutmond event: frame in frame / double drop symbol
 - [x] Floating texts ("1 Gold" over turn plate, "-1 Schild" cut at the top) (clamped below the turn plate and inside the screen; not seen in a screenshot)
 - [x] Wegweiser badge seen in a real shop (rerolls did not offer partners: fixed + test)
-- [ ] Then deploy v0.50 (owner OK given with this message)
+- [x] Then deploy v0.50 (owner OK given with this message) - deployed 29.11., CI green
 
 ## 29.11. Open points after supervisor (owner: "Offene Punkte angehen und supervisor nochmal alles checken lassen")
 - [x] New figures Leichenpfänder, Meuchler, Brunnenhexe too weak (1-4 % run wins): buff
@@ -82,4 +82,5 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] New skin sprites get matching PixelLab attack/hurt/death animations (old ones belonged to earlier designs)
 
 ## Deployed
+- v0.50 deployed 29.11. after owner OK ("Zuerst korrigieren dann deployen")
 - v0.47 + v0.48 + v0.49 deployed 29.11. after owner OK
