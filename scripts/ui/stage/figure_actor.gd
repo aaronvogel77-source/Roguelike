@@ -344,16 +344,17 @@ func footprint() -> float:
 
 
 func center() -> Vector2:
-	return position + Vector2(0, -_height * 0.55)
+	return position + Vector2(0, -_height * 0.55 * scale.y)
 
 
 func top() -> Vector2:
-	return position + Vector2(0, -_height - 4)
+	return position + Vector2(0, (-_height - 4) * scale.y)
 
 
 func hit_rect() -> Rect2:
 	var half := clampf(float(_parts["dim"]["tw"]) * 0.5, 10.0, 40.0) if _ghost else 12.0
-	return Rect2(position + Vector2(-half, -_height - 12), Vector2(half * 2.0, _height + 26))
+	half *= scale.x
+	return Rect2(position + Vector2(-half, (-_height - 12) * scale.y), Vector2(half * 2.0, (_height + 26) * scale.y))
 
 
 func apply_snapshot(new_snapshot: Dictionary) -> void:

@@ -12,6 +12,9 @@ const FLOOR := 110
 const SLOT := 24.0
 const PLAYER_FRONT := 134.0
 const ENEMY_FRONT := 166.0
+## Space between the two front figures, and how small a crowded stage may draw them.
+const MIDDLE_GAP := 8.0
+const FIT_MIN := 0.62
 
 var _db: ContentDb
 var _viewport: SubViewport
@@ -156,25 +159,16 @@ func swap(uid_a: int, uid_b: int, duration: float) -> void:
 ## Slot positions: front units stand next to the middle; boss figures take
 ## 2-3 slots. duration 0 places instantly, otherwise the figures walk.
 func _layout(duration: float) -> void:
-	# Own row: finished sprites are wide, so each figure takes its footprint;
-	# squeeze if the row gets too long (mirrors the enemy side).
+	# Every figure takes its footprint. When both rows together are wider than
+	# the stage, all figures shrink evenly (down to FIT_MIN) instead of standing
+	# on top of each other, and the middle moves so both rows fit; only then
+	# would a row still squeeze. Nothing overlaps faces (owner rule 29.11.).
 	var own_widths: Array = []
 	var own_total := 0.0
 	for uid in _player_order:
 		var w := maxf((_actors[uid] as FigureActor).footprint(), SLOT)
 		own_widths.append(w)
 		own_total += w
-	# The front figure always keeps its full width, so a squeezed row never
-	# pushes its sprite into the middle (or into a wide boss).
-	var own_room := PLAYER_FRONT + SLOT / 2.0 - 6.0
-	var own_front: float = own_widths[0] if not own_widths.is_empty() else 0.0
-	var own_squeeze := minf(1.0, (own_room - own_front) / maxf(own_total - own_front, 1.0))
-	var own_cursor := PLAYER_FRONT + SLOT / 2.0
-	for i in _player_order.size():
-		var w: float = own_widths[i] * (1.0 if i == 0 else own_squeeze)
-		_move(_actors[_player_order[i]], own_cursor - w / 2.0, duration)
-		own_cursor -= w
-	# Enemies: wide creatures take more room; squeeze if the row gets too long.
 	var widths: Array = []
 	var total := 0.0
 	for uid in _enemy_order:
@@ -182,12 +176,28 @@ func _layout(duration: float) -> void:
 		var w := maxf(unit.footprint(), float(unit.definition.get("width", 1)) * SLOT)
 		widths.append(w)
 		total += w
-	var room := float(VIEW.x) - ENEMY_FRONT + SLOT / 2.0 - 6.0
-	var front: float = widths[0] if not widths.is_empty() else 0.0
-	var squeeze := minf(1.0, (room - front) / maxf(total - front, 1.0))
-	var cursor := ENEMY_FRONT - SLOT / 2.0
+	var usable := float(VIEW.x) - 12.0 - MIDDLE_GAP
+	var fit := clampf(usable / maxf(own_total + total, 1.0), FIT_MIN, 1.0)
+	for uid in _actors:
+		(_actors[uid] as FigureActor).scale = Vector2(fit, fit)
+	# The middle line: the classic split, unless the rows need it moved.
+	var own_room := PLAYER_FRONT + SLOT / 2.0 - 6.0
+	var enemy_room := float(VIEW.x) - ENEMY_FRONT + SLOT / 2.0 - 6.0
+	var own_front_x := PLAYER_FRONT + SLOT / 2.0
+	if own_total * fit > own_room or total * fit > enemy_room:
+		var share := own_total / maxf(own_total + total, 1.0)
+		own_front_x = 6.0 + usable * share
+	var enemy_front_x := own_front_x + MIDDLE_GAP  # classic: 146 / 154
+	var own_squeeze := minf(1.0, (own_front_x - 6.0) / maxf(own_total * fit, 1.0))
+	var own_cursor := own_front_x
+	for i in _player_order.size():
+		var w: float = own_widths[i] * fit * own_squeeze
+		_move(_actors[_player_order[i]], own_cursor - w / 2.0, duration)
+		own_cursor -= w
+	var squeeze := minf(1.0, (float(VIEW.x) - 6.0 - enemy_front_x) / maxf(total * fit, 1.0))
+	var cursor := enemy_front_x
 	for i in _enemy_order.size():
-		var w: float = widths[i] * (1.0 if i == 0 else squeeze)
+		var w: float = widths[i] * fit * squeeze
 		_move(_actors[_enemy_order[i]], cursor + w / 2.0, duration)
 		cursor += w
 

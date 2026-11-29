@@ -999,16 +999,16 @@
       "id": "corpse_pawner",
       "suit": "coins",
       "rank": "page",
-      "attack": 1,
-      "health": 5,
+      "attack": 2,
+      "health": 6,
       "ability": {
         "trigger": "on_ally_death",
         "target": "self",
         "effect": "gold_capped",
         "values": [
-          1,
           2,
-          2
+          3,
+          4
         ]
       }
     },
@@ -1033,8 +1033,8 @@
       "id": "well_witch",
       "suit": "cups",
       "rank": "knight",
-      "attack": 2,
-      "health": 5,
+      "attack": 3,
+      "health": 6,
       "ability": {
         "trigger": "on_attack",
         "target": "attack_target",
@@ -1042,12 +1042,12 @@
         "values": [
           1,
           2,
-          2
+          3
         ],
         "caps": [
-          3,
           4,
-          5
+          5,
+          6
         ]
       }
     },
@@ -1055,16 +1055,16 @@
       "id": "cutthroat",
       "suit": "swords",
       "rank": "knight",
-      "attack": 3,
-      "health": 3,
+      "attack": 4,
+      "health": 4,
       "ability": {
         "trigger": "battle_start",
         "target": "back_enemy",
         "effect": "apply_bleed",
         "values": [
-          2,
           3,
-          4
+          4,
+          5
         ]
       }
     }

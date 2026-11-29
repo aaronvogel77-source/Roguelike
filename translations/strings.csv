@@ -1216,7 +1216,7 @@ FIG_WELL_WITCH,Brunnenhexe,Well Witch
 FIG_CUTTHROAT,Meuchler,Cutthroat
 "ABIL_CORPSE_PAWNER","Stirbt ein Verbündeter: +{v} Gold (höchstens 3× pro Kampf).","An ally dies: +{v} gold (at most 3 times per battle)."
 "ABIL_EMBER_SMITH","Setzt ein Verbündeter Brennen: Schild {v} (1× pro Zug).","An ally applies burn: {v} shield (once per turn)."
-"ABIL_WELL_WITCH","Nach dem Angriff: Ziel Fluch {v} (höchstens 3/4/5 auf einem Ziel, bleibt frisch).","After attacking: target gets {v} curse (at most 3/4/5 on one target, stays fresh)."
+"ABIL_WELL_WITCH","Nach dem Angriff: Ziel Fluch {v} (höchstens 4/5/6 auf einem Ziel, bleibt frisch).","After attacking: target gets {v} curse (at most 4/5/6 on one target, stays fresh)."
 "ABIL_CUTTHROAT","Kampfbeginn: hinterster Gegner Blutung {v}.","Battle start: rearmost enemy gets {v} bleed."
 RELIC_HALO,Heiligenschein,Halo
 RELIC_HALO_DESC,Jede Figur hat einen 2. Segensplatz.,Every figure has a 2nd blessing place.

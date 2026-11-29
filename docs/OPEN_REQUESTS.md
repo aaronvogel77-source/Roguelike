@@ -32,6 +32,14 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] CLAUDE.md with standing orders + self-check (done: file created)
 - [x] arcana-supervisor agent: monitors all agents and me, regular status reports with improvement proposals, double-checks
 
+## 29.11. Open points after supervisor (owner: "Offene Punkte angehen und supervisor nochmal alles checken lassen")
+- [x] New figures Leichenpfänder, Meuchler, Brunnenhexe too weak (1-4 % run wins): buff
+- [x] 7 own figures vs Goldene Mauer: figures overlap, faces covered, stat plates touch
+- [x] Crypt: drawn card in chest and "Gefunden" card too small
+- [x] Fusion view: rows use only the top half, texts small
+- [x] Wegweiser badge verified in a real shop
+- [ ] Supervisor checks everything again
+
 ## 29.11. Feedback (owner, live build v0.49)
 - [x] Relic buy animation and relic card front: wrong look and wrong font (new PixelLab front; reveal showed a white box instead of the chest: fixed, now also after the treasury; debug "Relikt")
 - [x] Unknown symbol in the info window next to the equipment places

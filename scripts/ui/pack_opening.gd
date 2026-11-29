@@ -289,7 +289,7 @@ func _deal() -> void:
 		var tween := create_tween().set_parallel(true)
 		var target := start + Vector2(i * (CARD.x + GAP), 0)
 		tween.tween_property(root, "position", target, 0.35).set_delay(i * 0.08).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tween.tween_property(root, "scale", Vector2.ONE, 0.35).set_delay(i * 0.08)
+		tween.tween_property(root, "scale", Vector2(_big(), _big()), 0.35).set_delay(i * 0.08)
 	get_tree().create_timer(0.45 + _cards.size() * 0.08).timeout.connect(func() -> void:
 		_ready_to_flip = true
 		_auto_reveal())
@@ -336,6 +336,11 @@ func _flip(slot: Dictionary) -> void:
 		shake.tween_property(root, "rotation", 0.0, 0.04)
 
 
+## A single find (crypt chest) is shown large enough to read.
+func _big() -> float:
+	return 1.7 if _cards.size() == 1 else 1.0
+
+
 func _turn(slot: Dictionary) -> void:
 	var root: Control = slot["root"]
 	var tween := create_tween()
@@ -350,7 +355,7 @@ func _turn(slot: Dictionary) -> void:
 		slot["face"].visible = true
 		if slot["rarity"] >= 1:
 			_burst(root.position + CARD / 2, GLOW[slot["rarity"]], 10 + slot["rarity"] * 6))
-	tween.tween_property(root, "scale:x", 1.0, 0.12)
+	tween.tween_property(root, "scale:x", _big(), 0.12)
 	tween.tween_callback(_check_done)
 
 

@@ -25,6 +25,9 @@ static func create(run: RunState, db: ContentDb, detail: DetailPanel) -> FusionV
 	return view
 
 
+var _big_rows := false
+
+
 func _ready() -> void:
 	_rebuild()
 
@@ -66,6 +69,8 @@ func _rebuild() -> void:
 		var none := _label(tr("UI_FUSION_NONE"), 22, Palette.MUTED)
 		none.autowrap_mode = TextServer.AUTOWRAP_WORD
 		offers.add_child(none)
+	# Few offers get big rows (the screen is not half empty); many stay compact.
+	_big_rows = pairs.size() <= 2
 	for pair in pairs:
 		offers.add_child(_offer_row(pair[0], pair[1]))
 	# Right: the fusion book.
@@ -118,27 +123,28 @@ func _offer_row(main: int, partner: int) -> Control:
 	row.add_theme_constant_override("separation", 10)
 	panel.add_child(row)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_child(_scaled(_row_card(main), 0.5))
+	var part_scale := 0.72 if _big_rows else 0.5
+	row.add_child(_scaled(_row_card(main), part_scale))
 	row.add_child(_sign("+"))
-	row.add_child(_scaled(_row_card(partner), 0.5))
+	row.add_child(_scaled(_row_card(partner), part_scale))
 	row.add_child(_sign("»"))
 	var result_id := String(preview["recipe"])
 	var definition: Dictionary = _db.figures[result_id]
 	var result_card := UnitCard.for_definition(definition, _run.figure_level(_run.row[main]), false)
 	result_card.tapped.connect(_detail.show_card)
-	row.add_child(_scaled(result_card, 0.62))
+	row.add_child(_scaled(result_card, 0.9 if _big_rows else 0.62))
 	var info := VBoxContainer.new()
 	info.add_theme_constant_override("separation", 6)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(info)
 	var stage_key := "UI_FUSION_FINAL_FORM" if int(preview["stage"]) >= 2 else "UI_FUSION_INTERMEDIATE"
-	info.add_child(_label(tr(ContentDb.name_key(definition)), 24, Palette.GOLD))
-	info.add_child(_label(tr(stage_key), 16, Palette.MUTED))
+	info.add_child(_label(tr(ContentDb.name_key(definition)), 28 if _big_rows else 24, Palette.GOLD))
+	info.add_child(_label(tr(stage_key), 18 if _big_rows else 16, Palette.MUTED))
 	var ability: Dictionary = definition["ability"]
 	var text := tr("ABIL_" + result_id.to_upper()).replace("{v}",
 		NumberFormat.ability_value(ability["effect"], float(ability["values"][0])))
-	info.add_child(_rich(Keywords.colorize(text), 17, 300))
+	info.add_child(_rich(Keywords.colorize(text), 21 if _big_rows else 17, 300))
 	var cost := _run.fusion_cost(preview)
 	# The button sits beside the text (not below): the rows stay low, more fit on one screen.
 	var fuse := _button(tr("UI_FUSE_FREE") if cost == 0 else tr("UI_FUSE_FOR_SOULS") % cost, Vector2(190, 52),
