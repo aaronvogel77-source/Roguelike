@@ -50,7 +50,7 @@ func test_second_chained_fusion_keeps_its_buttons_on_screen() -> void:
 			UiText._apply(node)
 		await wait_frames(3)
 		var buttons := _buttons(view)
-		assert_eq(buttons.size(), 3, "two fusions possible + done")
+		assert_eq(buttons.size(), 4, "two fusions possible + fusion paths + done")
 		for button: Button in buttons:
 			var rect := button.get_global_rect()
 			assert_true(rect.position.y >= 0.0 and rect.end.y <= 720.0,
