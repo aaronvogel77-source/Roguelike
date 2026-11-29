@@ -1344,6 +1344,7 @@ func battle_options() -> Dictionary:
 		options[omen] = true
 	if act > ACTS:  # endless: the darkness comes earlier
 		options["decay_start"] = maxi(8, BattleSimulator.DECAY_START_TURN - (act - ACTS))
+	options["interest_cap"] = interest_cap()
 	var status_bonus := TeamBuilder.status_bonus(self)
 	if not status_bonus.is_empty():
 		options["status_bonus"] = status_bonus

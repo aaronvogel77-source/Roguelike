@@ -130,9 +130,9 @@ func test_gold_armored_gains_shield_per_gold() -> void:
 
 func test_king_midas_multiplier_from_gold() -> void:
 	var result := BattleSimulator.simulate([_fig("king_midas", 3)], [_unit(0, 100)], 30)
-	# L3: 6 attack × (1 + 30/5) = 42.
+	# L3: 6 attack × min(1 + 30/5, cap 5) = 30 (Midas is capped at ×3 / ×4 / ×5).
 	var hits := _events(result, "damage").filter(func(e): return e["source"] == "attack")
-	assert_eq(hits[0]["amount"], 42)
+	assert_eq(hits[0]["amount"], 30)
 
 
 func test_golden_scales_gains_shield_per_coin_figure() -> void:
@@ -356,4 +356,4 @@ func test_cutthroat_bleeds_the_rearmost_enemy() -> void:
 	var result := BattleSimulator.simulate([_fig("cutthroat")], [_unit(0, 50, null, "front"), _unit(0, 50, null, "back")])
 	var bleeds := _events(result, "damage").filter(func(e): return e["source"] == "bleed")
 	assert_eq(bleeds[0]["uid"], 3, "the rear enemy bleeds")
-	assert_eq(bleeds[0]["amount"], 3)
+	assert_eq(bleeds[0]["amount"], 2)

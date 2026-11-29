@@ -132,9 +132,9 @@
           "target": "attack_target",
           "effect": "apply_burn",
           "values": [
-            3,
-            3,
-            3
+            2,
+            2,
+            2
           ]
         }
       }

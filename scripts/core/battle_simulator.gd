@@ -41,6 +41,8 @@ var bleed_factor := 1
 var player_heal_factor := 1.0
 var team_revives_left := 0
 var turn := 0
+## The run's interest cap (Ass der Münzen counts interest up to it).
+var interest_cap := 5
 var _next_uid := 1
 ## What the player's team did this battle (growing relics count it):
 ## burn / bleed applied to enemies, health healed, enemies defeated.
@@ -91,6 +93,7 @@ func _run(player_team: Array, enemy_team: Array, player_gold: int, options: Dict
 	_gold_hidden = options.get("gold_zero", false)
 	status_bonus = options.get("status_bonus", {})
 	gold_factor = int(options.get("gold_factor", 1))
+	interest_cap = int(options.get("interest_cap", 5))
 	burn_factor_vs_enemy = float(options.get("burn_factor_vs_enemy", 1.0))
 	burn_spread = bool(options.get("burn_spread", false))
 	bleed_factor = int(options.get("bleed_factor", 1))
@@ -517,7 +520,7 @@ func _execute(owner: BattleUnit, ability: Dictionary, context: Dictionary) -> vo
 	# first highlights the source and then shows what the ability did.
 	var insert_at := events.size()
 	var changed := AbilityEffects.apply(self, owner, ability["effect"], value, targets,
-		context.merged({"ability": ability}) if ability.has("caps") else context)
+		context.merged({"ability": ability}) if ability.has("caps") or ability.has("suit") else context)
 	if changed:
 		var trigger_event := {
 			"type": "trigger", "uid": owner.uid, "effect": ability["effect"],

@@ -36,7 +36,7 @@ UI_ENEMIES,Gegner,Enemies
 ABIL_COIN_SQUIRE,Kampfbeginn: Schild {v}. Nach Sieg: +1 Gold (Stufe III: +2).,Battle start: {v} shield. After a win: +1 gold (level III: +2).
 ABIL_GOLD_ARMORED,"Kampfbeginn: 1 Schild je {v} Gold, das du hast.",Battle start: 1 shield per {v} gold you own.
 ABIL_GOLDEN_SCALES,Kampfbeginn: Schild {v} je Münz-Figur im Team. Hinterste Figur: +5 % Angriff je 5 Gold.,Battle start: shield {v} per coin figure in the team. Rearmost figure: +5 % attack per 5 gold.
-ABIL_KING_MIDAS,Kampfbeginn: Angriff wächst mit deinem Gold (+100 % je {v} Gold).,Battle start: attack grows with your gold (+100 % per {v} gold).
+"ABIL_KING_MIDAS","Kampfbeginn: Angriff wächst mit deinem Gold (+100 % je {v} Gold, höchstens ×3 / ×4 / ×5).","Battle start: attack grows with your gold (+100 % per {v} gold, at most ×3 / ×4 / ×5)."
 ABIL_SPARK_BEARER,Nach dem Angriff: Das Ziel erhält Brennen {v}.,After attacking: the target gains {v} burn.
 ABIL_ENRAGED_ONE,Wenn getroffen: Der Angreifer erhält Brennen {v}.,When hit: the attacker gains {v} burn.
 ABIL_MISTRESS_OF_EMBERS,Dauerhaft: Brennen-Schaden an Gegnern ×{v}.,Always: burn damage to enemies ×{v}.
@@ -849,7 +849,7 @@ ABIL_CINDER_HOUND,Wenn getroffen: Angreifer Brennen {v}.,When hit: attacker {v} 
 ABIL_PYRE_PREACHER,Dauerhaft: Brennen auf deinen Figuren ×{v}.,Always: burn on your figures ×{v}.
 ABIL_BELLOWS_IMP,Zugbeginn: vorderster Verbündeter +{v} Angriff.,Turn start: front ally +{v} attack.
 ABIL_ASH_PRIESTESS,Stirbt ein Verbündeter: Er kehrt einmal pro Kampf mit {v} Leben zurück.,When an ally dies: once per battle it returns with {v} health.
-ABIL_SLAG_GIANT,Stirbt ein Verbündeter: erhält {v} von dessen Angriff und Leben.,When an ally dies: gains {v} of its attack and health.
+ABIL_SLAG_GIANT,Stirbt ein Verbündeter: erhält {v} % von dessen Angriff und Leben.,When an ally dies: gains {v} % of its attack and health.
 ABIL_SOOT_CARDINAL,"Dauerhaft: Heilt sich um {v}, wenn Brennen auf deinen Figuren tickt.",Always: heals {v} whenever burn ticks on your figures.
 ABIL_ASH_HERALD,"Stirbt eine deiner Figuren: Ihr Brennen springt weiter, Angriff ×{v}.","When one of your figures dies: its burn spreads, attack ×{v}."
 ABIL_FIRE_EATER,Dauerhaft: immun gegen Brennen.,Always: immune to burn.
@@ -879,7 +879,7 @@ UI_CROWN_RELIC_DESC,Du kannst ein 4. Relikt tragen.,You can carry a 4th relic.
 UI_IMPRINT,Prägung +1/+1,Imprint +1/+1
 BOSS_THE_TOWER,Der Turm,The Tower
 BOSS_THE_TOWER_P2,Die Stürzenden,The Falling
-BOSS_THE_TOWER_RULE,"Blitzschlag: Alle 3 Züge 12 Schaden an deine hinterste Figur. Fällt das Bollwerk, stürzt der Turm ein: 10 Schaden an alle deine Figuren – dann kämpfen Die Stürzenden.","Lightning: every 3 turns 12 damage to your rearmost figure. When the bulwark falls, the tower collapses: 10 damage to all your figures – then The Falling fight on."
+"BOSS_THE_TOWER_RULE","Blitzschlag: Alle 3 Züge 12 Schaden an deine hinterste Figur. Fällt das Bollwerk, stürzt der Turm ein: 10 Schaden an alle deine Figuren – dann kämpfen Die Stürzenden. Sie töten Ziele unter 25 % Leben sofort.","Lightning: every 3 turns 12 damage to your rearmost figure. When the bulwark falls, the tower collapses: 10 damage to all your figures – then The Falling fight on. They kill targets below 25 % health at once."
 ENEMY_BOSS_THE_TOWER,Der Turm,The Tower
 ABIL_BOSS_THE_TOWER,Kampfbeginn: alle Verbündeten Schild {v}. Wenn getroffen: Schild +2.,Battle start: all allies {v} shield. When hit: +2 shield.
 SPECIAL_BOSS_THE_TOWER,Blitzschlag,Lightning
@@ -892,7 +892,7 @@ OMEN_GOLD_ZERO,Im Kampf gilt dein Gold als 0.,In battle your gold counts as 0.
 OMEN_BURNING_FLOOR,Zugbeginn: Die vorderste Figur beider Seiten erhält Brennen 1.,Turn start: the front figure of both sides gains 1 burn.
 OMEN_MELTING_SHIELDS,Zugbeginn: Die Schilde deiner Figuren halbieren sich.,Turn start: your figures' shields are halved.
 ENEMY_GILDED_REAPER,Vergoldeter Schnitter,Gilded Reaper
-ABIL_GILDED_REAPER,Treffer: Ziel unter {v} Leben stirbt sofort.,Hit: a target below {v} health dies.
+ABIL_GILDED_REAPER,Treffer: Ziel unter {v} % Leben stirbt sofort.,Hit: a target below {v} % health dies.
 ENEMY_ASH_PHOENIX,Aschenphönix,Ash Phoenix
 ABIL_ASH_PHOENIX,Stirbt er: steht einmal mit halbem Leben wieder auf.,When it dies: rises once with half its health.
 UI_UNEQUIP,Ausrüstung abnehmen,Take off equipment
@@ -1009,7 +1009,7 @@ TALENT_EMB_FUSE_DESC,Erhalte das Relikt Zündschnur,Gain the relic Fuse Cord
 TALENT_EMB_HEART,Flammenherz,Heart of Flame
 TALENT_EMB_HEART_DESC,Held – Setzt ein Verbündeter Brennen: +1 Angriff,Hero – When an ally applies burn: +1 attack
 TALENT_TID_WAVE,Gezeitenhauch,Tidal Breath
-TALENT_TID_WAVE_DESC,Held – Zugbeginn: alle Verbündeten heilt 1,Hero – Turn start: all allies heals 1
+TALENT_TID_WAVE_DESC,Held – Zugbeginn: heilt alle Verbündeten um 1,Hero – Turn start: heals all allies by 1
 TALENT_TID_SHELL,Muschelpanzer,Shell Armor
 TALENT_TID_SHELL_DESC,Held – Kampfbeginn: alle Verbündeten Schild 3,Hero – Battle start: all allies shield 3
 TALENT_TID_DEEP,Tiefsee,Deep Sea
@@ -1152,7 +1152,7 @@ FIG_GOLD_GUARD,Goldwache,Gold Guard
 ABIL_GOLD_GUARD,"Kampfbeginn: Schild {v}, plus mehr Schild, je mehr Gold du hast.","Battle start: shield {v}, plus more shield the more gold you own."
 SPECIAL_GOLD_GUARD,Goldener Wall,Golden Wall
 FIG_GOLDEN_BASTION,Goldene Bastion,Golden Bastion
-ABIL_GOLDEN_BASTION,"Kampfbeginn: Schild {v}, plus Schild je Gold und je Münz-Figur.","Battle start: shield {v}, plus shield per gold and per coin figure."
+"ABIL_GOLDEN_BASTION","Kampfbeginn: Schild {v}, plus Schild je Gold und je Münz-Figur. Hinterste Figur: +5 % Angriff je 5 Gold.","Battle start: shield {v}, plus shield per gold and per coin figure. Rearmost figure: +5 % attack per 5 gold."
 SPECIAL_GOLDEN_BASTION,Uneinnehmbar,Impregnable
 FIG_MIDAS_THRONE,Thron des Midas,Throne of Midas
 ABIL_MIDAS_THRONE,"Kampfbeginn: alle Verbündeten Angriff ×{v} (mehr bei viel Gold), dazu Schild je Gold.","Battle start: all allies attack ×{v} (more with lots of gold), plus shield per gold."
@@ -1161,7 +1161,7 @@ FIG_SPARK_FURY,Funkenzorn,Spark Fury
 ABIL_SPARK_FURY,Nach Angriff: Ziel Brennen {v}. Wenn getroffen: Angreifer Brennen {v}.,After attacking: target burn {v}. When hit: attacker burn {v}.
 SPECIAL_SPARK_FURY,Funkenregen,Spark Rain
 FIG_INFERNO_MISTRESS,Herrin des Infernos,Mistress of the Inferno
-ABIL_INFERNO_MISTRESS,Nach Angriff und wenn getroffen: Brennen {v}. Brennen an Gegnern wirkt stärker.,After attacking and when hit: burn {v}. Burn on enemies hits harder.
+"ABIL_INFERNO_MISTRESS","Nach Angriff und wenn getroffen: Brennen {v}. Brennen an Gegnern wirkt ×1,5 / 2 / 2,5.","After attacking and when hit: burn {v}. Burn on enemies hits ×1.5 / 2 / 2.5."
 SPECIAL_INFERNO_MISTRESS,Inferno,Inferno
 FIG_ASH_THRONE,Aschenthron,Ash Throne
 ABIL_ASH_THRONE,Brennen an Gegnern ×{v}. Nach Angriff: Brennen 3. Stirbt ein Gegner: sein Brennen springt über.,Burn on enemies ×{v}. After attacking: burn 3. An enemy dies: its burn jumps on.
@@ -1215,7 +1215,7 @@ FIG_WELL_WITCH,Brunnenhexe,Well Witch
 FIG_CUTTHROAT,Meuchler,Cutthroat
 "ABIL_CORPSE_PAWNER","Stirbt ein Verbündeter: +{v} Gold (höchstens 3× pro Kampf).","An ally dies: +{v} gold (at most 3 times per battle)."
 "ABIL_EMBER_SMITH","Setzt ein Verbündeter Brennen: Schild {v} (1× pro Zug).","An ally applies burn: {v} shield (once per turn)."
-"ABIL_WELL_WITCH","Nach dem Angriff: Ziel Fluch {v} (höchstens 3/4/5 auf einem Ziel).","After attacking: target gets {v} curse (at most 3/4/5 on one target)."
+"ABIL_WELL_WITCH","Nach dem Angriff: Ziel Fluch {v} (höchstens 3/4/5 auf einem Ziel, bleibt frisch).","After attacking: target gets {v} curse (at most 3/4/5 on one target, stays fresh)."
 "ABIL_CUTTHROAT","Kampfbeginn: hinterster Gegner Blutung {v}.","Battle start: rearmost enemy gets {v} bleed."
 RELIC_HALO,Heiligenschein,Halo
 RELIC_HALO_DESC,Jede Figur hat einen 2. Segensplatz.,Every figure has a 2nd blessing place.
@@ -1232,9 +1232,9 @@ ENEMY_ABYSS_COLOSSUS,Tiefenkoloss,Abyss Colossus
 ABIL_DROWNED_PILGRIM,Stirbt er: deine vorderste Figur Fluch {v}.,When it dies: your front figure {v} curse.
 ABIL_TIDE_MONK,Zugbeginn: heilt alle Verbündeten um {v}.,Turn start: heals all allies by {v}.
 ABIL_SHELL_KNIGHT,Getroffen: Schild {v}.,When hit: {v} shield.
-"ABIL_LEECH","Nach dem Angriff: heilt sich um {v} des Schadens.","After attacking: heals {v} of the damage dealt."
+ABIL_LEECH,Nach dem Angriff: heilt sich um {v} % des Schadens.,After attacking: heals {v} % of the damage dealt.
 ABIL_SIREN,Kampfbeginn: alle deine Figuren Fluch {v}.,Battle start: all your figures {v} curse.
-ABIL_ABYSS_COLOSSUS,Stirbt ein Verbündeter: nimmt {v} seiner Werte auf.,An ally dies: absorbs {v} of its stats.
+ABIL_ABYSS_COLOSSUS,Stirbt ein Verbündeter: erhält {v} % von dessen Angriff und Leben.,An ally dies: gains {v} % of its attack and health.
 THEME_TIDE,Gezeitenzug,Tide Procession
 THEME_HEX,Hexenkreis,Witch Circle
 THEME_ABYSS,Abgrundbrut,Abyss Brood

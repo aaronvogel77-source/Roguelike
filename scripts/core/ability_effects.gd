@@ -9,6 +9,9 @@ extends RefCounted
 ## only highlights abilities that had a visible result.
 
 const STEAL_CAP_PER_BATTLE := 3
+## Abilities that read the player's gold: the Spiegelmünze does not copy them.
+const GOLD_EFFECTS := ["midas", "shield_from_interest", "shield_per_gold", "health_per_gold", "scales_gold",
+	"midas_scales", "attack_per_ten_gold", "shield_per_five_gold", "gold_capped", "steal_gold", "gain_gold"]
 
 
 static func apply(battle: BattleSimulator, owner: BattleUnit, effect: String, value: float,
@@ -58,7 +61,7 @@ static func apply(battle: BattleSimulator, owner: BattleUnit, effect: String, va
 				return false
 			return _add_status(battle, owner, targets, BattleUnit.STATUS_SHIELD, shield)
 		"midas":
-			return _midas(battle, owner, value)
+			return _midas(battle, owner, value, context)
 		"spread_burn_and_mult":
 			return _spread_burn_and_mult(battle, owner, value, context)
 		"lifesteal":
@@ -70,7 +73,7 @@ static func apply(battle: BattleSimulator, owner: BattleUnit, effect: String, va
 		"execute":
 			return _execute(battle, int(value), targets)
 		"shields_to_bleed":
-			return _shields_to_bleed(battle, int(value), targets)
+			return _shields_to_bleed(battle, owner, int(value), targets)
 		"detonate_bleed":
 			return _detonate_bleed(battle, int(value), targets)
 		"steal_gold":
@@ -96,6 +99,9 @@ static func apply(battle: BattleSimulator, owner: BattleUnit, effect: String, va
 			for t: BattleUnit in targets:
 				var room := curse_cap - t.status(BattleUnit.STATUS_CURSE)
 				if room > 0 and _add_status(battle, owner, [t], BattleUnit.STATUS_CURSE, mini(int(value), room)):
+					cursed = true
+				elif room <= 0 and t.is_alive():
+					t.curse_turns_left = BattleUnit.CURSE_DURATION  # at the cap: the curse stays fresh
 					cursed = true
 			return cursed
 		"attack_per_ten_gold":
@@ -138,8 +144,8 @@ static func apply(battle: BattleSimulator, owner: BattleUnit, effect: String, va
 		"gain_gold":
 			return battle.change_gold(int(value)) != 0
 		"shield_from_interest":
-			# Ace of Coins: shield = interest (1 per 5 gold, max 5) × value.
-			var shield := mini(battle.gold / 5, 5) * int(value)
+			# Ace of Coins: shield = this run's interest (1 per 5 gold, up to its cap) × value.
+			var shield := mini(battle.gold / 5, battle.interest_cap) * int(value)
 			if shield <= 0:
 				return false
 			return _add_status(battle, owner, targets, BattleUnit.STATUS_SHIELD, shield)
@@ -210,8 +216,9 @@ static func apply(battle: BattleSimulator, owner: BattleUnit, effect: String, va
 		"shield_per_suit":
 			# Goldene Waage: shield per ally (itself included) of a suit.
 			var count := 0
+			var counted_suit := String(context.get("ability", {}).get("suit", "coins"))
 			for ally: BattleUnit in battle.living(owner.side):
-				if ally.has_suit("coins"):
+				if ally.has_suit(counted_suit):
 					count += 1
 			if count <= 0:
 				return false
@@ -277,9 +284,7 @@ static func apply(battle: BattleSimulator, owner: BattleUnit, effect: String, va
 			for t: BattleUnit in targets:
 				var bleed := t.status(BattleUnit.STATUS_BLEED)
 				if bleed > 0 and t.is_alive():
-					t.add_status(BattleUnit.STATUS_BLEED, bleed)
-					battle.emit_update(t)
-					return true
+					return _add_status(battle, owner, [t], BattleUnit.STATUS_BLEED, bleed)
 			return false
 		"pawn_gold":
 			# Tax Collector boss: steals 1 real gold and grows (max 3x per battle).
@@ -333,10 +338,13 @@ static func _health_per_gold(battle: BattleSimulator, owner: BattleUnit, gold_pe
 
 
 ## King Midas: attack × (1 + gold / divisor).
-static func _midas(battle: BattleSimulator, owner: BattleUnit, divisor: float) -> bool:
+static func _midas(battle: BattleSimulator, owner: BattleUnit, divisor: float, context: Dictionary) -> bool:
 	if battle.gold <= 0:
 		return false
-	owner.multipliers.append(1.0 + battle.gold / divisor)
+	# At most ×3 / ×4 / ×5 (caps per level), however much gold there is.
+	var cap_list: Array = context.get("ability", {}).get("caps", [])
+	var cap := float(cap_list[clampi(owner.level - 1, 0, cap_list.size() - 1)]) if not cap_list.is_empty() else INF
+	owner.multipliers.append(minf(1.0 + battle.gold / divisor, cap))
 	battle.emit_update(owner)
 	return true
 
@@ -390,7 +398,9 @@ static func _revive_half(battle: BattleSimulator, owner: BattleUnit, charges: in
 ## Drowned King: takes a share of a fallen ally's attack and health.
 static func _absorb(battle: BattleSimulator, owner: BattleUnit, share: float, context: Dictionary) -> bool:
 	var dying: BattleUnit = context["dying_unit"]
-	# Both attack and health are absorbed only partly (30 / 60 / 100 %).
+	if dying.is_alive():
+		return false  # it came back (revive): nothing to take from it
+	# Attack and health are absorbed only partly (the share per level, e.g. 25 / 50 / 80 %).
 	var gained_health := int(floor(dying.max_health * share))
 	owner.attack += int(floor(dying.attack * share))
 	owner.health += gained_health
@@ -408,16 +418,17 @@ static func _execute(battle: BattleSimulator, threshold: int, targets: Array) ->
 
 
 ## Clear Blade: removes every enemy shield; each removed shield point adds bleed.
-static func _shields_to_bleed(battle: BattleSimulator, bleed_per_point: int, targets: Array) -> bool:
+static func _shields_to_bleed(battle: BattleSimulator, owner: BattleUnit, bleed_per_point: int, targets: Array) -> bool:
 	var any := false
 	for t: BattleUnit in targets:
 		var shield := t.status(BattleUnit.STATUS_SHIELD)
 		if shield <= 0:
 			continue
 		t.statuses.erase(BattleUnit.STATUS_SHIELD)
-		t.add_status(BattleUnit.STATUS_BLEED, shield * bleed_per_point)
 		battle.emit_update(t)
 		any = true
+		# Through the normal bleed rule (Wetzstein, Blutsiegel, pacts, chains, counters).
+		_add_status(battle, owner, [t], BattleUnit.STATUS_BLEED, shield * bleed_per_point)
 	return any
 
 
@@ -458,6 +469,8 @@ static func _copy_ability(battle: BattleSimulator, owner: BattleUnit, targets: A
 	if targets.is_empty() or targets[0].abilities.is_empty():
 		return false
 	var copied: Dictionary = targets[0].abilities[0].duplicate(true)
+	if copied["effect"] in GOLD_EFFECTS:
+		return false  # gold abilities belong to the player's purse, not to a copy
 	owner.abilities.append(copied)
 	battle.emit_update(owner)
 	battle.events.append({"type": "trigger", "uid": owner.uid, "effect": "copy_ability", "targets": [targets[0].uid]})
