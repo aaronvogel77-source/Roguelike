@@ -32,5 +32,5 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] CLAUDE.md with standing orders + self-check (done: file created)
 - [ ] arcana-supervisor agent: monitors all agents and me, regular status reports with improvement proposals, double-checks
 
-## Still waiting for deploy OK
-- v0.47 (local commits) + everything above
+## Deployed
+- v0.47 + v0.48 + v0.49 deployed 29.11. after owner OK
