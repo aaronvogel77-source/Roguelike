@@ -328,3 +328,34 @@ func test_enemy_options_use_different_enemies() -> void:
 		var second: Array = run.enemy_options[1]["team"].map(func(u): return u["def_id"])
 		var fresh := second.filter(func(id): return not id in first)
 		assert_gt(fresh.size(), 0, "seed %d: the medium option brings new enemies" % seed_value)
+
+
+func test_halo_gives_a_second_blessing_place() -> void:
+	var run := _planning_run()
+	run.row[0] = _fig("coin_squire")
+	run.relics = ["halo"]
+	run.tarots = ["sun", "star"]
+	assert_true(run.use_tarot(0, 0))
+	assert_true(run.use_tarot(0, 0), "the second blessing goes into the halo's place")
+	assert_eq(run.row[0]["blessing"], "sun")
+	assert_eq(run.row[0]["blessing2"], "star")
+	var entry: Dictionary = run.player_battle_team()[0]
+	assert_has(entry["multipliers"], 1.25, "sun still counts")
+
+
+func test_soul_lantern_grows_fusions_with_spent_souls() -> void:
+	var run := _planning_run()
+	run.relics = ["soul_lantern"]
+	run.souls = 10
+	run._spend_souls(4)
+	assert_eq(run.growth_steps("soul_lantern"), 2, "4 souls: 2 steps")
+
+
+func test_pages_banner_counts_pages() -> void:
+	var run := _planning_run()
+	run.row[0] = _fig("coin_squire")
+	run.row[1] = _fig("corpse_pawner")
+	var before := int(run.player_battle_team()[0]["bonus_attack"])
+	run.relics = ["pages_banner"]
+	var team := run.player_battle_team()
+	assert_eq(int(team[0]["bonus_attack"]) - before, 2, "two pages: +2 attack each")

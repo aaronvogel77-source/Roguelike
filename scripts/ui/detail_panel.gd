@@ -328,6 +328,8 @@ func _fill_items_row(figure: Dictionary, sources: Array) -> void:
 			ItemText.RARITY_COLORS[int(figure["equipment"]["rarity"])]]
 	if figure.has("blessing"):
 		objects[1] = ["blessing_" + String(figure["blessing"]), Color.WHITE]
+	if figure.has("blessing2"):  # the Heiligenschein's second blessing place
+		objects.append(["blessing_" + String(figure["blessing2"]), Color.WHITE])
 	for i in int(figure.get("strength", 0)):
 		if objects[1].is_empty():
 			objects[1] = ["tarot", Color.WHITE]  # Strength in the blessing place

@@ -1217,3 +1217,9 @@ FIG_CUTTHROAT,Meuchler,Cutthroat
 "ABIL_EMBER_SMITH","Setzt ein Verbündeter Brennen: Schild {v} (1× pro Zug).","An ally applies burn: {v} shield (once per turn)."
 "ABIL_WELL_WITCH","Nach dem Angriff: Ziel Fluch {v} (höchstens 3/4/5 auf einem Ziel).","After attacking: target gets {v} curse (at most 3/4/5 on one target)."
 "ABIL_CUTTHROAT","Kampfbeginn: hinterster Gegner Blutung {v}.","Battle start: rearmost enemy gets {v} bleed."
+RELIC_HALO,Heiligenschein,Halo
+RELIC_HALO_DESC,Jede Figur hat einen 2. Segensplatz.,Every figure has a 2nd blessing place.
+RELIC_SOUL_LANTERN,Seelenlaterne,Soul Lantern
+"RELIC_SOUL_LANTERN_DESC","Je 2 ausgegebene Seelen: Fusionen dauerhaft +1/+1 (höchstens +5/+5).","Per 2 souls spent: fusions +1/+1 for good (at most +5/+5)."
+RELIC_PAGES_BANNER,Bubenbanner,Pages' Banner
+RELIC_PAGES_BANNER_DESC,Buben +1 Angriff je Bube im Team.,Pages +1 attack per page in the team.

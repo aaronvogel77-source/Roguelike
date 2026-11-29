@@ -110,7 +110,10 @@ const GROWTH := {
 	"blood_seal": {"stat": "bleed", "per": 15},
 	"wellspring": {"stat": "heal", "per": 10},
 	"misers_purse": {"stat": "interest", "per": 4},
+	"soul_lantern": {"stat": "souls_spent", "per": 2},
 }
+## Seelenlaterne: fusions grow at most this far.
+const SOUL_LANTERN_CAP := 5
 var stash: Array = []
 ## Relic places (3; a crown choice can raise it to 4).
 var relic_slots := MAX_RELICS
@@ -278,7 +281,7 @@ func reroll_price() -> int:
 
 ## Objects on a figure: equipment, blessing and every Strength card.
 func figure_objects(figure: Dictionary) -> int:
-	return (1 if figure.has("equipment") else 0) + (1 if figure.has("blessing") else 0) + int(figure.get("strength", 0))
+	return (1 if figure.has("equipment") else 0) + (1 if figure.has("blessing") else 0) + (1 if figure.has("blessing2") else 0) + int(figure.get("strength", 0))
 
 
 func object_limit(figure: Dictionary) -> int:
@@ -298,7 +301,7 @@ static func extra_slots(figure: Dictionary) -> int:
 
 
 static func objects_on(figure: Dictionary) -> int:
-	return (1 if figure.has("equipment") else 0) + (1 if figure.has("blessing") else 0) + int(figure.get("strength", 0))
+	return (1 if figure.has("equipment") else 0) + (1 if figure.has("blessing") else 0) + (1 if figure.has("blessing2") else 0) + int(figure.get("strength", 0))
 
 
 ## Whether a new object fits (replacing equipment/blessing does not count).
@@ -308,7 +311,7 @@ func can_add_object(figure: Dictionary, kind: String) -> bool:
 	# Tarot cards (Star, Sun, Strength) use the blessing place and the extra places.
 	var cards := (1 if figure.has("blessing") else 0) + int(figure.get("strength", 0))
 	if kind == "blessing" and figure.has("blessing"):
-		return true  # replaces the old blessing
+		return true  # replaces the old blessing (or fills the halo's second place)
 	return cards < 1 + extra_slots(figure)
 
 
@@ -354,7 +357,7 @@ func sell_value(figure: Dictionary) -> int:
 	total += figure_level(figure) - 1 + Fusion.stage_of(figure)
 	if figure.has("equipment"):
 		total += Items.equipment_price(db, figure["equipment"]) / 2
-	var cards := (1 if figure.has("blessing") else 0) + int(figure.get("strength", 0))
+	var cards := (1 if figure.has("blessing") else 0) + (1 if figure.has("blessing2") else 0) + int(figure.get("strength", 0))
 	return total + cards * TAROT_VALUE / 2
 
 
@@ -451,6 +454,12 @@ func buy(shop_index: int, row_index: int) -> bool:
 	shop[shop_index] = ""
 	_place(def_id, row_index)
 	return true
+
+
+## Souls leave the purse (the Seelenlaterne counts them).
+func _spend_souls(amount: int) -> void:
+	souls -= amount
+	_grow("souls_spent", amount)
 
 
 ## Feeds every owned growing relic that counts this statistic.
@@ -582,7 +591,7 @@ func soul_pack_price() -> int:
 func buy_soul_pack() -> bool:
 	if stage != Stage.PLANNING or not open_pack.is_empty() or souls < soul_pack_price() or pacts.size() >= MAX_PACTS:
 		return false
-	souls -= soul_pack_price()
+	_spend_souls(soul_pack_price())
 	open_pacts(int(db.items["packs"]["soul_pack"]["choices"]))
 	return true
 
@@ -871,7 +880,7 @@ func resolve_event(option: String, targets: Array = []) -> bool:
 		"no_boss_rule":
 			flags["no_boss_rule"] = true
 		"mega_arcana":
-			souls -= 1
+			_spend_souls(1)
 			_open({"type": "arcana", "size": "mega"}, false)
 		"rob":
 			gold += 8
@@ -888,7 +897,7 @@ func resolve_event(option: String, targets: Array = []) -> bool:
 		"small":
 			gold += 3
 		"duplicate":
-			souls -= 2
+			_spend_souls(2)
 			# The reflection has the original's level and experience.
 			var copy_at := row.find(null)
 			_place(row[targets[0]]["def_id"], copy_at)
@@ -896,7 +905,7 @@ func resolve_event(option: String, targets: Array = []) -> bool:
 		"train":
 			row[targets[0]]["xp"] = mini(int(row[targets[0]]["xp"]) + XP_PER_DUPLICATE, XP_FOR_LEVEL[2])
 		"soul_to_gold":
-			souls -= 1
+			_spend_souls(1)
 			gold += 5
 			final = false
 		"gold_to_soul":
@@ -916,7 +925,7 @@ func resolve_event(option: String, targets: Array = []) -> bool:
 			gold -= PLAGUE_GOLD
 			event["result"] = "plague_cured"
 		"plague_soul":
-			souls -= 1
+			_spend_souls(1)
 			event["result"] = "plague_cured"
 		"plague_accept":
 			var sick: Array = []
@@ -1181,10 +1190,12 @@ func use_tarot(tarot_index: int, row_index: int) -> bool:
 			figure["strength"] = int(figure.get("strength", 0)) + 1
 		"magician":
 			figure["xp"] = mini(int(figure["xp"]) + XP_PER_DUPLICATE, XP_FOR_LEVEL[2])
-		"star":
-			figure["blessing"] = "star"
-		"sun":
-			figure["blessing"] = "sun"
+		"star", "sun":
+			# Heiligenschein: a second blessing place before the first is replaced.
+			if figure.has("blessing") and "halo" in relics and not figure.has("blessing2"):
+				figure["blessing2"] = card
+			else:
+				figure["blessing"] = card
 		"hanged_man":
 			gold += price_of(figure["def_id"])
 			row[row_index] = null
@@ -1272,7 +1283,7 @@ func fuse(main_index: int, partner_index: int, keep: Array = []) -> bool:
 	for key in ["equipment", "blessing", "bonus_attack", "bonus_health", "strength", "cursed"]:
 		if main.has(key):
 			result[key] = main[key]
-	souls -= fusion_cost(preview)
+	_spend_souls(fusion_cost(preview))
 	row[main_index] = result
 	row[partner_index] = null
 	flags["fusions"] = int(flags.get("fusions", 0)) + 1

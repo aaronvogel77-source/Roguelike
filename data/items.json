@@ -247,6 +247,18 @@
     {
       "id": "spring_choir",
       "price": 6
+    },
+    {
+      "id": "halo",
+      "price": 7
+    },
+    {
+      "id": "soul_lantern",
+      "price": 6
+    },
+    {
+      "id": "pages_banner",
+      "price": 5
     }
   ],
   "tarot": [

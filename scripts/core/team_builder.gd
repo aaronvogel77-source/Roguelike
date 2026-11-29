@@ -241,11 +241,12 @@ static func _apply_objects(run: RunState, entry: Dictionary, figure: Dictionary)
 	if run.flags.get("curse_fog", false):
 		entry["abilities"].append(_ability("battle_start", "self", "apply_curse", RunState.FOG_CURSE))
 		entry["sources"].append("curse_fog")
-	match figure.get("blessing", ""):
-		"star":
-			entry["abilities"].append(_ability("battle_start", "self", "gain_shield", 3))
-		"sun":
-			entry["multipliers"].append(1.25)
+	for place in ["blessing", "blessing2"]:  # blessing2: the Heiligenschein's second place
+		match figure.get(place, ""):
+			"star":
+				entry["abilities"].append(_ability("battle_start", "self", "gain_shield", 3))
+			"sun":
+				entry["multipliers"].append(1.25)
 
 
 ## Kronjuwel: damage factor per owned relic.
@@ -254,6 +255,7 @@ const CROWN_JEWEL_STEP := 0.15
 
 static func _apply_relics(run: RunState, team: Array) -> void:
 	var royals := team.filter(func(e: Dictionary) -> bool: return e["def"]["rank"] in ["queen", "king", "legend"]).size()
+	var pages := team.filter(func(e: Dictionary) -> bool: return e["def"]["rank"] == "page").size()
 	for relic in run.relics:
 		for i in team.size():
 			var entry: Dictionary = team[i]
@@ -301,6 +303,18 @@ static func _apply_relics(run: RunState, team: Array) -> void:
 				"misers_purse":
 					affected = run.growth_steps(relic) > 0
 					entry["bonus_health"] += run.growth_steps(relic)
+				"soul_lantern":  # fusions grow with every 2 souls spent (at most +5/+5)
+					var steps := mini(run.growth_steps(relic), RunState.SOUL_LANTERN_CAP)
+					affected = steps > 0 and Fusion.stage_of(entry.get("figure", {})) > 0
+					if affected:
+						entry["bonus_attack"] += steps
+						entry["bonus_health"] += steps
+				"pages_banner":  # pages +1 attack per page in the team
+					affected = entry["def"]["rank"] == "page"
+					if affected:
+						entry["bonus_attack"] += pages
+				"halo":
+					affected = entry.get("figure", {}).has("blessing2")
 				"blood_seal":
 					affected = "swords" in entry["suits"] and _applies(entry, "apply_bleed")
 				# Chain relics: abilities that answer other abilities.
