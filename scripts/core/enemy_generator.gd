@@ -47,7 +47,7 @@ static var LATER_FACTOR := 0.72
 static var LATE_BUDGET_STEP := 0.2
 static var LATE_BUDGET_MAX := 1.8
 static var ANTE_ATTACK := 1.2
-static var ANTE_HEALTH := 1.32
+static var ANTE_HEALTH := 1.35
 ## Act-1 boss types return "awakened" in later antes (odd antes from 3).
 static var AWAKENED := Vector2(1.1, 1.25)
 ## Stat factor of the bosses (unit only) in antes 1 and 2 (the rising funnel:
