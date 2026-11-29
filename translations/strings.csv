@@ -1223,3 +1223,38 @@ RELIC_SOUL_LANTERN,Seelenlaterne,Soul Lantern
 "RELIC_SOUL_LANTERN_DESC","Je 2 ausgegebene Seelen: Fusionen dauerhaft +1/+1 (höchstens +5/+5).","Per 2 souls spent: fusions +1/+1 for good (at most +5/+5)."
 RELIC_PAGES_BANNER,Bubenbanner,Pages' Banner
 RELIC_PAGES_BANNER_DESC,Buben +1 Angriff je Bube im Team.,Pages +1 attack per page in the team.
+ENEMY_DROWNED_PILGRIM,Ertrunkener Pilger,Drowned Pilgrim
+ENEMY_TIDE_MONK,Gezeitenmönch,Tide Monk
+ENEMY_SHELL_KNIGHT,Muschelritter,Shell Knight
+ENEMY_LEECH,Blutegel,Leech
+ENEMY_SIREN,Sirene,Siren
+ENEMY_ABYSS_COLOSSUS,Tiefenkoloss,Abyss Colossus
+ABIL_DROWNED_PILGRIM,Stirbt er: deine vorderste Figur Fluch {v}.,When it dies: your front figure {v} curse.
+ABIL_TIDE_MONK,Zugbeginn: heilt alle Verbündeten um {v}.,Turn start: heals all allies by {v}.
+ABIL_SHELL_KNIGHT,Getroffen: Schild {v}.,When hit: {v} shield.
+"ABIL_LEECH","Nach dem Angriff: heilt sich um {v} des Schadens.","After attacking: heals {v} of the damage dealt."
+ABIL_SIREN,Kampfbeginn: alle deine Figuren Fluch {v}.,Battle start: all your figures {v} curse.
+ABIL_ABYSS_COLOSSUS,Stirbt ein Verbündeter: nimmt {v} seiner Werte auf.,An ally dies: absorbs {v} of its stats.
+THEME_TIDE,Gezeitenzug,Tide Procession
+THEME_HEX,Hexenkreis,Witch Circle
+THEME_ABYSS,Abgrundbrut,Abyss Brood
+REGION_CUPS,Die Versunkene Abtei,The Sunken Abbey
+REGION_CUPS_DESC,Ein überflutetes Kloster: Ertrunkene singen in den Gängen.,A flooded abbey: the drowned sing in its halls.
+BLESSING_CUPS,Gebiets-Segen: Kelch-Figuren verfluchen zu Kampfbeginn den vordersten Gegner mit Fluch 1.,Region blessing: cup figures curse the front enemy for 1 at battle start.
+SOURCE_REGION_CUPS,Segen der Abtei,Blessing of the Abbey
+BOSS_DROWNED_ABBESS,Die Ertrunkene Äbtissin,The Drowned Abbess
+BOSS_DROWNED_ABBESS_RULE,Gezeiten: Jeden 3. Zug tauschen deine vorderste und hinterste Figur den Platz.,Tides: every 3rd turn your front and rear figure swap places.
+BOSS_LEVIATHAN,Der Leviathan,The Leviathan
+BOSS_LEVIATHAN_RULE,Tiefe: Besiegte Gegner kehren einmal mit halbem Leben zurück.,Depths: defeated enemies return once with half health.
+ENEMY_BOSS_DROWNED_ABBESS,Die Ertrunkene Äbtissin,The Drowned Abbess
+ENEMY_BOSS_LEVIATHAN,Der Leviathan,The Leviathan
+ABIL_BOSS_DROWNED_ABBESS,Treffer: Ziel Fluch {v}.,Hit: target {v} curse.
+ABIL_BOSS_LEVIATHAN,Zugbeginn: heilt sich um {v}.,Turn start: heals itself by {v}.
+SPECIAL_BOSS_DROWNED_ABBESS,Flutgesang,Flood Hymn
+SPECIAL_BOSS_LEVIATHAN,Abgrundschlund,Abyss Maw
+ENEMY_BRINE_ACOLYTE,Salzakolyth,Brine Acolyte
+ENEMY_EEL_SWARM,Aalschwarm,Eel Swarm
+ENEMY_BELL_RINGER,Glöckner der Tiefe,Bell Ringer of the Deep
+ABIL_BRINE_ACOLYTE,Nach dem Angriff: Ziel Fluch {v}.,After attacking: target {v} curse.
+ABIL_EEL_SWARM,Getroffen: Angreifer Blutung {v}.,When hit: the attacker gets {v} bleed.
+ABIL_BELL_RINGER,Zugbeginn: vorderster Verbündeter Schild {v}.,Turn start: front ally {v} shield.

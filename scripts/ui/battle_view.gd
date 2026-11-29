@@ -550,6 +550,10 @@ func _play_events(token: int) -> void:
 				await _wait(1.0)
 			"removed":
 				await _animate_removed(event)
+			"swap":  # Gezeiten: front and rear figure trade places
+				Sound.play("card_flip")
+				_stage.swap(int(event["uids"][0]), int(event["uids"][1]), 0.5 / _stage_speed())
+				await _wait(0.6)
 			"end":
 				_skipping = false
 				_show_result(event)

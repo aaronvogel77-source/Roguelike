@@ -1336,7 +1336,7 @@ func battle_options() -> Dictionary:
 		options["blessing"] = blessing
 	if boss_rule() == "gold_zero":
 		options["gold_zero"] = true
-	if boss_rule() in ["burning_floor", "melting_shields"]:
+	if boss_rule() in ["burning_floor", "melting_shields", "tides", "depths"]:
 		options[boss_rule()] = true
 	if boss_rule() == "lightning":
 		pass  # the tower's lightning is one of its abilities

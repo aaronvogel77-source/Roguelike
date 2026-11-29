@@ -142,6 +142,17 @@ func _add_actor(snapshot: Dictionary, enemy: bool) -> void:
 	(_enemy_order if enemy else _player_order).append(actor.uid)
 
 
+## Gezeiten: two own figures trade places (they walk there).
+func swap(uid_a: int, uid_b: int, duration: float) -> void:
+	var a := _player_order.find(uid_a)
+	var b := _player_order.find(uid_b)
+	if a < 0 or b < 0:
+		return
+	_player_order[a] = uid_b
+	_player_order[b] = uid_a
+	_layout(duration)
+
+
 ## Slot positions: front units stand next to the middle; boss figures take
 ## 2-3 slots. duration 0 places instantly, otherwise the figures walk.
 func _layout(duration: float) -> void:

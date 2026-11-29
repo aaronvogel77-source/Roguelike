@@ -101,6 +101,10 @@ func _run(player_team: Array, enemy_team: Array, player_gold: int, options: Dict
 		rows[PLAYER].append(_make_unit(entry, PLAYER))
 	for entry in enemy_team:
 		rows[ENEMY].append(_make_unit(entry, ENEMY))
+	if options.get("depths", false):
+		# Leviathan: every fallen enemy comes back once with half its health.
+		for unit: BattleUnit in rows[ENEMY]:
+			unit.abilities.append({"trigger": "on_death", "target": "dying_unit", "effect": "revive_half", "values": [1, 1, 1]})
 
 	events.append({
 		"type": "start", "gold": real_gold,
@@ -201,6 +205,16 @@ func _apply_turn_rules() -> void:
 				# "passive": the floor burns, not the unit (the view shows no special attack).
 				events.append({"type": "trigger", "uid": unit.uid, "effect": "apply_burn", "targets": [unit.uid], "passive": true})
 				_emit_update(unit)
+	if _options.get("tides", false) and turn % 3 == 0:
+		# Ertrunkene Äbtissin: every 3rd turn the player's front and rear figure swap places.
+		var alive: Array = living(PLAYER)
+		if alive.size() >= 2:
+			var row: Array = rows[PLAYER]
+			var a := row.find(alive[0])
+			var b := row.find(alive[alive.size() - 1])
+			row[a] = alive[alive.size() - 1]
+			row[b] = alive[0]
+			events.append({"type": "swap", "uids": [alive[0].uid, alive[alive.size() - 1].uid]})
 	if _options.get("melting_shields", false):
 		for unit: BattleUnit in living(PLAYER):
 			var shield := unit.status(BattleUnit.STATUS_SHIELD)

@@ -9,17 +9,18 @@ func before_all() -> void:
 	_db = ContentDb.load_default()
 
 
-func test_two_regions_one_per_act_in_random_order() -> void:
+func test_regions_two_antes_each_in_random_order() -> void:
 	var firsts := {}
 	for seed_value in 30:
 		var run := RunState.new_run(_db, seed_value)
 		assert_eq(run.region_order.size(), RunState.ACTS)
 		assert_eq(run.region_order[0], run.region)
 		assert_eq(run.region_order[0], run.region_order[1], "two antes per region")
-		assert_ne(run.region_order[1], run.region_order[2], "then the other region")
-		assert_eq(run.region_order.slice(0, 4), run.region_order.slice(4, 8), "A A B B A A B B")
+		assert_ne(run.region_order[1], run.region_order[2], "then another region")
+		assert_ne(run.region_order[3], run.region_order[4], "and a third one")
+		assert_eq(run.region_order.slice(0, 2), run.region_order.slice(6, 8), "A A B B C C A A")
 		firsts[run.region] = true
-	assert_eq(firsts.size(), 2, "both regions can come first")
+	assert_eq(firsts.size(), 3, "every region can come first")
 
 
 func test_guided_run_starts_in_the_coins() -> void:

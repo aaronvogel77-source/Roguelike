@@ -34,6 +34,27 @@
           ]
         }
       }
+    },
+    {
+      "id": "cups",
+      "themes": [
+        "tide",
+        "hex",
+        "abyss"
+      ],
+      "blessing": {
+        "suit": "cups",
+        "ability": {
+          "trigger": "battle_start",
+          "target": "front_enemy",
+          "effect": "apply_curse",
+          "values": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
     }
   ],
   "bosses": [
@@ -146,6 +167,60 @@
             8,
             8,
             8
+          ]
+        }
+      }
+    },
+    {
+      "id": "drowned_abbess",
+      "region": "cups",
+      "act": 1,
+      "rule": "tides",
+      "unit": {
+        "id": "boss_drowned_abbess",
+        "boss": true,
+        "region": "cups",
+        "cost": 0,
+        "attack": 4,
+        "health": 20,
+        "width": 2,
+        "role": "front",
+        "themes": [],
+        "ability": {
+          "trigger": "on_attack",
+          "target": "attack_target",
+          "effect": "apply_curse",
+          "values": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "leviathan",
+      "region": "cups",
+      "act": 2,
+      "rule": "depths",
+      "unit": {
+        "id": "boss_leviathan",
+        "boss": true,
+        "region": "cups",
+        "cost": 0,
+        "attack": 6,
+        "health": 22,
+        "width": 3,
+        "role": "front",
+        "themes": [],
+        "ability": {
+          "trigger": "turn_start",
+          "target": "self",
+          "effect": "heal",
+          "values": [
+            2,
+            2,
+            2
           ]
         }
       }
