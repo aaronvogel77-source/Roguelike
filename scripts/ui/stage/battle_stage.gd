@@ -51,6 +51,15 @@ func _init() -> void:
 	background.texture = FigureArt.background(Cosmetics.stage, VIEW.x, VIEW.y, FLOOR - 4)
 	background.centered = false
 	_viewport.add_child(background)
+	# The PixelLab animation loop of the background (256 px wide, over its middle).
+	var loop := FigureActor._trial_sprite("bg_%s_anim" % (Cosmetics.stage if Cosmetics.stage != "" else "stage_vault"))
+	if loop != null:
+		_bg_loop = Sprite2D.new()
+		_bg_loop.texture = loop
+		_bg_loop.hframes = 8
+		_bg_loop.centered = false
+		_bg_loop.position = Vector2((VIEW.x - loop.get_width() / 8) / 2, 0)
+		_viewport.add_child(_bg_loop)
 	_ambient = Node2D.new()
 	_ambient.draw.connect(_draw_ambient)
 	_viewport.add_child(_ambient)
@@ -82,7 +91,15 @@ func _init() -> void:
 	add_child(_display)
 
 
+var _bg_loop: Sprite2D
+var _bg_time := 0.0
+
+
 func _process(delta: float) -> void:
+	if _bg_loop != null:  # back and forth, so the loop never jumps
+		_bg_time += delta
+		var step := int(_bg_time * 6.0) % 14
+		_bg_loop.frame = step if step < 8 else 14 - step
 	_time += delta
 	_ambient.queue_redraw()
 	_dim.queue_redraw()

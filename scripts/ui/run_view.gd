@@ -272,9 +272,20 @@ var _backdrop_frames: Array = []  # the event scene's animation frames (empty: s
 var _backdrop_time := 0.0
 
 
+## An animation strip of 8 frames as the backdrop.
+func _set_backdrop_loop(strip: Texture2D) -> void:
+	_backdrop_frames = []
+	var frame_w := strip.get_width() / 8
+	for i in 8:
+		var frame := AtlasTexture.new()
+		frame.atlas = strip
+		frame.region = Rect2(i * frame_w, 0, frame_w, strip.get_height())
+		_backdrop_frames.append(frame)
+	_backdrop.texture = _backdrop_frames[0]
+
+
 func _process(delta: float) -> void:
-	if _backdrop_frames.is_empty() or _run == null or _run.stage != RunState.Stage.EVENT:
-		_backdrop_frames = [] if _run == null or _run.stage != RunState.Stage.EVENT else _backdrop_frames
+	if _backdrop_frames.is_empty() or _run == null:
 		return
 	_backdrop_time += delta
 	# Back and forth (0..7..1): the loop never jumps from the last frame to the first.
@@ -287,6 +298,10 @@ func _show_stage() -> void:
 	_backdrop.texture = FigureActor._trial_sprite("region_" + _run.region) if _run != null else null
 	_backdrop.modulate = Color(0.32, 0.28, 0.34)
 	_backdrop_frames = []
+	if _run != null:  # the region scene moves too (PixelLab loop)
+		var region_loop := FigureActor._trial_sprite("region_%s_anim" % _run.region)
+		if region_loop != null:
+			_set_backdrop_loop(region_loop)
 	if is_instance_valid(_ambience):
 		_ambience.queue_free()
 	if _run != null and _run.stage == RunState.Stage.EVENT:
@@ -299,14 +314,7 @@ func _show_stage() -> void:
 		# The PixelLab animation loop of the scene (8 frames in one strip).
 		var strip := FigureActor._trial_sprite("ev_%s_anim" % event_id)
 		if strip != null:
-			_backdrop_frames = []
-			var frame_w := strip.get_height() * 16 / 9
-			for i in strip.get_width() / frame_w:
-				var frame := AtlasTexture.new()
-				frame.atlas = strip
-				frame.region = Rect2(i * frame_w, 0, frame_w, strip.get_height())
-				_backdrop_frames.append(frame)
-			_backdrop.texture = _backdrop_frames[0]
+			_set_backdrop_loop(strip)
 			_backdrop.modulate = Color(0.85, 0.82, 0.86)
 		else:
 			_ambience = EventAmbience.create(event_id)  # fallback until the loop exists
