@@ -58,6 +58,8 @@ func _rebuild() -> void:
 	var offers := VBoxContainer.new()
 	offers.add_theme_constant_override("separation", 10)
 	offers.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	offers.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	offers.alignment = BoxContainer.ALIGNMENT_CENTER  # few offers sit in the middle, not at the top
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL

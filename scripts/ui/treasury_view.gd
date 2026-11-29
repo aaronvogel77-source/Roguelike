@@ -264,7 +264,11 @@ func _process(delta: float) -> void:
 			var style: StyleBoxFlat = face.get_meta("style")
 			style.border_color = Color.from_hsv(fmod(_time * 0.4, 1.0), 0.55, 1.0)
 			style.shadow_color = Color(style.border_color, 0.6)
+	_sync_chest()
 	queue_redraw()
+
+
+var _chest_node: TextureRect
 
 
 func _draw() -> void:
@@ -281,25 +285,24 @@ func _draw() -> void:
 			draw_colored_polygon(PackedVector2Array([
 				rect.position + Vector2(CHEST.x / 2 - 60, 30), rect.position + Vector2(CHEST.x / 2 + 60, 30),
 				rect.position + Vector2(CHEST.x / 2 + w, -360), rect.position + Vector2(CHEST.x / 2 - w, -360)]), glow)
-	var wood := Color(0.36, 0.2, 0.1)
-	var dark := Color(0.2, 0.1, 0.05)
-	var band := Color(0.85, 0.66, 0.25)
-	# Body
-	var body := Rect2(rect.position + Vector2(0, 40), Vector2(CHEST.x, CHEST.y - 40))
-	draw_rect(body, wood)
-	draw_rect(body, dark, false, 4)
-	for x in [24.0, CHEST.x - 36.0]:
-		draw_rect(Rect2(body.position + Vector2(x, 0), Vector2(12, body.size.y)), band)
-	draw_rect(Rect2(body.position + Vector2(CHEST.x / 2 - 14, 6), Vector2(28, 30)), band)
-	draw_rect(Rect2(body.position + Vector2(CHEST.x / 2 - 4, 16), Vector2(8, 12)), dark)
-	# Lid: closed it sits on the body, open it tips back.
-	var lid_h := 44.0 - 30.0 * open
-	var lid := Rect2(rect.position + Vector2(-6, 40 - lid_h - 14.0 * open), Vector2(CHEST.x + 12, lid_h))
-	draw_rect(lid, wood.lightened(0.08))
-	draw_rect(lid, dark, false, 4)
-	for x in [24.0, CHEST.x - 30.0]:
-		draw_rect(Rect2(lid.position + Vector2(x, 0), Vector2(12, lid.size.y)), band)
-	if open > 0.0:
-		draw_rect(Rect2(body.position + Vector2(10, -6), Vector2(CHEST.x - 20, 12)), Palette.GOLD)
 	for coin in _coins:
 		draw_rect(Rect2(coin["p"], Vector2(7, 7)), coin["c"])
+
+
+## The chest itself (a TextureRect, kept in step outside of _draw).
+func _sync_chest() -> void:
+	var rect := _chest_rect()
+	rect.position += Vector2(sin(_time * 55.0), cos(_time * 47.0)) * 6.0 * _shake
+	var open := 0.0 if _opened_at < 0 else clampf((_time - _opened_at) / 0.25, 0.0, 1.0)
+	# The chest itself: the PixelLab relic chest (closed, then open).
+	if _chest_node == null:
+		_chest_node = TextureRect.new()
+		_chest_node.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_chest_node.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_chest_node.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		_chest_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_chest_node)
+		move_child(_chest_node, 0)  # under the treasure cards
+	_chest_node.texture = FigureActor._trial_sprite("chest_relics_open" if open > 0.5 else "chest_relics_closed")
+	_chest_node.position = rect.position
+	_chest_node.size = rect.size

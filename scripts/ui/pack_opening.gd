@@ -305,6 +305,13 @@ func _auto_reveal() -> void:
 		while _busy:
 			await get_tree().process_frame
 		await get_tree().create_timer(0.16).timeout
+	if _chest != "":
+		# A crypt find stays on show until the player taps "Weiter" (owner: look at it).
+		while _busy:
+			await get_tree().process_frame
+		_button.text = tr("UI_CONTINUE")
+		_button.visible = true
+		return
 	await get_tree().create_timer(0.7).timeout
 	if is_inside_tree() and not is_queued_for_deletion():
 		finished.emit()

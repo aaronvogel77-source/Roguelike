@@ -38,7 +38,7 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] Crypt: drawn card in chest and "Gefunden" card too small
 - [x] Fusion view: rows use only the top half, texts small
 - [x] Wegweiser badge verified in a real shop
-- [ ] Supervisor checks everything again
+- [x] Supervisor checks everything again (2nd report: fixed names NAME_STEM/CORE of new figures + test, stat plates hidden when feet leave the zoomed stage, crypt find stays until Weiter, bigger tappable Gefunden card, PixelLab chest in the treasury, fusion rows centred, Leichenpfänder 2/8 gold 3/3/4)
 - [x] Fusion paths table: opened by a button (not squeezed into the fusion screen), large, tap a figure for its info
 
 ## 29.11. Feedback (owner, live build v0.49)

@@ -358,7 +358,16 @@ func _last_find_card() -> Control:
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_theme_constant_override("separation", 6)
 	column.add_child(_text_label(tr("UI_CHEST_FOUND"), 22, Palette.GOLD))
-	column.add_child(_find_face(_last_chest[0]))
+	var face := _find_face(_last_chest[0])
+	# Bigger than a shop card, and a tap opens the info window (readable text).
+	for node in face.find_children("*", "", true, false):
+		if detail_panel == null:
+			break
+		if node is ObjectCard:
+			(node as ObjectCard).tapped.connect(detail_panel.show_object)
+		elif node is UnitCard:
+			(node as UnitCard).tapped.connect(detail_panel.show_card)
+	column.add_child(_scaled(face, 1.2))
 	return column
 
 

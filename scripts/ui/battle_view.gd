@@ -895,7 +895,10 @@ func _process(_delta: float) -> void:
 		var unit := _stage.actor(uid)
 		var entry := _stat_row(uid)
 		var panel: Control = entry[0]
-		var shown := unit != null and not unit.dead and _stage.shows(_stage.screen_center(uid))
+		# Zoomed in (turn start): the feet can leave the stage picture; then the
+		# plate would hang over the buttons below, so it hides until they are back.
+		var shown := unit != null and not unit.dead and _stage.shows(_stage.screen_center(uid)) \
+			and _stage.shows(_stage.screen_center(uid) * 2.0 - _stage.screen_top(uid) - Vector2(0, 2))
 		panel.visible = shown
 		if shown:
 			var snap: Dictionary = unit.snapshot

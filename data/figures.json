@@ -1000,13 +1000,13 @@
       "suit": "coins",
       "rank": "page",
       "attack": 2,
-      "health": 6,
+      "health": 8,
       "ability": {
         "trigger": "on_ally_death",
         "target": "self",
         "effect": "gold_capped",
         "values": [
-          2,
+          3,
           3,
           4
         ]

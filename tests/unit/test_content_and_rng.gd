@@ -48,3 +48,16 @@ func test_rng_streams_are_reproducible_and_independent() -> void:
 	var d := RngStreams.new(42)
 	assert_eq(c.stream("shop").randi(), d.stream("shop").randi())
 	assert_ne(RngStreams.new(42).stream("shop").randi(), RngStreams.new(43).stream("shop").randi())
+
+
+func test_every_figure_has_fusion_name_parts() -> void:
+	# Fused figures are named "<stem of partner>-<core of main>": both keys must exist.
+	var keys := {}
+	for line in FileAccess.get_file_as_string("res://translations/strings.csv").split("\n"):
+		keys[line.get_slice(",", 0).trim_prefix("\"").trim_suffix("\"")] = true
+	for id in ContentDb.load_default().figures.keys():
+		var def: Dictionary = ContentDb.load_default().figures[id]
+		if def.has("fusion") or def.get("recipe", false) or String(def.get("rank", "")) == "legend":
+			continue
+		assert_true(keys.has("NAME_STEM_" + String(id).to_upper()), "stem for " + id)
+		assert_true(keys.has("NAME_CORE_" + String(id).to_upper()), "core for " + id)
