@@ -164,11 +164,14 @@ func _layout(duration: float) -> void:
 		var w := maxf((_actors[uid] as FigureActor).footprint(), SLOT)
 		own_widths.append(w)
 		own_total += w
+	# The front figure always keeps its full width, so a squeezed row never
+	# pushes its sprite into the middle (or into a wide boss).
 	var own_room := PLAYER_FRONT + SLOT / 2.0 - 6.0
-	var own_squeeze := minf(1.0, own_room / maxf(own_total, 1.0))
+	var own_front: float = own_widths[0] if not own_widths.is_empty() else 0.0
+	var own_squeeze := minf(1.0, (own_room - own_front) / maxf(own_total - own_front, 1.0))
 	var own_cursor := PLAYER_FRONT + SLOT / 2.0
 	for i in _player_order.size():
-		var w: float = own_widths[i] * own_squeeze
+		var w: float = own_widths[i] * (1.0 if i == 0 else own_squeeze)
 		_move(_actors[_player_order[i]], own_cursor - w / 2.0, duration)
 		own_cursor -= w
 	# Enemies: wide creatures take more room; squeeze if the row gets too long.
@@ -180,10 +183,11 @@ func _layout(duration: float) -> void:
 		widths.append(w)
 		total += w
 	var room := float(VIEW.x) - ENEMY_FRONT + SLOT / 2.0 - 6.0
-	var squeeze := minf(1.0, room / maxf(total, 1.0))
+	var front: float = widths[0] if not widths.is_empty() else 0.0
+	var squeeze := minf(1.0, (room - front) / maxf(total - front, 1.0))
 	var cursor := ENEMY_FRONT - SLOT / 2.0
 	for i in _enemy_order.size():
-		var w: float = widths[i] * squeeze
+		var w: float = widths[i] * (1.0 if i == 0 else squeeze)
 		_move(_actors[_enemy_order[i]], cursor + w / 2.0, duration)
 		cursor += w
 

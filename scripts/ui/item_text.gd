@@ -20,14 +20,14 @@ static func equipment_lines(db: ContentDb, item: Dictionary) -> Array:
 	var base: Dictionary = _find(db.items["equipment"], item["base"])["base"]
 	var base_value: Variant = base.get("value", base.get("ability", {}).get("values", [0])[0])
 	var t := TranslationServer
-	# Plain and short: the base effect, "+" per bonus, "−" for the drawback, "★" unique.
+	# Plain and short: the base effect, "+" per bonus, "−" for the drawback, "◆" unique.
 	lines.append(_fill("EQUIP_%s_DESC" % String(item["base"]).to_upper(), base_value))
 	for affix in item["affixes"]:
 		lines.append("+ " + _fill("AFFIX_" + String(affix["id"]).to_upper(), affix["value"]))
 	if not item.get("drawback", {}).is_empty():
 		lines.append("− " + _fill("AFFIX_" + String(item["drawback"]["id"]).to_upper(), item["drawback"]["value"]))
 	if item.has("unique"):
-		lines.append("★ " + t.translate("UNIQUE_" + String(item["unique"]).to_upper()))
+		lines.append("◆ " + t.translate("UNIQUE_" + String(item["unique"]).to_upper()))
 	return lines
 
 

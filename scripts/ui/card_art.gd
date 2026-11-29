@@ -141,6 +141,15 @@ static func for_object(kind: String, rarity: int, size_px: Vector2) -> Dictionar
 	var h := int(size_px.y / 2.0)
 	if kind == "tarot":
 		return _cached("t:%d:%d" % [w, h], func() -> Dictionary: return _tarot(w, h))
+	# PixelLab fronts: relic (turquoise/gold), pact (crimson iron), forge (ember iron).
+	var front_kind: String = {"relic": "relic", "pact": "pact", "equipment": "forge"}.get(kind, "")
+	var front := FigureActor._trial_sprite("front_" + front_kind) if front_kind != "" else null
+	if front != null:
+		var key := "objfront:%s:%d:%d" % [front_kind, w, h]
+		if not _cache.has(key):
+			_cache[key] = {"tex": ImageTexture.create_from_image(_nine_patch(front.get_image(), w, h, 12)),
+				"fx": {}, "dark": true}
+		return _cache[key]
 	var look: Dictionary
 	if kind == "equipment":
 		var tier: String = ITEM_TIERS[clampi(rarity, 0, 4)]

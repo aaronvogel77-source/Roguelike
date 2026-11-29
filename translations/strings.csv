@@ -580,6 +580,7 @@ UI_BACK,Zurück,Back
 UI_CHEST_MISSING,Noch nicht gefunden: %d von %d,Not found yet: %d of %d
 UI_CHEST_NEW,neu!,new!
 UI_CHEST_DUPLICATE,"doppelt, +%d Seelenglut","duplicate, +%d embers"
+UI_CHEST_FOUND,Gefunden,Found
 UI_UPGRADE_LEVEL,Stufe %d / %d,Level %d / %d
 UI_MAXED,Höchststufe,Maxed
 UI_WEAR,Anlegen,Wear

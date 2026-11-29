@@ -112,21 +112,21 @@ func _offer_row(main: int, partner: int) -> Control:
 	var preview := Fusion.preview(_run, main, partner)
 	var panel := PanelContainer.new()
 	var frame := UiTheme.panel_frame()
-	if frame != null:
-		frame.set_content_margin_all(16)
+	if frame != null:  # the frame's own margin keeps text off the ornaments
 		panel.add_theme_stylebox_override("panel", frame)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	panel.add_child(row)
-	row.add_child(_scaled(_row_card(main), 0.62))
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(_scaled(_row_card(main), 0.5))
 	row.add_child(_sign("+"))
-	row.add_child(_scaled(_row_card(partner), 0.62))
+	row.add_child(_scaled(_row_card(partner), 0.5))
 	row.add_child(_sign("»"))
 	var result_id := String(preview["recipe"])
 	var definition: Dictionary = _db.figures[result_id]
 	var result_card := UnitCard.for_definition(definition, _run.figure_level(_run.row[main]), false)
 	result_card.tapped.connect(_detail.show_card)
-	row.add_child(_scaled(result_card, 0.8))
+	row.add_child(_scaled(result_card, 0.62))
 	var info := VBoxContainer.new()
 	info.add_theme_constant_override("separation", 6)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -138,12 +138,14 @@ func _offer_row(main: int, partner: int) -> Control:
 	var ability: Dictionary = definition["ability"]
 	var text := tr("ABIL_" + result_id.to_upper()).replace("{v}",
 		NumberFormat.ability_value(ability["effect"], float(ability["values"][0])))
-	info.add_child(_rich(Keywords.colorize(text), 17, 320))
+	info.add_child(_rich(Keywords.colorize(text), 17, 300))
 	var cost := _run.fusion_cost(preview)
-	var fuse := _button(tr("UI_FUSE_FREE") if cost == 0 else tr("UI_FUSE_FOR_SOULS") % cost, Vector2(240, 56),
+	# The button sits beside the text (not below): the rows stay low, more fit on one screen.
+	var fuse := _button(tr("UI_FUSE_FREE") if cost == 0 else tr("UI_FUSE_FOR_SOULS") % cost, Vector2(190, 52),
 		_on_fuse.bind(main, partner))
 	fuse.disabled = _run.fusion_block(main, partner) != ""
-	info.add_child(fuse)
+	fuse.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(fuse)
 	return panel
 
 
@@ -167,13 +169,14 @@ func _book() -> Control:
 	var panel := PanelContainer.new()
 	var frame := UiTheme.panel_frame()
 	if frame != null:
-		frame.set_content_margin_all(18)
 		panel.add_theme_stylebox_override("panel", frame)
-	panel.custom_minimum_size = Vector2(500, 0)
+	panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN  # as tall as its paths, no empty frame
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 6)
+	column.add_theme_constant_override("separation", 4)
 	panel.add_child(column)
-	column.add_child(_label(tr("UI_FUSION_BOOK"), 24, Palette.GOLD))
+	var title := _label(tr("UI_FUSION_BOOK"), 24, Palette.GOLD)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
 	var owned: Array = []
 	for figure in _run.row:
 		if figure != null:

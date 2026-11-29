@@ -271,9 +271,7 @@ func _rebuild_chips() -> void:
 	for status in STATUS_ORDER:
 		if statuses.get(status, 0) > 0:
 			_chips.add_child(_make_chip(status, str(statuses[status])))
-	var multiplier: float = snapshot.get("multiplier", 1.0)
-	if absf(multiplier - 1.0) > 0.001:
-		_chips.add_child(_make_chip("star", "×%s" % NumberFormat.decimal(multiplier)))
+	# The ×attack factor is in the info window only (the card stays clean).
 
 
 ## A status emblem with its stack count (or a multiplier) on a dark pill.
@@ -369,18 +367,7 @@ func _rebuild_identity(level: int) -> void:
 	# Rank, suit and enemy marks live in the info panel only; the card shows
 	# the level as a roman numeral seal and the objects on the figure.
 	_level_seal.level = level
-	# Equipment and blessing marks for row figures.
-	var figure: Dictionary = extras.get("figure", {})
-	if figure.has("equipment"):
-		var gear := Emblem.create(Emblem.EQUIPMENT_KINDS.get(figure["equipment"]["base"], "sword"), 19)
-		gear.color = ItemText.RARITY_COLORS[int(figure["equipment"]["rarity"])]  # rarity at a glance
-		_identity.add_child(gear)
-	if figure.has("blessing"):
-		_identity.add_child(Emblem.create("blessing_" + String(figure["blessing"]), 19))
-	var sources: Array = extras.get("sources", [])
-	if "tarot_strength" in sources:
-		_identity.add_child(Emblem.create("tarot", 19))
-
+	# Equipment, tarot cards and attack factors are shown in the info window only.
 
 
 static func identity_kinds(unit_definition: Dictionary, enemy: bool, suit: String = "") -> Array:

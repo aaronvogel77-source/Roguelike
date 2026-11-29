@@ -35,13 +35,13 @@ func test_chest_unlocks_and_refunds_duplicates() -> void:
 	rng.seed = 5
 	var opened := 0
 	var refunds := 0
-	for i in 6:
+	for i in 18:
 		var before := meta.glut
 		var found := meta.open_chest(_db, "events", rng)
-		assert_eq(found.size(), 3)
+		assert_eq(found.size(), 1, "one find per chest")
 		opened += found.filter(func(f: Dictionary) -> bool: return f["new"]).size()
 		refunds += found.filter(func(f: Dictionary) -> bool: return not f["new"]).size()
-		assert_eq(meta.glut, before - 8 + 2 * found.filter(func(f: Dictionary) -> bool: return not f["new"]).size())
+		assert_eq(meta.glut, before - 3 + 1 * found.filter(func(f: Dictionary) -> bool: return not f["new"]).size())
 	assert_eq(opened, 3, "three locked events, each unlocked once")
 	assert_gt(refunds, 0)
 	assert_true(meta.locked_content(_db)["events"].is_empty())

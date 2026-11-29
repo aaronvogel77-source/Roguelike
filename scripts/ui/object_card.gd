@@ -10,6 +10,14 @@ const SIZE := Vector2(150, 222)
 const TAROT_NUMERALS := {"magician": "I", "strength": "VIII", "wheel_of_fortune": "X", "hanged_man": "XII",
 	"star": "XVII", "sun": "XIX"}
 
+## PixelLab fronts: where the window (symbol + text) and the name plate sit,
+## as parts of the card height (measured on the pictures).
+const FRAMED := {
+	"relic": {"front": "relic", "window": [0.15, 0.74], "name": [0.83, 0.945]},
+	"pact": {"front": "pact", "window": [0.16, 0.78], "name": [0.865, 0.945]},
+	"equipment": {"front": "forge", "window": [0.15, 0.82], "name": [0.88, 0.96]},
+}
+
 ## {"kind": "equipment|tarot|relic", ...} as stored in the run.
 var entry: Dictionary = {}
 var title := ""
@@ -99,6 +107,11 @@ func _build(db: ContentDb, card_size: Vector2, compact: bool) -> void:
 		return
 	if kind == "tarot":
 		_build_tarot(card_size, margin)
+		return
+	if FRAMED.has(kind) and FigureActor._trial_sprite("front_" + String(FRAMED[kind]["front"])) != null:
+		_build_framed(card_size, margin, emblem_kind, subtitle, border)
+		if unique:
+			_add_unique_shine(card_size)
 		return
 	var column := VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -295,3 +308,51 @@ func _build_tarot(card_size: Vector2, margin: int) -> void:
 	text.text = "[center]" + "\n".join(lines.map(func(l: String) -> String: return Keywords.colorize(l, true, 15))) + "[/center]"
 	place.call(text, CardArt.TAROT_TEXT[0] + 0.01, CardArt.TAROT_TEXT[1] - 0.005, 18.0)
 
+
+
+## Relic, pact and forge cards on their PixelLab fronts: symbol and text in
+## the window, the name on the name plate (like the tarot cards).
+func _build_framed(card_size: Vector2, margin: int, emblem_kind: String, subtitle: String, border: Color) -> void:
+	var layout: Dictionary = FRAMED[entry["kind"]]
+	var area := Control.new()
+	area.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(area)
+	var h := card_size.y
+	var w := card_size.x
+	var place := func(node: Control, top: float, bottom: float, inset: float) -> void:
+		node.position = Vector2(inset - margin, h * top - margin)
+		node.size = Vector2(w - inset * 2.0, h * (bottom - top))
+		area.add_child(node)
+	var window: Array = layout["window"]
+	var split: float = window[0] + (window[1] - window[0]) * 0.36
+	var picture := CenterContainer.new()
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	picture.add_child(_symbol(emblem_kind, 72 if h >= 240 else 54))
+	place.call(picture, window[0] + 0.01, split, 18.0)
+	var column := VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override("separation", 2)
+	if subtitle != "":  # equipment rarity in its colour
+		column.add_child(_label(subtitle, 12 if h < 240 else 13, border.lightened(0.15)))
+	var text := RichTextLabel.new()
+	text.bbcode_enabled = true
+	text.fit_content = true
+	text.scroll_active = false
+	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	text.add_theme_font_size_override("normal_font_size", 13 if h < 240 else 14)
+	text.add_theme_color_override("default_color", Color("f6f0e2"))
+	text.text = "[center]" + "\n".join(lines.map(func(l: String) -> String: return _highlight_label(Keywords.colorize(l, true, 15)))) + "[/center]"
+	column.add_child(text)
+	place.call(column, split, window[1] - 0.01, w * 0.17)
+	# The name shrinks until it fits on the plate.
+	var name_box: Array = layout["name"]
+	var font_size := 15 if h < 240 else 17
+	var font := get_theme_default_font()
+	while font_size > 9 and font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > w * 0.68:
+		font_size -= 1
+	var name := _label(title, font_size, Palette.PARCHMENT)
+	name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	name.autowrap_mode = TextServer.AUTOWRAP_OFF
+	name.clip_text = true
+	place.call(name, name_box[0], name_box[1], w * 0.15)

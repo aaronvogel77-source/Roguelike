@@ -366,6 +366,11 @@ func _new_battle() -> void:
 	else:
 		DebugTeams.add_fusions(_db, rng, player_team)
 	var enemy_team := DebugTeams.random_enemy_team(_db, rng, rng.randi_range(3, 6))
+	if OS.has_feature("web"):  # "?boss=boss_golden_wall": that boss with a full own row (layout check)
+		var boss := RegEx.create_from_string("boss=(\\w+)").search(str(JavaScriptBridge.eval("window.location.search", true)))
+		if boss != null and _db.enemies.has(boss.get_string(1)):
+			enemy_team = [{"def": _db.enemies[boss.get_string(1)], "level": 1}]
+			player_team = DebugTeams.random_player_team(_db, rng, 7)
 	_battle_gold = rng.randi_range(0, 30)
 	_battle = BattleSimulator.simulate(player_team, enemy_team, _battle_gold)
 	_player_entries = player_team

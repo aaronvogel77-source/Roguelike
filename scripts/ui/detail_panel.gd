@@ -148,9 +148,9 @@ func _init() -> void:
 	_details.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_details)
 	_action = Button.new()
-	_action.custom_minimum_size = Vector2(300, 56)
-	_action.add_theme_font_size_override("font_size", 22)
-	_action.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_action.custom_minimum_size = Vector2(200, 46)  # compact: fits its text, centred
+	_action.add_theme_font_size_override("font_size", 19)
+	_action.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_action.pressed.connect(func() -> void:
 		var call := _action_call
 		hide()
@@ -351,10 +351,13 @@ func _fill_items_row(figure: Dictionary, sources: Array) -> void:
 		if not (String(source).begins_with("suit_") or String(source).begins_with("region_") or source in ["tarot_strength", "plague", "curse_fog", "hero"]):
 			relic_count += 1
 	if relic_count > 0:
+		# PixelLab relic symbol + count (the font has no star glyph: it showed a box).
+		_items_row.add_child(Emblem.create("relic", 28))
 		var relics := Label.new()
-		relics.text = "  ✦ %d" % relic_count
+		relics.text = "%d" % relic_count
 		relics.add_theme_font_size_override("font_size", 22)
 		relics.add_theme_color_override("font_color", CATEGORY_COLORS["relic"])
+		relics.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		_items_row.add_child(relics)
 	_items_row.visible = _items_row.get_child_count() > 0
 

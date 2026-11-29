@@ -294,6 +294,7 @@ func _build_station(column: VBoxContainer) -> void:
 	column.add_child(scroll)
 	var grid := HFlowContainer.new()
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.alignment = FlowContainer.ALIGNMENT_CENTER  # the cards stand in the middle
 	grid.add_theme_constant_override("h_separation", 14)
 	grid.add_theme_constant_override("v_separation", 8)
 	scroll.add_child(grid)
@@ -301,6 +302,8 @@ func _build_station(column: VBoxContainer) -> void:
 		"chests":
 			for chest in _db.meta["chests"]:
 				grid.add_child(_chest_card(chest))
+			if not _last_chest.is_empty():  # the find stays on show to look at
+				grid.add_child(_last_find_card())
 		"altar":
 			for entry in _db.meta["upgrades"]:
 				grid.add_child(_upgrade_card(entry))
@@ -315,8 +318,6 @@ func _build_station(column: VBoxContainer) -> void:
 						grid.add_child(_cosmetic_card(entry))
 	_info = _rich("", 18)
 	column.add_child(_info)
-	if _page == "chests" and not _last_chest.is_empty():
-		_info.text = "[center]" + _chest_result_text() + "[/center]"
 	column.add_child(_back_button("vault"))
 
 
@@ -348,6 +349,17 @@ func _chest_card(chest: Dictionary) -> Control:
 	open.disabled = _meta.glut < price
 	box.add_child(open)
 	return card
+
+
+## The last find beside the chests: its card (tap for details) and "neu!".
+func _last_find_card() -> Control:
+	# The found card itself (no extra frame around it), "Gefunden" above it.
+	var column := VBoxContainer.new()
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override("separation", 6)
+	column.add_child(_text_label(tr("UI_CHEST_FOUND"), 22, Palette.GOLD))
+	column.add_child(_find_face(_last_chest[0]))
+	return column
 
 
 ## The chest opens with the pack animation; every find is a card.
@@ -396,8 +408,10 @@ func _find_face(found: Dictionary) -> Control:
 			var panel := _panel(Vector2(150, 222), Palette.GOLD)
 			var box := _box(panel)
 			box.add_child(_centered(Emblem.create("skull", 46)))
-			box.add_child(_text_label(_content_name(kind, id), 20, Palette.GOLD))
-			box.add_child(_text_label(tr("CHEST_EVENTS"), 14, Palette.MUTED))
+			var title := _text_label(_content_name(kind, id), 16, Palette.GOLD)
+			title.custom_minimum_size = Vector2(118, 0)  # wraps inside the card, never past its edge
+			box.add_child(title)
+			box.add_child(_text_label(tr("CHEST_EVENTS"), 13, Palette.MUTED))
 			face = panel
 	var column := VBoxContainer.new()
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -409,17 +423,6 @@ func _find_face(found: Dictionary) -> Control:
 
 func _celebrate(emblem: String, title: String, color: Color, big: bool) -> void:
 	add_child.call_deferred(UnlockFlash.create(emblem, title, color, big))
-
-
-func _chest_result_text() -> String:
-	var parts: Array = []
-	for found in _last_chest:
-		var name := _content_name(found["kind"], found["id"])
-		if found["new"]:
-			parts.append("[color=#ffe08a][b]%s[/b] – %s[/color]" % [name, tr("UI_CHEST_NEW")])
-		else:
-			parts.append("[color=#9a9488]%s – %s[/color]" % [name, tr("UI_CHEST_DUPLICATE") % int(_db.meta["duplicate_refund"])])
-	return "   ·   ".join(parts)
 
 
 func _upgrade_card(entry: Dictionary) -> Control:

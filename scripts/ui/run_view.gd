@@ -1264,7 +1264,10 @@ func _debug_unique() -> void:
 ## Blood Moon: two free fusions right away (plus a fuller row to fuse).
 func _debug_fusion() -> void:
 	# Fill empty slots so there is something to fuse (incl. a recipe pair).
-	var picks := ["spark_bearer", "enraged_one", "mistress_of_embers", "golden_scales", "king_midas"]
+	# Debug: six places and three fusion pairs, to check the view with many offers.
+	var picks := ["spark_bearer", "enraged_one", "mistress_of_embers", "ash_king", "golden_scales", "king_midas"]
+	if _run.row.size() < 6:
+		_run.row.resize(6)
 	for i in _run.row.size():
 		if _run.row[i] == null and not picks.is_empty():
 			_run.row[i] = _run._new_figure(picks.pop_front())
@@ -1735,7 +1738,11 @@ func _own_row_slots() -> HBoxContainer:
 		own_row.add_child(glow)
 		var slots := _row_slots.duplicate()
 		glow.draw.connect(func() -> void:
-			var pulse := 0.65 + 0.35 * sin(Time.get_ticks_msec() / 260.0)
+			# Calm and only while the row itself is on screen (no stray pulsing
+			# dots over other windows; owner feedback 29.11.).
+			if not own_row.is_visible_in_tree() or _overlay_open():
+				return
+			var pulse := 0.85
 			for link in links:
 				var a: SlotView = null
 				var b: SlotView = null
@@ -1761,9 +1768,9 @@ func _own_row_slots() -> HBoxContainer:
 				var shared := _run.figure_suits(_run.row[link[0]]).filter(func(x: String) -> bool: return x in _run.figure_suits(_run.row[link[1]]))
 				if not shared.is_empty():
 					suit_color = Palette.SUIT_COLORS.get(shared[0], Palette.GOLD)
-				glow.draw_line(from, to, Color(suit_color, 0.35 * pulse), 12.0)
-				glow.draw_line(from, to, Color(suit_color.lightened(0.3), pulse), 4.0)
-				glow.draw_circle((from + to) / 2, 7.0, Color(suit_color.lightened(0.45), pulse)))
+				if to.x - from.x < 4.0:
+					continue
+				glow.draw_line(from, to, Color(suit_color.lightened(0.3), pulse), 4.0))
 		glow.set_process(true)
 		var redraw := Timer.new()
 		redraw.wait_time = 0.05
@@ -3756,3 +3763,11 @@ func _suit_bonus_text(extra_suit: String = "") -> String:
 
 func _footer_text() -> String:
 	return "  v%s · %s" % [ProjectSettings.get_setting("application/config/version"), tr("UI_SEED") % _run.rng.master_seed]
+
+
+## True while a full-screen window (pack, wheel, fusion, info ...) lies over the row.
+func _overlay_open() -> bool:
+	for node in get_tree().get_nodes_in_group("modal"):
+		if node is CanvasItem and (node as CanvasItem).is_visible_in_tree():
+			return true
+	return false
