@@ -972,8 +972,11 @@ func _shop_counter() -> Control:
 			slot.set_card(UnitCard.for_definition(_db.figures[_run.shop[i]], 1, false))
 			_add_rarity_effect(slot, _run.shop[i])
 			var merge_into := _run.reward_target(_run.shop[i])
-			if merge_into >= 0 and _run.row[merge_into] != null:
-				slot.add_child(_merge_badge(_run.figure_level(_run.row[merge_into]) >= 3))  # buying it levels up a figure in the row
+			if merge_into >= 0 and _run.row[merge_into] != null and _run.figure_level(_run.row[merge_into]) < 3:
+				slot.add_child(_merge_badge())  # buying it levels up a figure in the row
+			var partner := Fusion.path_partner(_db, _row_ids(), _run.shop[i])
+			if partner != "":  # Wegweiser: this figure continues a fusion path with the row
+				slot.add_child(_path_badge(partner))
 		slot.accepts_drops = false
 		slot.tapped.connect(_on_slot_tapped)
 		if _run.shop[i] != "" and _run.price_of(_run.shop[i]) > _run.gold:
@@ -2439,9 +2442,30 @@ func _merge_badge(imprint := false) -> Control:
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	badge.add_child(label)
 	badge.position = Vector2(UnitCard.CARD_SIZE.x / 2 - 28, 34)  # below the level seal, clear of the stats
-	var tween := badge.create_tween().set_loops()
-	tween.tween_property(badge, "modulate:a", 0.55, 0.6)
-	tween.tween_property(badge, "modulate:a", 1.0, 0.6)
+	return badge  # calm, no pulsing (owner: no blinking green spots)
+
+
+## Def ids of the row figures.
+func _row_ids() -> Array:
+	var ids: Array = []
+	for figure in _run.row:
+		if figure != null:
+			ids.append(String(figure["def_id"]))
+	return ids
+
+
+## Wegweiser: the PixelLab fusion-path symbol in the card's top corner.
+func _path_badge(partner: String) -> Control:
+	var tex := FigureActor._trial_sprite("ico_fusion_path")
+	var badge := TextureRect.new()
+	badge.texture = tex
+	badge.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	badge.size = Vector2(30, 30)
+	badge.position = Vector2(UnitCard.CARD_SIZE.x - 34, 4)
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.tooltip_text = tr("UI_FUSION_PATH_MARK").format({"name": tr(ContentDb.name_key(_db.figures[partner]))})
 	return badge
 
 

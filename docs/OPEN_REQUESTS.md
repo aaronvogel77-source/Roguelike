@@ -33,33 +33,33 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] arcana-supervisor agent: monitors all agents and me, regular status reports with improvement proposals, double-checks
 
 ## 29.11. Feedback (owner, live build v0.49)
-- [ ] Relic buy animation and relic card front: wrong look and wrong font
-- [ ] Unknown symbol in the info window next to the equipment places
-- [ ] Equipment, tarot and ×attack bonuses no longer on the card, only in the info window
-- [ ] Max-level figures cannot be combined any more (no wasted XP)
-- [ ] Pact cards and forge card fronts: complete PixelLab rework
-- [ ] Shop buy button far too big, nothing centred
-- [ ] Green pulsing dots on the screen (often)
-- [ ] Vergoldeter Schnitter ability too weak (player fusion form)
-- [ ] Fusion screen: not everything fits, cut off
-- [ ] Goldene Bastion ability too weak for a final evolution
-- [ ] Blutkaplan offered twice in the fusion choice because of two equal figures
-- [ ] Goldwache description: 1 shield per 1 coin (check text vs. effect)
-- [ ] Wucherer (hero) far too weak
-- [ ] Goldene Mauer (boss) covers the player figure
-- [ ] More Seelenglut for reaching endless mode (5 is far too little)
-- [ ] "Gold counts as 0" boss rule too strong vs coin builds: gold counts half
-- [ ] Crypt chests: show the drawn item/figure, one per chest, keep it visible to look at
-- [ ] Heroes treated like figures: items and tarot cards on heroes had no effect
+- [ ] Relic buy animation and relic card front: wrong look and wrong font (card front new PixelLab + layout verified; buy animation itself not yet screenshotted)
+- [x] Unknown symbol in the info window next to the equipment places
+- [x] Equipment, tarot and ×attack bonuses no longer on the card, only in the info window
+- [x] Max-level figures cannot be combined any more (no wasted XP)
+- [ ] Pact cards and forge card fronts: complete PixelLab rework (forge verified in screenshot; pact front installed, not yet seen in game)
+- [x] Shop buy button far too big, nothing centred
+- [x] Green pulsing dots on the screen (often)
+- [x] Vergoldeter Schnitter ability too weak (player fusion form)
+- [x] Fusion screen: not everything fits, cut off
+- [x] Goldene Bastion ability too weak for a final evolution
+- [x] Blutkaplan offered twice in the fusion choice because of two equal figures
+- [x] Goldwache description: 1 shield per 1 coin (check text vs. effect)
+- [x] Wucherer (hero) far too weak
+- [x] Goldene Mauer (boss) covers the player figure
+- [x] More Seelenglut for reaching endless mode (5 is far too little)
+- [x] "Gold counts as 0" boss rule too strong vs coin builds: gold counts half
+- [x] Crypt chests: show the drawn item/figure, one per chest, keep it visible to look at
+- [x] Heroes treated like figures: items and tarot cards on heroes had no effect
 
 ## 29.11. v0.50 content round (owner choice)
-- [ ] Figures: Leichenpfänder, Glutschmied, Brunnenhexe, Meuchler (data, abilities, PixelLab art + animations, texts, tests)
-- [ ] Relics: Heiligenschein (2nd blessing place), Seelenlaterne (growing), Bubenbanner
-- [ ] Fusion: boss ritual candle, more candles/altars, Wegweiser in the shop (owner chose A + Wegweiser)
-- [ ] Region 'Versunkene Abtei' (cups): blessing, bosses Ertrunkene Äbtissin (Gezeiten) + Leviathan (Tiefe), 6 enemies, PixelLab scenes
+- [x] Figures: Leichenpfänder, Glutschmied, Brunnenhexe, Meuchler (data, abilities, PixelLab art + animations, texts, tests)
+- [x] Relics: Heiligenschein (2nd blessing place), Seelenlaterne (growing), Bubenbanner
+- [x] Fusion: boss ritual candle, more candles/altars, Wegweiser in the shop (owner chose A + Wegweiser)
+- [x] Region 'Versunkene Abtei' (cups): blessing, bosses Ertrunkene Äbtissin (Gezeiten) + Leviathan (Tiefe), 6 enemies, PixelLab scenes
 - [ ] Balance measured with all new content
-- [ ] Animated region scenes + battle backgrounds (done locally, verify in browser)
-- [ ] Fusion view check with new font/frames
+- [x] Animated region scenes + battle backgrounds (done locally, verify in browser)
+- [x] Fusion view check with new font/frames
 
 ## 29.11. (after deploy, local)
 - [x] New skin sprites get matching PixelLab attack/hurt/death animations (old ones belonged to earlier designs)
