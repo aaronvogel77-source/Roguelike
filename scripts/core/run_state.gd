@@ -1775,6 +1775,9 @@ func _roll_shop() -> void:
 	# Skip marks: a free mega pack / two guaranteed knights.
 	if "mega_pack" in next_shop:
 		packs[0] = {"type": packs[0]["type"], "size": "mega", "free": true}
+	# Endless: the last pack place offers the endless relics (while some are missing).
+	if endless and db.items.get("endless_relics", []).any(func(r: Dictionary) -> bool: return not r["id"] in relics):
+		packs[packs.size() - 1] = {"type": "endless_relic", "size": "normal"}
 	if "loot_pack" in next_shop:  # older saves: the loot pack waited in the shop
 		var loot_type: String = LOOT_PACK_TYPES[rng.stream("packs").randi_range(0, LOOT_PACK_TYPES.size() - 1)]
 		packs[packs.size() - 1] = {"type": loot_type, "size": "normal", "free": true, "loot": true}

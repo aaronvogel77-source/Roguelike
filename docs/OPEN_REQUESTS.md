@@ -32,6 +32,9 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] CLAUDE.md with standing orders + self-check (done: file created)
 - [x] arcana-supervisor agent: monitors all agents and me, regular status reports with improvement proposals, double-checks
 
+## 29.11. Fusion request
+- [ ] Longer fusion chains and more fusions that influence and strengthen each other (owner choice: 3rd stage 'Aufgestiegene Form' = final form + 4th part; Fusionsbund +10 % per further fusion figure; Ketten-Echo: a fusion figure's ability also triggers the next fusion figure's once)
+
 ## 29.11. Feedback after v0.50.2 (owner reached ante 16 without problems)
 - [ ] Endless mode: no items, tarot cards or figures that still improve the team; boring because the best is already there
 - [ ] No more pack rewards after hard bands (gold is enough)

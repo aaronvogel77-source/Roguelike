@@ -224,6 +224,13 @@ static func pack_contents(db: ContentDb, pack: Dictionary, act: int, rng: Random
 				var index := rng.randi_range(0, legends.size() - 1)
 				result.append({"kind": "figure", "def_id": legends[index]})
 				legends.remove_at(index)
+		"endless_relic":  # endless shop: relics that grow with every endless ante
+			var endless_relics: Array = db.items.get("endless_relics", []).map(func(r: Dictionary) -> String: return r["id"]).filter(
+				func(id: String) -> bool: return not id in owned_relics)
+			for i in mini(count, endless_relics.size()):
+				var index := rng.randi_range(0, endless_relics.size() - 1)
+				result.append({"kind": "relic", "id": endless_relics[index]})
+				endless_relics.remove_at(index)
 		"relic":
 			var relics: Array = db.items["relics"].map(func(r: Dictionary) -> String: return r["id"]).filter(
 				func(id: String) -> bool: return not id in owned_relics)
@@ -235,7 +242,10 @@ static func pack_contents(db: ContentDb, pack: Dictionary, act: int, rng: Random
 
 
 static func relic_price(db: ContentDb, relic_id: String) -> int:
-	return int(_find(db.items["relics"], relic_id)["price"])
+	var relic := _find(db.items["relics"], relic_id)
+	if relic.is_empty():
+		relic = _find(db.items.get("endless_relics", []), relic_id)
+	return int(relic.get("price", 10))
 
 
 # --- Helpers ----------------------------------------------------------------------

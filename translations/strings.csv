@@ -1285,3 +1285,10 @@ BLESSING_RELIC_PLACE,Reliquienschrein,Reliquary
 BLESSING_RELIC_PLACE_DESC,+1 Reliktplatz.,+1 relic place.
 BLESSING_SOULFIRE,Seelenfeuer,Soulfire
 BLESSING_SOULFIRE_DESC,+3 Seelen nach jedem Sieg.,+3 souls after every win.
+PACK_ENDLESS_RELIC,Abgrund-Reliquien,Abyss Relics
+RELIC_ABYSS_CROWN,Krone des Abgrunds,Crown of the Abyss
+RELIC_ABYSS_CROWN_DESC,Alle Figuren: +1/+1 je Endlos-Ante.,All figures: +1/+1 per endless ante.
+RELIC_ETERNAL_ENGINE,Ewiges Uhrwerk,Eternal Clockwork
+RELIC_ETERNAL_ENGINE_DESC,Alle Figuren: Angriff +8 % je Endlos-Ante.,All figures: attack +8 % per endless ante.
+RELIC_VOID_WARD,Leerenschild,Void Ward
+RELIC_VOID_WARD_DESC,Kampfbeginn: alle Figuren +3 Schild je Endlos-Ante.,Battle start: all figures +3 shield per endless ante.

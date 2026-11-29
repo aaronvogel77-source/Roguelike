@@ -284,6 +284,10 @@
       "relic": {
         "price": 6,
         "choices": 2
+      },
+      "endless_relic": {
+        "price": 10,
+        "choices": 2
       }
     },
     "type_weights": {
@@ -411,5 +415,19 @@
       }
     }
   ],
-  "unique_chance": 0.025
+  "unique_chance": 0.025,
+  "endless_relics": [
+    {
+      "id": "abyss_crown",
+      "price": 10
+    },
+    {
+      "id": "eternal_engine",
+      "price": 10
+    },
+    {
+      "id": "void_ward",
+      "price": 10
+    }
+  ]
 }

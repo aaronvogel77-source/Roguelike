@@ -214,3 +214,22 @@ func test_endless_boss_offers_lasting_blessings() -> void:
 	assert_gt(int(after["bonus_health"]), health_before, "vigor: more health")
 	var loaded := RunState.from_dict(_db, run.to_dict())
 	assert_eq(loaded.ante_blessings, ["vigor"], "saved with the run")
+
+
+func test_endless_shop_offers_growing_relics() -> void:
+	var run := RunState.new_run(_db, 8)
+	run.endless = true
+	run.act = RunState.ACTS + 3
+	run._roll_shop()
+	assert_eq(run.packs[run.packs.size() - 1]["type"], "endless_relic")
+	var rng := RandomNumberGenerator.new()
+	var contents := Items.pack_contents(_db, run.packs[run.packs.size() - 1], run.act, rng, run.relics)
+	assert_eq(contents.size(), 2)
+	assert_has(["abyss_crown", "eternal_engine", "void_ward"], contents[0]["id"])
+	run.row = [{"uid": 1, "def_id": "coin_squire", "xp": 0}, null, null]
+	var before := int(run.player_battle_team()[0]["bonus_attack"])
+	run.relics.append("abyss_crown")
+	assert_eq(int(run.player_battle_team()[0]["bonus_attack"]) - before, 3, "+1 per endless ante (3 antes)")
+	var normal := RunState.new_run(_db, 8)
+	normal._roll_shop()
+	assert_false(normal.packs.any(func(p: Dictionary) -> bool: return p["type"] == "endless_relic"), "not in a normal run")

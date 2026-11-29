@@ -289,6 +289,17 @@ static func _apply_relics(run: RunState, team: Array) -> void:
 			var entry: Dictionary = team[i]
 			var affected := true
 			match relic:
+				"abyss_crown":  # endless: +1/+1 per endless ante
+					entry["bonus_attack"] += maxi(run.act - RunState.ACTS, 0)
+					entry["bonus_health"] += maxi(run.act - RunState.ACTS, 0)
+				"eternal_engine":  # endless: attack x(1 + 0.08 per endless ante)
+					if run.act > RunState.ACTS:
+						entry["multipliers"].append(1.0 + 0.08 * (run.act - RunState.ACTS))
+				"void_ward":  # endless: battle start +3 shield per endless ante
+					var shield := 3 * maxi(run.act - RunState.ACTS, 0)
+					if shield > 0:
+						entry["abilities"].append({"trigger": "battle_start", "target": "self", "effect": "gain_shield",
+							"values": [shield, shield, shield]})
 				"war_chest":
 					affected = "coins" in entry["suits"]
 					if affected:
