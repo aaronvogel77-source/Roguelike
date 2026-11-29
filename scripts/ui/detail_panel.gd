@@ -280,6 +280,9 @@ func show_unit(definition: Dictionary, snapshot: Dictionary, is_enemy: bool, ext
 		_set_visual(picture, 1.0)
 	else:
 		var level_card := UnitCard.for_definition(definition, level, is_enemy)
+		if snapshot.has("effective_attack"):  # the same numbers as the text beside it
+			level_card.extras = extras
+			level_card.apply_snapshot(snapshot)
 		_set_visual(level_card, 1.15)
 	_pending_suits = [] if is_enemy else snapshot.get("suits", [snapshot.get("suit", definition.get("suit", ""))])
 	_open()

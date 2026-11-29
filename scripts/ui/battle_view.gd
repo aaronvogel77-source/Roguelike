@@ -860,10 +860,10 @@ func _stat_row(uid: int) -> Array:
 	panel.add_child(row)
 	var labels: Array = []
 	for kind in ["attack", "life"]:
-		var icon := Emblem.create(kind, 20)
+		var icon := Emblem.create(kind, 26)
 		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(icon)
-		var label := _make_label("", 20, Color.WHITE)
+		var label := _make_label("", 26, Color.WHITE)
 		label.add_theme_color_override("font_outline_color", Color.BLACK)
 		label.add_theme_constant_override("outline_size", 4)
 		row.add_child(label)

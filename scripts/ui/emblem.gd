@@ -85,7 +85,12 @@ static func kind_for_effect(effect: String) -> String:
 const PIXEL_ICONS := {"burn": "kw_burn", "bleed": "kw_bleed", "attack": "kw_attack", "life": "kw_health",
 	"heart": "kw_health", "shield": "kw_shield", "curse": "kw_curse",
 	"coin": "res_coins", "soul": "res_souls", "slots": "res_slots", "relic": "res_relic",
-	"tarot": "res_tarot", "pact": "res_pact"}
+	"tarot": "res_tarot", "pact": "res_pact",
+	"skull": "ico_skull", "star": "ico_star", "sword": "ico_sword", "pack": "ico_pack", "enemy": "ico_enemy",
+	"blessing_star": "ico_blessing_star", "blessing_sun": "ico_blessing_sun", "level": "ico_level",
+	"suit_coins": "ico_suit_coins", "suit_wands": "ico_suit_wands", "suit_cups": "ico_suit_cups",
+	"suit_swords": "ico_suit_swords", "rank_page": "ico_rank_page", "rank_knight": "ico_rank_knight",
+	"rank_queen": "ico_rank_queen", "rank_king": "ico_rank_king"}
 
 
 var _icon: Texture2D  # loaded before drawing (loading inside _draw shows white on the web)

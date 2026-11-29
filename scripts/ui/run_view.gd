@@ -648,7 +648,7 @@ func _build_wheel(_figure_mode := false) -> void:
 		cards.add_child(card)
 	if cards.get_child_count() > 0:
 		side.add_child(_label(tr("UI_WHEEL_STAKE_FIGURE"), 18, Palette.GOLD))
-		side.add_child(_scaled(cards, 0.62))
+		side.add_child(_scaled(cards, 0.85))
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 16)
 	side.add_child(actions)
@@ -1494,15 +1494,7 @@ func _on_skip_fight() -> void:
 
 
 func _enemy_option_panel(option: Dictionary, index: int) -> Control:
-	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Palette.PANEL
-	style.border_color = Palette.HEALTH if option["kind"] == "boss" else Color(1, 1, 1, 0.15)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(12)
-	for side in [SIDE_LEFT, SIDE_RIGHT, SIDE_TOP, SIDE_BOTTOM]:
-		style.set_content_margin(side, 12)
-	panel.add_theme_stylebox_override("panel", style)
+	var panel := _elegant_panel(0.9)  # the same PixelLab frame as the risk panel beside it
 	var box := VBoxContainer.new()
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", 10)
@@ -3165,9 +3157,9 @@ func _compartment(title: String, visual: Control, cost_text: String, option: Str
 		desc: String = "", accent: Color = Color(0.45, 0.32, 0.18)) -> Control:
 	var panel := PanelContainer.new()
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.05, 0.04, 0.05, 0.85)
+	style.bg_color = Color(0.05, 0.04, 0.05, 0.6)
 	style.border_color = accent.darkened(0.2)
-	style.set_border_width_all(2)
+	style.set_border_width_all(0)  # no frame inside the scene frame
 	style.set_corner_radius_all(12)
 	style.set_content_margin_all(10)
 	panel.add_theme_stylebox_override("panel", style)
@@ -3175,7 +3167,7 @@ func _compartment(title: String, visual: Control, cost_text: String, option: Str
 	if not market:
 		panel.custom_minimum_size = Vector2(320, 0)
 	var box := VBoxContainer.new()
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.alignment = BoxContainer.ALIGNMENT_BEGIN  # titles on one line, buttons on one line
 	box.add_theme_constant_override("separation", 8)
 	panel.add_child(box)
 	var heading := _label(title, 23, Palette.GOLD)
@@ -3195,6 +3187,9 @@ func _compartment(title: String, visual: Control, cost_text: String, option: Str
 		text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		text.text = "[center]" + Keywords.colorize(desc) + "[/center]"
 		box.add_child(text)
+	var push_down := Control.new()  # price and button at the bottom of every compartment
+	push_down.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(push_down)
 	var sold: bool = option in _run.event["used"]
 	if sold:
 		visual.modulate.a = 0.3
@@ -3208,6 +3203,7 @@ func _compartment(title: String, visual: Control, cost_text: String, option: Str
 	if _event_option == option:
 		buy.add_theme_color_override("font_color", Palette.GOLD)
 		style.border_color = Palette.GOLD
+		style.set_border_width_all(2)  # the chosen one is marked
 	box.add_child(buy)
 	return panel
 

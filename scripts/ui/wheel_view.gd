@@ -201,8 +201,8 @@ func _draw_labels() -> void:
 		var mid := _angle + span.x + span.y / 2 - PI / 2
 		var text: String = segments[i][0]
 		var narrow := span.y < 0.5  # thin segments: smaller text further out
-		var font_size := 22 if narrow else 34
+		var font_size := 20 if narrow else 34
 		var text_size := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
-		var at := center + Vector2(cos(mid), sin(mid)) * r * (0.78 if narrow else 0.6) - Vector2(text_size.x / 2, -text_size.y * 0.3)
+		var at := center + Vector2(cos(mid), sin(mid)) * r * (0.7 if narrow else 0.6) - Vector2(text_size.x / 2, -text_size.y * 0.3)
 		_labels.draw_string_outline(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 8, Color(0.05, 0.02, 0.04))
 		_labels.draw_string(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Palette.PARCHMENT)
