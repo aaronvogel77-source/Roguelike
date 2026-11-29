@@ -10,8 +10,14 @@ var unique := false
 var _angle := 0.0
 
 
+var _art: Texture2D  # the PixelLab light burst for this rarity
+
+
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var id := "shine_unique" if unique else ("shine_legend" if legend else ("shine_epic" if epic else "shine_rare"))
+	_art = FigureActor._trial_sprite(id)
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
 func _process(delta: float) -> void:
@@ -21,6 +27,15 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var c := size / 2
+	if _art != null:
+		# The PixelLab burst turns slowly and breathes a little.
+		var side := minf(size.x, size.y) * (1.35 if legend else 1.2)
+		var pulse := 0.85 + 0.15 * sin(_angle * 3.0)
+		draw_set_transform(c, _angle * 0.5, Vector2.ONE)
+		draw_texture_rect(_art, Rect2(-Vector2(side, side) / 2, Vector2(side, side)), false,
+			Color(1, 1, 1, (0.85 if legend else 0.7) * pulse))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		return
 	var radius := minf(size.x, size.y) * 0.62
 	var rays := 20 if legend else (16 if epic else 10)
 	var color := Color(1.0, 0.82, 0.3, 0.32 if epic else 0.22)

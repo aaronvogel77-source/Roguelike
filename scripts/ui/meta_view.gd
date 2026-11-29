@@ -519,10 +519,23 @@ func _cosmetic_card(entry: Dictionary) -> Control:
 	var id: String = entry["id"]
 	var owned := id in _meta.cosmetics
 	var worn := _is_worn(entry)
-	var card := _panel(Vector2(240, 200), Palette.GOLD if worn else (Palette.PARCHMENT if owned else Color(1, 1, 1, 0.2)))
+	var card := _panel(Vector2(270, 260), Palette.GOLD if worn else (Palette.PARCHMENT if owned else Color(1, 1, 1, 0.2)))
 	var box := _box(card)
 	box.add_child(_text_label(tr("COSMETIC_KIND_" + String(entry["kind"]).to_upper()), 14, Palette.MUTED))
 	box.add_child(_text_label(tr("COSMETIC_" + id.to_upper()), 20, Palette.GOLD if owned else Palette.PARCHMENT))
+	if entry["kind"] == "skin":  # the figure before and after, big
+		box.add_child(_centered(_skin_preview(entry)))
+	if entry["kind"] == "stage":  # the battle background itself
+		var stage_tex := FigureActor._trial_sprite("bg_" + id)
+		if stage_tex != null:
+			var stage_rect := TextureRect.new()
+			stage_rect.texture = stage_tex
+			stage_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			stage_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			stage_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+			stage_rect.custom_minimum_size = Vector2(200, 110)
+			stage_rect.clip_contents = true
+			box.add_child(_centered(stage_rect))
 	if entry["kind"] == "aura":  # a small stage with one own figure wearing it
 		box.add_child(_centered(_aura_preview(id)))
 	if entry["kind"] == "back":  # the back with the ornament of each suit family
@@ -544,6 +557,31 @@ func _cosmetic_card(entry: Dictionary) -> Control:
 	else:
 		box.add_child(_buy_cosmetic_button(id, int(entry["price"])))
 	return card
+
+
+## A legendary skin: the plain figure, an arrow, and the figure in its skin.
+func _skin_preview(entry: Dictionary) -> Control:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 6)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for sprite_id in [String(entry.get("figure", "")), String(entry["id"])]:
+		var tex := FigureActor._trial_sprite(sprite_id)
+		if tex == null:
+			continue
+		if row.get_child_count() > 0:
+			var arrow := _label("»", 30, Palette.GOLD)
+			arrow.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			row.add_child(arrow)
+		var rect := TextureRect.new()
+		rect.texture = tex
+		rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		rect.custom_minimum_size = Vector2(80, 110) if sprite_id == String(entry["id"]) else Vector2(56, 78)
+		rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(rect)
+	return row
 
 
 ## A tile of the worn battle background with one own figure wearing the aura.
@@ -801,6 +839,12 @@ func _back_button(page: String) -> Control:
 func _panel(min_size: Vector2, border: Color) -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = min_size
+	var frame := UiTheme.panel_frame()  # the PixelLab frame; dim when locked, bright when chosen
+	if frame != null:
+		frame.set_content_margin_all(22)
+		frame.modulate_color = Color(1.15, 1.05, 0.85) if border == Palette.GOLD else (Color(0.55, 0.52, 0.6) if border.a < 0.5 else Color.WHITE)
+		panel.add_theme_stylebox_override("panel", frame)
+		return panel
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.08, 0.065, 0.1, 0.94)
 	style.border_color = border

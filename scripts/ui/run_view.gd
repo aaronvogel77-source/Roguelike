@@ -2933,7 +2933,7 @@ func _build_event() -> void:
 	var name_label := _label(tr("EVENT_" + id.to_upper()), 30, Palette.DANGER if _run.is_negative_event() else Palette.MYSTIC)
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	center.add_child(name_label)
-	var desc := _label(tr("EVENT_" + id.to_upper() + "_DESC"), 18, Palette.MUTED)
+	var desc := _label(tr("EVENT_" + id.to_upper() + "_DESC"), 18, Palette.PARCHMENT)
 	desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD
 	center.add_child(desc)

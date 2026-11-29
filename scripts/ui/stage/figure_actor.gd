@@ -70,6 +70,7 @@ var _aura: Node2D
 var _fusion_stage := 0
 var _aura_ramps: Array = []  # two four-tone ramps: [ring, column]
 var _aura_column: Texture2D
+var _fx_art: Texture2D  # PixelLab aura/skin effect drawn behind the figure
 var _aura_ring: Texture2D
 var _pure_suit := ""
 ## Legendary skin effect theme ("hellfire", "frost", "void", "sun") or "".
@@ -119,6 +120,14 @@ func setup(unit_definition: Dictionary, unit_snapshot: Dictionary, enemy: bool) 
 	_sparkle = 2 if look.get("shimmer", false) else (1 if stage >= 3 else 0)
 	_fusion_stage = stage
 	fx_theme = String(look.get("fx", "")) if not enemy else ""
+	var effect_theme := fx_theme
+	if _trial and worn_skin != "" and FigureArt.SKINS.has(worn_skin):  # a PixelLab skin keeps its effect
+		effect_theme = String(FigureArt.SKINS[worn_skin]["fx"])
+	# PixelLab effect behind the figure: the skin's theme, else a bought aura.
+	if effect_theme != "":
+		_fx_art = _trial_sprite("fx_" + effect_theme)
+	elif not enemy and Cosmetics.aura in ["aura_violet", "aura_ember"]:
+		_fx_art = _trial_sprite("fx_" + Cosmetics.aura)
 	var worn_aura := Cosmetics.aura_ramps()
 	if stage > 0:
 		var counts := {}
@@ -141,7 +150,7 @@ func setup(unit_definition: Dictionary, unit_snapshot: Dictionary, enemy: bool) 
 		_pure_suit = ""
 	if not _aura_ramps.is_empty():
 		_build_aura_textures()
-	if not _aura_ramps.is_empty() or fx_theme != "":
+	if not _aura_ramps.is_empty() or fx_theme != "" or _fx_art != null:
 		_aura = Node2D.new()
 		_aura.draw.connect(_draw_aura)
 		add_child(_aura)  # added before the rig, so it is drawn behind the figure
@@ -733,6 +742,14 @@ func _draw_statuses(statuses: Dictionary, h: float) -> void:
 func _draw_aura() -> void:
 	if dead:
 		return
+	if _fx_art != null:
+		# The PixelLab effect stands behind the figure, breathing gently.
+		var breath := 0.75 + 0.25 * sin(_time * TAU / 2.5)
+		var fh := _height * 1.15
+		var fw := fh * _fx_art.get_width() / float(_fx_art.get_height())
+		_aura.draw_texture_rect(_fx_art, Rect2(-fw / 2.0, -fh + 3.0, fw, fh), false, Color(1, 1, 1, breath))
+		if _aura_ramps.is_empty() or Cosmetics.aura in ["aura_violet", "aura_ember"]:
+			return
 	if fx_theme != "":
 		_draw_skin_back()
 	if _aura_ramps.is_empty():
