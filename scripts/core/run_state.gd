@@ -339,7 +339,7 @@ const MAX_IMPRINT := 3
 func can_merge_into(target: Dictionary, def_id: String) -> bool:
 	# A fusion form levels with copies of any figure inside it.
 	var same: bool = target["def_id"] == def_id or def_id in target.get("recipe_parts", [])
-	return same and (figure_level(target) < 3 or int(target.get("imprint", 0)) < MAX_IMPRINT)
+	return same and figure_level(target) < 3  # at the highest level there is nothing left to gain
 
 
 func price_of(def_id: String) -> int:

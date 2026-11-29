@@ -206,20 +206,20 @@
       "start": "coin_squire",
       "suit": "coins",
       "hero": {
-        "attack": 2,
-        "health": 6,
+        "attack": 3,
+        "health": 8,
         "grow": [
-          1,
+          2,
           3
         ],
         "ability": {
           "trigger": "battle_start",
           "target": "self",
-          "effect": "gain_attack",
+          "effect": "attack_per_ten_gold",
           "values": [
-            1,
-            1,
-            1
+            2,
+            2,
+            3
           ]
         }
       },

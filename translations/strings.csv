@@ -138,7 +138,7 @@ THEME_GREED,Gierige Bande,Greedy gang
 THEME_VAULT,Tresorwache,Vault guard
 THEME_TRICKSTER,Gaukler,Tricksters
 BOSS_TAX_COLLECTOR,Der Steuereintreiber,The Tax Collector
-BOSS_TAX_COLLECTOR_RULE,Im Kampf gilt dein Gold als 0.,"In battle, your gold counts as 0."
+BOSS_TAX_COLLECTOR_RULE,Im Kampf zählt dein Gold nur halb.,"In battle, your gold counts half."
 BOSS_GOLDEN_WALL,Die Goldene Mauer,The Golden Wall
 BOSS_GOLDEN_WALL_RULE,Das Gegner-Team hat 7 Plätze statt 6.,The enemy team has 7 slots instead of 6.
 UI_BOSS_RULE,Boss-Regel: %s,Boss rule: %s
@@ -888,7 +888,7 @@ UI_FINAL_BOSS,Finalboss,Final boss
 UI_ENDLESS,Endlos weiter,Play on (endless)
 UI_BEST_ANTE,Bestwert: Ante %d,Best: ante %d
 UI_OMEN,Omen: %s,Omen: %s
-OMEN_GOLD_ZERO,Im Kampf gilt dein Gold als 0.,In battle your gold counts as 0.
+OMEN_GOLD_ZERO,Im Kampf zählt dein Gold nur halb.,In battle your gold counts half.
 OMEN_BURNING_FLOOR,Zugbeginn: Die vorderste Figur beider Seiten erhält Brennen 1.,Turn start: the front figure of both sides gains 1 burn.
 OMEN_MELTING_SHIELDS,Zugbeginn: Die Schilde deiner Figuren halbieren sich.,Turn start: your figures' shields are halved.
 ENEMY_GILDED_REAPER,Vergoldeter Schnitter,Gilded Reaper
@@ -1115,7 +1115,7 @@ UI_TALENT_TITLE,Talent für %s,Talent for %s
 UI_HERO_LEVEL,Stufe %d,Level %d
 UI_CHOOSE_HERO,Wähle deinen Helden,Choose your hero
 ABIL_HERO_NOVICE,Kampfbeginn: Schild {v}.,Battle start: shield {v}.
-ABIL_HERO_USURER,Kampfbeginn: +{v} Angriff.,Battle start: +{v} attack.
+ABIL_HERO_USURER,Kampfbeginn: +{v} Angriff je 10 Gold.,Battle start: +{v} attack per 10 gold.
 ABIL_HERO_FENCER,Nach dem Angriff: Ziel Blutung {v}.,After attacking: target bleed {v}.
 ABIL_HERO_EMBER_MOTHER,Nach dem Angriff: Ziel Brennen {v}.,After attacking: target burn {v}.
 ABIL_HERO_TIDE_PRIESTESS,Zugbeginn: heilt den vordersten Verbündeten um {v}.,Turn start: heals the front ally by {v}.
@@ -1149,10 +1149,10 @@ OCC_GRAVEDIGGER_TAG,Tod und Wiederkehr,Death and return
 OCC_FORGEMASTER_TAG,Fusionen · Schutz,Fusions · protection
 OCC_FORTUNE_KNIGHT_TAG,Glück · viel Gold,Luck · lots of gold
 FIG_GOLD_GUARD,Goldwache,Gold Guard
-ABIL_GOLD_GUARD,"Kampfbeginn: Schild {v}, plus mehr Schild, je mehr Gold du hast.","Battle start: shield {v}, plus more shield the more gold you own."
+"ABIL_GOLD_GUARD","Kampfbeginn: Schild {v}, dazu 1 Schild je 4 / 3 / 2 Gold.","Battle start: shield {v}, plus 1 shield per 4 / 3 / 2 gold."
 SPECIAL_GOLD_GUARD,Goldener Wall,Golden Wall
 FIG_GOLDEN_BASTION,Goldene Bastion,Golden Bastion
-"ABIL_GOLDEN_BASTION","Kampfbeginn: Schild {v}, plus Schild je Gold und je Münz-Figur. Hinterste Figur: +5 % Angriff je 5 Gold.","Battle start: shield {v}, plus shield per gold and per coin figure. Rearmost figure: +5 % attack per 5 gold."
+"ABIL_GOLDEN_BASTION","Kampfbeginn: Schild {v}, dazu 1 Schild je 3 / 2 / 1 Gold und je Münz-Figur. Hinterste Figur: +10 % Angriff je 5 Gold.","Battle start: shield {v}, plus 1 shield per 3 / 2 / 1 gold and per coin figure. Rearmost figure: +10 % attack per 5 gold."
 SPECIAL_GOLDEN_BASTION,Uneinnehmbar,Impregnable
 FIG_MIDAS_THRONE,Thron des Midas,Throne of Midas
 ABIL_MIDAS_THRONE,"Kampfbeginn: alle Verbündeten Angriff ×{v} (mehr bei viel Gold), dazu Schild je Gold.","Battle start: all allies attack ×{v} (more with lots of gold), plus shield per gold."

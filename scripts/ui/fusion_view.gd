@@ -90,12 +90,19 @@ func _source_text() -> String:
 ## Row index pairs [main, partner] that form a fusion path (each pair once).
 func _possible_pairs() -> Array:
 	var out: Array = []
+	var seen := {}  # two equal figures would offer the same fusion twice
 	for a in _run.row.size():
 		for b in range(a + 1, _run.row.size()):
 			if _run.row[a] == null or _run.row[b] == null:
 				continue
 			var reason := String(Fusion.preview(_run, a, b)["reason"])
 			if reason == "" or reason == "souls":
+				var ids := [String(_run.row[a]["def_id"]), String(_run.row[b]["def_id"])]
+				ids.sort()
+				var key := "+".join(ids)
+				if seen.has(key):
+					continue
+				seen[key] = true
 				out.append([a, b])
 	return out
 

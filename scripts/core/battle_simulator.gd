@@ -62,7 +62,7 @@ func count(key: String, amount: int) -> void:
 ## Returns { "outcome", "victory", "turns", "gold_after", "events" }.
 ## options: {"blessing": {"suit", "status", "amount"}} gives the player's
 ## figures of that suit a status at battle start (region blessing);
-## {"gold_zero": true} makes abilities see 0 gold (thefts still hit real gold).
+## {"gold_zero": true} makes abilities see half the gold (thefts still hit real gold).
 static func simulate(player_team: Array, enemy_team: Array, player_gold: int = 0, options: Dictionary = {}) -> Dictionary:
 	var battle := BattleSimulator.new()
 	return battle._run(player_team, enemy_team, player_gold, options)
@@ -99,7 +99,7 @@ func _run(player_team: Array, enemy_team: Array, player_gold: int, options: Dict
 	bleed_factor = int(options.get("bleed_factor", 1))
 	player_heal_factor = float(options.get("player_heal_factor", 1.0))
 	team_revives_left = int(options.get("team_revives", 0))
-	gold = 0 if _gold_hidden else real_gold * gold_factor
+	gold = real_gold * gold_factor / 2 if _gold_hidden else real_gold * gold_factor  # Steuereintreiber: gold counts half
 	for entry in player_team:
 		rows[PLAYER].append(_make_unit(entry, PLAYER))
 	for entry in enemy_team:
@@ -595,7 +595,7 @@ func heal(unit: BattleUnit, amount: int, same_exchange := false) -> bool:
 func change_gold(delta: int) -> int:
 	var before := real_gold
 	real_gold = maxi(real_gold + delta, 0)
-	gold = 0 if _gold_hidden else real_gold * gold_factor
+	gold = real_gold * gold_factor / 2 if _gold_hidden else real_gold * gold_factor  # Steuereintreiber: gold counts half
 	if real_gold != before:
 		events.append({"type": "gold", "gold": real_gold, "delta": real_gold - before})
 	return real_gold - before

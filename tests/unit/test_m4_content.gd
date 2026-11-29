@@ -44,7 +44,8 @@ func test_tax_collector_hides_gold_but_steals_real_gold() -> void:
 	var result := BattleSimulator.simulate([midas, {"def": _db.figures["coin_squire"], "level": 1}], [boss], 20, {"gold_zero": true})
 	var mults: Array = result["events"].filter(func(e: Dictionary) -> bool:
 		return e["type"] == "update" and e["unit"]["uid"] == 1 and e["unit"]["multiplier"] > 1.0)
-	assert_eq(mults.size(), 0, "Midas sees 0 gold")
+	assert_gt(mults.size(), 0, "Midas sees half the gold")
+	assert_almost_eq(float(mults[0]["unit"]["multiplier"]), 2.0, 0.01, "20 gold counts as 10: ×(1 + 10/10)")
 	assert_lt(result["gold_after"], 20, "the boss stole real gold")
 	assert_gte(result["gold_after"], 17, "at most 3 per battle")
 

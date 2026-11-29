@@ -110,15 +110,10 @@ func test_late_antes_scale_enemy_stats() -> void:
 	assert_almost_eq(float(boss_unit["scale"][1]), EnemyGenerator.ANTE_HEALTH * EnemyGenerator.AWAKENED.y, 0.001, "awakened")
 
 
-func test_imprint_on_level_three_and_crown_choice() -> void:
+func test_level_three_does_not_merge_and_crown_choice() -> void:
 	var run := RunState.new_run(_db, 2)
 	run.row = [{"uid": 1, "def_id": "coin_squire", "xp": RunState.XP_FOR_LEVEL[2]}, null, null]
-	assert_true(run.can_place("coin_squire", 0), "a duplicate on level III imprints")
-	for i in RunState.MAX_IMPRINT:
-		run._place("coin_squire", 0)
-	assert_eq(int(run.row[0]["bonus_attack"]), RunState.MAX_IMPRINT)
-	assert_eq(int(run.row[0]["bonus_health"]), RunState.MAX_IMPRINT)
-	assert_false(run.can_place("coin_squire", 0), "imprint is capped")
+	assert_false(run.can_merge_into(run.row[0], "coin_squire"), "level III: no more merging (no wasted copies)")
 	run.row.resize(RunState.MAX_SLOTS)
 	run.crown_offer = true
 	assert_true(run.take_crown("relic"))
@@ -173,4 +168,4 @@ func test_endless_mode_after_the_final() -> void:
 	run.act = 11
 	var first := meta.finish_endless(run)
 	assert_eq(meta.best_ante, 11)
-	assert_lte(int(first["glut"]), MetaState.glut_cap(11))
+	assert_lte(int(first["glut"]), MetaState.glut_cap(11) + MetaState.WIN_GLUT + MetaState.ENDLESS_GLUT_PER_ANTE * (11 - RunState.ACTS))

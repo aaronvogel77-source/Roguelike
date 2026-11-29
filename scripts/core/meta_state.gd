@@ -30,6 +30,11 @@ var best_ante := 0
 ## Leftover souls -> Seelenglut: the first ones count fully, then half, then a
 ## quarter, with a cap per run (long runs must not pay endlessly).
 ## Glut cap of a run: 6 + 2 per reached ante (ante 3 = 12), at most 30.
+## Seelenglut for winning a run (the way into endless mode) and per endless ante.
+const WIN_GLUT := 30
+const ENDLESS_GLUT_PER_ANTE := 5
+
+
 static func glut_cap(reached_ante: int) -> int:
 	return mini(6 + 2 * maxi(reached_ante, 1), 30)
 
@@ -50,6 +55,8 @@ static func glut_for_souls(db: ContentDb, souls: int, reached_ante: int = -1) ->
 func finish_run(run: RunState) -> Dictionary:
 	discover_from_run(run)
 	var earned := glut_for_souls(run.db, run.souls, run.act)
+	if run.stage == RunState.Stage.WON:
+		earned += WIN_GLUT  # reaching the end (and endless mode) pays properly
 	glut += earned
 	run.flags["glut_paid"] = earned
 	best_ante = maxi(best_ante, mini(run.act, RunState.ACTS) if run.stage == RunState.Stage.WON else run.act)
@@ -100,7 +107,8 @@ func quest_value(stat: String) -> int:
 ## pay what the higher cap still allows; the furthest ante is kept.
 func finish_endless(run: RunState) -> Dictionary:
 	var paid := int(run.flags.get("glut_paid", 0))
-	var earned := maxi(mini(glut_for_souls(run.db, run.souls, run.act), glut_cap(run.act) - paid), 0)
+	var earned := maxi(mini(glut_for_souls(run.db, run.souls, run.act), glut_cap(run.act) + WIN_GLUT - paid), 0)
+	earned += ENDLESS_GLUT_PER_ANTE * maxi(run.act - RunState.ACTS, 0)  # every endless ante pays
 	glut += earned
 	run.flags["glut_paid"] = paid + earned
 	best_ante = maxi(best_ante, run.act)

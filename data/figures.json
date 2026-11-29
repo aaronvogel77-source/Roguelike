@@ -467,16 +467,16 @@
       "suit": "coins",
       "rank": "legend",
       "recipe": true,
-      "attack": 6,
+      "attack": 8,
       "health": 14,
       "ability": {
         "trigger": "battle_start",
         "target": "self",
         "effect": "gain_shield",
         "values": [
-          2,
           4,
-          6
+          6,
+          8
         ]
       },
       "extra_abilities": [
@@ -485,9 +485,9 @@
           "target": "self",
           "effect": "shield_per_gold",
           "values": [
-            4,
             3,
-            2
+            2,
+            1
           ]
         },
         {
@@ -506,9 +506,9 @@
           "target": "back_ally",
           "effect": "scales_gold",
           "values": [
-            0.05,
-            0.05,
-            0.05
+            0.1,
+            0.1,
+            0.1
           ]
         }
       ],

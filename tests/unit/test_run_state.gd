@@ -234,14 +234,13 @@ func test_rank_odds_sum_to_one_hundred() -> void:
 		assert_eq(total, 100)
 
 
-func test_level_three_imprints_and_rewards_prefer_levelling() -> void:
+func test_level_three_does_not_merge_and_rewards_prefer_levelling() -> void:
 	var run := _planning_run()
 	run.gold = 100
 	run.row[0] = {"uid": 99, "def_id": "coin_squire", "xp": RunState.XP_FOR_LEVEL[2]}
 	run.shop[0] = "coin_squire"
 	run.shop[1] = "coin_squire"
-	assert_true(run.buy(0, 0), "level III: a duplicate imprints +1/+1")
-	assert_eq(int(run.row[0]["bonus_attack"]), 1)
+	assert_false(run.buy(0, 0), "level III: no more merging")
 	assert_eq(run.figure_level(run.row[0]), 3)
 	assert_true(run.buy(1, 1), "a second copy in a free slot is fine")
 	assert_eq(run.reward_target("coin_squire"), 1, "rewards merge into the copy that can still level")
