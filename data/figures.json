@@ -989,6 +989,79 @@
         }
       ],
       "final": true
+    },
+    {
+      "id": "corpse_pawner",
+      "suit": "coins",
+      "rank": "page",
+      "attack": 1,
+      "health": 4,
+      "ability": {
+        "trigger": "on_ally_death",
+        "target": "self",
+        "effect": "gold_capped",
+        "values": [
+          1,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "ember_smith",
+      "suit": "wands",
+      "rank": "knight",
+      "attack": 3,
+      "health": 5,
+      "ability": {
+        "trigger": "on_ally_burn",
+        "target": "self",
+        "effect": "shield_once_per_turn",
+        "values": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "well_witch",
+      "suit": "cups",
+      "rank": "knight",
+      "attack": 2,
+      "health": 5,
+      "ability": {
+        "trigger": "on_attack",
+        "target": "attack_target",
+        "effect": "curse_capped",
+        "values": [
+          1,
+          1,
+          2
+        ],
+        "caps": [
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "id": "cutthroat",
+      "suit": "swords",
+      "rank": "knight",
+      "attack": 3,
+      "health": 3,
+      "ability": {
+        "trigger": "battle_start",
+        "target": "back_enemy",
+        "effect": "apply_bleed",
+        "values": [
+          3,
+          4,
+          5
+        ]
+      }
     }
   ]
 }

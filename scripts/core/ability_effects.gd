@@ -75,6 +75,29 @@ static func apply(battle: BattleSimulator, owner: BattleUnit, effect: String, va
 			return _detonate_bleed(battle, int(value), targets)
 		"steal_gold":
 			return _steal_gold(battle, owner, int(value))
+		"gold_capped":
+			# Leichenpfänder: gold when an ally dies, at most 3 times per battle.
+			var times := int(owner.flags.get("gold_capped", 0))
+			if times >= 3 or owner.side != BattleSimulator.PLAYER:
+				return false
+			owner.flags["gold_capped"] = times + 1
+			return battle.change_gold(int(value)) > 0
+		"shield_once_per_turn":
+			# Glutschmied: shield when an ally sets burn, once per turn.
+			if int(owner.flags.get("shield_turn", -1)) == battle.turn:
+				return false
+			owner.flags["shield_turn"] = battle.turn
+			return _add_status(battle, owner, targets, BattleUnit.STATUS_SHIELD, int(value))
+		"curse_capped":
+			# Brunnenhexe: curse, but a target never carries more than the cap.
+			var cap_list: Array = context.get("ability", {}).get("caps", [])
+			var curse_cap := int(cap_list[clampi(owner.level - 1, 0, cap_list.size() - 1)]) if not cap_list.is_empty() else 999
+			var cursed := false
+			for t: BattleUnit in targets:
+				var room := curse_cap - t.status(BattleUnit.STATUS_CURSE)
+				if room > 0 and _add_status(battle, owner, [t], BattleUnit.STATUS_CURSE, mini(int(value), room)):
+					cursed = true
+			return cursed
 		"attack_per_ten_gold":
 			# Debt Collector: +value attack for every full 10 gold the player owns.
 			var bonus := battle.gold / 10 * int(value)

@@ -322,3 +322,38 @@ func test_burn_on_the_salt_golem_is_not_shown_as_triggered() -> void:
 	var result := BattleSimulator.simulate([_fig("spark_bearer")], [{"def": _db.enemies["salt_golem"], "level": 1}])
 	var burns := _events(result, "trigger").filter(func(e): return e["effect"] == "apply_burn")
 	assert_eq(burns.size(), 0)
+
+
+# --- v0.50 figures ------------------------------------------------------------------
+
+func test_corpse_pawner_gains_gold_when_allies_die_at_most_three_times() -> void:
+	var fodder := _unit(0, 1, null, "fodder")
+	var team := [fodder, fodder.duplicate(), fodder.duplicate(), fodder.duplicate(), _fig("corpse_pawner")]
+	var result := BattleSimulator.simulate(team, [_unit(9, 90)], 0)
+	assert_eq(result["gold_after"], 3, "4 allies die, but only 3 times +1 gold")
+
+
+func test_ember_smith_gains_shield_once_per_turn_when_an_ally_burns() -> void:
+	var result := BattleSimulator.simulate([_fig("spark_bearer"), _fig("ember_smith")], [_unit(1, 40)])
+	var smith_uid := 2
+	assert_true(_ever(result, smith_uid, func(u): return u["statuses"].get("shield", 0) > 0), "the smith gets shield")
+	var shield_triggers := _events(result, "trigger").filter(func(e): return e["uid"] == smith_uid and e["effect"] == "shield_once_per_turn")
+	var turns := _events(result, "turn").size()
+	assert_lte(shield_triggers.size(), turns, "at most once per turn")
+
+
+func test_well_witch_curse_never_exceeds_the_cap() -> void:
+	var result := BattleSimulator.simulate([_fig("well_witch")], [_unit(0, 60)])
+	var max_curse := 0
+	for e in _events(result, "update"):
+		if e["unit"]["uid"] == 2:
+			max_curse = maxi(max_curse, int(e["unit"]["statuses"].get("curse", 0)))
+	assert_gt(max_curse, 0)
+	assert_lte(max_curse, 3, "level I: at most 3 curse on one target")
+
+
+func test_cutthroat_bleeds_the_rearmost_enemy() -> void:
+	var result := BattleSimulator.simulate([_fig("cutthroat")], [_unit(0, 50, null, "front"), _unit(0, 50, null, "back")])
+	var bleeds := _events(result, "damage").filter(func(e): return e["source"] == "bleed")
+	assert_eq(bleeds[0]["uid"], 3, "the rear enemy bleeds")
+	assert_eq(bleeds[0]["amount"], 3)

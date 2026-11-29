@@ -58,6 +58,7 @@ const EFFECT_KINDS := {
 	"midas_scales": "coin", "shield_from_interest": "shield", "spread_burn_and_mult": "burn", "swap_stats": "star",
 	"mult_attack": "star", "scales_gold": "coin",
 	"ember_heal": "heart", "bloodletting": "heart",
+	"gold_capped": "coin", "shield_once_per_turn": "shield", "curse_capped": "curse",
 }
 
 var kind := "star"

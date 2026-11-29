@@ -1208,3 +1208,12 @@ UI_TALENT_TREE_TITLE,Talente: %s,Talents: %s
 UI_TALENT_TREE_HINT,Gold = gewählt. Bei jedem Stufenaufstieg wählst du 1 von 3.,Gold = chosen. On every level-up you pick 1 of 3.
 UI_HERO_OBJECTS,"Der Held trägt eine Waffe und einen Segen (Stärke, Stern, Sonne).","The hero carries one weapon and one blessing (Strength, Star, Sun)."
 UI_OBJECT_PLACES,Plätze:,Places:
+
+FIG_CORPSE_PAWNER,Leichenpfänder,Corpse Pawner
+FIG_EMBER_SMITH,Glutschmied,Ember Smith
+FIG_WELL_WITCH,Brunnenhexe,Well Witch
+FIG_CUTTHROAT,Meuchler,Cutthroat
+"ABIL_CORPSE_PAWNER","Stirbt ein Verbündeter: +{v} Gold (höchstens 3× pro Kampf).","An ally dies: +{v} gold (at most 3 times per battle)."
+"ABIL_EMBER_SMITH","Setzt ein Verbündeter Brennen: Schild {v} (1× pro Zug).","An ally applies burn: {v} shield (once per turn)."
+"ABIL_WELL_WITCH","Nach dem Angriff: Ziel Fluch {v} (höchstens 3/4/5 auf einem Ziel).","After attacking: target gets {v} curse (at most 3/4/5 on one target)."
+"ABIL_CUTTHROAT","Kampfbeginn: hinterster Gegner Blutung {v}.","Battle start: rearmost enemy gets {v} bleed."

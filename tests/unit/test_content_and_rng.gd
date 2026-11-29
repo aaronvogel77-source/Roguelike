@@ -4,23 +4,22 @@ extends GutTest
 
 func test_slice_content_counts() -> void:
 	var db := ContentDb.load_default()
-	assert_eq(db.regular_figures().size(), 16, "16 player figures in the slice")
+	assert_eq(db.regular_figures().size(), 20, "20 player figures (4 court cards per suit + 4 from v0.50)")
 	assert_eq(db.legendary_figures().size(), 4, "4 legendary aces")
 	assert_eq(db.regular_enemies(99, "coins").size(), 17, "17 coin-region enemies (6 elites from ante 2, 1 from ante 5)")
 	assert_eq(db.regular_enemies(1, "coins").size(), 10, "10 of them in act 1")
 
 
-func test_four_figures_per_suit_one_per_rank() -> void:
+func test_every_suit_has_every_rank() -> void:
 	var db := ContentDb.load_default()
 	for suit in ContentDb.SUITS:
 		var ranks: Array = []
 		for figure in db.regular_figures():
 			if figure["suit"] == suit:
 				ranks.append(figure["rank"])
-		ranks.sort()
-		var expected := ContentDb.RANKS.duplicate()
-		expected.sort()
-		assert_eq(ranks, expected, "suit " + suit)
+		for rank in ContentDb.RANKS:
+			assert_has(ranks, rank, "suit %s has a %s" % [suit, rank])
+		assert_eq(ranks.size(), 5, "suit %s: 4 court cards + 1 new figure" % suit)
 
 
 func test_every_name_has_a_translation() -> void:

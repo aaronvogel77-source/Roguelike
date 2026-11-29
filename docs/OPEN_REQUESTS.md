@@ -32,6 +32,14 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] CLAUDE.md with standing orders + self-check (done: file created)
 - [x] arcana-supervisor agent: monitors all agents and me, regular status reports with improvement proposals, double-checks
 
+## 29.11. v0.50 content round (owner choice)
+- [ ] Figures: Leichenpfänder, Glutschmied, Brunnenhexe, Meuchler (data, abilities, PixelLab art + animations, texts, tests)
+- [ ] Relics: Heiligenschein (2nd blessing place), Seelenlaterne (growing), Bubenbanner
+- [ ] Region 'Versunkene Abtei' (cups): blessing, bosses Ertrunkene Äbtissin (Gezeiten) + Leviathan (Tiefe), 6 enemies, PixelLab scenes
+- [ ] Balance measured with all new content
+- [ ] Animated region scenes + battle backgrounds (done locally, verify in browser)
+- [ ] Fusion view check with new font/frames
+
 ## 29.11. (after deploy, local)
 - [x] New skin sprites get matching PixelLab attack/hurt/death animations (old ones belonged to earlier designs)
 
