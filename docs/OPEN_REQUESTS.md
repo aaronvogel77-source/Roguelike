@@ -38,8 +38,8 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] "Legendär!" not behind "Ass-Pack" (treasury / legend pack)
 - [x] Shop hint note does not cover the hero card
 - [x] Relic reveal glow: PixelLab instead of drawn circles
-- [ ] Fusion bot: recipe-aware buying, candles/souls/altars
-- [ ] Balance measured after all changes, outliers damped
+- [x] Fusion bot: recipe-aware buying, candles/souls/altars
+- [x] Balance measured after all changes, outliers damped (4 measurements; Turm 56 %, A3 K3 82 % slightly off target)
 
 ## 29.11. After v0.50 deploy
 - [x] Many figures on the stage: no shrinking (loses detail and feel); stagger them up/down instead (verified: Goldene Mauer 7 vs 1, arena seed 7)
