@@ -96,3 +96,41 @@ func test_event_fusion_and_wheel_have_no_overlaps() -> void:
 	await wait_frames(4)
 	_check(view, "wheel")
 	Hints.enabled = hints_on
+
+
+func test_battle_screen_has_no_overlaps() -> void:
+	var hints_on := Hints.enabled
+	Hints.enabled = false
+	var view: Node = await _planning_view()
+	view._start_fight()
+	await wait_frames(10)
+	_check(view, "battle")
+	Hints.enabled = hints_on
+
+
+func test_info_panel_shows_weapon_blessing_and_extra_places() -> void:
+	var db := ContentDb.load_default()
+	var panel := DetailPanel.new()
+	add_child_autofree(panel)
+	var figure := {"uid": 1, "def_id": "coin_squire", "xp": 0}
+	panel._fill_items_row(figure, [])
+	await wait_frames(1)
+	assert_eq(_sockets(panel), 2, "a new figure: weapon + blessing place")
+	figure["xp"] = RunState.XP_FOR_LEVEL[2]
+	panel._fill_items_row(figure, [])
+	await wait_frames(1)
+	assert_eq(_sockets(panel), 3, "level III: one extra place")
+	var fused := {"uid": 2, "def_id": "coin_squire", "xp": RunState.XP_FOR_LEVEL[2],
+		"fusion": {"parts": ["coin_squire", "spark_bearer"], "suits": ["coins", "wands"], "abilities": [], "attack": 3, "health": 3}}
+	panel._fill_items_row(fused, [])
+	await wait_frames(1)
+	assert_eq(_sockets(panel), 4, "level III + fusion stage: two extra places")
+	assert_not_null(db)
+
+
+func _sockets(panel: DetailPanel) -> int:
+	var count := 0
+	for child in panel._items_row.get_children():
+		if child is Panel and not child.is_queued_for_deletion():
+			count += 1
+	return count
