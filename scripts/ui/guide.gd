@@ -127,7 +127,7 @@ func _blocked() -> bool:
 func _draw() -> void:
 	if not is_instance_valid(target):
 		return
-	var rect := target.get_global_rect().grow(8)
+	var rect := target.get_global_rect().grow(3)  # tight: never over the price below
 	var pulse := 0.5 + 0.5 * sin(_time * 4.0)
-	draw_rect(rect.grow(4 + pulse * 6), Color(Palette.MONEY, 0.25 * (1.0 - pulse)), false, 6.0)
-	draw_rect(rect, Color(Palette.MONEY, 0.6 + 0.4 * pulse), false, 4.0)
+	draw_rect(rect.grow(2 + pulse * 3), Color(Palette.MONEY, 0.25 * (1.0 - pulse)), false, 3.0)
+	draw_rect(rect, Color(Palette.MONEY, 0.6 + 0.4 * pulse), false, 3.0)

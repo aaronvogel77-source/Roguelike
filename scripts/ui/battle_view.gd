@@ -858,12 +858,19 @@ func _stat_row(uid: int) -> Array:
 		plate.content_margin_right = 8
 		panel.add_theme_stylebox_override("panel", plate)
 	panel.add_child(row)
+	row.add_theme_constant_override("separation", 6)
 	var labels: Array = []
 	for kind in ["attack", "life"]:
+		if not labels.is_empty():
+			var gap := Control.new()
+			gap.custom_minimum_size = Vector2(8, 0)
+			row.add_child(gap)
 		var icon := Emblem.create(kind, 26)
 		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(icon)
 		var label := _make_label("", 26, Color.WHITE)
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.size_flags_vertical = Control.SIZE_FILL
 		label.add_theme_color_override("font_outline_color", Color.BLACK)
 		label.add_theme_constant_override("outline_size", 4)
 		row.add_child(label)

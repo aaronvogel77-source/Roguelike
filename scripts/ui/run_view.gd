@@ -267,8 +267,24 @@ func _show_region_intro() -> void:
 	create_tween().tween_property(overlay, "modulate:a", 1.0, 0.4)
 
 
+var _ambience: Control
+
+
 func _show_stage() -> void:
 	_backdrop.texture = FigureActor._trial_sprite("region_" + _run.region) if _run != null else null
+	_backdrop.modulate = Color(0.32, 0.28, 0.34)
+	if is_instance_valid(_ambience):
+		_ambience.queue_free()
+	if _run != null and _run.stage == RunState.Stage.EVENT:
+		# Every event has its own PixelLab scene with a gentle animation over it.
+		var event_id := String(_run.event.get("id", ""))
+		var scene_tex := FigureActor._trial_sprite("ev_" + event_id)
+		if scene_tex != null:
+			_backdrop.texture = scene_tex
+			_backdrop.modulate = Color(0.85, 0.82, 0.86)  # the event scene is the star here
+		_ambience = EventAmbience.create(event_id)
+		add_child(_ambience)
+		move_child(_ambience, _backdrop.get_index() + 1)
 	_screen.visible = _battle_view == null
 	_autosave()
 	DetailPanel.suit_counts = TeamBuilder.suit_counts(_run.player_battle_team()) if _run != null else {}
@@ -1446,7 +1462,10 @@ func _risk_panel(next_step: int) -> Control:
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD
 	text.custom_minimum_size = Vector2(260, 0)
 	box.add_child(text)
-	var risk := _button(tr("UI_RISK_BUTTON"), Vector2(220, 60), func() -> void:
+	var push := Control.new()  # the button sits on the same line as "take this band"
+	push.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(push)
+	var risk := _button(tr("UI_RISK_BUTTON"), Vector2(240, 56), func() -> void:
 		if _run.risk_next_band():
 			_show_stage())
 	risk.add_theme_color_override("font_color", Palette.DANGER)
@@ -1529,7 +1548,10 @@ func _enemy_option_panel(option: Dictionary, index: int) -> Control:
 	cards.custom_minimum_size = Vector2(0, 0)
 	cards.add_child(_scaled(_card_row(option["team"], true, false), factor))
 	box.add_child(cards)
-	var choose := _button(tr("UI_TAKE_BAND"), Vector2(220, 60), _on_choose_enemy.bind(index))
+	var push := Control.new()
+	push.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(push)
+	var choose := _button(tr("UI_TAKE_BAND"), Vector2(240, 56), _on_choose_enemy.bind(index))
 	choose.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(choose)
 	return panel
@@ -2230,6 +2252,8 @@ func _start_fight() -> void:
 	_detail_panel.hide()
 	if is_instance_valid(_debug_panel):
 		_debug_panel.queue_free()  # the debug column must not cover the battle
+	if is_instance_valid(_ambience):
+		_ambience.queue_free()  # the event's animation stays with the event
 	_battle_view = BattleScene.instantiate()
 	_battle_view.sandbox = false
 	_screen.visible = false  # only the region scene stays behind the battle
@@ -2903,6 +2927,9 @@ func _build_event() -> void:
 	var center := VBoxContainer.new()
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	center.add_theme_constant_override("separation", 6)
+	var title_room := Control.new()  # the title stays clear of the top edge
+	title_room.custom_minimum_size = Vector2(0, 14)
+	center.add_child(title_room)
 	var name_label := _label(tr("EVENT_" + id.to_upper()), 30, Palette.DANGER if _run.is_negative_event() else Palette.MYSTIC)
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	center.add_child(name_label)
@@ -3042,6 +3069,9 @@ func _event_scene(id: String) -> Control:
 
 
 func _scene_panel(bg: Color, border: Color) -> PanelContainer:
+	var framed := _elegant_panel(0.9)  # the PixelLab frame, like the enemy choice
+	if framed.get_theme_stylebox("panel") is StyleBoxTexture:
+		return framed
 	var panel := PanelContainer.new()
 	var style := StyleBoxFlat.new()
 	style.bg_color = bg

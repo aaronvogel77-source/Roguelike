@@ -545,8 +545,9 @@ func _draw_fx() -> void:
 		var max_health: int = maxi(int(snapshot.get("max_health", 1)), 1)
 		var health: int = clampi(int(snapshot.get("health", max_health)), 0, max_health)
 		var width := 18.0
-		_fx.draw_rect(Rect2(-width / 2 - 1, 2, width + 2, 3), PixelCanvas.OUTLINE)
-		_fx.draw_rect(Rect2(-width / 2, 3, width * health / max_health, 1), Color("c0303a") if is_enemy else Color("3fbf5a"))
+		if draw_stat_numbers:  # the battle screen shows its own readable plates
+			_fx.draw_rect(Rect2(-width / 2 - 1, 2, width + 2, 3), PixelCanvas.OUTLINE)
+			_fx.draw_rect(Rect2(-width / 2, 3, width * health / max_health, 1), Color("c0303a") if is_enemy else Color("3fbf5a"))
 		# Values raised by positive effects (equipment, relics, abilities) glow yellow.
 		var level := int(snapshot.get("level", 1))
 		var base_attack := int(definition.get("attack", 0)) + level - 1
