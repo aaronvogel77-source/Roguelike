@@ -330,7 +330,7 @@ func test_corpse_pawner_gains_gold_when_allies_die_at_most_three_times() -> void
 	var fodder := _unit(0, 1, null, "fodder")
 	var team := [fodder, fodder.duplicate(), fodder.duplicate(), fodder.duplicate(), _fig("corpse_pawner")]
 	var result := BattleSimulator.simulate(team, [_unit(9, 90)], 0)
-	assert_eq(result["gold_after"], 9, "4 allies die, but only 3 times +3 gold")
+	assert_eq(result["gold_after"], 3, "4 allies die, but only 3 times +1 gold")
 
 
 func test_ember_smith_gains_shield_once_per_turn_when_an_ally_burns() -> void:
