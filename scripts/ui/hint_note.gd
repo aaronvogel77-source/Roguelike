@@ -65,6 +65,10 @@ func _ready() -> void:
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.25)
 	_place.call_deferred()
+	# The screen may still be settling (containers, scaled cards): look again once it has.
+	get_tree().create_timer(0.35).timeout.connect(func() -> void:
+		if is_inside_tree():
+			_place())
 
 
 func _dismiss() -> void:

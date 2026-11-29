@@ -277,7 +277,10 @@ func _process(delta: float) -> void:
 		_backdrop_frames = [] if _run == null or _run.stage != RunState.Stage.EVENT else _backdrop_frames
 		return
 	_backdrop_time += delta
-	_backdrop.texture = _backdrop_frames[int(_backdrop_time * 7.0) % _backdrop_frames.size()]
+	# Back and forth (0..7..1): the loop never jumps from the last frame to the first.
+	var count := _backdrop_frames.size()
+	var step := int(_backdrop_time * 7.0) % maxi(count * 2 - 2, 1)
+	_backdrop.texture = _backdrop_frames[step if step < count else count * 2 - 2 - step]
 
 
 func _show_stage() -> void:
@@ -1171,7 +1174,12 @@ func _show_debug_tools() -> void:
 	if _run.stage == RunState.Stage.PLANNING:
 		entries.insert(2, ["Legende", _debug_legend])
 	for entry in entries:
-		var button := _button(entry[0], Vector2(170, 48), entry[1])
+		var action: Callable = entry[1]
+		var button := _button(entry[0], Vector2(170, 48), func() -> void:
+			_debug_open = false  # the column closes after use, the screen stays free
+			if is_instance_valid(_debug_panel):
+				_debug_panel.queue_free()
+			action.call())
 		button.add_theme_font_size_override("font_size", 16)
 		column.add_child(button)
 	add_child(panel)

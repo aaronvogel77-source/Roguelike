@@ -519,7 +519,7 @@ func _cosmetic_card(entry: Dictionary) -> Control:
 	var id: String = entry["id"]
 	var owned := id in _meta.cosmetics
 	var worn := _is_worn(entry)
-	var card := _panel(Vector2(270, 250), Palette.GOLD if worn else (Palette.PARCHMENT if owned else Color(1, 1, 1, 0.2)))
+	var card := _panel(Vector2(250, 220), Palette.GOLD if worn else (Palette.PARCHMENT if owned else Color(1, 1, 1, 0.2)))
 	var box := _box(card)
 	box.add_child(_text_label(tr("COSMETIC_KIND_" + String(entry["kind"]).to_upper()), 14, Palette.MUTED))
 	box.add_child(_text_label(tr("COSMETIC_" + id.to_upper()), 20, Palette.GOLD if owned else Palette.PARCHMENT))
@@ -533,7 +533,7 @@ func _cosmetic_card(entry: Dictionary) -> Control:
 			stage_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			stage_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			stage_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-			stage_rect.custom_minimum_size = Vector2(200, 110)
+			stage_rect.custom_minimum_size = Vector2(190, 90)
 			stage_rect.clip_contents = true
 			box.add_child(_centered(stage_rect))
 	if entry["kind"] == "aura":  # a small stage with one own figure wearing it
@@ -582,7 +582,7 @@ func _skin_preview(entry: Dictionary) -> Control:
 		rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		rect.custom_minimum_size = Vector2(80, 110) if sprite_id == String(entry["id"]) else Vector2(56, 78)
+		rect.custom_minimum_size = Vector2(72, 96) if sprite_id == String(entry["id"]) else Vector2(50, 68)
 		rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(rect)
 	return row
@@ -592,7 +592,7 @@ func _skin_preview(entry: Dictionary) -> Control:
 ## The free "suit colours" only shine on fusions, so it shows a small fusion.
 func _aura_preview(id: String) -> Control:
 	var tile := Control.new()
-	tile.custom_minimum_size = Vector2(200, 120)
+	tile.custom_minimum_size = Vector2(190, 120)
 	tile.clip_contents = true
 	tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var floor_y := 110.0  # where the stage puts the feet (BattleStage.FLOOR)
@@ -621,6 +621,7 @@ func _aura_preview(id: String) -> Control:
 	actor.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	actor.setup(definition, {"uid": 0}, false)
 	Cosmetics.aura = worn
+	actor._fx.z_index = 0  # stay inside the clipped preview tile
 	actor.scale = Vector2(2, 2)
 	actor.position = Vector2(100, (floor_y - region.position.y) * 2.0)
 	tile.add_child(actor)

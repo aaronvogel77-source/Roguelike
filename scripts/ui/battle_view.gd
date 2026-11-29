@@ -894,7 +894,16 @@ func _process(_delta: float) -> void:
 			(entry[2] as Label).text = str(maxi(int(snap.get("health", 0)), 0))
 			panel.reset_size()
 			var feet := _stage.screen_center(uid) * 2.0 - _stage.screen_top(uid)
-			panel.position = feet + Vector2(-panel.size.x / 2, 6)
+			# Close neighbours: the plate shrinks so plates never overlap.
+			var room := INF
+			for other in _stage.uids():
+				var other_unit := _stage.actor(other)
+				if other == uid or other_unit == null or other_unit.dead:
+					continue
+				room = minf(room, absf(_stage.screen_center(other).x - _stage.screen_center(uid).x))
+			var fit := clampf((room - 6.0) / maxf(panel.size.x, 1.0), 0.55, 1.0)
+			panel.scale = Vector2(fit, fit)
+			panel.position = feet + Vector2(-panel.size.x * fit / 2, 6)
 	# The status rows follow their figures (which run, jump and die).
 	for uid in _status_boxes:
 		var box: HBoxContainer = _status_boxes[uid]
