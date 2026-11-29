@@ -27,7 +27,7 @@ static func roll_equipment(db: ContentDb, act: int, rng: RandomNumberGenerator, 
 	var bases: Array = db.items["equipment"]
 	var base: Dictionary = bases[rng.randi_range(0, bases.size() - 1)]
 	var rarity := forced_rarity if forced_rarity >= 0 else mini(_roll_rarity(act, rng) + rarity_bonus, RARITY_CURSED)
-	var item := {"base": base["id"], "rarity": rarity, "affixes": [], "drawback": {}}
+	var item := {"base": base["id"], "rarity": rarity, "affixes": [], "drawback": {}, "power": power_of(act)}
 	var pool: Array = db.items["affixes"].filter(func(a: Dictionary) -> bool:
 		return rarity >= int(a.get("min_rarity", 0)) and not _same_effect(a, base["base"]))
 	for i in AFFIX_COUNT[rarity]:
@@ -64,9 +64,16 @@ static func equipment_price(db: ContentDb, item: Dictionary) -> int:
 static func equipment_modifiers(db: ContentDb, item: Dictionary) -> Dictionary:
 	var mods := {"attack": 0, "health": 0, "abilities": [], "multipliers": [], "run_gold": 0}
 	var base: Dictionary = _find(db.items["equipment"], item["base"])["base"]
-	_apply_part(mods, base, base.get("value", 0))
+	var power := float(item.get("power", 1.0))
+	if base.has("ability"):  # the base ability with its values grown by the item's power
+		var ability: Dictionary = base["ability"].duplicate(true)
+		ability["values"] = ability["values"].map(func(v): return scaled_value(base, v, power))
+		mods["abilities"].append(ability)
+	else:
+		_apply_part(mods, base, scaled_value(base, base.get("value", 0), power))
 	for affix in item["affixes"]:
-		_apply_part(mods, _find(db.items["affixes"], affix["id"]), affix["value"])
+		var part := _find(db.items["affixes"], affix["id"])
+		_apply_part(mods, part, scaled_value(part, affix["value"], power))
 	if not item.get("drawback", {}).is_empty():
 		var drawback: Dictionary = item["drawback"]
 		_apply_part(mods, _find(db.items["drawbacks"], drawback["id"]), drawback["value"])
@@ -74,6 +81,29 @@ static func equipment_modifiers(db: ContentDb, item: Dictionary) -> Dictionary:
 		var unique := _find(db.items["uniques"], item["unique"])
 		_apply_part(mods, unique, unique.get("value", 0))
 	return mods
+
+
+## Equipment grows with the ante it drops in (owner 29.11.): ante 1 x1,
+## each further ante +35 % (ante 8 about x3.5, endless keeps growing).
+static func power_of(ante: int) -> float:
+	return 1.0 + POWER_STEP * maxf(ante - 1, 0)
+
+
+## An equipment value with the item's power: amounts grow (stats, burn, bleed,
+## shields ...), factors and counts stay (multipliers, gold per ten ...).
+static func scaled_value(part: Dictionary, value: Variant, power: float) -> Variant:
+	if power <= 1.0 or value is float or part.get("mult", false) or part.has("run_gold"):
+		return value
+	if part.has("ability"):
+		var ability: Variant = part["ability"]
+		var effect: String = ability.split("|")[2] if ability is String else String(ability.get("effect", ""))
+		if not effect in SCALING_EFFECTS:
+			return value
+	return maxi(int(ceil(float(value) * power)), int(value))
+
+
+const POWER_STEP := 0.35
+const SCALING_EFFECTS := ["gain_shield", "apply_burn", "apply_bleed", "apply_curse", "heal", "damage", "gain_attack", "gain_stats"]
 
 
 static func _apply_part(mods: Dictionary, part: Dictionary, value: Variant) -> void:

@@ -1416,9 +1416,8 @@ func apply_battle_result(result: Dictionary) -> Stage:
 		if slot_count() < MAX_SLOTS:
 			row.append(null)
 			last_income["slot"] = true
-	var loot := not is_boss_fight() and int(chosen_enemy.get("difficulty", 0)) >= 2
-	if loot:
-		last_income["loot"] = true
+	# Hard bands pay in gold only (owner 29.11.: no loot pack any more).
+	var loot := false
 	fight += 1
 	if fight >= FIGHTS_PER_ACT:
 		fight = 0

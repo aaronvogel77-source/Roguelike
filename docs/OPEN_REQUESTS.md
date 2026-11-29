@@ -32,6 +32,15 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] CLAUDE.md with standing orders + self-check (done: file created)
 - [x] arcana-supervisor agent: monitors all agents and me, regular status reports with improvement proposals, double-checks
 
+## 29.11. Feedback after v0.50.2 (owner reached ante 16 without problems)
+- [ ] Endless mode: no items, tarot cards or figures that still improve the team; boring because the best is already there
+- [ ] No more pack rewards after hard bands (gold is enough)
+- [ ] Equipment far too weak
+- [ ] Boss and enemy abilities must scale in endless mode
+- [ ] Real full screen in battle: the top line (turn display, region/boss description) is separate from the battle screen
+- [ ] Red boss banner does not show the text properly: make the banner with PixelLab
+- Owner choices: endless growth = level IV and V + mythic equipment (from ante 9, grows with ante) + ante blessing after each endless boss (1 of 3) + endless relics in the shop; equipment grows with the ante; enemy/boss abilities grow from ante 3 (+10 %/ante, stronger in endless)
+
 ## 29.11. Next round (owner choice: Restpunkte Optik, Balance messen, Fusion-Bots)
 - [x] Full battle with staggered rows checked in screenshots (attacks, specials, deaths)
 - [x] Pack opening: title not shown twice during the animation

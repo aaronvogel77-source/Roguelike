@@ -114,7 +114,7 @@ func test_slots_cannot_be_bought() -> void:
 
 func test_income_with_difficulty_bonus_and_interest() -> void:
 	var run := _run()
-	run.choose_enemy(2)  # hard: +5 and a loot pack
+	run.choose_enemy(2)  # hard: +5 gold (no loot pack any more)
 	run.gold = 12
 	run.apply_battle_result({"victory": true, "gold_after": 12})
 	# 12 gold -> interest 2; income 4 + 5 + 2 = 11 (+ coin figures' win gold).
@@ -122,8 +122,8 @@ func test_income_with_difficulty_bonus_and_interest() -> void:
 	assert_eq(run.gold, 23 + extra)
 	assert_eq(run.last_income["bonus"], 5)
 	assert_eq(run.last_income["interest"], 2)
-	assert_true(run.last_income.get("loot", false))
-	assert_false(run.open_pack.is_empty(), "loot pack opens right away")
+	assert_false(run.last_income.get("loot", false))
+	assert_true(run.open_pack.is_empty(), "no loot pack any more")
 
 
 func test_interest_is_capped_at_five() -> void:

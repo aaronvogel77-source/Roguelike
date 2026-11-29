@@ -169,3 +169,15 @@ func test_endless_mode_after_the_final() -> void:
 	var first := meta.finish_endless(run)
 	assert_eq(meta.best_ante, 11)
 	assert_lte(int(first["glut"]), MetaState.glut_cap(11) + MetaState.WIN_GLUT + MetaState.ENDLESS_GLUT_PER_ANTE * (11 - RunState.ACTS))
+
+
+func test_enemy_abilities_grow_with_the_ante() -> void:
+	assert_eq(EnemyGenerator.ability_scale(2), 1.0)
+	assert_almost_eq(EnemyGenerator.ability_scale(5), 1.3, 0.001)
+	assert_gt(EnemyGenerator.ability_scale(10), EnemyGenerator.ability_scale(8) * 1.5, "endless: +25 % per ante")
+	var unit := {"def_id": "pyre_preacher", "level": 1, "scale": [1.0, 1.0, 2.0]}
+	var base: Dictionary = _db.enemies["pyre_preacher"]
+	var scaled := EnemyGenerator.unit_def(_db, unit)
+	if String(base["ability"]["effect"]) in EnemyGenerator.SCALING_EFFECTS:
+		assert_gt(int(scaled["ability"]["values"][0]), int(base["ability"]["values"][0]), "burn doubles")
+	assert_eq(int(base["ability"]["values"][0]), int(_db.enemies["pyre_preacher"]["ability"]["values"][0]), "the database stays untouched")

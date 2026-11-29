@@ -81,7 +81,37 @@ static func unit_def(db: ContentDb, unit: Dictionary) -> Dictionary:
 	scaled["attack"] = maxi(int(round(int(definition["attack"]) * float(scale[0]))), int(definition["attack"]))
 	scaled["health"] = maxi(int(round(int(definition["health"]) * float(scale[1]))), 1)
 	scaled["scaled"] = true
+	# Abilities grow too (burn, bleed, shields, healing ... - never counts like revives).
+	var ability_factor := float(scale[2]) if scale.size() > 2 else 1.0
+	if ability_factor > 1.0:
+		for key in ["ability", "extra_abilities"]:
+			if not scaled.has(key):
+				continue
+			var list: Array = scaled[key] if scaled[key] is Array else [scaled[key]]
+			for ability in list:
+				_scale_ability(ability, ability_factor)
 	return scaled
+
+
+## Effects whose values are amounts (scaled with the ante), not counts.
+const SCALING_EFFECTS := ["apply_bleed", "apply_burn", "apply_curse", "damage", "gain_attack", "gain_shield",
+	"gain_stats", "heal", "warden_shield", "ember_heal", "break_shields", "eat_shield"]
+
+
+static func _scale_ability(ability: Dictionary, factor: float) -> void:
+	if not String(ability.get("effect", "")) in SCALING_EFFECTS:
+		return
+	ability["values"] = ability["values"].map(func(v): return maxi(int(ceil(float(v) * factor)), int(v)))
+
+
+## Ability factor of an ante: +10 % per ante from ante 3, +25 % per endless ante.
+static func ability_scale(ante: int) -> float:
+	if ante <= 2:
+		return 1.0
+	var factor := 1.0 + ABILITY_STEP * (mini(ante, FINAL_ANTE) - 2)
+	if ante > FINAL_ANTE:
+		factor *= pow(ENDLESS_ABILITY, ante - FINAL_ANTE)
+	return factor
 
 
 ## The last ante's boss is the final boss (bosses of region "final").
@@ -89,6 +119,9 @@ const FINAL_ANTE := 8
 ## Endless antes: extra factor per ante beyond the final one.
 static var ENDLESS_ATTACK := 1.25
 static var ENDLESS_HEALTH := 1.5
+## Enemy abilities: +10 % per ante from ante 3, then +25 % per endless ante.
+static var ABILITY_STEP := 0.1
+static var ENDLESS_ABILITY := 1.25
 
 
 ## Boss type of an ante: act-1 types in odd antes, act-2 types in even ones.
@@ -132,7 +165,7 @@ static func options(db: ContentDb, region: String, act: int, fight: int, rng: Ra
 			team[0].erase("scale")  # the final boss has its own fixed values
 			if act > FINAL_ANTE:  # ... but grows in the endless antes
 				var f := ante_scale(act) / ante_scale(FINAL_ANTE)
-				team[0]["scale"] = [f.x, f.y]
+				team[0]["scale"] = [f.x, f.y, ability_scale(act) / ability_scale(FINAL_ANTE)]
 		return [{"kind": "boss", "difficulty": 2, "bonus": BOSS_BONUS, "theme": theme,
 			"boss_id": boss.get("id", ""), "rule": boss.get("rule", ""), "team": team}]
 	var teams: Array = []
@@ -179,8 +212,9 @@ static func _apply_ante_scale(team: Array, ante: int, boss_id: String = "", awak
 			f = Vector2(f.x * AWAKENED.x, f.y * AWAKENED.y)
 		if ante <= 2 and boss_id != "" and unit["def_id"] == boss_id:
 			f = Vector2(f.x * EARLY_BOSS[ante - 1].x, f.y * EARLY_BOSS[ante - 1].y)
-		if f != Vector2.ONE:
-			unit["scale"] = [f.x, f.y]
+		var ability := ability_scale(ante)
+		if f != Vector2.ONE or ability > 1.0:
+			unit["scale"] = [f.x, f.y, ability]
 
 
 ## Rough fighting strength of a team: sum of attack × health (with levels).

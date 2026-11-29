@@ -18,12 +18,14 @@ static func rarity_name(rarity: int) -> String:
 static func equipment_lines(db: ContentDb, item: Dictionary) -> Array:
 	var lines: Array = []
 	var base: Dictionary = _find(db.items["equipment"], item["base"])["base"]
-	var base_value: Variant = base.get("value", base.get("ability", {}).get("values", [0])[0])
+	var power := float(item.get("power", 1.0))
+	var base_value: Variant = Items.scaled_value(base, base.get("value", base.get("ability", {}).get("values", [0])[0]), power)
 	var t := TranslationServer
 	# Plain and short: the base effect, "+" per bonus, "−" for the drawback, "◆" unique.
 	lines.append(_fill("EQUIP_%s_DESC" % String(item["base"]).to_upper(), base_value))
 	for affix in item["affixes"]:
-		lines.append("+ " + _fill("AFFIX_" + String(affix["id"]).to_upper(), affix["value"]))
+		var part: Dictionary = _find(db.items["affixes"], affix["id"])
+		lines.append("+ " + _fill("AFFIX_" + String(affix["id"]).to_upper(), Items.scaled_value(part, affix["value"], power)))
 	if not item.get("drawback", {}).is_empty():
 		lines.append("− " + _fill("AFFIX_" + String(item["drawback"]["id"]).to_upper(), item["drawback"]["value"]))
 	if item.has("unique"):

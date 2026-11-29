@@ -359,3 +359,21 @@ func test_pages_banner_counts_pages() -> void:
 	run.relics = ["pages_banner"]
 	var team := run.player_battle_team()
 	assert_eq(int(team[0]["bonus_attack"]) - before, 2, "two pages: +2 attack each")
+
+
+func test_equipment_grows_with_the_ante() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	var early := Items.roll_equipment(_db, 1, rng, 0, Items.RARITY_COMMON)
+	early["base"] = "blade"  # +attack: an amount that grows (the purse's factor would not)
+	assert_almost_eq(float(early["power"]), 1.0, 0.001)
+	var late := early.duplicate(true)
+	late["power"] = Items.power_of(8)
+	var a := Items.equipment_modifiers(_db, early)
+	var b := Items.equipment_modifiers(_db, late)
+	var early_sum: int = int(a["attack"]) + int(a["health"]) + a["abilities"].reduce(func(acc, ab): return acc + int(ab["values"][0]), 0)
+	var late_sum: int = int(b["attack"]) + int(b["health"]) + b["abilities"].reduce(func(acc, ab): return acc + int(ab["values"][0]), 0)
+	assert_gt(late_sum, early_sum, "ante-8 equipment is clearly stronger")
+	var old_save := early.duplicate(true)
+	old_save.erase("power")
+	assert_eq(Items.equipment_modifiers(_db, old_save)["attack"], a["attack"], "older saves keep their values")
