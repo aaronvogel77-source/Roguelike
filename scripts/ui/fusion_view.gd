@@ -200,9 +200,9 @@ func _open_book() -> void:
 		if figure != null:
 			owned.append(String(figure["def_id"]))
 	var grid := GridContainer.new()
-	grid.columns = 1  # one path per line: with the ascended forms a path has 7 cards
-	grid.add_theme_constant_override("h_separation", 40)
-	grid.add_theme_constant_override("v_separation", 6)
+	grid.columns = 2  # 4 paths per column (7 cards each with the ascended forms)
+	grid.add_theme_constant_override("h_separation", 36)
+	grid.add_theme_constant_override("v_separation", 8)
 	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(grid)
@@ -230,7 +230,7 @@ func _path_card(id: String, lit: bool) -> Control:
 	var card := UnitCard.for_definition(_db.figures[id], 1, false)
 	card.tapped.connect(_detail.show_card)
 	card.modulate = Color.WHITE if lit else Color(0.55, 0.52, 0.6)
-	return _scaled(card, 0.44)
+	return _scaled(card, 0.66)
 
 
 func _on_fuse(main: int, partner: int) -> void:

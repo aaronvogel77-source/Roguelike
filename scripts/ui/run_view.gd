@@ -2737,8 +2737,9 @@ func _pack_view(index: int) -> Control:
 		style.shadow_size = 8
 	panel.add_theme_stylebox_override("panel", style)
 	var forge: bool = pack.get("type", "") == "equipment"
-	if not pack.is_empty():  # the pixel card back: forge for equipment, else the region's ornament
-		panel.add_child(CardBackArt.rect(Cosmetics.back, "forge" if forge else _run.region, UnitCard.CARD_SIZE))
+	var back_kind: String = "abyss" if pack.get("type", "") == "endless_relic" else ("forge" if forge else _run.region)
+	if not pack.is_empty():  # the pixel card back: forge for equipment, abyss for endless relics, else the region's
+		panel.add_child(CardBackArt.rect(Cosmetics.back, back_kind, UnitCard.CARD_SIZE))
 	panel.custom_minimum_size = UnitCard.CARD_SIZE
 	if not pack.is_empty() and _run.pack_cost(pack) > _run.gold:
 		panel.modulate = Color(0.78, 0.78, 0.78)  # too expensive right now
@@ -2801,7 +2802,7 @@ func _play_pack_opening(open: Dictionary) -> void:
 				face = ObjectCard.create(_db, entry, Vector2(150, 222))
 				rarity = 3 if entry.get("id", "") == "ritual_candle" else 1
 		cards.append({"face": face, "rarity": rarity, "suit": suit})
-	var pack_suit: String = {"soul": "soul", "equipment": "forge"}.get(open["pack"].get("type", ""), _run.region)
+	var pack_suit: String = {"soul": "soul", "equipment": "forge", "endless_relic": "abyss"}.get(open["pack"].get("type", ""), _run.region)
 	add_child(PackOpening.create(cards, ItemText.pack_name(open["pack"]), open["pack"].get("loot", false), pack_suit))
 
 
@@ -3317,7 +3318,7 @@ func _market_coat() -> Control:
 	pack_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	pack_box.custom_minimum_size = Vector2(170, 210)
 	var emblem_center := CenterContainer.new()
-	var pack_suit: String = {"soul": "soul", "equipment": "forge"}.get(pack["type"], _run.region)
+	var pack_suit: String = {"soul": "soul", "equipment": "forge", "endless_relic": "abyss"}.get(pack["type"], _run.region)
 	emblem_center.add_child(CardBackArt.rect(Cosmetics.back, pack_suit, UnitCard.CARD_SIZE))
 	pack_box.add_child(emblem_center)
 	var pack_name := _label(ItemText.pack_name(pack), 17, Palette.PARCHMENT)

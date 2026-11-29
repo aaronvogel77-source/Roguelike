@@ -179,6 +179,8 @@ func _build_layout() -> void:
 	var bottom_height := maxf(bottom.get_combined_minimum_size().y, 64.0)
 	bottom.offset_top = -bottom_height - 8
 	bottom.offset_bottom = -8
+	if sandbox:  # the test arena has buttons below: the stage ends above them
+		_stage.offset_bottom = -bottom_height - 12
 
 	_status_layer = Control.new()
 	_status_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
