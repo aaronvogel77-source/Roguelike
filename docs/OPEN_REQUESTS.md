@@ -32,6 +32,15 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] CLAUDE.md with standing orders + self-check (done: file created)
 - [x] arcana-supervisor agent: monitors all agents and me, regular status reports with improvement proposals, double-checks
 
+## 29.11. Next round (owner choice: Restpunkte Optik, Balance messen, Fusion-Bots)
+- [x] Full battle with staggered rows checked in screenshots (attacks, specials, deaths)
+- [x] Pack opening: title not shown twice during the animation
+- [x] "Legendär!" not behind "Ass-Pack" (treasury / legend pack)
+- [x] Shop hint note does not cover the hero card
+- [x] Relic reveal glow: PixelLab instead of drawn circles
+- [ ] Fusion bot: recipe-aware buying, candles/souls/altars
+- [ ] Balance measured after all changes, outliers damped
+
 ## 29.11. After v0.50 deploy
 - [x] Many figures on the stage: no shrinking (loses detail and feel); stagger them up/down instead (verified: Goldene Mauer 7 vs 1, arena seed 7)
 

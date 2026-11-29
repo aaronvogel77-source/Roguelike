@@ -12,6 +12,7 @@ var _glow := 0.0
 var _card: Control
 var _target := Vector2.ZERO
 var _chest_node: TextureRect
+var _glow_node: TextureRect
 
 
 static func play(parent: Control, db: ContentDb, relic_id: String, target: Vector2) -> RelicReveal:
@@ -99,10 +100,21 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.72))
 	var chest := _chest_rect()
 	# Glow behind the opening.
-	if _glow > 0.0:
-		for i in 6:
-			var r := 60.0 + i * 34.0
-			draw_circle(Vector2(chest.get_center().x, chest.position.y), r, Color(1.0, 0.85, 0.45, 0.07 * _glow))
+	# Glow: the PixelLab light ring behind the opening (a TextureRect child).
+	var shine := FigureActor._trial_sprite("shine_rare")
+	if shine != null:
+		if _glow_node == null:
+			_glow_node = TextureRect.new()
+			_glow_node.texture = shine
+			_glow_node.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			_glow_node.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			_glow_node.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			_glow_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			add_child(_glow_node)
+			move_child(_glow_node, 0)  # behind chest and card
+		_glow_node.size = Vector2(380, 380)
+		_glow_node.position = Vector2(chest.get_center().x, chest.position.y) - _glow_node.size / 2
+		_glow_node.modulate.a = _glow
 	# Style trial: finished chest pictures (closed until the lid is half open).
 	var chest_tex := FigureActor._trial_sprite("chest_relics_open" if _lid_open > 0.5 else "chest_relics_closed")
 	if chest_tex != null:
@@ -114,7 +126,7 @@ func _draw() -> void:
 			_chest_node.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			_chest_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			add_child(_chest_node)
-			move_child(_chest_node, 0)  # under the rising card
+			move_child(_chest_node, _glow_node.get_index() + 1 if _glow_node != null else 0)  # above the glow, under the card
 		_chest_node.texture = chest_tex
 		_chest_node.position = chest.position
 		_chest_node.size = chest.size

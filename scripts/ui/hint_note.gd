@@ -95,9 +95,8 @@ func _place() -> void:
 	var at := FreeSpot.find(note_size, rect, avoid, view, ARROW)
 	# No free place on a full screen: the note becomes a small dialog - the
 	# screen is dimmed except the explained element, so nothing is half covered.
+	# (It keeps the place that covers the least: cards like the hero stay visible.)
 	_spotlight = FreeSpot.cover(at, note_size, rect, avoid) > 1.0
-	if _spotlight:
-		at = FreeSpot.find(note_size, rect, [], view, ARROW)
 	_panel.global_position = at
 	var box := Rect2(at, note_size)
 	_below = box.position.y >= rect.end.y
