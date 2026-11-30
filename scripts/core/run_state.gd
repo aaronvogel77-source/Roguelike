@@ -70,11 +70,13 @@ const XP_PER_WIN := 1
 const XP_FOR_LEVEL := [0, 9, 18, 30, 45]
 const RANKS := ["page", "knight", "queen", "king"]
 ## Shop rank odds in percent (page, knight, queen, king) from the given act on.
+## Rarer strong figures (owner 30.11.: rarer than the supervisor's proposal).
 const RANK_ODDS := [
-	[1, [76, 20, 3, 1]],
-	[2, [58, 30, 9, 3]],
-	[3, [45, 35, 15, 5]],
-	[5, [34, 36, 22, 8]],
+	[1, [92, 7, 1, 0]],
+	[2, [80, 17, 3, 0]],
+	[3, [70, 24, 5, 1]],
+	[5, [60, 30, 8, 2]],
+	[7, [54, 33, 10, 3]],
 ]
 
 var db: ContentDb
@@ -132,7 +134,7 @@ var wheel_result: Dictionary = {}
 ## so it is a real gamble with a jackpot to hope for.
 const WHEEL_GOLD := [["lose", 0.40, 0], ["back", 0.22, 1], ["double", 0.25, 2], ["triple", 0.10, 3], ["jackpot", 0.03, 6]]
 ## Figure wheel: lose it, it levels up, or it turns into its suit's ace.
-const WHEEL_FIGURE := [["lose", 0.40], ["level", 0.45], ["legend", 0.15]]
+const WHEEL_FIGURE := [["lose", 0.42], ["level", 0.53], ["legend", 0.05]]
 const WHEEL_BETS := [3, 6, 10]
 ## Chance that a rolled event is the wheel of fortune instead.
 const WHEEL_EVENT_CHANCE := 0.25
@@ -744,7 +746,8 @@ func start_event(id: String) -> void:
 			event["relic"] = relic_pool[stream.randi_range(0, relic_pool.size() - 1)] if not relic_pool.is_empty() else ""
 			var types := ["equipment", "arcana"]
 			event["pack_type"] = types[stream.randi_range(0, types.size() - 1)]
-			var royals := _figure_ids_of_rank("queen") + _figure_ids_of_rank("king")
+			# Mostly a queen, a king only now and then (owner 30.11.: rarer royals).
+			var royals := _figure_ids_of_rank("king" if stream.randf() < 0.2 else "queen")
 			event["figure"] = royals[stream.randi_range(0, royals.size() - 1)]
 			# Sometimes the trader also carries a ritual candle.
 			event["candle"] = stream.randf() < float(db.fusion["market_candle_chance"]) or flags.get("force_candle", false)
@@ -1420,14 +1423,7 @@ func apply_battle_result(result: Dictionary) -> Stage:
 			_roll_ante_blessings()
 		gold += BOSS_GOLD
 		last_income["extra"] = int(last_income.get("extra", 0)) + BOSS_GOLD
-		# A ritual candle from every boss: a fusion the player can plan for
-		# (kept until the pair stands). A full tarot place: 2 souls instead.
-		if tarots.size() < MAX_TAROTS:
-			tarots.append("ritual_candle")
-			last_income["candle"] = true
-		else:
-			souls += 2
-			last_income["souls"] = int(last_income.get("souls", 0)) + 2
+		# No guaranteed ritual candle any more (owner 30.11.: candles are rare finds).
 		# No extra reward screens after a boss any more: souls and one more
 		# team slot only (talents come with hero levels, the wheel is an event).
 		if slot_count() < MAX_SLOTS:
@@ -1469,9 +1465,9 @@ func _roll_treasure() -> void:
 		treasure.append({"kind": "relic", "id": pool[rng.stream("treasure").randi_range(0, pool.size() - 1)]})
 	else:
 		treasure.append({"kind": "souls", "amount": TREASURE_SOULS})
-	# The ace pack draws from every ace, also those not yet unlocked in the vault.
-	if not db.legendary_figures(true).is_empty():
-		treasure.append({"kind": "legend_pack"})
+	# No ace pack any more (owner 30.11.): souls instead, so there are still three.
+	if treasure[0]["kind"] != "souls":
+		treasure.append({"kind": "souls", "amount": TREASURE_SOULS})
 	treasure.append({"kind": "gold", "amount": TREASURE_GOLD})
 
 

@@ -299,14 +299,15 @@ static func pack_contents(db: ContentDb, pack: Dictionary, act: int, rng: Random
 			# a legendary figure instead (the only way to get aces).
 			var chance: float = db.items["packs"]["legend_chance"][pack["size"]]
 			var cards: Array = []
+			# Very rarely one ritual candle per pack (2 %, owner 30.11.).
+			var candle_at := rng.randi_range(0, count - 1) if rng.randf() < float(db.fusion.get("candle_chance", 0.0)) else -1
 			for i in count:
 				# The debug "Legende" button still finds aces that are locked.
 				var legends := db.legendary_figures(force_legend and i == 0)
 				if not legends.is_empty() and ((force_legend and i == 0) or rng.randf() < chance):
 					result.append({"kind": "figure", "def_id": legends[rng.randi_range(0, legends.size() - 1)]["id"]})
 					continue
-				# Rarely a ritual candle (one free fusion) instead of a tarot card.
-				if rng.randf() < float(db.fusion.get("candle_chance", 0.0)):
+				if i == candle_at:
 					result.append({"kind": "tarot", "id": "ritual_candle"})
 					continue
 				if cards.is_empty():

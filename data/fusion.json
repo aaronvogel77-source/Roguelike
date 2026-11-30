@@ -9,9 +9,9 @@
     3,
     4
   ],
-  "candle_chance": 0.1,
-  "market_candle_chance": 0.35,
-  "market_candle_price": 5,
+  "candle_chance": 0.02,
+  "market_candle_chance": 0.12,
+  "market_candle_price": 8,
   "blood_moon_chance": 0.03,
   "masters": [
     {
