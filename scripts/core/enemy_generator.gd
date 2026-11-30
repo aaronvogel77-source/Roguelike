@@ -49,10 +49,10 @@ static var LATE_BUDGET_MAX := 1.8
 static var ANTE_ATTACK := 1.28
 static var ANTE_HEALTH := 1.4
 ## Act-1 boss types return "awakened" in later antes (odd antes from 3).
-static var AWAKENED := Vector2(1.15, 1.4)
+static var AWAKENED := Vector2(1.1, 1.3)
 ## Extra growth per ante after ante 5 (antes 6 to 8).
 const LATE_FROM := 5
-static var LATE_GROWTH := Vector2(1.12, 1.2)
+static var LATE_GROWTH := Vector2(1.12, 1.25)
 ## Stat factor of the bosses (unit only) in antes 1 and 2 (the rising funnel:
 ## the first bosses are no wall any more).
 static var EARLY_BOSS := [Vector2(1.0, 0.95), Vector2(0.6, 0.45)]
