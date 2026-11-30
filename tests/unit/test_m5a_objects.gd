@@ -69,10 +69,13 @@ func test_war_chest_and_vanguard_banner() -> void:
 	run.row[0] = _fig("coin_squire")
 	run.row[1] = _fig("the_judge")
 	run.relics = ["war_chest", "vanguard_banner"]
+	for id in run.relics:
+		run.relic_meta[id] = {"rarity": 0, "since": run.act}
 	var team := run.player_battle_team()
 	assert_eq(team[0]["bonus_attack"], 1, "coin figure +1")
 	assert_eq(team[1]["bonus_attack"], 0)
-	assert_eq(team[0]["multipliers"], [1.5], "front figure ×1.5")
+	assert_almost_eq(float(team[0]["pct_attack"]), 0.7, 0.001, "coins +20 %, front figure +50 %")
+	assert_almost_eq(float(team[1].get("pct_attack", 0.0)), 0.0, 0.001)
 
 
 func test_eternal_ember_adds_a_burn_stack() -> void:
@@ -117,8 +120,9 @@ func test_tarot_cards() -> void:
 	assert_true(run.use_tarot(0, 0))
 	assert_eq(run.row[0]["blessing"], "sun")
 	assert_eq(run.tarots.size(), 0)
+	run.row[0].erase("strength")  # room for a stat card again
 	run.tarots = ["wheel_of_fortune"]
-	run.use_tarot(0, 0)
+	assert_true(run.use_tarot(0, 0))
 	assert_ne(run.figure_suit(run.row[0]), "coins")
 	run.tarots = ["hanged_man"]
 	var before := run.gold
@@ -341,7 +345,7 @@ func test_halo_gives_a_second_blessing_place() -> void:
 	assert_eq(run.row[0]["blessing"], "sun")
 	assert_eq(run.row[0]["blessing2"], "star")
 	var entry: Dictionary = run.player_battle_team()[0]
-	assert_has(entry["multipliers"], 1.25, "sun still counts")
+	assert_almost_eq(float(entry["pct_attack"]), 0.25, 0.001, "sun still counts")
 
 
 func test_soul_lantern_grows_fusions_with_spent_souls() -> void:
@@ -358,8 +362,9 @@ func test_pages_banner_counts_pages() -> void:
 	run.row[1] = _fig("corpse_pawner")
 	var before := int(run.player_battle_team()[0]["bonus_attack"])
 	run.relics = ["pages_banner"]
+	run.relic_meta["pages_banner"] = {"rarity": 0, "since": run.act}
 	var team := run.player_battle_team()
-	assert_eq(int(team[0]["bonus_attack"]) - before, 2, "two pages: +2 attack each")
+	assert_almost_eq(float(team[0]["pct_attack"]), 0.3, 0.001, "two pages: +15 % attack each")
 
 
 func test_equipment_grows_with_the_ante() -> void:
@@ -481,3 +486,57 @@ func test_family_echo_fires_the_ability_again() -> void:
 		return result["events"].filter(func(e: Dictionary) -> bool: return e["type"] == "trigger" and e["uid"] == 1).size()
 	assert_eq(count.call(echoed), count.call(plain) + 1, "one extra firing")
 	assert_eq(echoed["events"].filter(func(e: Dictionary) -> bool: return e["type"] == "echo").size(), 1)
+
+
+# --- Tarot and relic rework (owner 30.11.) --------------------------------------------
+
+func test_new_tarot_cards_and_rarity() -> void:
+	var run := _planning_run()
+	run.row[0] = _fig("coin_squire")
+	run.row[0]["xp"] = RunState.XP_FOR_LEVEL[2]  # level 3: two object places
+	run.add_tarot("tower", 2)
+	assert_true(run.use_tarot(0, 0))
+	var mods: Dictionary = run.row[0]["tarot_mods"]
+	assert_almost_eq(float(mods["pct_attack"]), RunState.TAROT_VALUES["tower"][2], 0.001, "rare tower")
+	assert_almost_eq(float(mods["pct_health"]), -0.2, 0.001)
+	run.add_tarot("world")
+	assert_true(run.use_tarot(0, 0))
+	assert_eq(RunState.extra_slots(run.row[0]), 2, "world: one more place")
+	run.add_tarot("world")
+	assert_false(run.use_tarot(0, 0), "only one world per figure")
+	run.remove_tarot(0)
+	for card in ["judgement", "moon"]:
+		run.add_tarot(card)
+		assert_true(run.use_tarot(0, 0), card)
+	var entry: Dictionary = run.player_battle_team()[0]
+	assert_almost_eq(float(entry["ability_mult"]), 1.3, 0.001, "judgement")
+	assert_almost_eq(float(entry["damage_taken"]), 0.85, 0.001, "moon")
+
+
+func test_tarot_rarity_survives_saving() -> void:
+	var run := _planning_run()
+	run.add_tarot("sun", 3)
+	var loaded := RunState.from_dict(_db, run.to_dict())
+	assert_eq(loaded.tarot_rank(loaded.tarots.find("sun")), 3)
+
+
+func test_relics_grow_while_held_and_shares_are_capped() -> void:
+	var run := _planning_run()
+	run.relics = ["vanguard_banner"]
+	run.relic_meta["vanguard_banner"] = {"rarity": 1, "since": run.act}
+	assert_almost_eq(run.relic_power("vanguard_banner"), RunState.RELIC_TIERS[1], 0.001)
+	run.act += 4
+	assert_almost_eq(run.relic_power("vanguard_banner"), RunState.RELIC_TIERS[1] * 1.2, 0.001, "+5 % per ante held")
+	var sim := BattleSimulator.new()
+	var unit: BattleUnit = sim._make_unit({"def": _db.figures["coin_squire"], "level": 1, "pct_attack": 10.0, "pct_health": 10.0}, 0)
+	assert_eq(unit.attack, int(_db.figures["coin_squire"]["attack"]) * 4, "attack at most ×4")
+	assert_eq(unit.health, int(_db.figures["coin_squire"]["health"]) * 3, "health at most ×3")
+
+
+func test_star_shield_is_a_share_of_health() -> void:
+	var entry := {"def": _db.figures["coin_squire"], "level": 1, "abilities": [
+		{"trigger": "battle_start", "target": "self", "effect": "gain_shield_pct", "values": [50, 50, 50], "min": 3, "gear": true}],
+		"health_multipliers": [10.0]}
+	var result := BattleSimulator.simulate([entry], [{"def": _db.enemies["beggar_ghost"], "level": 1}])
+	var shields: Array = result["events"].filter(func(e: Dictionary) -> bool: return e["type"] == "trigger" and e["effect"] == "gain_shield_pct")
+	assert_eq(shields.size(), 1)

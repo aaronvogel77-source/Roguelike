@@ -291,12 +291,34 @@ static func _apply_objects(run: RunState, entry: Dictionary, figure: Dictionary)
 	if run.flags.get("curse_fog", false):
 		entry["abilities"].append(_ability("battle_start", "self", "apply_curse", RunState.FOG_CURSE))
 		entry["sources"].append("curse_fog")
+	# Tarot cards (owner 30.11.): shares of the figure's own stats.
+	var mods: Dictionary = figure.get("tarot_mods", {})
+	if not mods.is_empty():
+		_add_pct(entry, float(mods.get("pct_attack", 0.0)), float(mods.get("pct_health", 0.0)))
+		entry["ability_mult"] = float(entry.get("ability_mult", 1.0)) * (1.0 + float(mods.get("ability", 0.0)))
+		entry["damage_taken"] = float(entry.get("damage_taken", 1.0)) * (1.0 - float(mods.get("guard", 0.0)))
+		entry["echo"] = int(entry.get("echo", 0)) + int(mods.get("echo", 0))
 	for place in ["blessing", "blessing2"]:  # blessing2: the Heiligenschein's second place
+		var power := float(figure.get(place + "_power", 0.0))
 		match figure.get(place, ""):
-			"star":
-				entry["abilities"].append(_ability("battle_start", "self", "gain_shield", 3))
+			"star":  # battle start shield = share of health (at least 3)
+				var star := _ability("battle_start", "self", "gain_shield_pct", int(round((power if power > 0.0 else 0.2) * 100.0)))
+				star["min"] = 3
+				entry["abilities"].append(star)
 			"sun":
-				entry["multipliers"].append(1.25)
+				_add_pct(entry, power if power > 0.0 else 0.25, 0.0)
+
+
+## Shares of attack and health (tarot, relics) add up and are capped in the
+## simulator (×4 attack, ×3 health - owner 30.11.).
+static func _add_pct(entry: Dictionary, attack_share: float, health_share: float) -> void:
+	entry["pct_attack"] = float(entry.get("pct_attack", 0.0)) + attack_share
+	entry["pct_health"] = float(entry.get("pct_health", 0.0)) + health_share
+
+
+## Growing relics: +3 % per growth step, at most +60 %, times the relic's power.
+static func _grow_share(run: RunState, relic: String, power: float) -> float:
+	return minf(0.03 * run.growth_steps(relic), 0.6) * power
 
 
 ## Kronjuwel: damage factor per owned relic.
@@ -310,89 +332,100 @@ static func _apply_relics(run: RunState, team: Array) -> void:
 		for i in team.size():
 			var entry: Dictionary = team[i]
 			var affected := true
+			var p := run.relic_power(relic)  # rarity × growth while held
+			var endless_antes := maxi(run.act - RunState.ACTS, 0)
 			match relic:
-				"abyss_crown":  # endless: +1/+1 per endless ante
-					entry["bonus_attack"] += maxi(run.act - RunState.ACTS, 0)
-					entry["bonus_health"] += maxi(run.act - RunState.ACTS, 0)
-				"eternal_engine":  # endless: attack x(1 + 0.08 per endless ante)
-					if run.act > RunState.ACTS:
-						entry["multipliers"].append(1.0 + 0.08 * (run.act - RunState.ACTS))
-				"void_ward":  # endless: battle start +3 shield per endless ante
-					var shield := 3 * maxi(run.act - RunState.ACTS, 0)
-					if shield > 0:
-						entry["abilities"].append({"trigger": "battle_start", "target": "self", "effect": "gain_shield",
-							"values": [shield, shield, shield]})
+				"abyss_crown":  # endless: +6 % attack and health per endless ante
+					_add_pct(entry, 0.06 * endless_antes * p, 0.06 * endless_antes * p)
+				"eternal_engine":  # endless: attack ×1.08 per endless ante
+					if endless_antes > 0:
+						_add_pct(entry, (pow(1.08, endless_antes) - 1.0) * p, 0.0)
+				"void_ward":  # endless: battle start shield 5 % of health per endless ante (at most 50 %)
+					var share := minf(0.05 * endless_antes * p, 0.5)
+					if share > 0.0:
+						entry["abilities"].append(_ability("battle_start", "self", "gain_shield_pct", int(round(share * 100.0))))
 				"war_chest":
 					affected = "coins" in entry["suits"]
 					if affected:
 						entry["bonus_attack"] += 1
 						entry["bonus_health"] += 1
-				"blood_chalice":
+						_add_pct(entry, 0.2 * p, 0.2 * p)
+				"blood_chalice":  # cup figures heal 4 % of their health every turn
 					affected = "cups" in entry["suits"]
 					if affected:
-						entry["abilities"].append(_ability("turn_start", "self", "heal", 1))
+						entry["abilities"].append(_ability("turn_start", "self", "heal_pct", int(round(4.0 * p))))
 				"vanguard_banner":
 					affected = i == 0
 					if affected:
-						entry["multipliers"].append(1.5)
-				"death_bell":  # only the rearmost figure grows
+						_add_pct(entry, 0.5 * p, 0.0)
+				"death_bell":  # only the rearmost figure grows: +20 % attack per ally death
 					affected = i == team.size() - 1
 					if affected:
-						entry["abilities"].append(_ability("on_ally_death", "self", "gain_attack", 1))
+						entry["abilities"].append(_ability("on_ally_death", "self", "gain_attack_pct", int(round(20.0 * p))))
 				"royal_court":
 					affected = royals > 0
 					entry["bonus_health"] += royals
+					_add_pct(entry, 0.0, 0.05 * royals * p)
 				"eternal_ember":
 					affected = "wands" in entry["suits"] and _applies(entry, "apply_burn")
 				"whetstone":
 					affected = "swords" in entry["suits"] and _applies(entry, "apply_bleed")
-				# Growing relics (their bonus is the number of growth steps).
+				# Growing relics: +3 % per growth step (at most +60 %), flat +1 per step besides.
 				"ember_collector":
 					affected = "wands" in entry["suits"] and run.growth_steps(relic) > 0
-					entry["bonus_attack"] += run.growth_steps(relic) if affected else 0
+					if affected:
+						entry["bonus_attack"] += run.growth_steps(relic)
+						_add_pct(entry, _grow_share(run, relic, p), 0.0)
 				"bone_counter":
 					affected = i == 0 and run.growth_steps(relic) > 0
 					if affected:
 						entry["bonus_attack"] += run.growth_steps(relic)
 						entry["bonus_health"] += run.growth_steps(relic)
+						_add_pct(entry, _grow_share(run, relic, p), _grow_share(run, relic, p))
 				"book_of_dead":
 					affected = run.growth_steps(relic) > 0
 					entry["bonus_attack"] += run.growth_steps(relic)
+					_add_pct(entry, _grow_share(run, relic, p), 0.0)
 				"wellspring":
 					affected = "cups" in entry["suits"] and run.growth_steps(relic) > 0
-					entry["bonus_health"] += run.growth_steps(relic) if affected else 0
+					if affected:
+						entry["bonus_health"] += run.growth_steps(relic)
+						_add_pct(entry, 0.0, _grow_share(run, relic, p))
 				"misers_purse":
 					affected = run.growth_steps(relic) > 0
 					entry["bonus_health"] += run.growth_steps(relic)
-				"soul_lantern":  # fusions grow with every 2 souls spent (at most +5/+5)
-					var steps := mini(run.growth_steps(relic), RunState.SOUL_LANTERN_CAP)
+					_add_pct(entry, 0.0, _grow_share(run, relic, p))
+				"soul_lantern":  # fusions grow with every 2 souls spent: +4 % per step (at most +40 %)
+					var steps := run.growth_steps(relic)
 					affected = steps > 0 and Fusion.stage_of(entry.get("figure", {})) > 0
 					if affected:
-						entry["bonus_attack"] += steps
-						entry["bonus_health"] += steps
-				"pages_banner":  # pages +1 attack per page in the team
+						entry["bonus_attack"] += mini(steps, RunState.SOUL_LANTERN_CAP)
+						entry["bonus_health"] += mini(steps, RunState.SOUL_LANTERN_CAP)
+						var share := minf(0.04 * steps, 0.4) * p
+						_add_pct(entry, share, share)
+				"pages_banner":  # pages +15 % attack per page in the team
 					affected = entry["def"]["rank"] == "page"
 					if affected:
-						entry["bonus_attack"] += pages
+						_add_pct(entry, 0.15 * pages * p, 0.0)
 				"halo":
 					affected = entry.get("figure", {}).has("blessing2")
 				"blood_seal":
 					affected = "swords" in entry["suits"] and _applies(entry, "apply_bleed")
 				# Chain relics: abilities that answer other abilities.
-				"fuse_cord":  # an ally applies burn: this figure +1 attack
-					entry["abilities"].append(_ability("on_ally_burn", "self", "gain_attack", 1))
-				"blood_rite":  # an ally applies bleed: 1 damage to the front enemy
-					entry["abilities"].append(_ability("on_ally_bleed", "front_enemy", "damage", 1))
-				"spring_choir":  # an ally is healed: this figure +1 shield
-					entry["abilities"].append(_ability("on_ally_heal", "self", "gain_shield", 1))
-				# Multipliers: builds escalate.
+				"fuse_cord":  # an ally applies burn: this figure +5 % attack
+					entry["abilities"].append(_ability("on_ally_burn", "self", "gain_attack_pct", int(round(5.0 * p))))
+				"blood_rite":  # an ally applies bleed: the front enemy loses 3 % of its health
+					entry["abilities"].append(_ability("on_ally_bleed", "front_enemy", "damage_pct", int(round(3.0 * p))))
+				"spring_choir":  # an ally is healed: this figure shield 3 % of its health
+					entry["abilities"].append(_ability("on_ally_heal", "self", "gain_shield_pct", int(round(3.0 * p))))
+				# Big factors: added up (not multiplied) and capped with everything else.
 				"fools_mask":  # the front figure hits twice as hard, with half its health
 					affected = i == 0
 					if affected:
-						entry["multipliers"].append(2.0)
+						_add_pct(entry, 1.0 * p, 0.0)
 						entry["bonus_health"] -= (int(entry["def"]["health"]) + int(entry["bonus_health"])) / 2
-				"crown_jewel":  # x1.15 damage per relic owned (itself included)
-					entry["multipliers"].append(1.0 + CROWN_JEWEL_STEP * run.relics.size())
+				"crown_jewel":  # +15 % damage per relic owned (itself included)
+					_add_pct(entry, CROWN_JEWEL_STEP * run.relics.size() * p, 0.0)
 				_:
 					affected = false
 			if affected:
@@ -413,10 +446,11 @@ static func _applies(entry: Dictionary, effect: String) -> bool:
 ## Relic bonuses on statuses the player applies (read by the simulator).
 static func status_bonus(run: RunState) -> Dictionary:
 	var bonus := {}
+	# Flat stacks plus a share (+30 % × relic power) so they keep mattering late.
 	if "eternal_ember" in run.relics:
-		bonus["burn"] = {"wands": 1}
+		bonus["burn"] = {"wands": 1, "wands_pct": 0.3 * run.relic_power("eternal_ember")}
 	if "whetstone" in run.relics:
-		bonus["bleed"] = {"swords": 2}
+		bonus["bleed"] = {"swords": 2, "swords_pct": 0.3 * run.relic_power("whetstone")}
 	if "blood_seal" in run.relics and run.growth_steps("blood_seal") > 0:
 		var rule: Dictionary = bonus.get("bleed", {})
 		rule["swords"] = int(rule.get("swords", 0)) + run.growth_steps("blood_seal")
@@ -459,4 +493,5 @@ static func _apply_region_blessing(run: RunState, team: Array) -> void:
 
 
 static func _ability(trigger: String, target: String, effect: String, value: Variant) -> Dictionary:
-	return {"trigger": trigger, "target": target, "effect": effect, "values": [value, value, value]}
+	# Object abilities keep their value on every level and ignore "ability ×".
+	return {"trigger": trigger, "target": target, "effect": effect, "values": [value, value, value], "gear": true}

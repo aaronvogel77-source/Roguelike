@@ -71,8 +71,9 @@ func test_fools_mask_doubles_front_damage_and_halves_health() -> void:
 	var run := _run()
 	var before: Dictionary = run.player_battle_team()[0]
 	run.relics = ["fools_mask"]
+	run.relic_meta["fools_mask"] = {"rarity": 0, "since": run.act}
 	var after: Dictionary = run.player_battle_team()[0]
-	assert_has(after["multipliers"], 2.0)
+	assert_almost_eq(float(after["pct_attack"]), 1.0, 0.001, "+100 % attack (×2)")
 	var full := int(before["def"]["health"]) + int(before["bonus_health"])
 	assert_eq(int(after["def"]["health"]) + int(after["bonus_health"]), full - full / 2)
 
@@ -80,8 +81,9 @@ func test_fools_mask_doubles_front_damage_and_halves_health() -> void:
 func test_crown_jewel_scales_with_relic_count() -> void:
 	var run := _run()
 	run.relics = ["crown_jewel", "war_chest", "beggars_bowl"]
+	run.relic_meta["crown_jewel"] = {"rarity": 0, "since": run.act}
 	var entry: Dictionary = run.player_battle_team()[0]
-	assert_has(entry["multipliers"], 1.0 + TeamBuilder.CROWN_JEWEL_STEP * 3)
+	assert_gte(float(entry["pct_attack"]), TeamBuilder.CROWN_JEWEL_STEP * 3 - 0.001)
 
 
 func test_sold_relic_loses_its_growth() -> void:

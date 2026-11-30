@@ -117,7 +117,7 @@ func test_hero_wears_equipment_and_blessing() -> void:
 	assert_false(run.use_tarot(0, RunState.HERO_SLOT), "but not the Magician")
 	var entry := TeamBuilder.hero_entry(run)
 	assert_gt(int(entry["bonus_attack"]) + int(entry["bonus_health"]), int(base["bonus_attack"]) + int(base["bonus_health"]) - 1)
-	assert_true(entry["abilities"].any(func(a: Dictionary) -> bool: return a["effect"] == "gain_shield"), "star: shield")
+	assert_true(entry["abilities"].any(func(a: Dictionary) -> bool: return a["effect"] == "gain_shield_pct"), "star: shield")
 	assert_eq(entry["figure"]["equipment"]["base"], "blade")
 	var loaded := RunState.from_dict(_db, run.to_dict())
 	assert_eq(loaded.hero["gear"]["blessing"], "star", "saved with the run")
@@ -133,4 +133,5 @@ func test_hero_gets_strength_relics_and_fights_with_its_gear() -> void:
 	assert_true(hero["def"].get("hero", false), "the hero fights in front")
 	assert_eq(int(hero["bonus_attack"]) - before, 2, "Strength: +2 attack on the hero")
 	run.relics = ["vanguard_banner"]
-	assert_has(run.fighting_team()[0]["multipliers"], 1.5, "relics act on the hero too")
+	run.relic_meta["vanguard_banner"] = {"rarity": 0, "since": run.act}
+	assert_almost_eq(float(run.fighting_team()[0]["pct_attack"]), 0.65, 0.001, "relics act on the hero too (+50 %, Strength +15 %)")

@@ -292,7 +292,13 @@
     "star",
     "sun",
     "hanged_man",
-    "wheel_of_fortune"
+    "wheel_of_fortune",
+    "judgement",
+    "tower",
+    "world",
+    "moon",
+    "empress",
+    "chariot"
   ],
   "packs": {
     "types": {

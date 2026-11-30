@@ -227,9 +227,9 @@ func test_endless_shop_offers_growing_relics() -> void:
 	assert_eq(contents.size(), 2)
 	assert_has(["abyss_crown", "eternal_engine", "void_ward"], contents[0]["id"])
 	run.row = [{"uid": 1, "def_id": "coin_squire", "xp": 0}, null, null]
-	var before := int(run.player_battle_team()[0]["bonus_attack"])
 	run.relics.append("abyss_crown")
-	assert_eq(int(run.player_battle_team()[0]["bonus_attack"]) - before, 3, "+1 per endless ante (3 antes)")
+	run.relic_meta["abyss_crown"] = {"rarity": 0, "since": run.act}
+	assert_almost_eq(float(run.player_battle_team()[0]["pct_attack"]), 0.18, 0.001, "+6 % per endless ante (3 antes)")
 	var normal := RunState.new_run(_db, 8)
 	normal._roll_shop()
 	assert_false(normal.packs.any(func(p: Dictionary) -> bool: return p["type"] == "endless_relic"), "not in a normal run")

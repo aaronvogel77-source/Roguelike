@@ -42,6 +42,29 @@ static func apply(battle: BattleSimulator, owner: BattleUnit, effect: String, va
 				t.multipliers.append(value)
 				battle.emit_update(t)
 			return not targets.is_empty()
+		# Shares of health or attack (tarot and relics, owner 30.11.): value in percent.
+		"gain_shield_pct":
+			var changed := false
+			for t: BattleUnit in targets:
+				var shield := maxi(int(ceil(t.max_health * value / 100.0)), int(context.get("ability", {}).get("min", 1)))
+				if _add_status(battle, owner, [t], BattleUnit.STATUS_SHIELD, shield):
+					changed = true
+			return changed
+		"heal_pct":
+			var healed_pct := false
+			for t: BattleUnit in targets:
+				if battle.heal(t, maxi(int(ceil(t.max_health * value / 100.0)), 1)):
+					healed_pct = true
+			return healed_pct
+		"gain_attack_pct":
+			for t: BattleUnit in targets:
+				t.attack += maxi(int(ceil(t.attack * value / 100.0)), 1)
+				battle.emit_update(t)
+			return not targets.is_empty()
+		"damage_pct":
+			for t: BattleUnit in targets:
+				battle.deal_damage(t, maxi(int(ceil(t.max_health * value / 100.0)), 1), "ability")
+			return not targets.is_empty()
 		"heal":
 			var healed := false
 			for t: BattleUnit in targets:
@@ -313,6 +336,9 @@ static func _add_status(battle: BattleSimulator, owner: BattleUnit, targets: Arr
 	# Shields are protection; relic bonuses only add to damaging statuses.
 	if status != BattleUnit.STATUS_SHIELD:
 		amount += battle.bonus_stacks(owner, status)
+		var share := battle.bonus_share(owner, status)
+		if share > 0.0 and amount > 0:
+			amount = int(ceil(amount * (1.0 + share)))
 	if status == BattleUnit.STATUS_BLEED and owner.side == BattleSimulator.PLAYER:
 		amount *= battle.bleed_factor
 	var changed := false

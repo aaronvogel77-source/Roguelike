@@ -170,6 +170,10 @@ func _run(player_team: Array, enemy_team: Array, player_gold: int, options: Dict
 	}
 
 
+const PCT_ATTACK_CAP := 3.0
+const PCT_HEALTH_CAP := 2.0
+
+
 func _make_unit(entry: Dictionary, side: int) -> BattleUnit:
 	var definition: Dictionary = entry.get("def", entry)
 	var level := int(entry.get("level", 1))
@@ -178,6 +182,11 @@ func _make_unit(entry: Dictionary, side: int) -> BattleUnit:
 	# Run modifiers: equipment, tarot boons, relics, blessings, suit changes.
 	unit.attack += int(entry.get("bonus_attack", 0))
 	unit.health += int(entry.get("bonus_health", 0))
+	# Tarot and relic shares add up, capped at ×4 attack and ×3 health (owner 30.11.).
+	var pct_attack := clampf(float(entry.get("pct_attack", 0.0)), -0.5, PCT_ATTACK_CAP)
+	var pct_health := clampf(float(entry.get("pct_health", 0.0)), -0.5, PCT_HEALTH_CAP)
+	unit.attack = int(floor(unit.attack * (1.0 + pct_attack)))
+	unit.health = int(floor(unit.health * (1.0 + pct_health)))
 	for factor in entry.get("health_multipliers", []):  # equipment: health × after all plus
 		unit.health = int(floor(unit.health * float(factor)))
 	unit.health = maxi(unit.health, 1)
@@ -531,7 +540,7 @@ func _execute(owner: BattleUnit, ability: Dictionary, context: Dictionary) -> vo
 	# first highlights the source and then shows what the ability did.
 	var insert_at := events.size()
 	var changed := AbilityEffects.apply(self, owner, ability["effect"], value, targets,
-		context.merged({"ability": ability}) if ability.has("caps") or ability.has("suit") else context)
+		context.merged({"ability": ability}) if ability.has("caps") or ability.has("suit") or ability.has("min") else context)
 	if changed:
 		var trigger_event := {
 			"type": "trigger", "uid": owner.uid, "effect": ability["effect"],
@@ -633,6 +642,17 @@ func bonus_stacks(owner: BattleUnit, status: String) -> int:
 	for suit in owner.suits if not owner.suits.is_empty() else [owner.suit]:
 		extra = maxi(extra, int(rule.get(suit, 0)))
 	return int(rule.get("all", 0)) + extra
+
+
+## Share added to a status a player unit applies (Eternal Ember, Whetstone).
+func bonus_share(owner: BattleUnit, status: String) -> float:
+	if owner.side != PLAYER or not status_bonus.has(status):
+		return 0.0
+	var rule: Dictionary = status_bonus[status]
+	var share := 0.0
+	for suit in owner.suits if not owner.suits.is_empty() else [owner.suit]:
+		share = maxf(share, float(rule.get(suit + "_pct", 0.0)))
+	return share
 
 func deal_damage(unit: BattleUnit, amount: int, source: String) -> int:
 	return _deal_damage(unit, amount, source)

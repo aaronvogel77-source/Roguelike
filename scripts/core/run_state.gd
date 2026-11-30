@@ -118,6 +118,12 @@ const GROWTH := {
 ## Seelenlaterne: fusions grow at most this far.
 const SOUL_LANTERN_CAP := 5
 var stash: Array = []
+## Rarity of each tarot card in hand (parallel to tarots): 0 common, 1 magic,
+## 2 rare, 3 mythic (owner 30.11.: rare cards are worth more).
+var tarot_ranks: Array = []
+## Relics: {"id": {"rarity": 0-3, "since": ante}} - rolled when first counted;
+## a relic grows +5 % for every ante it is held.
+var relic_meta: Dictionary = {}
 ## Relic places (3; a crown choice can raise it to 4).
 var relic_slots := MAX_RELICS
 ## Crown choice after the bosses of antes 4 and 6: +1 team place (up to 7)
@@ -312,7 +318,7 @@ static func slots_for(figure: Dictionary) -> int:
 ## The extra places (Strength cards): level III, fusion stages, hero bonus.
 static func extra_slots(figure: Dictionary) -> int:
 	var extra := (1 if level_for_xp(int(figure["xp"])) >= 3 else 0) + Fusion.stage_of(figure)
-	return mini(extra, MAX_EXTRA_OBJECTS) + int(figure.get("extra_object_slots", 0))
+	return mini(extra, MAX_EXTRA_OBJECTS) + int(figure.get("extra_object_slots", 0)) + int(figure.get("world", 0))
 
 
 static func objects_on(figure: Dictionary) -> int:
@@ -855,7 +861,7 @@ func resolve_event(option: String, targets: Array = []) -> bool:
 			final = false
 		"buy_candle":
 			gold -= int(db.fusion["market_candle_price"])
-			tarots.append("ritual_candle")
+			add_tarot("ritual_candle")
 			final = false
 		"fuse":
 			# The altar's fusion screen; the event ends once a fusion is done.
@@ -949,7 +955,7 @@ func resolve_event(option: String, targets: Array = []) -> bool:
 			row[victim]["sick_act"] = act
 			event["result"] = "plague_sick"
 		"fog_tarot":
-			tarots.remove_at(tarots.size() - 1)
+			remove_tarot(tarots.size() - 1)
 			event["result"] = "fog_cleared"
 		"fog_gold":
 			gold -= FOG_GOLD
@@ -1085,7 +1091,7 @@ func take_pack_item(item_index: int, target_index: int = -1) -> bool:
 		"equipment":
 			stash.append(entry["item"].duplicate(true))
 		"tarot":
-			tarots.append(entry["id"])
+			add_tarot(entry["id"], int(entry.get("rarity", 0)))
 		"relic":
 			relics.append(entry["id"])
 		"pact":
@@ -1155,7 +1161,7 @@ func sell_tarot(index: int) -> bool:
 	if index < 0 or index >= tarots.size():
 		return false
 	gold += TAROT_VALUE / 2
-	tarots.remove_at(index)
+	remove_tarot(index)
 	return true
 
 
@@ -1177,8 +1183,91 @@ func sell_relic(index: int) -> bool:
 		return false
 	gold += Items.relic_price(db, relics[index]) / 2
 	relic_growth.erase(relics[index])  # a sold relic starts over if found again
+	relic_meta.erase(relics[index])
 	relics.remove_at(index)
 	return true
+
+
+## Tarot values by rarity (common, magic, rare, mythic) - owner 30.11.: every
+## card scales with the figure (shares instead of flat numbers), rare cards more.
+const TAROT_VALUES := {
+	"strength": [0.15, 0.2, 0.25, 0.35],  # +% attack and health (and +2/+2)
+	"star": [0.2, 0.25, 0.3, 0.4],  # blessing: battle start shield = % of health (at least 3)
+	"sun": [0.25, 0.3, 0.4, 0.5],  # blessing: +% attack
+	"wheel_of_fortune": [0.1, 0.15, 0.2, 0.3],  # new family and +% attack and health
+	"magician": [3, 4, 5, 6],  # experience
+	"hanged_man": [0, 1, 2, 4],  # souls besides the figure's price in gold
+	"judgement": [0.3, 0.4, 0.5, 0.7],  # ability ×(1 + value)
+	"tower": [0.5, 0.6, 0.75, 1.0],  # +% attack, -20 % health
+	"empress": [0.3, 0.4, 0.5, 0.7],  # +% health
+	"moon": [0.15, 0.2, 0.25, 0.35],  # takes -% damage
+	"chariot": [1, 1, 2, 3],  # ability fires that often more per battle
+	"world": [1, 1, 1, 1],  # +1 object place (once per figure)
+}
+## Cards that sit in an object place like Strength (the blessings use their own).
+const STAT_CARDS := ["strength", "wheel_of_fortune", "judgement", "tower", "empress", "moon", "chariot"]
+## The hero takes the stat cards and blessings, not the figure cards.
+const HERO_CARDS := ["strength", "star", "sun", "tower", "empress", "moon"]
+## Tarot rarity odds (common, magic, rare); endless adds mythic cards.
+const TAROT_RARITY_ODDS := [70, 22, 8]
+const TAROT_MYTHIC_CHANCE := 0.15
+
+
+func add_tarot(id: String, rank: int = 0) -> void:
+	tarots.append(id)
+	while tarot_ranks.size() < tarots.size() - 1:
+		tarot_ranks.append(0)
+	tarot_ranks.append(rank)
+
+
+func remove_tarot(index: int) -> void:
+	if index < 0 or index >= tarots.size():
+		return
+	tarots.remove_at(index)
+	if index < tarot_ranks.size():
+		tarot_ranks.remove_at(index)
+
+
+func tarot_rank(index: int) -> int:
+	return int(tarot_ranks[index]) if index >= 0 and index < tarot_ranks.size() else 0
+
+
+## A tarot card's value at a rarity, grown in endless (+5 % per ante beyond the final).
+func tarot_value(card: String, rank: int) -> float:
+	var values: Array = TAROT_VALUES.get(card, [0])
+	var value := float(values[clampi(rank, 0, values.size() - 1)])
+	if value < 1.0 and value > 0.0:  # shares grow in endless
+		value += Items.ENDLESS_FACTOR_STEP * maxi(act - ACTS, 0)
+	return value
+
+
+## Relic strength: rarity tier × growth while held (+5 % per ante), rolled on first use.
+const RELIC_TIERS := [1.0, 1.25, 1.5, 2.0]
+const RELIC_RARITY_ODDS := [70, 22, 8]
+const RELIC_GROWTH_STEP := 0.05
+
+
+func relic_power(id: String) -> float:
+	if not relic_meta.has(id):
+		var stream := rng.stream("relic_rarity")
+		var rarity := _weighted_index(RELIC_RARITY_ODDS, stream)
+		if endless and stream.randf() < TAROT_MYTHIC_CHANCE:
+			rarity = 3
+		relic_meta[id] = {"rarity": rarity, "since": act}
+	var meta: Dictionary = relic_meta[id]
+	return RELIC_TIERS[clampi(int(meta["rarity"]), 0, 3)] * (1.0 + RELIC_GROWTH_STEP * maxi(act - int(meta["since"]), 0))
+
+
+static func _weighted_index(weights: Array, stream: RandomNumberGenerator) -> int:
+	var total := 0
+	for w in weights:
+		total += int(w)
+	var roll := stream.randi_range(1, total)
+	for i in weights.size():
+		roll -= int(weights[i])
+		if roll <= 0:
+			return i
+	return weights.size() - 1
 
 
 ## Uses a tarot card on a row figure.
@@ -1190,34 +1279,61 @@ func use_tarot(tarot_index: int, row_index: int) -> bool:
 		return false
 	var figure: Dictionary = holder
 	var card: String = tarots[tarot_index]
-	if row_index == HERO_SLOT and not card in ["strength", "star", "sun"]:
-		return false  # the hero takes Strength and the blessings only
-	if card == "strength" and not can_add_object(figure, "strength"):
+	var value := tarot_value(card, tarot_rank(tarot_index))
+	if row_index == HERO_SLOT and not card in HERO_CARDS:
+		return false  # the hero takes stat cards and the blessings only
+	if card in STAT_CARDS and not can_add_object(figure, "strength"):
 		return false
 	if card in ["star", "sun"] and not can_add_object(figure, "blessing"):
 		return false
+	if card == "world" and figure.has("world"):
+		return false
+	var mods: Dictionary = figure.get("tarot_mods", {})
 	match card:
 		"strength":
 			figure["bonus_attack"] = int(figure.get("bonus_attack", 0)) + 2
 			figure["bonus_health"] = int(figure.get("bonus_health", 0)) + 2
-			figure["strength"] = int(figure.get("strength", 0)) + 1
+			mods["pct_attack"] = float(mods.get("pct_attack", 0.0)) + value
+			mods["pct_health"] = float(mods.get("pct_health", 0.0)) + value
 		"magician":
-			figure["xp"] = mini(int(figure["xp"]) + XP_PER_DUPLICATE, xp_cap())
+			figure["xp"] = mini(int(figure["xp"]) + int(value), xp_cap())
 		"star", "sun":
 			# Heiligenschein: a second blessing place before the first is replaced.
 			if figure.has("blessing") and "halo" in relics and not figure.has("blessing2"):
 				figure["blessing2"] = card
+				figure["blessing2_power"] = value
 			else:
 				figure["blessing"] = card
+				figure["blessing_power"] = value
 		"hanged_man":
 			gold += price_of(figure["def_id"])
+			souls += int(value)
 			row[row_index] = null
 		"wheel_of_fortune":
 			var suits := ContentDb.SUITS.filter(func(s: String) -> bool: return s != figure_suit(figure))
 			figure["suit"] = suits[rng.stream("tarot").randi_range(0, suits.size() - 1)]
+			mods["pct_attack"] = float(mods.get("pct_attack", 0.0)) + value
+			mods["pct_health"] = float(mods.get("pct_health", 0.0)) + value
+		"judgement":
+			mods["ability"] = float(mods.get("ability", 0.0)) + value
+		"tower":
+			mods["pct_attack"] = float(mods.get("pct_attack", 0.0)) + value
+			mods["pct_health"] = float(mods.get("pct_health", 0.0)) - 0.2
+		"empress":
+			mods["pct_health"] = float(mods.get("pct_health", 0.0)) + value
+		"moon":
+			mods["guard"] = float(mods.get("guard", 0.0)) + value
+		"chariot":
+			mods["echo"] = int(mods.get("echo", 0)) + int(value)
+		"world":
+			figure["world"] = 1
 		_:
 			return false
-	tarots.remove_at(tarot_index)
+	if card in STAT_CARDS:
+		figure["strength"] = int(figure.get("strength", 0)) + 1  # takes an object place
+	if not mods.is_empty():
+		figure["tarot_mods"] = mods
+	remove_tarot(tarot_index)
 	return true
 
 
@@ -1320,7 +1436,7 @@ func _finish_fusion(used: bool) -> void:
 	var source: String = fusion_offer.get("source", "")
 	fusion_offer = {}
 	if source == "candle" and used:
-		tarots.erase("ritual_candle")
+		remove_tarot(tarots.find("ritual_candle"))
 	if source in ["altar", "blood_moon"] and used and not event.is_empty():
 		event["resolved"] = true
 		event["result"] = "fused"
@@ -1846,7 +1962,7 @@ func to_dict() -> Dictionary:
 	return {
 		"rng": rng.to_dict(), "stage": stage, "region": region, "region_order": region_order.duplicate(), "act": act, "fight": fight, "gold": gold,
 		"row": row.duplicate(true), "shop": shop.duplicate(), "packs": packs.duplicate(true),
-		"open_pack": open_pack.duplicate(true), "relics": relics.duplicate(), "relic_growth": relic_growth.duplicate(), "hero": hero.duplicate(true), "talent_offer": talent_offer.duplicate(), "run_stats": run_stats.duplicate(), "relic_slots": relic_slots, "crown_offer": crown_offer, "blessing_offer": blessing_offer.duplicate(), "ante_blessings": ante_blessings.duplicate(), "wheel_offer": wheel_offer, "endless": endless, "omen": omen, "stash": stash.duplicate(true), "tarots": tarots.duplicate(),
+		"open_pack": open_pack.duplicate(true), "relics": relics.duplicate(), "relic_growth": relic_growth.duplicate(), "hero": hero.duplicate(true), "talent_offer": talent_offer.duplicate(), "run_stats": run_stats.duplicate(), "relic_slots": relic_slots, "crown_offer": crown_offer, "blessing_offer": blessing_offer.duplicate(), "ante_blessings": ante_blessings.duplicate(), "wheel_offer": wheel_offer, "endless": endless, "omen": omen, "stash": stash.duplicate(true), "tarots": tarots.duplicate(), "tarot_ranks": tarot_ranks.duplicate(), "relic_meta": relic_meta.duplicate(true),
 		"pacts": pacts.duplicate(), "souls": souls, "next_shop": next_shop.duplicate(), "flags": flags.duplicate(),
 		"event": event.duplicate(true), "fights_since_event": fights_since_event,
 		"reroll_count": reroll_count, "free_rerolls": free_rerolls, "enemy_options": enemy_options.duplicate(true), "choice_step": choice_step,
@@ -1871,6 +1987,7 @@ static func from_dict(content: ContentDb, data: Dictionary) -> RunState:
 	run.treasure = data.get("treasure", []).duplicate(true)
 	run.relics = data.get("relics", []).duplicate()
 	run.relic_growth = data.get("relic_growth", {}).duplicate()
+	run.relic_meta = data.get("relic_meta", {}).duplicate(true)
 	run.hero = data.get("hero", {}).duplicate(true)
 	run.talent_offer = data.get("talent_offer", []).duplicate()
 	run.run_stats = data.get("run_stats", {}).duplicate()
@@ -1883,6 +2000,7 @@ static func from_dict(content: ContentDb, data: Dictionary) -> RunState:
 	run.endless = bool(data.get("endless", false))
 	run.omen = String(data.get("omen", ""))
 	run.tarots = data.get("tarots", []).duplicate()
+	run.tarot_ranks = data.get("tarot_ranks", []).duplicate()
 	run.pacts = data.get("pacts", []).duplicate()
 	run.souls = int(data.get("souls", 0))
 	run.next_shop = data.get("next_shop", []).duplicate()

@@ -253,6 +253,13 @@ static func _roll_value(part: Dictionary, rng: RandomNumberGenerator) -> Variant
 	return rng.randi_range(roundi(float(low)), roundi(float(high)))
 
 
+## Rarity of a found tarot card (rare ones are worth more; mythic in endless).
+static func tarot_rarity(act: int, rng: RandomNumberGenerator) -> int:
+	if act > 8 and rng.randf() < RunState.TAROT_MYTHIC_CHANCE:
+		return 3
+	return _weighted_index(RunState.TAROT_RARITY_ODDS, rng)
+
+
 # --- Packs ------------------------------------------------------------------------
 
 ## A shop pack: {"type": "equipment|arcana|relic|court", "size": "normal|jumbo|mega"}.
@@ -313,7 +320,7 @@ static func pack_contents(db: ContentDb, pack: Dictionary, act: int, rng: Random
 				if cards.is_empty():
 					cards = db.items["tarot"].duplicate()
 				var index := rng.randi_range(0, cards.size() - 1)
-				result.append({"kind": "tarot", "id": cards[index]})
+				result.append({"kind": "tarot", "id": cards[index], "rarity": tarot_rarity(act, rng)})
 				cards.remove_at(index)
 			# Relics are boss treasures now; arcana packs only rarely hold one.
 			var relic_pool: Array = db.items["relics"].map(func(r: Dictionary) -> String: return r["id"]).filter(
