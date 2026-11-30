@@ -1196,14 +1196,16 @@ const TAROT_VALUES := {
 	"sun": [0.25, 0.3, 0.4, 0.5],  # blessing: +% attack
 	"wheel_of_fortune": [0.1, 0.15, 0.2, 0.3],  # new family and +% attack and health
 	"magician": [3, 4, 5, 6],  # experience
-	"hanged_man": [0, 1, 2, 4],  # souls besides the figure's price in gold
+	"hanged_man": [1, 2, 3, 5],  # souls besides the figure's price in gold
 	"judgement": [0.3, 0.4, 0.5, 0.7],  # ability ×(1 + value)
 	"tower": [0.5, 0.6, 0.75, 1.0],  # +% attack, -20 % health
 	"empress": [0.3, 0.4, 0.5, 0.7],  # +% health
 	"moon": [0.15, 0.2, 0.25, 0.35],  # takes -% damage
-	"chariot": [1, 1, 2, 3],  # ability fires that often more per battle
+	"chariot": [1, 2, 2, 3],  # ability fires that often more per battle
 	"world": [1, 1, 1, 1],  # +1 object place (once per figure)
 }
+## Cards whose value is a share (shown and grown as percent, also at 100 % and more).
+const PCT_CARDS := ["strength", "star", "sun", "wheel_of_fortune", "judgement", "tower", "empress", "moon"]
 ## Cards that sit in an object place like Strength (the blessings use their own).
 const STAT_CARDS := ["strength", "wheel_of_fortune", "judgement", "tower", "empress", "moon", "chariot"]
 ## The hero takes the stat cards and blessings, not the figure cards.
@@ -1236,7 +1238,7 @@ func tarot_rank(index: int) -> int:
 func tarot_value(card: String, rank: int) -> float:
 	var values: Array = TAROT_VALUES.get(card, [0])
 	var value := float(values[clampi(rank, 0, values.size() - 1)])
-	if value < 1.0 and value > 0.0:  # shares grow in endless
+	if card in PCT_CARDS:  # shares grow in endless
 		value += Items.ENDLESS_FACTOR_STEP * maxi(act - ACTS, 0)
 	return value
 
@@ -1409,7 +1411,8 @@ func fuse(main_index: int, partner_index: int, keep: Array = []) -> bool:
 			"ability_levels": kept_levels,
 			"attack": preview["attack"], "health": preview["health"],
 			"partner": row[partner_index]["def_id"]}
-	for key in ["equipment", "blessing", "bonus_attack", "bonus_health", "strength", "cursed"]:
+	for key in ["equipment", "blessing", "blessing_power", "blessing2", "blessing2_power", "bonus_attack",
+			"bonus_health", "strength", "cursed", "tarot_mods", "world"]:  # tarot effects survive a fusion
 		if main.has(key):
 			result[key] = main[key]
 	_spend_souls(fusion_cost(preview))

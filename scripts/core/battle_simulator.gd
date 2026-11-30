@@ -190,7 +190,7 @@ func _make_unit(entry: Dictionary, side: int) -> BattleUnit:
 	for factor in entry.get("health_multipliers", []):  # equipment: health × after all plus
 		unit.health = int(floor(unit.health * float(factor)))
 	unit.health = maxi(unit.health, 1)
-	unit.damage_taken = float(entry.get("damage_taken", 1.0))
+	unit.damage_taken = maxf(float(entry.get("damage_taken", 1.0)), Items.GUARD_FLOOR)
 	unit.ability_mult = float(entry.get("ability_mult", 1.0))
 	unit.echo_left = int(entry.get("echo", 0))
 	unit.max_health = unit.health

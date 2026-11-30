@@ -296,7 +296,7 @@ static func _apply_objects(run: RunState, entry: Dictionary, figure: Dictionary)
 	if not mods.is_empty():
 		_add_pct(entry, float(mods.get("pct_attack", 0.0)), float(mods.get("pct_health", 0.0)))
 		entry["ability_mult"] = float(entry.get("ability_mult", 1.0)) * (1.0 + float(mods.get("ability", 0.0)))
-		entry["damage_taken"] = float(entry.get("damage_taken", 1.0)) * (1.0 - float(mods.get("guard", 0.0)))
+		entry["damage_taken"] = maxf(float(entry.get("damage_taken", 1.0)) * (1.0 - float(mods.get("guard", 0.0))), Items.GUARD_FLOOR)
 		entry["echo"] = int(entry.get("echo", 0)) + int(mods.get("echo", 0))
 	for place in ["blessing", "blessing2"]:  # blessing2: the Heiligenschein's second place
 		var power := float(figure.get(place + "_power", 0.0))

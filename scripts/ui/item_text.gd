@@ -83,14 +83,14 @@ static func tarot_text(tarot_id: String, rank: int = 0) -> String:
 	var text := TranslationServer.translate("TAROT_" + tarot_id.to_upper() + "_DESC")
 	var values: Array = RunState.TAROT_VALUES.get(tarot_id, [0])
 	var value := float(values[clampi(rank, 0, values.size() - 1)])
-	var shown := str(roundi(value * 100.0)) if value > 0.0 and value < 1.0 else str(int(value))
+	var shown := str(roundi(value * 100.0)) if tarot_id in RunState.PCT_CARDS else str(int(value))
 	return text.replace("{v}", shown)
 
 
 ## A tarot text with the exact value a figure got (blessing power).
 static func tarot_text_value(tarot_id: String, value: float) -> String:
 	var text := TranslationServer.translate("TAROT_" + tarot_id.to_upper() + "_DESC")
-	return text.replace("{v}", str(roundi(value * 100.0)) if value > 0.0 and value < 1.0 else str(int(value)))
+	return text.replace("{v}", str(roundi(value * 100.0)) if tarot_id in RunState.PCT_CARDS else str(int(value)))
 
 
 ## Short summary of a figure's tarot shares: "+25 % Angriff · +15 % Leben · ...".

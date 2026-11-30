@@ -68,7 +68,7 @@ func _build(db: ContentDb, card_size: Vector2, compact: bool) -> void:
 				var relic_rarity: int = ItemText.TAROT_RARITY[clampi(int(entry["rarity"]), 0, 3)]
 				subtitle = ItemText.rarity_name(relic_rarity)
 				border = ItemText.RARITY_COLORS[relic_rarity]
-			if entry.has("power") and not compact:
+			if entry.has("power") and not compact and float(entry["power"]) > 1.001:  # only once it is stronger
 				lines.append(TranslationServer.translate("UI_RELIC_POWER").replace("{v}", NumberFormat.decimal(snappedf(float(entry["power"]), 0.01))))
 			if entry.has("growth"):  # growing relic: step and progress to the next
 				var growth: Dictionary = entry["growth"]

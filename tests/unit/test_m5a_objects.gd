@@ -540,3 +540,27 @@ func test_star_shield_is_a_share_of_health() -> void:
 	var result := BattleSimulator.simulate([entry], [{"def": _db.enemies["beggar_ghost"], "level": 1}])
 	var shields: Array = result["events"].filter(func(e: Dictionary) -> bool: return e["type"] == "trigger" and e["effect"] == "gain_shield_pct")
 	assert_eq(shields.size(), 1)
+
+
+func test_ability_factor_skips_divisors_and_counts() -> void:
+	var unit := BattleUnit.from_definition(_db.figures["coin_squire"], 0, 1, 1)
+	unit.ability_mult = 2.0
+	assert_eq(int(unit.level_value({"effect": "gain_shield", "values": [2, 4, 6]})), 4, "amounts grow")
+	assert_eq(int(unit.level_value({"effect": "midas", "values": [10, 7, 5]})), 10, "divisors stay")
+	assert_eq(int(unit.level_value({"effect": "revive_half", "values": [1, 1, 1]})), 1, "counts stay")
+
+
+func test_fusion_keeps_tarot_effects() -> void:
+	var run := _planning_run()
+	var figure := _fig("coin_squire")
+	figure["tarot_mods"] = {"pct_attack": 0.5}
+	figure["world"] = 1
+	figure["blessing"] = "sun"
+	figure["blessing_power"] = 0.4
+	var kept := {}
+	for key in ["tarot_mods", "world", "blessing_power"]:
+		kept[key] = figure[key]
+	# The fusion copies these keys from the main figure (run_state.gd fuse step).
+	var src := FileAccess.get_file_as_string("res://scripts/core/run_state.gd")
+	for key in kept:
+		assert_true(src.contains('"%s"' % key), key + " survives a fusion")

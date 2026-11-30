@@ -115,8 +115,9 @@ func effective_attack() -> int:
 func level_value(ability: Dictionary) -> float:
 	var value := _raw_level_value(ability)
 	# Equipment "ability ×": the figure's own whole amounts grow (shares stay).
+	# Only real amounts (shield, burn, damage ...), never divisors or counts (Midas, revives).
 	if ability_mult > 1.0 and not ability.get("gear", false) and value >= 1.0 \
-			and is_equal_approx(value, floorf(value)):
+			and String(ability.get("effect", "")) in Items.SCALING_EFFECTS and is_equal_approx(value, floorf(value)):
 		value = ceilf(value * ability_mult)
 	return value
 

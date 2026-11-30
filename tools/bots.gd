@@ -330,7 +330,7 @@ func _use_tarots() -> void:
 		var used := false
 		for t in run.tarots.size():
 			var card: String = run.tarots[t]
-			var target := _strongest()
+			var target := _tarot_target(card)
 			if card == "hanged_man":
 				target = _weakest()
 				if target < 0 or _filled() < 3:
@@ -343,6 +343,33 @@ func _use_tarots() -> void:
 				break
 		if not used:
 			return
+
+
+## Where a tarot card does most: tanks get health and protection, damage cards
+## a figure behind the front, ability cards a figure with an ability; full
+## figures are skipped.
+func _tarot_target(card: String) -> int:
+	var best := -1
+	var value := -1.0
+	for i in run.row.size():
+		var figure = run.row[i]
+		if figure == null:
+			continue
+		if card in RunState.STAT_CARDS and not run.can_add_object(figure, "strength"):
+			continue
+		var score := _row_value(figure)
+		match card:
+			"moon", "empress", "star":
+				score *= 2.0 if i == 0 else 1.0
+			"tower", "sun":
+				score *= 0.5 if i == 0 else 1.5
+			"judgement", "chariot":
+				var has_ability: bool = figure.has("fusion") or run.db.figures[figure["def_id"]].has("ability")
+				score *= 1.5 if has_ability else 0.1
+		if score > value:
+			value = score
+			best = i
+	return best
 
 
 func _strongest() -> int:
