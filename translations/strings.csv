@@ -191,7 +191,7 @@ AFFIX_FRAIL,{v} Leben,{v} health
 AFFIX_SELF_CURSE,Kampfbeginn: selbst Fluch {v},Battle start: {v} curse on itself
 AFFIX_SELF_BURN,Kampfbeginn: selbst Brennen {v},Battle start: {v} burn on itself
 AFFIX_HEALTH_MULT,×{v} Leben,×{v} health
-AFFIX_GUARD,×{v} Schaden erhalten,×{v} damage taken
+AFFIX_GUARD,Schutz {v} %,Protection {v} %
 AFFIX_ABILITY_MULT,×{v} Fähigkeit,×{v} ability
 EQUIP_COIN_SEAL,Goldsiegel,Gold Seal
 EQUIP_COIN_BELL,Zinsglocke,Interest Bell
@@ -205,10 +205,10 @@ EQUIP_COIN_SEAL_DESC,Münz-Figur: ×{v} Fähigkeit,Coin figure: ×{v} ability
 EQUIP_WAND_CORE_DESC,Stab-Figur: ×{v} Fähigkeit,Wand figure: ×{v} ability
 EQUIP_CUP_CHALICE_DESC,Kelch-Figur: ×{v} Fähigkeit,Cup figure: ×{v} ability
 EQUIP_SWORD_EMBLEM_DESC,Schwert-Figur: ×{v} Fähigkeit,Sword figure: ×{v} ability
-EQUIP_COIN_BELL_DESC,Münz-Figur: Fähigkeit {v}× mehr je Kampf,Coin figure: ability fires {v}× more per battle
-EQUIP_WAND_RING_DESC,Stab-Figur: Fähigkeit {v}× mehr je Kampf,Wand figure: ability fires {v}× more per battle
-EQUIP_CUP_PEARL_DESC,Kelch-Figur: Fähigkeit {v}× mehr je Kampf,Cup figure: ability fires {v}× more per battle
-EQUIP_SWORD_HORN_DESC,Schwert-Figur: Fähigkeit {v}× mehr je Kampf,Sword figure: ability fires {v}× more per battle
+EQUIP_COIN_BELL_DESC,Münz-Figur: Fähigkeit +{v}× je Kampf,Coin figure: ability +{v}× per battle
+EQUIP_WAND_RING_DESC,Stab-Figur: Fähigkeit +{v}× je Kampf,Wand figure: ability +{v}× per battle
+EQUIP_CUP_PEARL_DESC,Kelch-Figur: Fähigkeit +{v}× je Kampf,Cup figure: ability +{v}× per battle
+EQUIP_SWORD_HORN_DESC,Schwert-Figur: Fähigkeit +{v}× je Kampf,Sword figure: ability +{v}× per battle
 AFFIX_GOLD_DRAIN,{v} Gold pro Kampf,{v} gold after every battle
 RELIC_WAR_CHEST,Kriegskasse,War Chest
 RELIC_WAR_CHEST_DESC,Münz-Figuren +1 Angriff und +1 Leben.,Coin figures +1 attack and +1 health.

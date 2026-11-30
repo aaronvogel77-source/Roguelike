@@ -33,18 +33,27 @@ static func equipment_lines(db: ContentDb, item: Dictionary) -> Array:
 	var t := TranslationServer
 	# Plain and short: the base effect, "+" per bonus, "−" for the drawback, "◆" unique.
 	lines.append(_fill("EQUIP_%s_DESC" % String(item["base"]).to_upper(), base_value))
-	if core > 1.0:  # the base's own factor by rarity
-		match String(definition.get("core", "")):
-			"attack":
-				lines.append("• " + _fill("AFFIX_MULTIPLIER", core))
-			"health":
-				lines.append("• " + _fill("AFFIX_HEALTH_MULT", core))
-			"guard":
-				lines.append("• " + _fill("AFFIX_GUARD", snappedf(maxf(2.0 - core, Items.GUARD_FLOOR), 0.01)))
+	# Factors of the same kind (base core + bonuses) show as one line each.
+	var factors := {"attack": 1.0, "health": 1.0, "guard": 1.0, "ability": 1.0}
+	if core > 1.0 and factors.has(String(definition.get("core", ""))) and definition.get("core", "") != "ability":
+		var kind := String(definition["core"])
+		factors[kind] *= maxf(2.0 - core, Items.GUARD_FLOOR) if kind == "guard" else core
+	var plain: Array = []
 	for affix in item["affixes"]:
 		var part: Dictionary = _find(db.items["affixes"], affix["id"])
-		var text := _fill("AFFIX_" + String(affix["id"]).to_upper(), Items.scaled_value(part, affix["value"], power))
-		lines.append("• " + text)  # one bullet per bonus: wrapped lines and new bonuses stay apart
+		var kind := "attack" if part.get("mult", false) else ("health" if part.get("health_mult", false) else \
+			("guard" if part.get("damage_taken", false) else ("ability" if part.get("ability_mult", false) else "")))
+		if kind != "":
+			factors[kind] *= float(affix["value"])
+			continue
+		plain.append("• " + _fill("AFFIX_" + String(affix["id"]).to_upper(), Items.scaled_value(part, affix["value"], power)))
+	for kind in ["attack", "health", "ability"]:
+		if factors[kind] > 1.001:
+			var key: String = {"attack": "AFFIX_MULTIPLIER", "health": "AFFIX_HEALTH_MULT", "ability": "AFFIX_ABILITY_MULT"}[kind]
+			lines.append("• " + _fill(key, snappedf(minf(factors[kind], Items.FACTOR_CAP), 0.01)))
+	if factors["guard"] < 0.999:  # as a share less damage: "−27 % Schaden"
+		lines.append("• " + _fill("AFFIX_GUARD", roundi((1.0 - maxf(factors["guard"], Items.GUARD_FLOOR)) * 100.0)))
+	lines.append_array(plain)  # one bullet per bonus: wrapped lines and new bonuses stay apart
 	if not item.get("drawback", {}).is_empty():
 		lines.append("− " + _fill("AFFIX_" + String(item["drawback"]["id"]).to_upper(), item["drawback"]["value"]))
 	if item.has("unique"):

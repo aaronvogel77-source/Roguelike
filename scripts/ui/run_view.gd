@@ -1283,9 +1283,12 @@ func _debug_endless() -> void:
 ## A forge pack whose equipment is all mythic (to check the mythic card).
 func _debug_mythic() -> void:
 	_run._open({"type": "equipment", "size": "normal", "free": true}, false)
-	for entry in _run.open_pack["items"]:
+	var bases := ["blade", "coin_seal", "sword_horn"]  # a plain and two family items
+	for i in _run.open_pack["items"].size():
+		var entry: Dictionary = _run.open_pack["items"][i]
 		if entry["kind"] == "equipment":
 			entry["item"] = Items.roll_equipment(_db, maxi(_run.act, 9), _run.rng.stream("packs"), 0, Items.RARITY_MYTHIC)
+			entry["item"]["base"] = bases[i % bases.size()]
 	_show_stage()
 
 
