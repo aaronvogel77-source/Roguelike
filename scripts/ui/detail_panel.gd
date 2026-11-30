@@ -235,7 +235,18 @@ func show_unit(definition: Dictionary, snapshot: Dictionary, is_enemy: bool, ext
 		if figure.has("blessing"):
 			details.append("%s [color=#%s][b]%s[/b][/color] – %s" % [_tag("UI_CAT_BLESSING", CATEGORY_COLORS["blessing"]),
 				CATEGORY_COLORS["blessing"].to_html(false), ItemText.tarot_name(figure["blessing"]),
-				Keywords.colorize(ItemText.tarot_text(figure["blessing"]))])
+				Keywords.colorize(ItemText.tarot_text_value(figure["blessing"], float(figure.get("blessing_power", 0.0)))
+					if figure.has("blessing_power") else ItemText.tarot_text(figure["blessing"]))])
+		if figure.has("blessing2"):
+			details.append("%s [color=#%s][b]%s[/b][/color] – %s" % [_tag("UI_CAT_BLESSING", CATEGORY_COLORS["blessing"]),
+				CATEGORY_COLORS["blessing"].to_html(false), ItemText.tarot_name(figure["blessing2"]),
+				Keywords.colorize(ItemText.tarot_text_value(figure["blessing2"], float(figure.get("blessing2_power", 0.0)))
+					if figure.has("blessing2_power") else ItemText.tarot_text(figure["blessing2"]))])
+		if not figure.get("tarot_mods", {}).is_empty() or figure.has("world"):
+			var tarot_line := ItemText.tarot_mods_line(figure.get("tarot_mods", {}))
+			if figure.has("world"):
+				tarot_line += (" · " if tarot_line != "" else "") + tr("UI_TAROT_WORLD")
+			details.append("%s %s" % [_tag("UI_CAT_TAROT", CATEGORY_COLORS["tarot"]), Keywords.colorize(tarot_line)])
 		if int(figure.get("bonus_attack", 0)) != 0 or int(figure.get("bonus_health", 0)) != 0:
 			details.append("%s %s" % [_tag("UI_CAT_STRENGTH", CATEGORY_COLORS["tarot"]),
 				Keywords.colorize(tr("UI_BONUS_STATS") % [figure.get("bonus_attack", 0), figure.get("bonus_health", 0)])])

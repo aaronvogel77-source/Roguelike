@@ -1243,7 +1243,7 @@ func _show_debug_tools() -> void:
 	column.add_theme_constant_override("h_separation", 4)
 	column.add_theme_constant_override("v_separation", 4)
 	panel.add_child(column)
-	var entries := [["+10 Gold", _debug_gold], ["Boss", _debug_to_boss], [tr("UI_DEBUG_EVENT"), _debug_event], ["+5 " + tr("UI_PACTS_SOULS"), _debug_souls], ["Unikat", _debug_unique], ["Fusion", _debug_fusion], ["+50 Glut", _debug_glut], ["Schatz", _debug_treasure], ["Beute", _debug_loot], ["Wachstum", _debug_growth], ["Glücksrad", _debug_wheel], ["Talent", _debug_talent], ["Relikt", _debug_relic], ["Endlos", _debug_endless], ["Mythisch", _debug_mythic]]
+	var entries := [["+10 Gold", _debug_gold], ["Boss", _debug_to_boss], [tr("UI_DEBUG_EVENT"), _debug_event], ["+5 " + tr("UI_PACTS_SOULS"), _debug_souls], ["Unikat", _debug_unique], ["Fusion", _debug_fusion], ["+50 Glut", _debug_glut], ["Schatz", _debug_treasure], ["Beute", _debug_loot], ["Wachstum", _debug_growth], ["Glücksrad", _debug_wheel], ["Talent", _debug_talent], ["Relikt", _debug_relic], ["Endlos", _debug_endless], ["Mythisch", _debug_mythic], ["Tarot", _debug_tarot]]
 	if _run.stage == RunState.Stage.PLANNING:
 		entries.insert(2, ["Legende", _debug_legend])
 	for entry in entries:
@@ -1277,6 +1277,18 @@ func _debug_endless() -> void:
 	_run.row[_run.row.size() - 1] = _run._new_figure("sun_inferno")
 	_run._roll_ante_blessings()
 	_run._roll_shop()
+	_show_stage()
+
+
+## An arcana pack with the new cards in every rarity (to check the tarot cards).
+func _debug_tarot() -> void:
+	_run._open({"type": "arcana", "size": "normal", "free": true}, false)
+	var cards := ["tower", "judgement", "chariot"]
+	_run.open_pack["items"] = []
+	for i in cards.size():
+		_run.open_pack["items"].append({"kind": "tarot", "id": cards[i], "rarity": i + 1})
+	_run.add_tarot("empress", 3)
+	_run.add_tarot("moon", 1)
 	_show_stage()
 
 
@@ -2469,6 +2481,11 @@ func _strip_slot(kind: String, index: int, id: String, side: float = 52.0) -> Co
 	if id == "":
 		return _empty_place(side)
 	var object_entry := {"kind": kind, "id": id}
+	if kind == "tarot":
+		object_entry["rarity"] = _run.tarot_rank(index)
+	if kind == "relic":  # rarity and power (owner 30.11.: relics grow while held)
+		object_entry["power"] = _run.relic_power(id)
+		object_entry["rarity"] = int(_run.relic_meta.get(id, {}).get("rarity", 0))
 	if kind == "relic" and RunState.GROWTH.has(id):
 		object_entry["growth"] = {"steps": _run.growth_steps(id), "count": int(_run.relic_growth.get(id, 0)),
 			"per": int(RunState.GROWTH[id]["per"])}

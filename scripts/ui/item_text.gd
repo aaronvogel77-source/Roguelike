@@ -78,8 +78,44 @@ static func tarot_name(tarot_id: String) -> String:
 	return TranslationServer.translate("TAROT_" + tarot_id.to_upper())
 
 
-static func tarot_text(tarot_id: String) -> String:
-	return TranslationServer.translate("TAROT_" + tarot_id.to_upper() + "_DESC")
+## rank: the card's rarity (values grow with it); shares show as whole percent.
+static func tarot_text(tarot_id: String, rank: int = 0) -> String:
+	var text := TranslationServer.translate("TAROT_" + tarot_id.to_upper() + "_DESC")
+	var values: Array = RunState.TAROT_VALUES.get(tarot_id, [0])
+	var value := float(values[clampi(rank, 0, values.size() - 1)])
+	var shown := str(roundi(value * 100.0)) if value > 0.0 and value < 1.0 else str(int(value))
+	return text.replace("{v}", shown)
+
+
+## A tarot text with the exact value a figure got (blessing power).
+static func tarot_text_value(tarot_id: String, value: float) -> String:
+	var text := TranslationServer.translate("TAROT_" + tarot_id.to_upper() + "_DESC")
+	return text.replace("{v}", str(roundi(value * 100.0)) if value > 0.0 and value < 1.0 else str(int(value)))
+
+
+## Short summary of a figure's tarot shares: "+25 % Angriff · +15 % Leben · ...".
+static func tarot_mods_line(mods: Dictionary) -> String:
+	var parts: Array = []
+	var t := TranslationServer
+	if absf(float(mods.get("pct_attack", 0.0))) > 0.001:
+		parts.append(t.translate("UI_PCT_ATTACK") % _signed_pct(float(mods["pct_attack"])))
+	if absf(float(mods.get("pct_health", 0.0))) > 0.001:
+		parts.append(t.translate("UI_PCT_HEALTH") % _signed_pct(float(mods["pct_health"])))
+	if float(mods.get("ability", 0.0)) > 0.001:
+		parts.append(t.translate("UI_PCT_ABILITY") % _signed_pct(float(mods["ability"])))
+	if float(mods.get("guard", 0.0)) > 0.001:
+		parts.append(_fill("AFFIX_GUARD", roundi(float(mods["guard"]) * 100.0)))
+	if int(mods.get("echo", 0)) > 0:
+		parts.append(t.translate("UI_TAROT_ECHO") % int(mods["echo"]))
+	return " · ".join(parts)
+
+
+static func _signed_pct(value: float) -> String:
+	return ("+" if value >= 0.0 else "−") + str(roundi(absf(value) * 100.0))
+
+
+## Tarot rarity (0-3) on the equipment scale (common, magic, rare, mythic).
+const TAROT_RARITY := [0, 1, 2, 5]
 
 
 static func pack_name(pack: Dictionary) -> String:

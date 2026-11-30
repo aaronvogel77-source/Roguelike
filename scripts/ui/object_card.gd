@@ -53,12 +53,23 @@ func _build(db: ContentDb, card_size: Vector2, compact: bool) -> void:
 			emblem_kind = "tarot"
 			title = ItemText.tarot_name(entry["id"])
 			border = Emblem.COLORS["tarot"]
-			lines = [ItemText.tarot_text(entry["id"])]
+			var rank := int(entry.get("rarity", 0))
+			lines = [ItemText.tarot_text(entry["id"], rank)]
+			if rank > 0:  # rarer cards: rarity in its colour above the effect (owner 30.11.)
+				var scale_rarity: int = ItemText.TAROT_RARITY[clampi(rank, 0, 3)]
+				lines.push_front("[color=#%s]%s[/color]" % [ItemText.RARITY_COLORS[scale_rarity].to_html(false),
+					ItemText.rarity_name(scale_rarity)])
 		"relic":
 			emblem_kind = "relic"
 			title = ItemText.relic_name(entry["id"])
 			border = Emblem.COLORS["relic"]
 			lines = [ItemText.relic_text(entry["id"])]
+			if entry.has("rarity"):  # owned relic: rarity and its power
+				var relic_rarity: int = ItemText.TAROT_RARITY[clampi(int(entry["rarity"]), 0, 3)]
+				subtitle = ItemText.rarity_name(relic_rarity)
+				border = ItemText.RARITY_COLORS[relic_rarity]
+				if entry.has("power"):
+					lines.append(TranslationServer.translate("UI_RELIC_POWER").replace("{v}", NumberFormat.decimal(snappedf(float(entry["power"]), 0.01))))
 			if entry.has("growth"):  # growing relic: step and progress to the next
 				var growth: Dictionary = entry["growth"]
 				lines.append(TranslationServer.translate("UI_GROWTH") % [int(growth["steps"]),
@@ -108,6 +119,8 @@ func _build(db: ContentDb, card_size: Vector2, compact: bool) -> void:
 		return
 	if kind == "tarot":
 		_build_tarot(card_size, margin)
+		if int(entry.get("rarity", 0)) >= 2:  # rare and mythic cards glow like rare figures
+			_add_rarity_shine(card_size, int(entry["rarity"]) >= 3)
 		return
 	if FRAMED.has(kind) and FigureActor._trial_sprite("front_" + String(FRAMED[kind]["front"])) != null:
 		_build_framed(card_size, margin, emblem_kind, subtitle, border)
@@ -360,6 +373,26 @@ func _build_framed(card_size: Vector2, margin: int, emblem_kind: String, subtitl
 	name.autowrap_mode = TextServer.AUTOWRAP_OFF
 	name.clip_text = true
 	place.call(name, name_box[0], name_box[1], w * 0.15)
+
+
+## PixelLab light burst behind a rare (gold) or mythic (polychrome) tarot card.
+func _add_rarity_shine(card_size: Vector2, mythic: bool) -> void:
+	var shine := RareShine.new()
+	shine.epic = not mythic
+	shine.legend = mythic
+	shine.show_behind_parent = true
+	var holder := Control.new()
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.show_behind_parent = true
+	add_child(holder)
+	holder.add_child(shine)
+	# Just past the card: the rays end in the gap, never on the neighbours.
+	shine.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var pad := card_size * 0.08
+	shine.offset_left = -pad.x
+	shine.offset_right = pad.x
+	shine.offset_top = -pad.y
+	shine.offset_bottom = pad.y
 
 
 ## Mythic equipment has its own molten PixelLab frame.

@@ -211,33 +211,33 @@ EQUIP_CUP_PEARL_DESC,Kelch-Figur: Fähigkeit +{v}× je Kampf,Cup figure: ability
 EQUIP_SWORD_HORN_DESC,Schwert-Figur: Fähigkeit +{v}× je Kampf,Sword figure: ability +{v}× per battle
 AFFIX_GOLD_DRAIN,{v} Gold pro Kampf,{v} gold after every battle
 RELIC_WAR_CHEST,Kriegskasse,War Chest
-RELIC_WAR_CHEST_DESC,Münz-Figuren +1 Angriff und +1 Leben.,Coin figures +1 attack and +1 health.
+RELIC_WAR_CHEST_DESC,Münz-Figuren +20 % Angriff und Leben (mind. +1).,Coin figures +20 % attack and health (at least +1).
 RELIC_ETERNAL_EMBER,Ewige Glut,Eternal Ember
-RELIC_ETERNAL_EMBER_DESC,Stab-Figuren setzen +1 Brennen mehr.,Wand figures apply +1 more burn.
+RELIC_ETERNAL_EMBER_DESC,Stab-Figuren: Brennen +1 und +30 %.,Wand figures: burn +1 and +30 %.
 RELIC_BLOOD_CHALICE,Blutkelch,Blood Chalice
-RELIC_BLOOD_CHALICE_DESC,Kelch-Figuren heilen sich zu Zugbeginn um 1.,Cup figures heal 1 at turn start.
+RELIC_BLOOD_CHALICE_DESC,Kelch-Figuren heilen jeden Zug 4 % Leben.,Cup figures heal 4 % health every turn.
 RELIC_WHETSTONE,Wetzstein,Whetstone
-RELIC_WHETSTONE_DESC,Schwert-Figuren setzen +2 Blutung mehr.,Sword figures apply +2 more bleed.
+RELIC_WHETSTONE_DESC,Schwert-Figuren: Blutung +2 und +30 %.,Sword figures: bleed +2 and +30 %.
 RELIC_VANGUARD_BANNER,Vorhut-Banner,Vanguard Banner
-RELIC_VANGUARD_BANNER_DESC,"Deine vorderste Figur erhält ×1,5 Angriff.",Your front figure gains ×1.5 attack.
+RELIC_VANGUARD_BANNER_DESC,Vorderste Figur +50 % Angriff.,Front figure +50 % attack.
 RELIC_DEATH_BELL,Totenglocke,Death Bell
-RELIC_DEATH_BELL_DESC,Stirbt ein Verbündeter: hinterste Figur +1 Angriff.,An ally dies: rearmost figure +1 attack.
+RELIC_DEATH_BELL_DESC,Stirbt ein Verbündeter: hinterste Figur +20 % Angriff.,An ally dies: rearmost figure +20 % attack.
 RELIC_BEGGARS_BOWL,Bettelschale,Beggar's Bowl
 RELIC_BEGGARS_BOWL_DESC,Nach jedem Sieg +2 Gold.,After every victory +2 gold.
 RELIC_ROYAL_COURT,Hofstaat,Royal Court
-RELIC_ROYAL_COURT_DESC,"Je Königin, König oder Ass im Team: alle Figuren +1 Leben.","For each queen, king or ace in your team: all figures +1 health."
+RELIC_ROYAL_COURT_DESC,"Je Königin, König oder Ass: alle +5 % Leben.","Per queen, king or ace: all +5 % health."
 TAROT_STRENGTH,Die Kraft,Strength
-TAROT_STRENGTH_DESC,Eine Figur erhält dauerhaft +2 Angriff und +2 Leben.,A figure gains +2 attack and +2 health permanently.
+TAROT_STRENGTH_DESC,Eine Figur: +{v} % Angriff und Leben (und +2/+2).,A figure: +{v} % attack and health (and +2/+2).
 TAROT_MAGICIAN,Der Magier,The Magician
-TAROT_MAGICIAN_DESC,Eine Figur levelt wie mit einer Kopie.,One figure levels as if with a copy.
+TAROT_MAGICIAN_DESC,Eine Figur erhält {v} Erfahrung (3 = eine Kopie).,A figure gains {v} experience (3 = one copy).
 TAROT_STAR,Der Stern,The Star
-TAROT_STAR_DESC,Segen: Kampfbeginn Schild 3.,Blessing: battle start shield 3.
+TAROT_STAR_DESC,Segen: Kampfbeginn Schild = {v} % Leben (mind. 3).,Blessing: battle start shield = {v} % health (at least 3).
 TAROT_SUN,Die Sonne,The Sun
-TAROT_SUN_DESC,"Segen: ×1,25 Angriff.",Blessing: ×1.25 attack.
+TAROT_SUN_DESC,Segen: +{v} % Angriff.,Blessing: +{v} % attack.
 TAROT_HANGED_MAN,Der Gehängte,The Hanged Man
-TAROT_HANGED_MAN_DESC,Opfert eine Figur: ihr voller Kaufpreis als Gold.,Sacrifice a figure: its full price as gold.
+TAROT_HANGED_MAN_DESC,"Opfert eine Figur: ihr Kaufpreis als Gold, dazu {v} Seelen.","Sacrifice a figure: its price as gold, plus {v} souls."
 TAROT_WHEEL_OF_FORTUNE,Das Rad des Schicksals,Wheel of Fortune
-TAROT_WHEEL_OF_FORTUNE_DESC,Eine Figur wechselt zufällig in eine andere Familie.,One figure switches to another random family.
+TAROT_WHEEL_OF_FORTUNE_DESC,Eine Figur: neue Familie und +{v} % Angriff und Leben.,A figure: a new family and +{v} % attack and health.
 PACK_EQUIPMENT,Schmiede-Pack,Forge Pack
 PACK_ARCANA,Arkana-Pack,Arcana Pack
 PACK_RELIC,Reliquien-Pack,Reliquary Pack
@@ -929,29 +929,29 @@ ABIL_ASH_PHOENIX,Stirbt er: steht einmal mit halbem Leben wieder auf.,When it di
 UI_UNEQUIP,Ausrüstung abnehmen,Take off equipment
 UI_SELL_EQUIPMENT,Ausrüstung verkaufen (+%d),Sell equipment (+%d)
 RELIC_EMBER_COLLECTOR,Glutsammler,Ember Collector
-RELIC_EMBER_COLLECTOR_DESC,"Je 12 Brennen, das dein Team setzt: Stab-Figuren dauerhaft +1 Angriff.",Per 12 burn your team applies: wand figures +1 attack for good.
+RELIC_EMBER_COLLECTOR_DESC,Je 12 Brennen deines Teams: Stab-Figuren +3 % Angriff (bis +60 %).,Per 12 burn your team applies: wand figures +3 % attack (up to +60 %).
 RELIC_BONE_COUNTER,Knochenzähler,Bone Counter
-RELIC_BONE_COUNTER_DESC,Je 4 besiegte Gegner: vorderste Figur dauerhaft +1/+1.,Per 4 defeated enemies: front figure +1/+1 for good.
+RELIC_BONE_COUNTER_DESC,Je 4 besiegte Gegner: vorderste Figur +3 % Angriff und Leben (bis +60 %).,Per 4 defeated enemies: front figure +3 % attack and health (up to +60 %).
 RELIC_BOOK_OF_DEAD,Totenbuch,Book of the Dead
-RELIC_BOOK_OF_DEAD_DESC,Jede verkaufte Figur: alle Figuren dauerhaft +1 Angriff.,Every figure sold: all figures +1 attack for good.
+RELIC_BOOK_OF_DEAD_DESC,Jede verkaufte Figur: alle +3 % Angriff (bis +60 %).,Every figure sold: all +3 % attack (up to +60 %).
 RELIC_BLOOD_SEAL,Blutsiegel,Blood Seal
 RELIC_BLOOD_SEAL_DESC,"Je 15 Blutung, die dein Team setzt: Schwert-Figuren setzen dauerhaft +1 Blutung mehr.",Per 15 bleed your team applies: sword figures apply +1 more bleed for good.
 RELIC_WELLSPRING,Lebensquell,Wellspring
-RELIC_WELLSPRING_DESC,Je 10 Heilung: Kelch-Figuren dauerhaft +1 Leben.,Per 10 healing: cup figures +1 health for good.
+RELIC_WELLSPRING_DESC,Je 10 Heilung: Kelch-Figuren +3 % Leben (bis +60 %).,Per 10 healing: cup figures +3 % health (up to +60 %).
 RELIC_MISERS_PURSE,Geizhals-Beutel,Miser's Purse
-RELIC_MISERS_PURSE_DESC,Je 4 Zinsgold: alle Figuren dauerhaft +1 Leben.,Per 4 interest gold: all figures +1 health for good.
+RELIC_MISERS_PURSE_DESC,Je 4 Zinsgold: alle +3 % Leben (bis +60 %).,Per 4 interest gold: all +3 % health (up to +60 %).
 RELIC_FOOLS_MASK,Narrenmaske,Fool's Mask
-RELIC_FOOLS_MASK_DESC,"Vorderste Figur: Schaden ×2, aber nur halbes Leben.","Front figure: damage ×2, but only half health."
+RELIC_FOOLS_MASK_DESC,"Vorderste Figur: +100 % Angriff, halbes Leben.","Front figure: +100 % attack, half health."
 RELIC_CROWN_JEWEL,Kronjuwel,Crown Jewel
-RELIC_CROWN_JEWEL_DESC,"Alle Figuren: +15 % Schaden je Relikt, das du besitzt.",All figures: +15 % damage per relic you own.
+RELIC_CROWN_JEWEL_DESC,Alle: +15 % Angriff je Relikt.,All: +15 % attack per relic.
 UI_LEDGER_GROWN,%s wächst,%s grows
 UI_GROWTH,Stufe %d · %d/%d,Step %d · %d/%d
 RELIC_FUSE_CORD,Zündschnur,Fuse Cord
-RELIC_FUSE_CORD_DESC,Setzt ein Verbündeter Brennen: alle anderen +1 Angriff.,An ally applies burn: all others +1 attack.
+RELIC_FUSE_CORD_DESC,Setzt ein Verbündeter Brennen: alle anderen +5 % Angriff.,An ally applies burn: all others +5 % attack.
 RELIC_BLOOD_RITE,Blutritus,Blood Rite
-RELIC_BLOOD_RITE_DESC,Setzt ein Verbündeter Blutung: alle anderen treffen den vordersten Gegner für 1.,An ally applies bleed: all others hit the front enemy for 1.
+RELIC_BLOOD_RITE_DESC,Setzt ein Verbündeter Blutung: vorderster Gegner verliert 3 % Leben.,An ally applies bleed: the front enemy loses 3 % health.
 RELIC_SPRING_CHOIR,Quellchor,Spring Choir
-RELIC_SPRING_CHOIR_DESC,Wird ein Verbündeter geheilt: alle anderen Schild 1.,An ally is healed: all others shield 1.
+RELIC_SPRING_CHOIR_DESC,Wird ein Verbündeter geheilt: alle anderen Schild 3 % Leben.,An ally is healed: all others shield 3 % health.
 UI_LEDGER_OVERKILL,Overkill,Overkill
 UI_CHAIN,Kette ×%d,Chain ×%d
 UI_WHEEL_TITLE,Glücksrad,Wheel of Fortune
@@ -1251,9 +1251,9 @@ FIG_CUTTHROAT,Meuchler,Cutthroat
 RELIC_HALO,Heiligenschein,Halo
 RELIC_HALO_DESC,Jede Figur hat einen 2. Segensplatz.,Every figure has a 2nd blessing place.
 RELIC_SOUL_LANTERN,Seelenlaterne,Soul Lantern
-"RELIC_SOUL_LANTERN_DESC","Je 2 ausgegebene Seelen: Fusionen dauerhaft +1/+1 (höchstens +5/+5).","Per 2 souls spent: fusions +1/+1 for good (at most +5/+5)."
+RELIC_SOUL_LANTERN_DESC,Je 2 ausgegebene Seelen: Fusionen +4 % Angriff und Leben (bis +40 %).,Per 2 souls spent: fusions +4 % attack and health (up to +40 %).
 RELIC_PAGES_BANNER,Bubenbanner,Pages' Banner
-RELIC_PAGES_BANNER_DESC,Buben +1 Angriff je Bube im Team.,Pages +1 attack per page in the team.
+RELIC_PAGES_BANNER_DESC,Buben +15 % Angriff je Bube im Team.,Pages +15 % attack per page in the team.
 ENEMY_DROWNED_PILGRIM,Ertrunkener Pilger,Drowned Pilgrim
 ENEMY_TIDE_MONK,Gezeitenmönch,Tide Monk
 ENEMY_SHELL_KNIGHT,Muschelritter,Shell Knight
@@ -1307,11 +1307,11 @@ BLESSING_SOULFIRE,Seelenfeuer,Soulfire
 BLESSING_SOULFIRE_DESC,+3 Seelen nach jedem Sieg.,+3 souls after every win.
 PACK_ENDLESS_RELIC,Abgrund-Reliquien,Abyss Relics
 RELIC_ABYSS_CROWN,Krone des Abgrunds,Crown of the Abyss
-RELIC_ABYSS_CROWN_DESC,Alle Figuren: +1/+1 je Endlos-Ante.,All figures: +1/+1 per endless ante.
+RELIC_ABYSS_CROWN_DESC,Alle: +6 % Angriff und Leben je Endlos-Ante.,All: +6 % attack and health per endless ante.
 RELIC_ETERNAL_ENGINE,Ewiges Uhrwerk,Eternal Clockwork
-RELIC_ETERNAL_ENGINE_DESC,Alle Figuren: Angriff +8 % je Endlos-Ante.,All figures: attack +8 % per endless ante.
+RELIC_ETERNAL_ENGINE_DESC,"Alle: Angriff ×1,08 je Endlos-Ante.","All: attack ×1.08 per endless ante."
 RELIC_VOID_WARD,Leerenschild,Void Ward
-RELIC_VOID_WARD_DESC,Kampfbeginn: alle Figuren +3 Schild je Endlos-Ante.,Battle start: all figures +3 shield per endless ante.
+RELIC_VOID_WARD_DESC,Kampfbeginn: Schild 5 % Leben je Endlos-Ante (bis 50 %).,Battle start: shield 5 % health per endless ante (up to 50 %).
 UI_FUSION_ASCENDED,"Aufgestiegene Form, höchste Stufe","Ascended form, highest stage"
 FIG_AUREATE_CITADEL,Goldene Zitadelle,Aureate Citadel
 FIG_MIDAS_APOTHEOSIS,Midas' Verklärung,Midas Apotheosis
@@ -1341,3 +1341,21 @@ UI_ECHO,Echo!,Echo!
 UI_LEVEL_ROMAN,Stufe %s,Level %s
 SOURCE_FUSION_BOND,"Fusionsbund: +10 % Angriff und Leben je weitere Fusionsfigur.","Fusion bond: +10 % attack and health per further fusion figure."
 SOURCE_ANTE_BLESSING,Segen der Tiefe wirkt auf diese Figur.,Blessing of the depths affects this figure.
+TAROT_JUDGEMENT,Das Gericht,Judgement
+TAROT_JUDGEMENT_DESC,Eine Figur: Fähigkeit +{v} %.,A figure: ability +{v} %.
+TAROT_TOWER,Der Turm,The Tower
+TAROT_TOWER_DESC,"Eine Figur: +{v} % Angriff, −20 % Leben.","A figure: +{v} % attack, −20 % health."
+TAROT_WORLD,Die Welt,The World
+TAROT_WORLD_DESC,Eine Figur: +1 Platz für Karten (einmal je Figur).,A figure: +1 card place (once per figure).
+TAROT_MOON,Der Mond,The Moon
+TAROT_MOON_DESC,Eine Figur: Schutz {v} %.,A figure: protection {v} %.
+TAROT_EMPRESS,Die Herrscherin,The Empress
+TAROT_EMPRESS_DESC,Eine Figur: +{v} % Leben.,A figure: +{v} % health.
+TAROT_CHARIOT,Der Wagen,The Chariot
+TAROT_CHARIOT_DESC,Eine Figur: Fähigkeit +{v}× je Kampf.,A figure: ability +{v}× per battle.
+UI_RELIC_POWER,Stärke ×{v} · wächst jede Ante +5 %,Power ×{v} · grows +5 % every ante
+UI_PCT_ATTACK,%s % Angriff,%s % attack
+UI_PCT_HEALTH,%s % Leben,%s % health
+UI_PCT_ABILITY,Fähigkeit %s %,ability %s %
+UI_TAROT_ECHO,Fähigkeit +%d× je Kampf,ability +%d× per battle
+UI_TAROT_WORLD,+1 Platz,+1 place
