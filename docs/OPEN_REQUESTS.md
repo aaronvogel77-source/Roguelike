@@ -121,11 +121,11 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] Balance: antes 6–8 and the tower harder (tower 84 % → 51 %, A6–A8 88–97 %), measured bal_v65; Leviathan unchanged by -3 health (open)
 
 ## 30.11. Equipment multipliers (owner)
-- [ ] Equipment needs stronger multipliers, not only "+": far too weak in the endgame. Supervisor reviewed (30.11.); owner chose package B (attack×/health× by rarity, damage taken×, core factor incl. burn/bleed, endless growth, cap ×3, bots swap gear, endless measured)
-- [ ] Extra (owner): ability items or family(suit)-specific items that improve abilities
+- [x] Equipment needs stronger multipliers, not only "+": far too weak in the endgame. Supervisor reviewed (30.11.); owner chose package B (attack×/health× by rarity, damage taken×, core factor incl. burn/bleed, endless growth, cap ×3, bots swap gear, endless measured)
+- [x] Extra (owner): ability items or family(suit)-specific items that improve abilities
 
 ## 30.11. Tarot/relic rework + rarities (owner)
-- [ ] Tarot cards and relics need a rework like equipment: at higher antes most bring nothing, only the Magician is useful, so opening packs feels useless. Owner chose package C (all % effects, tarot rarity incl. mythic, 6 new tarot cards, relics with own rarity growing per ante held, endless growth, caps ×4 attack / ×3 health, relic factors add up)
-- [ ] Rarities are too high for figures: even rarer than the supervisor proposal (A5: Queen+ < 67 %, King < 22 % per visit); no ace pack in the boss treasury (owner: they were meant to be gone)
-- [ ] Ritual candle fusions rarer, so drawing one feels special: very rare (owner): no guaranteed boss candle at all, arcana pack 2 % (max 1), market rarer
+- [x] Tarot cards and relics need a rework like equipment: at higher antes most bring nothing, only the Magician is useful, so opening packs feels useless. Owner chose package C (all % effects, tarot rarity incl. mythic, 6 new tarot cards, relics with own rarity growing per ante held, endless growth, caps ×4 attack / ×3 health, relic factors add up)
+- [x] Rarities are too high for figures: even rarer than the supervisor proposal (A5: Queen+ < 67 %, King < 22 % per visit); no ace pack in the boss treasury (owner: they were meant to be gone)
+- [x] Ritual candle fusions rarer, so drawing one feels special: very rare (owner): no guaranteed boss candle at all, arcana pack 2 % (max 1), market rarer
 - [x] Owner got no test link for the v0.51 deploy: link given (https://aaronvogel77-source.github.io/Roguelike/); always give the link after every deploy
