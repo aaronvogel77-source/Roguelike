@@ -12,7 +12,10 @@ func _init() -> void:
 	var args := OS.get_cmdline_user_args()
 	var runs := 120
 	var out_path := ""
+	var endless := false
 	for arg in args:
+		if arg == "--endless":
+			endless = true
 		if arg.begins_with("--out="):
 			out_path = arg.substr(6)
 		elif arg.begins_with("--compare="):
@@ -22,14 +25,19 @@ func _init() -> void:
 		elif arg.is_valid_int():
 			runs = int(arg)
 	var db := ContentDb.load_default()
-	var report := {"runs_per_bot": runs, "bots": {}, "figures": {}, "relics": {}, "pacts": {}, "masters": {}, "deaths": {}, "bosses": {}}
+	var report := {"runs_per_bot": runs, "bots": {}, "figures": {}, "relics": {}, "pacts": {}, "masters": {}, "deaths": {}, "bosses": {},
+		"equipment": {}, "endless_end": {}}
 	for strategy in BalanceBot.STRATEGIES:
 		var stats := {"wins": 0, "battles": 0, "acts": {}, "fusions": 0, "rerolls": 0, "sold": 0, "packs": 0,
 			"tarots": 0, "gold_end": 0, "power_end": 0.0}
 		for seed_value in range(1, runs + 1):
 			var bot := BalanceBot.create(strategy, seed_value)
-			var run := bot.play(db, seed_value)
-			var won := run.stage == RunState.Stage.WON
+			var run := bot.play(db, seed_value, {"endless": endless})
+			var won := run.stage == RunState.Stage.WON or run.endless
+			if run.endless:  # the ante where the endless run ended
+				var ends: Array = report["endless_end"].get(strategy, [])
+				ends.append(run.act)
+				report["endless_end"][strategy] = ends
 			stats["wins"] += 1 if won else 0
 			stats["battles"] += run.battles_won
 			var where := "Sieg" if won else "Akt %d %s" % [run.act, ["klein", "groß", "Boss"][run.fight]]
@@ -73,6 +81,12 @@ func _init() -> void:
 					var master := String(Fusion.definition(db, figure)["fusion"]["master"])
 					if master != "":
 						_count(report["masters"], master, won)
+			for figure in run.row:  # equipment worn at the end: base and rarity
+				if figure != null and figure.has("equipment"):
+					var gear: Dictionary = figure["equipment"]
+					_count(report["equipment"], "%s/%s" % [gear["base"], db.items["rarities"][int(gear["rarity"])]], won)
+					for affix in gear["affixes"]:
+						_count(report["equipment"], "+" + String(affix["id"]), won)
 			for id in run.relics:
 				_count(report["relics"], id, won)
 			for id in run.pacts:
@@ -107,7 +121,16 @@ func _print(report: Dictionary, runs: int) -> void:
 		keys.sort()
 		var parts: Array = keys.map(func(k: String) -> String: return "%s %d" % [k, s["acts"][k]])
 		print("                ", ", ".join(parts))
-	for table in ["figures", "relics", "pacts", "masters"]:
+	if not report.get("endless_end", {}).is_empty():
+		print("=== Endlos: Ende-Ante der Runs, die das Finale gewannen (Median / 90 %) ===")
+		for strategy in report["endless_end"]:
+			var ends: Array = report["endless_end"][strategy].duplicate()
+			ends.sort()
+			print("  %-16s %3d Runs   Median Ante %d   beste 10 %%: Ante %d   max %d" % [strategy, ends.size(),
+				ends[ends.size() / 2], ends[mini(int(ends.size() * 0.9), ends.size() - 1)], ends[-1]])
+	for table in ["figures", "relics", "pacts", "masters", "equipment"]:
+		if not report.has(table):
+			continue
 		print("=== %s (gesehen am Run-Ende / Siegquote) ===" % table)
 		var rows: Array = report[table].keys()
 		rows.sort_custom(func(a: String, b: String) -> bool: return report[table][a]["seen"] > report[table][b]["seen"])

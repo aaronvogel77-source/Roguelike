@@ -17,12 +17,30 @@ static func rarity_name(rarity: int) -> String:
 ## One line per effect: base effect, affixes, drawback (prefixed with "–").
 static func equipment_lines(db: ContentDb, item: Dictionary) -> Array:
 	var lines: Array = []
-	var base: Dictionary = _find(db.items["equipment"], item["base"])["base"]
+	var definition := Items.base_def(db, item["base"])
+	var base: Dictionary = definition["base"]
 	var power := float(item.get("power", 1.0))
+	var rarity := int(item.get("rarity", 0))
+	var growth := float(item.get("growth", 0.0))
+	var core := Items.tier_value("core", rarity, growth)
 	var base_value: Variant = Items.scaled_value(base, base.get("value", base.get("ability", {}).get("values", [0])[0]), power)
+	if definition.get("core", "") == "ability":
+		base_value = Items._grown(base_value, core)
+	if base.get("focus", false):
+		base_value = Items.tier_value("focus", rarity, growth)
+	elif base.get("echo", false):
+		base_value = Items.ECHO_TIERS[clampi(rarity, 0, Items.RARITY_MYTHIC)]
 	var t := TranslationServer
 	# Plain and short: the base effect, "+" per bonus, "−" for the drawback, "◆" unique.
 	lines.append(_fill("EQUIP_%s_DESC" % String(item["base"]).to_upper(), base_value))
+	if core > 1.0:  # the base's own factor by rarity
+		match String(definition.get("core", "")):
+			"attack":
+				lines.append("• " + _fill("AFFIX_MULTIPLIER", core))
+			"health":
+				lines.append("• " + _fill("AFFIX_HEALTH_MULT", core))
+			"guard":
+				lines.append("• " + _fill("AFFIX_GUARD", snappedf(maxf(2.0 - core, Items.GUARD_FLOOR), 0.01)))
 	for affix in item["affixes"]:
 		var part: Dictionary = _find(db.items["affixes"], affix["id"])
 		var text := _fill("AFFIX_" + String(affix["id"]).to_upper(), Items.scaled_value(part, affix["value"], power))

@@ -178,7 +178,12 @@ func _make_unit(entry: Dictionary, side: int) -> BattleUnit:
 	# Run modifiers: equipment, tarot boons, relics, blessings, suit changes.
 	unit.attack += int(entry.get("bonus_attack", 0))
 	unit.health += int(entry.get("bonus_health", 0))
+	for factor in entry.get("health_multipliers", []):  # equipment: health × after all plus
+		unit.health = int(floor(unit.health * float(factor)))
 	unit.health = maxi(unit.health, 1)
+	unit.damage_taken = float(entry.get("damage_taken", 1.0))
+	unit.ability_mult = float(entry.get("ability_mult", 1.0))
+	unit.echo_left = int(entry.get("echo", 0))
 	unit.max_health = unit.health
 	for factor in entry.get("multipliers", []):
 		unit.multipliers.append(float(factor))
@@ -346,6 +351,9 @@ func _deal_damage(unit: BattleUnit, amount: int, source: String) -> int:
 	if amount <= 0 or not unit.is_alive():
 		return 0
 	var remaining := amount
+	# Equipment "damage taken ×" (the darkness always hits in full, so battles end).
+	if unit.damage_taken < 1.0 and source != "decay":
+		remaining = maxi(int(round(remaining * unit.damage_taken)), 1)
 	var shield := unit.status(BattleUnit.STATUS_SHIELD)
 	# The darkness and piercing attacks ignore shields.
 	if shield > 0 and source != "decay" and source != "pierce":
@@ -535,6 +543,17 @@ func _execute(owner: BattleUnit, ability: Dictionary, context: Dictionary) -> vo
 				count("chain", 1)
 		events.insert(insert_at, trigger_event)
 		_chain_echo(owner, context)
+		_family_echo(owner, ability, context)
+
+
+## Family echo item: the bearer's own ability fires once more (a few times per battle).
+func _family_echo(owner: BattleUnit, ability: Dictionary, context: Dictionary) -> void:
+	if owner.echo_left <= 0 or ability.get("gear", false) or context.get("echo", false) \
+			or context.get("family_echo", false):
+		return
+	owner.echo_left -= 1
+	events.append({"type": "echo", "from": owner.uid, "uid": owner.uid})
+	_execute(owner, ability, context.merged({"family_echo": true}))
 
 
 ## Ketten-Echo: when a fusion figure's ability fires, the next fusion figure

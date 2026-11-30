@@ -28,13 +28,14 @@ func test_equipment_affix_count_follows_rarity() -> void:
 		assert_eq(not item["drawback"].is_empty(), item["rarity"] == Items.RARITY_CURSED)
 
 
-func test_multiplier_affix_only_from_rare() -> void:
+func test_multiplier_affix_from_magic_with_rarity_tiers() -> void:
 	var rng := RngStreams.new(2).stream("t")
 	for i in 300:
 		var item := Items.roll_equipment(_db, 3, rng)
 		for affix in item["affixes"]:
 			if affix["id"] == "multiplier":
-				assert_gte(item["rarity"], Items.RARITY_RARE)
+				assert_gte(item["rarity"], Items.RARITY_MAGIC)
+				assert_almost_eq(float(affix["value"]), Items.FACTOR_TIERS[item["rarity"]], 0.001, "factor by rarity")
 
 
 func test_equipment_changes_battle_stats() -> void:
@@ -151,8 +152,8 @@ func test_pack_contents_match_type() -> void:
 			var items := Items.pack_contents(_db, {"type": type, "size": size}, 1, rng)
 			assert_gt(items.size(), 0)
 			for item in items:
-				# Arcana packs may (rarely) contain a legendary figure instead.
-				assert_true(item["kind"] == kinds[type] or (type == "arcana" and item["kind"] == "figure"))
+				# Arcana packs may (rarely) contain a legendary figure or a relic too.
+				assert_true(item["kind"] == kinds[type] or (type == "arcana" and item["kind"] in ["figure", "relic"]))
 
 
 func test_taking_items_from_a_pack() -> void:
@@ -403,3 +404,80 @@ func test_whole_affix_ranges_roll_whole_numbers() -> void:
 	for i in 30:
 		var value: Variant = Items._roll_value(part, rng)
 		assert_eq(float(value), roundf(float(value)), "whole range gives whole numbers")
+
+
+# --- Equipment factors (owner 30.11.) -------------------------------------------------
+
+func _gear(base: String, rarity: int, affixes: Array = [], growth := 0.0) -> Dictionary:
+	return {"base": base, "rarity": rarity, "affixes": affixes, "drawback": {}, "power": 1.0, "growth": growth}
+
+
+func test_core_factor_by_rarity_on_the_base() -> void:
+	assert_eq(Items.equipment_modifiers(_db, _gear("blade", 0))["multipliers"], [], "common: no factor")
+	assert_eq(Items.equipment_modifiers(_db, _gear("blade", 2))["multipliers"], [1.2])
+	assert_eq(Items.equipment_modifiers(_db, _gear("amulet", 5))["health_multipliers"], [1.5])
+	assert_almost_eq(float(Items.equipment_modifiers(_db, _gear("buckler", 2))["damage_taken"]), 0.8, 0.001)
+	# Torch: its burn grows with the core factor (1 × 1.5 rounded up = 2).
+	var torch: Dictionary = Items.equipment_modifiers(_db, _gear("torch", 5))["abilities"][0]
+	assert_eq(int(torch["values"][0]), 2)
+	assert_true(torch.get("gear", false), "equipment abilities keep their value on levels IV/V")
+
+
+func test_factor_affixes_and_cap() -> void:
+	var mods := Items.equipment_modifiers(_db, _gear("blade", 5, [{"id": "multiplier", "value": 2.5}, {"id": "health_mult", "value": 1.5},
+		{"id": "guard", "value": 0.5}, {"id": "ability_mult", "value": 1.5}]))
+	var product := 1.0
+	for f in mods["multipliers"]:
+		product *= float(f)
+	assert_almost_eq(product, Items.FACTOR_CAP, 0.001, "attack factors capped")
+	assert_eq(mods["health_multipliers"], [1.5])
+	assert_almost_eq(float(mods["damage_taken"]), Items.GUARD_FLOOR, 0.001, "damage taken never below the floor")
+	assert_almost_eq(float(mods["ability_mult"]), 1.5, 0.001)
+
+
+func test_endless_growth_of_factors_and_power() -> void:
+	assert_eq(Items.endless_growth(8, Items.RARITY_RARE), 0.0)
+	assert_almost_eq(Items.endless_growth(12, Items.RARITY_RARE), 0.2, 0.001)
+	assert_almost_eq(Items.endless_growth(12, Items.RARITY_MYTHIC), 0.4, 0.001)
+	assert_almost_eq(Items.tier_value("factor", Items.RARITY_MYTHIC, 0.4), 1.9, 0.001)
+	assert_gt(Items.power_of(12), Items.power_of(8) * 2.0, "endless power grows like the enemies")
+	assert_gte(Items.tier_value("guard", Items.RARITY_MYTHIC, 10.0), Items.GUARD_FLOOR)
+
+
+func test_health_factor_and_damage_taken_in_battle() -> void:
+	var entry := {"def": _db.figures["coin_squire"], "level": 1, "health_multipliers": [2.0], "damage_taken": 0.5}
+	var sim := BattleSimulator.new()
+	var unit: BattleUnit = sim._make_unit(entry, 0)
+	assert_eq(unit.health, int(_db.figures["coin_squire"]["health"]) * 2)
+	unit.add_status(BattleUnit.STATUS_SHIELD, -unit.status(BattleUnit.STATUS_SHIELD))
+	var before := unit.health
+	sim._deal_damage(unit, 4, "attack")
+	assert_eq(before - unit.health, 2, "half damage taken")
+	sim._deal_damage(unit, 2, "decay")
+	assert_eq(before - unit.health, 4, "the darkness hits in full")
+
+
+func test_family_items_only_work_on_their_suit() -> void:
+	var seal := _gear("coin_seal", 2)
+	assert_almost_eq(float(Items.equipment_modifiers(_db, seal, ["coins"])["ability_mult"]), Items.FOCUS_TIERS[2], 0.001)
+	assert_eq(float(Items.equipment_modifiers(_db, seal, ["wands"])["ability_mult"]), 1.0, "wrong suit: nothing")
+	assert_eq(int(Items.equipment_modifiers(_db, _gear("coin_bell", 5), ["coins"])["echo"]), 3)
+	# Ability ×: coin squire's shield 2 × 1.5 = 3.
+	var run := _planning_run()
+	run.row[0] = _fig("coin_squire")
+	run.row[0]["equipment"] = seal
+	var entry: Dictionary = run.player_battle_team()[0]
+	assert_almost_eq(float(entry["ability_mult"]), 1.5, 0.001)
+	var unit: BattleUnit = BattleSimulator.new()._make_unit(entry, 0)
+	assert_eq(int(unit.level_value(_db.figures["coin_squire"]["ability"])), 3)
+
+
+func test_family_echo_fires_the_ability_again() -> void:
+	var plain := BattleSimulator.simulate([{"def": _db.figures["coin_squire"], "level": 1}],
+		[{"def": _db.enemies["beggar_ghost"], "level": 1}])
+	var echoed := BattleSimulator.simulate([{"def": _db.figures["coin_squire"], "level": 1, "echo": 1}],
+		[{"def": _db.enemies["beggar_ghost"], "level": 1}])
+	var count := func(result: Dictionary) -> int:
+		return result["events"].filter(func(e: Dictionary) -> bool: return e["type"] == "trigger" and e["uid"] == 1).size()
+	assert_eq(count.call(echoed), count.call(plain) + 1, "one extra firing")
+	assert_eq(echoed["events"].filter(func(e: Dictionary) -> bool: return e["type"] == "echo").size(), 1)

@@ -16,6 +16,21 @@ const RARITY_UNIQUE := 4
 const RARITY_MYTHIC := 5
 const AFFIX_COUNT := [0, 1, 2, 2, 2, 3]
 const MYTHIC_FROM_ANTE := 9
+## Equipment factors by rarity (common, magic, rare, cursed, unique, mythic), owner 30.11.:
+## affix "×" values, the core factor of the base and the family focus.
+const FACTOR_TIERS := [1.0, 1.15, 1.25, 1.3, 1.3, 1.5]
+const CORE_TIERS := [1.0, 1.1, 1.2, 1.3, 1.3, 1.5]
+const FOCUS_TIERS := [1.3, 1.4, 1.5, 1.6, 1.6, 2.0]
+## "Damage taken ×" by rarity; never below GUARD_FLOOR.
+const GUARD_TIERS := [1.0, 0.9, 0.85, 0.8, 0.8, 0.75]
+const GUARD_FLOOR := 0.6
+## Extra ability firings per battle of a family echo item by rarity.
+const ECHO_TIERS := [1, 1, 2, 2, 2, 3]
+## Endless: factors found there grow per ante beyond the final (mythic twice).
+const ENDLESS_FACTOR_STEP := 0.05
+const ENDLESS_GUARD_STEP := 0.02
+## All equipment factors of one figure together stay at most this big.
+const FACTOR_CAP := 3.0
 ## Equipment rarity odds by act (common, magic, rare, cursed) - good items are rare.
 const RARITY_ODDS := [[1, [85, 13, 2, 0]], [2, [75, 19, 5, 1]], [3, [65, 24, 8, 3]]]
 
@@ -28,13 +43,17 @@ const RARITY_ODDS := [[1, [85, 13, 2, 0]], [2, [75, 19, 5, 1]], [3, [65, 24, 8, 
 static func roll_equipment(db: ContentDb, act: int, rng: RandomNumberGenerator, rarity_bonus: int = 0,
 		forced_rarity: int = -1) -> Dictionary:
 	var bases: Array = db.items["equipment"]
+	# Family items (one focus and one echo per suit) come with their own chance.
+	if db.items.has("family_equipment") and rng.randf() < float(db.items.get("family_chance", 0.0)):
+		bases = db.items["family_equipment"]
 	var base: Dictionary = bases[rng.randi_range(0, bases.size() - 1)]
 	var rarity := forced_rarity if forced_rarity >= 0 else mini(_roll_rarity(act, rng) + rarity_bonus, RARITY_CURSED)
 	# Endless: mythic equipment (15 % at ante 9, +5 % per further ante, at most 50 %).
 	if forced_rarity < 0 and act >= MYTHIC_FROM_ANTE and rng.randf() < minf(0.15 + 0.05 * (act - MYTHIC_FROM_ANTE), 0.5):
 		rarity = RARITY_MYTHIC
 	var power := power_of(act) * (1.5 if rarity == RARITY_MYTHIC else 1.0)
-	var item := {"base": base["id"], "rarity": rarity, "affixes": [], "drawback": {}, "power": power}
+	var item := {"base": base["id"], "rarity": rarity, "affixes": [], "drawback": {}, "power": power,
+		"growth": endless_growth(act, rarity)}
 	var pool: Array = db.items["affixes"].filter(func(a: Dictionary) -> bool:
 		return rarity >= int(a.get("min_rarity", 0)) and not _same_effect(a, base["base"]))
 	for i in AFFIX_COUNT[rarity]:
@@ -43,7 +62,8 @@ static func roll_equipment(db: ContentDb, act: int, rng: RandomNumberGenerator, 
 		var index := rng.randi_range(0, pool.size() - 1)
 		var affix: Dictionary = pool[index]
 		pool.remove_at(index)
-		item["affixes"].append({"id": affix["id"], "value": _roll_value(affix, rng)})
+		var value: Variant = tier_value(String(affix["tier"]), rarity, item["growth"]) if affix.has("tier") else _roll_value(affix, rng)
+		item["affixes"].append({"id": affix["id"], "value": value})
 	if rarity == RARITY_CURSED:
 		var drawbacks: Array = db.items["drawbacks"]
 		var drawback: Dictionary = drawbacks[rng.randi_range(0, drawbacks.size() - 1)]
@@ -52,6 +72,36 @@ static func roll_equipment(db: ContentDb, act: int, rng: RandomNumberGenerator, 
 		var uniques: Array = db.items["uniques"]
 		item["unique"] = uniques[rng.randi_range(0, uniques.size() - 1)]["id"]
 	return item
+
+
+## The definition of an equipment base (plain or family item).
+static func base_def(db: ContentDb, id: String) -> Dictionary:
+	for list_key in ["equipment", "family_equipment"]:
+		for entry in db.items.get(list_key, []):
+			if entry["id"] == id:
+				return entry
+	push_error("Unknown equipment base: " + id)
+	return {}
+
+
+## Endless growth of the factors of an item found at this ante (0 up to ante 8).
+static func endless_growth(ante: int, rarity: int) -> float:
+	var steps := maxi(ante - 8, 0)
+	return steps * ENDLESS_FACTOR_STEP * (2.0 if rarity == RARITY_MYTHIC else 1.0)
+
+
+## A factor by rarity: "factor" (×attack, ×health, ×ability), "core", "focus", "guard".
+static func tier_value(tier: String, rarity: int, growth: float = 0.0) -> float:
+	var r := clampi(rarity, 0, RARITY_MYTHIC)
+	match tier:
+		"guard":
+			var steps := growth / ENDLESS_FACTOR_STEP / (2.0 if rarity == RARITY_MYTHIC else 1.0)
+			return snappedf(maxf(GUARD_TIERS[r] - steps * ENDLESS_GUARD_STEP, GUARD_FLOOR), 0.01)
+		"core":
+			return snappedf(CORE_TIERS[r] + (growth if r > 0 else 0.0), 0.01)
+		"focus":
+			return snappedf(FOCUS_TIERS[r] + growth, 0.01)
+	return snappedf(FACTOR_TIERS[r] + growth, 0.01)
 
 
 ## Whether an affix does the same as an equipment base (same stat or same effect).
@@ -69,16 +119,38 @@ static func equipment_price(db: ContentDb, item: Dictionary) -> int:
 
 
 ## Battle modifiers of an equipment: {"attack", "health", "abilities", "multipliers", "run_gold"}.
-static func equipment_modifiers(db: ContentDb, item: Dictionary) -> Dictionary:
-	var mods := {"attack": 0, "health": 0, "abilities": [], "multipliers": [], "run_gold": 0}
-	var base: Dictionary = _find(db.items["equipment"], item["base"])["base"]
+## suits: the bearer's suits (family items only work on their suit; empty = show all).
+static func equipment_modifiers(db: ContentDb, item: Dictionary, suits: Array = []) -> Dictionary:
+	var mods := {"attack": 0, "health": 0, "abilities": [], "multipliers": [], "run_gold": 0,
+		"health_multipliers": [], "damage_taken": 1.0, "ability_mult": 1.0, "echo": 0}
+	var definition := base_def(db, item["base"])
+	var base: Dictionary = definition["base"]
 	var power := float(item.get("power", 1.0))
-	if base.has("ability"):  # the base ability with its values grown by the item's power
+	var rarity := int(item.get("rarity", 0))
+	var growth := float(item.get("growth", 0.0))
+	var core := tier_value("core", rarity, growth)
+	if definition.has("suit"):  # family item: only for figures of its suit
+		if suits.is_empty() or definition["suit"] in suits:
+			if base.get("focus", false):
+				mods["ability_mult"] *= tier_value("focus", rarity, growth)
+			if base.get("echo", false):
+				mods["echo"] += ECHO_TIERS[clampi(rarity, 0, RARITY_MYTHIC)]
+	elif base.has("ability"):  # the base ability with its values grown by the item's power
 		var ability: Dictionary = base["ability"].duplicate(true)
-		ability["values"] = ability["values"].map(func(v): return scaled_value(base, v, power))
+		var grow := core if definition.get("core", "") == "ability" else 1.0
+		ability["values"] = ability["values"].map(func(v): return _grown(scaled_value(base, v, power), grow))
+		ability["gear"] = true  # levels IV and V leave it as it is
 		mods["abilities"].append(ability)
 	else:
 		_apply_part(mods, base, scaled_value(base, base.get("value", 0), power))
+	if core > 1.0:  # core factor by rarity on the base's own field
+		match String(definition.get("core", "")):
+			"attack":
+				mods["multipliers"].append(core)
+			"health":
+				mods["health_multipliers"].append(core)
+			"guard":
+				mods["damage_taken"] *= maxf(2.0 - core, GUARD_FLOOR)
 	for affix in item["affixes"]:
 		var part := _find(db.items["affixes"], affix["id"])
 		_apply_part(mods, part, scaled_value(part, affix["value"], power))
@@ -88,13 +160,36 @@ static func equipment_modifiers(db: ContentDb, item: Dictionary) -> Dictionary:
 	if item.has("unique"):
 		var unique := _find(db.items["uniques"], item["unique"])
 		_apply_part(mods, unique, unique.get("value", 0))
+	for ability in mods["abilities"]:
+		ability["gear"] = true
+	# Equipment factors together stay at most FACTOR_CAP (stacking with relics stays sane).
+	for key in ["multipliers", "health_multipliers"]:
+		var product := 1.0
+		for f in mods[key]:
+			product *= float(f)
+		if product > FACTOR_CAP:
+			mods[key] = [FACTOR_CAP]
+	mods["ability_mult"] = minf(mods["ability_mult"], FACTOR_CAP)
+	mods["damage_taken"] = maxf(mods["damage_taken"], GUARD_FLOOR)
 	return mods
+
+
+## A whole amount grown by a factor (rounded up); fractions stay.
+static func _grown(value: Variant, factor: float) -> Variant:
+	if factor <= 1.0 or not (value is int or is_equal_approx(float(value), roundf(float(value)))):
+		return value
+	return int(ceil(float(value) * factor))
 
 
 ## Equipment grows with the ante it drops in (owner 29.11.): ante 1 x1,
 ## each further ante +20 % (ante 8 x2.4, endless keeps growing).
 static func power_of(ante: int) -> float:
+	if ante > 8:  # endless: grows like the enemies (+25 % per ante)
+		return (1.0 + POWER_STEP * 7) * pow(ENDLESS_POWER, ante - 8)
 	return 1.0 + POWER_STEP * maxf(ante - 1, 0)
+
+
+const ENDLESS_POWER := 1.25
 
 
 ## An equipment value with the item's power: amounts grow (stats, burn, bleed,
@@ -102,7 +197,7 @@ static func power_of(ante: int) -> float:
 static func scaled_value(part: Dictionary, value: Variant, power: float) -> Variant:
 	# (JSON numbers arrive as floats: whole numbers are amounts, fractions are factors.)
 	var fraction: bool = value is float and not is_equal_approx(float(value), floorf(float(value)))
-	if power <= 1.0 or fraction or part.get("mult", false) or part.has("run_gold"):
+	if power <= 1.0 or fraction or part.has("tier") or part.get("mult", false) or part.has("run_gold"):
 		return value
 	if part.has("ability"):
 		var ability: Variant = part["ability"]
@@ -127,6 +222,12 @@ static func _apply_part(mods: Dictionary, part: Dictionary, value: Variant) -> v
 		mods["abilities"].append(ability)
 	elif part.get("mult", false):
 		mods["multipliers"].append(float(value))
+	elif part.get("health_mult", false):
+		mods["health_multipliers"].append(float(value))
+	elif part.get("damage_taken", false):
+		mods["damage_taken"] *= float(value)
+	elif part.get("ability_mult", false):
+		mods["ability_mult"] *= float(value)
 	elif part.has("run_gold"):
 		mods["run_gold"] += int(part["run_gold"])
 

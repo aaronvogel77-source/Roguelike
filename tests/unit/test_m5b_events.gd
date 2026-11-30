@@ -151,7 +151,7 @@ func test_equipment_follows_rarity_rules() -> void:
 			assert_eq(ids.count(id), 1, "no repeated affix")
 			var affix: Dictionary = Items._find(db.items["affixes"], id)
 			assert_true(rarity >= int(affix.get("min_rarity", 0)))
-			var base: Dictionary = Items._find(db.items["equipment"], item["base"])["base"]
+			var base: Dictionary = Items.base_def(db, item["base"])["base"]
 			assert_false(Items._same_effect(affix, base), "affix repeats base")
 		assert_eq(not item["drawback"].is_empty(), rarity == Items.RARITY_CURSED)
 		assert_eq(item.has("unique"), rarity == Items.RARITY_UNIQUE)
@@ -179,7 +179,7 @@ func _with_unique(def_id: String, unique: String) -> Dictionary:
 
 func test_unique_effects_work_in_battle() -> void:
 	var warlord := Items.equipment_modifiers(_db, {"base": "blade", "rarity": 4, "affixes": [], "drawback": {}, "unique": "warlord"})
-	assert_eq(warlord["multipliers"], [1.5])
+	assert_true(1.5 in warlord["multipliers"], "warlord ×1.5 (besides the blade's core factor)")
 	# Phoenix feather: the bearer dies once and returns.
 	var result := BattleSimulator.simulate([_with_unique("coin_squire", "phoenix_feather")],
 		[{"def": _db.enemies["vault_warden"], "level": 3}])

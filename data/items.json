@@ -22,7 +22,8 @@
       "base": {
         "stat": "attack",
         "value": 2
-      }
+      },
+      "core": "attack"
     },
     {
       "id": "buckler",
@@ -37,14 +38,16 @@
             3
           ]
         }
-      }
+      },
+      "core": "guard"
     },
     {
       "id": "amulet",
       "base": {
         "stat": "health",
         "value": 3
-      }
+      },
+      "core": "health"
     },
     {
       "id": "torch",
@@ -59,7 +62,8 @@
             1
           ]
         }
-      }
+      },
+      "core": "ability"
     },
     {
       "id": "dagger",
@@ -74,7 +78,8 @@
             1
           ]
         }
-      }
+      },
+      "core": "ability"
     },
     {
       "id": "purse",
@@ -89,7 +94,8 @@
             1
           ]
         }
-      }
+      },
+      "core": "attack"
     }
   ],
   "affixes": [
@@ -132,9 +138,8 @@
     {
       "id": "multiplier",
       "mult": true,
-      "min": 1.1,
-      "max": 1.1,
-      "min_rarity": 2
+      "min_rarity": 1,
+      "tier": "factor"
     },
     {
       "id": "burning_hits",
@@ -147,6 +152,24 @@
       "ability": "on_attack|attack_target|apply_bleed",
       "min": 1,
       "max": 1
+    },
+    {
+      "id": "health_mult",
+      "health_mult": true,
+      "tier": "factor",
+      "min_rarity": 1
+    },
+    {
+      "id": "guard",
+      "damage_taken": true,
+      "tier": "guard",
+      "min_rarity": 2
+    },
+    {
+      "id": "ability_mult",
+      "ability_mult": true,
+      "tier": "factor",
+      "min_rarity": 2
     }
   ],
   "drawbacks": [
@@ -429,5 +452,72 @@
       "id": "void_ward",
       "price": 10
     }
-  ]
+  ],
+  "family_equipment": [
+    {
+      "id": "coin_seal",
+      "suit": "coins",
+      "base": {
+        "focus": true
+      },
+      "core": "none"
+    },
+    {
+      "id": "coin_bell",
+      "suit": "coins",
+      "base": {
+        "echo": true
+      },
+      "core": "none"
+    },
+    {
+      "id": "wand_core",
+      "suit": "wands",
+      "base": {
+        "focus": true
+      },
+      "core": "none"
+    },
+    {
+      "id": "wand_ring",
+      "suit": "wands",
+      "base": {
+        "echo": true
+      },
+      "core": "none"
+    },
+    {
+      "id": "cup_chalice",
+      "suit": "cups",
+      "base": {
+        "focus": true
+      },
+      "core": "none"
+    },
+    {
+      "id": "cup_pearl",
+      "suit": "cups",
+      "base": {
+        "echo": true
+      },
+      "core": "none"
+    },
+    {
+      "id": "sword_emblem",
+      "suit": "swords",
+      "base": {
+        "focus": true
+      },
+      "core": "none"
+    },
+    {
+      "id": "sword_horn",
+      "suit": "swords",
+      "base": {
+        "echo": true
+      },
+      "core": "none"
+    }
+  ],
+  "family_chance": 0.3
 }

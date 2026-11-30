@@ -54,8 +54,14 @@ func play(db: ContentDb, seed_value: int, options: Dictionary = {}) -> RunState:
 	for id in options.get("start_pacts", []):
 		run.pacts.append(id)
 	var guard := 0
-	while run.stage != RunState.Stage.WON and run.stage != RunState.Stage.LOST and guard < 3000:
+	var endless: bool = options.get("endless", false)
+	while run.stage != RunState.Stage.LOST and guard < 8000:
 		guard += 1
+		if run.stage == RunState.Stage.WON:
+			# Endless measurement (owner 30.11.): play on until the run is lost.
+			if not endless or run.endless or not run.continue_endless():
+				break
+			continue
 		if run.crown_offer:
 			run.take_crown("slot" if run.slot_count() < RunState.CROWN_MAX_SLOTS else "relic")
 			continue
@@ -109,6 +115,21 @@ func _figure_value(def_id: String, level: int = 1) -> float:
 	value *= RANK_VALUE.get(d["rank"], 1.0) * 0.5 + 0.5
 	if knobs.get("suit", false) and main_suit != "" and d["suit"] == main_suit:
 		value *= 1.8
+	return value
+
+
+## Rough worth of an equipment item on a figure: its power and factors by rarity;
+## family items only count on their own suit.
+func _gear_value(item: Dictionary, figure: Dictionary) -> float:
+	var mods := Items.equipment_modifiers(run.db, item, run.figure_suits(figure))
+	var value := 1.0 + float(mods["attack"]) * 0.3 + float(mods["health"]) * 0.15 + mods["abilities"].size() * float(item.get("power", 1.0)) * 0.5
+	for f in mods["multipliers"]:
+		value *= float(f)
+	for f in mods["health_multipliers"]:
+		value *= sqrt(float(f))
+	value *= 1.0 / sqrt(float(mods["damage_taken"]))
+	value *= float(mods["ability_mult"])
+	value += float(mods["echo"]) * 1.5
 	return value
 
 
@@ -549,16 +570,26 @@ func _handle_pack() -> void:
 			run.close_pack()
 			return
 		run.take_pack_item(best, best_target)
-		# Equipment lands in the stash: put it straight on the strongest figure.
+		# Equipment lands in the stash: put it on the figure where it gains most
+		# (an old, weaker item is swapped out and sold - owner 30.11.).
 		while not run.stash.is_empty():
+			var item: Dictionary = run.stash[run.stash.size() - 1]
 			var wearer := -1
-			var value := -1.0
+			var best_gain := 0.0
 			for i in run.row.size():
 				var figure = run.row[i]
-				if figure != null and not figure.has("equipment") and run.can_add_object(figure, "equipment") and _row_value(figure) > value:
-					value = _row_value(figure)
+				if figure == null or not run.can_add_object(figure, "equipment"):
+					continue
+				var old_value := _gear_value(figure["equipment"], figure) if figure.has("equipment") else 0.0
+				var gain := (_gear_value(item, figure) - old_value) * sqrt(maxf(_row_value(figure), 1.0))
+				if gain > best_gain:
+					best_gain = gain
 					wearer = i
+			var swapped: bool = wearer >= 0 and run.row[wearer].has("equipment")
 			if wearer < 0 or not run.equip_from_stash(run.stash.size() - 1, wearer):
+				run.sell_stash(run.stash.size() - 1)
+				continue
+			if swapped:  # the old item took the new one's stash place: sell it
 				run.sell_stash(run.stash.size() - 1)
 
 

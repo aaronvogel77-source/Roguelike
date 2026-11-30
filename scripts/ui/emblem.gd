@@ -40,6 +40,8 @@ const COLORS := {
 const EQUIPMENT_KINDS := {
 	"blade": "sword", "buckler": "shield", "amulet": "life",
 	"torch": "burn", "dagger": "bleed", "purse": "coin",
+	"coin_seal": "coin", "coin_bell": "coin", "wand_core": "burn", "wand_ring": "burn",
+	"cup_chalice": "life", "cup_pearl": "life", "sword_emblem": "sword", "sword_horn": "sword",
 }
 
 ## Which emblem represents an ability effect.

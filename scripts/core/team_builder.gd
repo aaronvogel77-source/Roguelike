@@ -272,11 +272,16 @@ static func _apply_objects(run: RunState, entry: Dictionary, figure: Dictionary)
 	if int(figure.get("bonus_attack", 0)) != 0 or int(figure.get("bonus_health", 0)) != 0:
 		entry["sources"].append("tarot_strength")
 	if figure.has("equipment"):
-		var mods := Items.equipment_modifiers(run.db, figure["equipment"])
+		var mods := Items.equipment_modifiers(run.db, figure["equipment"], entry.get("suits", [entry.get("suit", "")]))
 		entry["bonus_attack"] += mods["attack"]
 		entry["bonus_health"] += mods["health"]
 		entry["multipliers"].append_array(mods["multipliers"])
 		entry["abilities"].append_array(mods["abilities"])
+		# Equipment factors (owner 30.11.): health ×, damage taken ×, ability ×, family echo.
+		entry["health_multipliers"] = entry.get("health_multipliers", []) + mods["health_multipliers"]
+		entry["damage_taken"] = float(entry.get("damage_taken", 1.0)) * mods["damage_taken"]
+		entry["ability_mult"] = float(entry.get("ability_mult", 1.0)) * mods["ability_mult"]
+		entry["echo"] = int(entry.get("echo", 0)) + mods["echo"]
 	if figure.get("cursed", false):  # cursed well: +3/+3, but cursed every battle
 		entry["abilities"].append(_ability("battle_start", "self", "apply_curse", 2))
 	# Negative events: plague (-2 health until the act ends), curse fog (next battle).

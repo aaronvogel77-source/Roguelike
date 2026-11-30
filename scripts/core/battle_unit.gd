@@ -24,6 +24,11 @@ var health: int
 var max_health: int
 ## Attack multipliers, applied after additive changes: (attack - curse) × product.
 var multipliers: Array[float] = []
+## Equipment (owner 30.11.): damage taken × (never below Items.GUARD_FLOOR),
+## own ability values ×, and extra firings left from a family echo item.
+var damage_taken := 1.0
+var ability_mult := 1.0
+var echo_left := 0
 ## Status stacks, e.g. {"shield": 3, "burn": 2}.
 var statuses: Dictionary = {}
 var curse_turns_left := 0
@@ -108,7 +113,18 @@ func effective_attack() -> int:
 ## Value of an ability for this unit's level (values hold one entry per level).
 ## A fused ability carries the level its figure had ("level"), the unit's own otherwise.
 func level_value(ability: Dictionary) -> float:
+	var value := _raw_level_value(ability)
+	# Equipment "ability ×": the figure's own whole amounts grow (shares stay).
+	if ability_mult > 1.0 and not ability.get("gear", false) and value >= 1.0 \
+			and is_equal_approx(value, floorf(value)):
+		value = ceilf(value * ability_mult)
+	return value
+
+
+func _raw_level_value(ability: Dictionary) -> float:
 	var values: Array = ability["values"]
+	if ability.get("gear", false):  # equipment keeps its own value on every level
+		return float(values[clampi(level, 1, values.size()) - 1])
 	var at := maxi(level, int(ability.get("level", 1)))
 	if at <= values.size():
 		return float(values[at - 1])
