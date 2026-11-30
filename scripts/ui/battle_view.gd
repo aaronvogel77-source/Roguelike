@@ -144,7 +144,7 @@ func _announce_boss(boss_name: String, rule_text: String) -> void:
 	stripe.position = Vector2(-banner_size.x, y)
 	var tween := create_tween()
 	tween.tween_property(stripe, "position:x", (view.x - banner_size.x) / 2, 0.35).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
-	tween.tween_interval(3.5)  # long enough to read the rule
+	tween.tween_interval(3.5 / _speed)  # long enough to read the rule (shorter on fast forward)
 	tween.tween_property(stripe, "position:x", view.x, 0.35).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_IN)
 	tween.tween_callback(stripe.queue_free)
 	await tween.finished
@@ -834,6 +834,9 @@ func _float_number(text: String, at: Vector2, color: Color, font_size := 28) -> 
 		if hit.is_empty():
 			break
 		label.position.y = (hit[0][0] as Rect2).position.y - label.size.y - 2.0
+	if label.position.y < FLOAT_MIN_TOP + 56.0:  # no room above: step aside instead
+		label.position.y = FLOAT_MIN_TOP + 56.0
+		label.position.x = clampf(label.position.x + label.size.x * 0.7, 8.0, view.x - label.size.x - 8.0)
 	_float_rects.append([Rect2(label.position, label.size), now])
 	label.scale = Vector2(0.4, 0.4)
 	var pop := create_tween()
@@ -1028,6 +1031,8 @@ func _show_summary(event: Dictionary) -> void:
 	if is_instance_valid(_summary):
 		_summary.queue_free()
 	_banner.text = ""  # the summary names the result
+	for leftover in _fx_layer.get_children():  # floating numbers lie above the stage, not above the summary
+		leftover.queue_free()
 	_pause_button.disabled = true
 	_step_button.disabled = true
 	var overlay := ColorRect.new()

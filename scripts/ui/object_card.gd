@@ -161,7 +161,7 @@ func _build(db: ContentDb, card_size: Vector2, compact: bool) -> void:
 		text.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 		text.add_theme_constant_override("outline_size", 3)
 	text.add_theme_color_override("default_color", Palette.PARCHMENT)
-	text.text = "[center]" + "\n".join(lines.map(func(l: String) -> String: return _highlight_label(Keywords.colorize(l, true, 15)))) + "[/center]"
+	text.text = "[center]" + "\n".join(lines.map(func(l: String) -> String: return _highlight_label(Keywords.colorize(l, true, 15)).replace(" [", "\u00a0[").replace("[/img] ", "[/img]\u00a0"))) + "[/center]"
 	column.add_child(text)
 	if unique:
 		_add_unique_shine(card_size)
@@ -336,7 +336,7 @@ func _build_framed(card_size: Vector2, margin: int, emblem_kind: String, subtitl
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_theme_constant_override("separation", 2)
-	if subtitle != "":  # equipment rarity in its colour
+	if subtitle != "" and not _is_mythic():  # equipment rarity in its colour (mythic: the tag above says it)
 		column.add_child(_label(subtitle, 12 if h < 240 else 13, border.lightened(0.15)))
 	var text := RichTextLabel.new()
 	text.bbcode_enabled = true
@@ -345,7 +345,7 @@ func _build_framed(card_size: Vector2, margin: int, emblem_kind: String, subtitl
 	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	text.add_theme_font_size_override("normal_font_size", 13 if h < 240 else 14)
 	text.add_theme_color_override("default_color", Color("f6f0e2"))
-	text.text = "[center]" + "\n".join(lines.map(func(l: String) -> String: return _highlight_label(Keywords.colorize(l, true, 15)))) + "[/center]"
+	text.text = "[center]" + "\n".join(lines.map(func(l: String) -> String: return _highlight_label(Keywords.colorize(l, true, 15)).replace(" [", "\u00a0[").replace("[/img] ", "[/img]\u00a0"))) + "[/center]"
 	column.add_child(text)
 	place.call(column, split, window[1] - 0.01, w * 0.17)
 	_fit_text.call_deferred(text, h * (window[1] - 0.01 - split) - 4.0)

@@ -2827,6 +2827,7 @@ func _build_pack_overlay() -> void:
 	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_theme_constant_override("separation", 14)
+	column.offset_top = 14  # the title keeps a margin to the top edge
 	overlay.add_child(column)
 	var open: Dictionary = _run.open_pack
 	var title := _label("%s  ·  %s" % [ItemText.pack_name(open["pack"]),
