@@ -130,3 +130,9 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] Rarities are too high for figures: even rarer than the supervisor proposal (A5: Queen+ < 67 %, King < 22 % per visit); no ace pack in the boss treasury (owner: they were meant to be gone)
 - [x] Ritual candle fusions rarer, so drawing one feels special: very rare (owner): no guaranteed boss candle at all, arcana pack 2 % (max 1), market rarer
 - [x] Owner got no test link for the v0.51 deploy: link given (https://aaronvogel77-source.github.io/Roguelike/); always give the link after every deploy
+
+## 30.11. after v0.52 test (owner screenshots)
+- [ ] Drowned King final form + Blutdurst (50 % lifesteal): impossible to lose (lifesteal with huge attack heals fully every hit)
+- [ ] More relic places unlocked: the figure row gets smaller (planning layout)
+- [ ] Battle top line: rule ticker runs under the Menü button (screenshot)
+- [ ] Supervisor: double-check every ability in combination with all relics, tarot cards and other figures' abilities for correctness
