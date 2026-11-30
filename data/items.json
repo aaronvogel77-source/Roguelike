@@ -387,7 +387,7 @@
     ],
     "weights": {
       "altar": 0.5,
-      "fusion_altar": 2.5
+      "fusion_altar": 5.0
     },
     "negative_ids": [
       "tax_raid",
