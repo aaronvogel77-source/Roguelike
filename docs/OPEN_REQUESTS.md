@@ -106,6 +106,7 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] New skin sprites get matching PixelLab attack/hurt/death animations (old ones belonged to earlier designs)
 
 ## Deployed
+- v0.51 deployed 30.11. after owner OK ("du kannst jetzt schon mal deployen zum testen")
 - v0.50.2 deployed 29.11. after owner OK ("Deployen")
 - v0.50.1 deployed 29.11. after owner OK (staggered rows)
 - v0.50 deployed 29.11. after owner OK ("Zuerst korrigieren dann deployen")
@@ -118,3 +119,6 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] Outermost figure in long staggered rows no longer cut at the edge (screenshot checked)
 - [x] Bug found on the way: whole affix ranges rolled fractions ("+1,15 Leben"), double plus ("+ +4")
 - [x] Balance: antes 6–8 and the tower harder (tower 84 % → 51 %, A6–A8 88–97 %), measured bal_v65; Leviathan unchanged by -3 health (open)
+
+## 30.11. Equipment multipliers (owner)
+- [ ] Equipment needs stronger multipliers, not only "+": far too weak in the endgame. Supervisor reviews all equipment and proposes values first.
