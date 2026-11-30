@@ -138,10 +138,8 @@ static func apply(battle: BattleSimulator, owner: BattleUnit, effect: String, va
 		"swap_stats":
 			for t: BattleUnit in targets:
 				var old_attack := t.attack
-				# A tank built on health shares must not become a giant hitter (owner 30.11. caps):
-				# the new attack is at most three times the old one.
-				t.attack = mini(t.health, maxi(old_attack, 1) * 3)
-				t.health = maxi(old_attack, 1)
+				t.attack = t.health
+				t.health = old_attack
 				t.max_health = t.health
 				battle.emit_update(t)
 			return not targets.is_empty()
