@@ -122,7 +122,7 @@ func _figure_value(def_id: String, level: int = 1) -> float:
 ## family items only count on their own suit.
 func _gear_value(item: Dictionary, figure: Dictionary) -> float:
 	var mods := Items.equipment_modifiers(run.db, item, run.figure_suits(figure))
-	var value := 1.0 + float(mods["attack"]) * 0.3 + float(mods["health"]) * 0.15 + mods["abilities"].size() * float(item.get("power", 1.0)) * 0.5
+	var value: float = 1.0 + float(mods["attack"]) * 0.3 + float(mods["health"]) * 0.15 + mods["abilities"].size() * float(item.get("power", 1.0)) * 0.5
 	for f in mods["multipliers"]:
 		value *= float(f)
 	for f in mods["health_multipliers"]:
