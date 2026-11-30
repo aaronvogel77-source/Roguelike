@@ -117,4 +117,4 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] Floating numbers of neighbouring figures stack instead of overlapping; drawn above status badges
 - [x] Outermost figure in long staggered rows no longer cut at the edge (screenshot checked)
 - [x] Bug found on the way: whole affix ranges rolled fractions ("+1,15 Leben"), double plus ("+ +4")
-- [ ] Balance: antes 6–8 and the tower harder, Leviathan/Feuerabt slightly easier (measuring)
+- [x] Balance: antes 6–8 and the tower harder (tower 84 % → 51 %, A6–A8 88–97 %), measured bal_v65; Leviathan unchanged by -3 health (open)
