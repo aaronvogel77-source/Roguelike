@@ -64,12 +64,12 @@ func _build(db: ContentDb, card_size: Vector2, compact: bool) -> void:
 			title = ItemText.relic_name(entry["id"])
 			border = Emblem.COLORS["relic"]
 			lines = [ItemText.relic_text(entry["id"])]
-			if entry.has("rarity"):  # owned relic: rarity and its power
+			if int(entry.get("rarity", 0)) > 0:  # owned relic of a higher rarity: its colour
 				var relic_rarity: int = ItemText.TAROT_RARITY[clampi(int(entry["rarity"]), 0, 3)]
 				subtitle = ItemText.rarity_name(relic_rarity)
 				border = ItemText.RARITY_COLORS[relic_rarity]
-				if entry.has("power"):
-					lines.append(TranslationServer.translate("UI_RELIC_POWER").replace("{v}", NumberFormat.decimal(snappedf(float(entry["power"]), 0.01))))
+			if entry.has("power") and not compact:
+				lines.append(TranslationServer.translate("UI_RELIC_POWER").replace("{v}", NumberFormat.decimal(snappedf(float(entry["power"]), 0.01))))
 			if entry.has("growth"):  # growing relic: step and progress to the next
 				var growth: Dictionary = entry["growth"]
 				lines.append(TranslationServer.translate("UI_GROWTH") % [int(growth["steps"]),
