@@ -25,7 +25,8 @@ static func equipment_lines(db: ContentDb, item: Dictionary) -> Array:
 	lines.append(_fill("EQUIP_%s_DESC" % String(item["base"]).to_upper(), base_value))
 	for affix in item["affixes"]:
 		var part: Dictionary = _find(db.items["affixes"], affix["id"])
-		lines.append("+ " + _fill("AFFIX_" + String(affix["id"]).to_upper(), Items.scaled_value(part, affix["value"], power)))
+		var text := _fill("AFFIX_" + String(affix["id"]).to_upper(), Items.scaled_value(part, affix["value"], power))
+		lines.append(text if text.begins_with("+") or text.begins_with("×") else "+ " + text)  # never "+ +4"
 	if not item.get("drawback", {}).is_empty():
 		lines.append("− " + _fill("AFFIX_" + String(item["drawback"]["id"]).to_upper(), item["drawback"]["value"]))
 	if item.has("unique"):

@@ -402,6 +402,7 @@ RARITY_5,Mythisch,Mythic
 RARITY_5_DESC,"+3 Zusatzeffekte, stärker (nur Endlos)","+3 bonus effects, stronger (endless only)"
 UI_UNIQUE_EFFECT,Einzigartig,Unique
 UI_RARE_UNIQUE,Einzigartig!,Unique!
+UI_RARE_MYTHIC,Mythisch!,Mythic!
 UNIQUE_PHOENIX_FEATHER,Phönixfeder – kehrt nach dem Tod 1× mit halbem Leben zurück,Phoenix Feather – returns once after death with half health
 UNIQUE_BLOODTHIRST,Blutdurst – heilt sich um 50 % seines Schadens,Bloodthirst – heals 50 % of its damage
 UNIQUE_WARLORD,"Kriegsherr – ×1,5 Angriff",Warlord – ×1.5 attack

@@ -110,3 +110,11 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - v0.50.1 deployed 29.11. after owner OK (staggered rows)
 - v0.50 deployed 29.11. after owner OK ("Zuerst korrigieren dann deployen")
 - v0.47 + v0.48 + v0.49 deployed 29.11. after owner OK
+
+## 30.11. v0.51 leftovers + balance (owner: "Erst Restpunkte + Balance")
+- [x] Mythic equipment: own PixelLab lava frame + "Mythisch!" tag (screenshot checked)
+- [x] Boss banner stays 3.5 s instead of 2 s
+- [x] Floating numbers of neighbouring figures stack instead of overlapping; drawn above status badges
+- [x] Outermost figure in long staggered rows no longer cut at the edge (screenshot checked)
+- [x] Bug found on the way: whole affix ranges rolled fractions ("+1,15 Leben"), double plus ("+ +4")
+- [ ] Balance: antes 6–8 and the tower harder, Leviathan/Feuerabt slightly easier (measuring)

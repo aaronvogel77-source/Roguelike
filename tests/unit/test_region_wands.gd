@@ -99,7 +99,7 @@ func test_late_antes_scale_enemy_stats() -> void:
 	var late: Array = EnemyGenerator.options(_db, "coins", 6, 1, rng)
 	assert_false(early[0]["team"][0].has("scale"), "ante 2: no factor")
 	var scale: Array = late[0]["team"][0]["scale"]
-	assert_almost_eq(float(scale[1]), pow(EnemyGenerator.ANTE_HEALTH, 4), 0.001)
+	assert_almost_eq(float(scale[1]), pow(EnemyGenerator.ANTE_HEALTH, 4) * EnemyGenerator.LATE_GROWTH.y, 0.001, "ante 6: one late step")
 	var unit: Dictionary = late[0]["team"][0]
 	var definition: Dictionary = EnemyGenerator.unit_def(_db, unit)
 	assert_gt(int(definition["health"]), int(_db.enemies[unit["def_id"]]["health"]))

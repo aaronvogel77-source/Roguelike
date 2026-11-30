@@ -144,7 +144,7 @@ func _announce_boss(boss_name: String, rule_text: String) -> void:
 	stripe.position = Vector2(-banner_size.x, y)
 	var tween := create_tween()
 	tween.tween_property(stripe, "position:x", (view.x - banner_size.x) / 2, 0.35).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
-	tween.tween_interval(2.0)
+	tween.tween_interval(3.5)  # long enough to read the rule
 	tween.tween_property(stripe, "position:x", view.x, 0.35).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_IN)
 	tween.tween_callback(stripe.queue_free)
 	await tween.finished
@@ -190,6 +190,7 @@ func _build_layout() -> void:
 	_fx_layer = Control.new()
 	_fx_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_fx_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fx_layer.z_index = 8  # above the figures and their status badges (they reach z 4 + 1)
 	add_child(_fx_layer)
 
 	_detail_panel = DetailPanel.new()
@@ -802,6 +803,7 @@ func _float_on(uid: int, text: String, color: Color, font_size := 28) -> void:
 
 
 var _float_times := {}  # uid -> msec of its recent floating numbers
+var _float_rects: Array = []  # [Rect2, msec] of the recent floating numbers
 
 
 ## Lowest top edge a floating number may reach (below the turn plate).
@@ -822,6 +824,17 @@ func _float_number(text: String, at: Vector2, color: Color, font_size := 28) -> 
 	var view := get_viewport_rect().size
 	label.position.y = maxf(label.position.y, FLOAT_MIN_TOP + 56.0)
 	label.position.x = clampf(label.position.x, 8.0, view.x - label.size.x - 8.0)
+	# Numbers on neighbouring figures at the same moment must not overlap either:
+	# the newer one moves up above the older one.
+	var now := Time.get_ticks_msec()
+	_float_rects = _float_rects.filter(func(r: Array) -> bool: return now - int(r[1]) < 450)
+	for attempt in 4:
+		var rect := Rect2(label.position, label.size).grow(2.0)
+		var hit: Array = _float_rects.filter(func(r: Array) -> bool: return (r[0] as Rect2).intersects(rect))
+		if hit.is_empty():
+			break
+		label.position.y = (hit[0][0] as Rect2).position.y - label.size.y - 2.0
+	_float_rects.append([Rect2(label.position, label.size), now])
 	label.scale = Vector2(0.4, 0.4)
 	var pop := create_tween()
 	pop.tween_property(label, "scale", Vector2(1.2, 1.2), 0.12 / _speed)

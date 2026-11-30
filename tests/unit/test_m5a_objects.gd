@@ -394,3 +394,12 @@ func test_mythic_equipment_only_in_endless_antes() -> void:
 	assert_eq(early, 0, "no mythic before ante 9")
 	assert_gt(late, 20, "mythic shows up in the endless antes")
 	assert_gt(Items.equipment_price(_db, {"rarity": Items.RARITY_MYTHIC}), 9)
+
+
+func test_whole_affix_ranges_roll_whole_numbers() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	var part := {"id": "plus_health", "stat": "health", "min": 1.0, "max": 2.0}  # as JSON delivers it
+	for i in 30:
+		var value: Variant = Items._roll_value(part, rng)
+		assert_eq(float(value), roundf(float(value)), "whole range gives whole numbers")

@@ -211,6 +211,10 @@ func _row_need(row_widths: Array, staggered: bool) -> float:
 	var need := 0.0
 	for i in row_widths.size():
 		need += float(row_widths[i]) * (STAGGER_STEP if staggered and i > 0 else 1.0)
+	# The outermost figure keeps its full width: room for the half that sticks
+	# out past its narrowed step, so it is never cut at the screen edge.
+	if staggered and row_widths.size() > 1:
+		need += float(row_widths[-1]) * (1.0 - STAGGER_STEP) / 2.0
 	return need
 
 

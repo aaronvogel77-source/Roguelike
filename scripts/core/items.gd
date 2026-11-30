@@ -144,11 +144,12 @@ static func _roll_value(part: Dictionary, rng: RandomNumberGenerator) -> Variant
 		return int(part["run_gold"])
 	var low: Variant = part.get("min", 0)
 	var high: Variant = part.get("max", low)
-	if low is float or high is float:
+	var whole := is_equal_approx(float(low), roundf(float(low))) and is_equal_approx(float(high), roundf(float(high)))
+	if (low is float or high is float) and not whole:  # (JSON: whole floats are amounts)
 		if is_equal_approx(float(low), float(high)):
 			return float(low)
 		return snappedf(rng.randf_range(float(low), float(high)), 0.05)
-	return rng.randi_range(int(low), int(high))
+	return rng.randi_range(roundi(float(low)), roundi(float(high)))
 
 
 # --- Packs ------------------------------------------------------------------------

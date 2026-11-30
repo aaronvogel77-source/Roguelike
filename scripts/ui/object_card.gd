@@ -16,6 +16,7 @@ const FRAMED := {
 	"relic": {"front": "relic", "window": [0.15, 0.74], "name": [0.83, 0.945]},
 	"pact": {"front": "pact", "window": [0.16, 0.78], "name": [0.865, 0.945]},
 	"equipment": {"front": "forge", "window": [0.15, 0.82], "name": [0.88, 0.96]},
+	"mythic": {"front": "mythic", "window": [0.15, 0.82], "name": [0.88, 0.96]},
 }
 
 ## {"kind": "equipment|tarot|relic", ...} as stored in the run.
@@ -110,8 +111,8 @@ func _build(db: ContentDb, card_size: Vector2, compact: bool) -> void:
 		return
 	if FRAMED.has(kind) and FigureActor._trial_sprite("front_" + String(FRAMED[kind]["front"])) != null:
 		_build_framed(card_size, margin, emblem_kind, subtitle, border)
-		if unique:
-			_add_unique_shine(card_size)
+		if unique or _is_mythic():
+			_add_unique_shine(card_size, _is_mythic())
 		return
 	var column := VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -167,9 +168,10 @@ func _build(db: ContentDb, card_size: Vector2, compact: bool) -> void:
 
 
 ## Turquoise rays behind a unique item and an "Einzigartig!" tag above it.
-func _add_unique_shine(card_size: Vector2) -> void:
+func _add_unique_shine(card_size: Vector2, mythic := false) -> void:
 	var shine := RareShine.new()
-	shine.unique = true
+	shine.unique = not mythic
+	shine.epic = mythic
 	shine.show_behind_parent = true
 	shine.top_level = false
 	var holder := Control.new()
@@ -184,7 +186,8 @@ func _add_unique_shine(card_size: Vector2) -> void:
 	shine.offset_right = pad.x
 	shine.offset_top = -pad.y
 	shine.offset_bottom = pad.y
-	var tag := _label(TranslationServer.translate("UI_RARE_UNIQUE"), 16, ItemText.RARITY_COLORS[Items.RARITY_UNIQUE])
+	var rarity := Items.RARITY_MYTHIC if mythic else Items.RARITY_UNIQUE
+	var tag := _label(TranslationServer.translate("UI_RARE_MYTHIC" if mythic else "UI_RARE_UNIQUE"), 16, ItemText.RARITY_COLORS[rarity])
 	tag.add_theme_color_override("font_outline_color", Color.BLACK)
 	tag.add_theme_constant_override("outline_size", 6)
 	tag.size = Vector2(card_size.x, 24)
@@ -313,7 +316,7 @@ func _build_tarot(card_size: Vector2, margin: int) -> void:
 ## Relic, pact and forge cards on their PixelLab fronts: symbol and text in
 ## the window, the name on the name plate (like the tarot cards).
 func _build_framed(card_size: Vector2, margin: int, emblem_kind: String, subtitle: String, border: Color) -> void:
-	var layout: Dictionary = FRAMED[entry["kind"]]
+	var layout: Dictionary = FRAMED["mythic" if _is_mythic() else entry["kind"]]
 	var area := Control.new()
 	area.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(area)
@@ -357,6 +360,12 @@ func _build_framed(card_size: Vector2, margin: int, emblem_kind: String, subtitl
 	name.autowrap_mode = TextServer.AUTOWRAP_OFF
 	name.clip_text = true
 	place.call(name, name_box[0], name_box[1], w * 0.15)
+
+
+## Mythic equipment has its own molten PixelLab frame.
+func _is_mythic() -> bool:
+	return entry["kind"] == "equipment" and int(entry["item"].get("rarity", 0)) == Items.RARITY_MYTHIC \
+		and FigureActor._trial_sprite("front_mythic") != null
 
 
 ## Long texts (pacts) shrink until they fit in the window, never over the plate.

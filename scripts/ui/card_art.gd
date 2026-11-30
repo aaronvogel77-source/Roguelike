@@ -156,6 +156,8 @@ static func for_object(kind: String, rarity: int, size_px: Vector2) -> Dictionar
 		return _cached("t:%d:%d" % [w, h], func() -> Dictionary: return _tarot(w, h))
 	# PixelLab fronts: relic (turquoise/gold), pact (crimson iron), forge (ember iron).
 	var front_kind: String = {"relic": "relic", "pact": "pact", "equipment": "forge"}.get(kind, "")
+	if kind == "equipment" and rarity == Items.RARITY_MYTHIC and FigureActor._trial_sprite("front_mythic") != null:
+		front_kind = "mythic"
 	var front := FigureActor._trial_sprite("front_" + front_kind) if front_kind != "" else null
 	if front != null:
 		var key := "objfront:%s:%d:%d" % [front_kind, w, h]

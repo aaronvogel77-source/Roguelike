@@ -50,6 +50,9 @@ static var ANTE_ATTACK := 1.28
 static var ANTE_HEALTH := 1.4
 ## Act-1 boss types return "awakened" in later antes (odd antes from 3).
 static var AWAKENED := Vector2(1.15, 1.4)
+## Extra growth per ante after ante 5 (antes 6 to 8).
+const LATE_FROM := 5
+static var LATE_GROWTH := Vector2(1.12, 1.2)
 ## Stat factor of the bosses (unit only) in antes 1 and 2 (the rising funnel:
 ## the first bosses are no wall any more).
 static var EARLY_BOSS := [Vector2(1.0, 0.95), Vector2(0.6, 0.45)]
@@ -60,6 +63,9 @@ static func ante_scale(ante: int) -> Vector2:
 	if ante <= 2:
 		return Vector2.ONE
 	var base := Vector2(pow(ANTE_ATTACK, mini(ante, FINAL_ANTE) - 2), pow(ANTE_HEALTH, mini(ante, FINAL_ANTE) - 2))
+	if ante > LATE_FROM:  # late antes climb faster: strong teams must stay challenged
+		var late := mini(ante, FINAL_ANTE) - LATE_FROM
+		base = Vector2(base.x * pow(LATE_GROWTH.x, late), base.y * pow(LATE_GROWTH.y, late))
 	if ante > FINAL_ANTE:  # endless: a steep climb that ends every run
 		base = Vector2(base.x * pow(ENDLESS_ATTACK, ante - FINAL_ANTE), base.y * pow(ENDLESS_HEALTH, ante - FINAL_ANTE))
 	return base
