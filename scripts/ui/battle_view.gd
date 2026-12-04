@@ -448,6 +448,9 @@ func _show_start_state(start_event: Dictionary) -> void:
 	if is_instance_valid(_summary):
 		_summary.queue_free()
 	_stats.clear()
+	_best_hit = {}
+	_best_chain = 0
+	_rule_counts.clear()
 	_names.clear()
 	_clash_pair = []
 	_last_trigger = -1
@@ -536,6 +539,7 @@ func _play_events(token: int) -> void:
 		match event["type"]:
 			"turn":
 				_combo = 0
+				_turn_triggers = 0
 				if i > 1:
 					await _wait(0.3)  # breathing room between turns
 				_turn_label.text = tr("UI_TURN") % event["turn"]
@@ -629,7 +633,9 @@ func _show_trigger(event: Dictionary) -> void:
 	var kind := Emblem.kind_for_effect(event["effect"])
 	var color: Color = Emblem.COLORS.get(kind, Palette.GOLD)
 	if not _skipping:
-		Sound.play(TRIGGER_SOUNDS.get(kind, "magic"), -6.0)
+		# Abilities one after another in a turn sound higher and higher (owner 04.12.: juice).
+		_turn_triggers += 1
+		Sound.play(TRIGGER_SOUNDS.get(kind, "magic"), -6.0, minf(1.0 + 0.06 * (_turn_triggers - 1), 1.6))
 	# Blessings, boss rules and burn jumps act through a figure; they are not
 	# its special attack (that would use up its one special scene per battle).
 	var special := _special_name(source, event["effect"]) if not event.get("passive", false) else ""
@@ -746,7 +752,16 @@ func _show_damage(event: Dictionary) -> void:
 	var color: Color = Palette.DAMAGE_FLASH
 	if event["source"] in ["burn", "bleed"]:
 		color = Emblem.COLORS[event["source"]]
-	_float_number("-%d" % event["amount"], _stage.screen_center(event["uid"]), color, 50)
+	var amount := int(event["amount"])
+	var health_before := int(event.get("health_after", 0)) + amount
+	if not (event["uid"] in _player_uids()) and amount > int(_best_hit.get("amount", 0)):
+		_best_hit = {"amount": amount, "uid": _clash_pair[0] if _clash_pair.size() == 2 and event["source"] in ["attack", "pierce"] else _last_trigger}
+	if amount >= BIG_HIT and amount * 2 >= health_before:
+		# A big hit: the number counts up, grows, and the stage shakes.
+		_float_count(amount, _stage.screen_center(event["uid"]), color, mini(56 + amount / 20, 96))
+		_shake_screen(minf(3.0 + amount / 40.0, 12.0))
+	else:
+		_float_number("-%d" % amount, _stage.screen_center(event["uid"]), color, 50)
 	# Overkill: the damage beyond the last health point, big and gold, the
 	# screen shakes (harder the bigger it is).
 	var overkill := int(event.get("overkill", 0))
@@ -757,6 +772,9 @@ func _show_damage(event: Dictionary) -> void:
 
 
 var _combo := 0
+var _turn_triggers := 0  # abilities fired this turn (their tone rises)
+var _best_hit := {}  # {"amount", "uid"}: the biggest single hit of the player
+var _best_chain := 0
 var _player_uid_list: Array = []
 var _shake_tween: Tween
 var _stage_home := Vector2.ZERO
@@ -765,12 +783,40 @@ var _stage_home := Vector2.ZERO
 ## Chain reactions count up in one turn: "Kette ×2", "×3" ... bigger each time.
 func _show_combo() -> void:
 	_combo += 1
+	_best_chain = maxi(_best_chain, _combo)
 	if _combo < 2 or _skipping:
 		return
 	Sound.play("magic", -4.0 + _combo)
 	_float_number(tr("UI_CHAIN") % _combo, _turn_label.global_position + Vector2(_turn_label.size.x / 2 - 40, 120),
 		Palette.GOLD, mini(34 + _combo * 8, 90))
 	_shake_screen(minf(2.0 + _combo, 10.0))
+
+
+## Hits at least this big (and taking half the target's health) count up.
+const BIG_HIT := 20
+
+
+## A damage number that counts up from zero, then rises like the others.
+func _float_count(value: int, at: Vector2, color: Color, font_size: int) -> void:
+	var label := _make_label("-0", font_size, color)
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", maxi(6, font_size / 5))
+	_fx_layer.add_child(label)
+	label.text = "-%d" % value
+	label.reset_size()
+	label.pivot_offset = label.size / 2
+	var view := get_viewport_rect().size
+	label.position = at - Vector2(label.size.x / 2, label.size.y)
+	label.position.y = maxf(label.position.y, FLOAT_MIN_TOP + 56.0)
+	label.position.x = clampf(label.position.x, 8.0, view.x - label.size.x - 8.0)
+	label.text = "-0"
+	var count := create_tween()
+	count.tween_method(func(v: float) -> void: label.text = "-%d" % int(v), 0.0, float(value), 0.35 / _speed)
+	count.parallel().tween_property(label, "scale", Vector2(1.3, 1.3), 0.35 / _speed).from(Vector2(0.6, 0.6))
+	count.tween_property(label, "scale", Vector2.ONE, 0.1 / _speed)
+	count.tween_property(label, "position:y", label.position.y - 56, 0.7 / _speed)
+	count.parallel().tween_property(label, "modulate:a", 0.0, 0.5 / _speed).set_delay(0.3 / _speed)
+	count.tween_callback(label.queue_free)
 
 
 func _shake_screen(strength: float) -> void:
@@ -1050,6 +1096,19 @@ func _add_stat(uid: int, key: String, amount: int) -> void:
 
 
 ## End of the battle: the result and a small table for your figures.
+## "Größter Treffer 240 (Aschkönig) · Kette ×4 · Zweite Lanze ×3".
+func _summary_moments() -> String:
+	var parts: Array = []
+	if int(_best_hit.get("amount", 0)) >= BIG_HIT:
+		var who := _stage.actor(int(_best_hit.get("uid", -1)))
+		parts.append(tr("UI_SUM_BEST_HIT") % int(_best_hit["amount"]) + (" (%s)" % ContentDb.display_name(who.definition) if who != null else ""))
+	if _best_chain >= 2:
+		parts.append(tr("UI_CHAIN") % _best_chain)
+	for rule in _rule_counts:
+		parts.append("%s ×%d" % [ItemText.relic_name(rule), int(_rule_counts[rule])])
+	return "  ·  ".join(parts)
+
+
 func _show_summary(event: Dictionary) -> void:
 	if is_instance_valid(_summary):
 		_summary.queue_free()
@@ -1084,6 +1143,11 @@ func _show_summary(event: Dictionary) -> void:
 	var title := _make_label(title_text, 40, Palette.GOLD if outcome != BattleSimulator.Outcome.LOSS else Palette.HEALTH)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
+	var moments := _summary_moments()
+	if moments != "":  # the big moments of the battle (why you won)
+		var line := _make_label(moments, 18, Palette.GOLD)
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		column.add_child(line)
 	var grid := GridContainer.new()
 	grid.columns = 5
 	grid.add_theme_constant_override("h_separation", 22)

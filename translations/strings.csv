@@ -1376,3 +1376,4 @@ RELIC_UNDYING_FLAME_DESC,Brennen auf Gegnern erlischt nicht (max. 12).,Burn on e
 RELIC_DUSK_CLOCK,Totenuhr,Dusk Clock
 RELIC_DUSK_CLOCK_DESC,Die Dunkelheit trifft dich 4 Züge später.,The darkness reaches you 4 turns later.
 UI_RELIC_FIT,Passt: %d,Fits: %d
+UI_SUM_BEST_HIT,Größter Treffer %d,Biggest hit %d
