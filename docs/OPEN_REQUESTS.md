@@ -106,6 +106,7 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] New skin sprites get matching PixelLab attack/hurt/death animations (old ones belonged to earlier designs)
 
 ## Deployed
+- v0.52.1 deployed 04.12. after owner OK ("Jetzt deployen")
 - v0.52 deployed 30.11. after owner OK ("Deploy")
 - v0.51 deployed 30.11. after owner OK ("du kannst jetzt schon mal deployen zum testen")
 - v0.50.2 deployed 29.11. after owner OK ("Deployen")
@@ -142,4 +143,5 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [ ] Rule-breaker relics (Balatro-joker-like: change rules, not just values; combo hints)
 - [ ] Battle juice: abilities fire visibly one after another, rising tone, chain counter, shake on big hits, counting numbers, end summary "why you won"
 - [ ] Difficulty tiers (stakes): next tier unlocks after a win, own rewards
-- [ ] v0.52.1 deploy now (after the balance measurement)
+- [x] v0.52.1 deploy now (after the balance measurement)
+- Owner choices 04.12.: the 8 recommended rule-breaker relics as normal relics with rarity; stakes with mixed rules (shared ladder, seal per hero); hints: glow + battle pulse
