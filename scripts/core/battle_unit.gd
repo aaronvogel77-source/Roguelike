@@ -98,11 +98,16 @@ func add_status(name: String, amount: int) -> void:
 		curse_turns_left = CURSE_DURATION
 
 
+## All attack factors of a unit together stay at most this big (audit 30.11.:
+## pacts, blessings, talents and battle factors multiplied without a ceiling).
+const TOTAL_MULTIPLIER_CAP := 12.0
+
+
 func total_multiplier() -> float:
 	var product := 1.0
 	for factor in multipliers:
 		product *= factor
-	return product
+	return minf(product, TOTAL_MULTIPLIER_CAP)
 
 
 ## Damage dealt by a normal attack: (attack - curse) × multipliers, rounded down.
@@ -137,6 +142,8 @@ func _raw_level_value(ability: Dictionary) -> float:
 	var whole := last >= 1.0 and values.all(func(v) -> bool: return is_equal_approx(float(v), floorf(float(v))))
 	if whole:
 		step = maxf(step, ceilf(last * 0.5))
+	elif last <= 1.0 and String(ability.get("effect", "")) == "lifesteal":
+		return last  # shares (lifesteal) stop at level III: never more than 100 %
 	return last + step * (at - values.size())
 
 

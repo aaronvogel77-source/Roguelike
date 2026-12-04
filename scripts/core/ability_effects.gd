@@ -10,7 +10,14 @@ extends RefCounted
 
 const STEAL_CAP_PER_BATTLE := 3
 ## Lifesteal heals at most this share of max health per turn (all sources together).
-const LIFESTEAL_TURN_CAP := 0.25
+const LIFESTEAL_TURN_CAP := 0.2
+## Effects that append an attack factor: echoes never repeat them (a factor
+## twice would square it and break its cap - audit 30.11.).
+const FACTOR_EFFECTS := ["midas", "midas_scales", "scales_gold", "mult_attack", "spread_burn_and_mult"]
+## Caps of the gold factors and of the Ash King line's stacks.
+const MIDAS_SCALES_CAP := 2.5
+const SCALES_GOLD_CAP := 2.0
+const ASH_STACKS_CAP := 5
 ## Abilities that read the player's gold: the Spiegelmünze does not copy them.
 const GOLD_EFFECTS := ["midas", "shield_from_interest", "shield_per_gold", "health_per_gold", "scales_gold",
 	"midas_scales", "attack_per_ten_gold", "shield_per_five_gold", "gold_capped", "steal_gold", "gain_gold"]
@@ -256,12 +263,12 @@ static func apply(battle: BattleSimulator, owner: BattleUnit, effect: String, va
 			if steps <= 0:
 				return false
 			for t: BattleUnit in targets:
-				t.multipliers.append(1.0 + value * steps)
+				t.multipliers.append(minf(1.0 + value * steps, SCALES_GOLD_CAP))
 				battle.emit_update(t)
 			return not targets.is_empty()
 		"midas_scales":
 			# Waage des Midas: all allies' attack × (value + 0.1 per 10 gold).
-			var factor := value + 0.1 * (battle.gold / 10)
+			var factor := minf(value + 0.1 * (battle.gold / 10), MIDAS_SCALES_CAP)
 			for t: BattleUnit in targets:
 				t.multipliers.append(factor)
 				battle.emit_update(t)
@@ -382,7 +389,10 @@ static func _midas(battle: BattleSimulator, owner: BattleUnit, divisor: float, c
 ## Ash King: a dying enemy's burn jumps to the next enemy; the king gains a multiplier.
 static func _spread_burn_and_mult(battle: BattleSimulator, owner: BattleUnit, factor: float, context: Dictionary) -> bool:
 	battle.spread_burn(context["dying_unit"])
-	owner.multipliers.append(factor)
+	# At most five stacks per battle (Leviathan's depths returned too many).
+	if int(owner.flags.get("ash_stacks", 0)) < ASH_STACKS_CAP:
+		owner.flags["ash_stacks"] = int(owner.flags.get("ash_stacks", 0)) + 1
+		owner.multipliers.append(factor)
 	battle.emit_update(owner)
 	return true
 
@@ -397,7 +407,7 @@ static func _lifesteal(battle: BattleSimulator, owner: BattleUnit, share: float,
 		owner.flags["lifesteal_turn"] = battle.turn
 		owner.flags["lifesteal_healed"] = 0
 	var room := maxi(int(ceil(owner.max_health * LIFESTEAL_TURN_CAP)) - int(owner.flags["lifesteal_healed"]), 0)
-	amount = mini(amount, room)
+	amount = mini(mini(amount, room), owner.max_health - owner.health)  # only what is missing
 	if amount <= 0:
 		return false
 	owner.flags["lifesteal_healed"] = int(owner.flags["lifesteal_healed"]) + amount

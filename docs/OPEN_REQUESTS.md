@@ -132,7 +132,8 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] Owner got no test link for the v0.51 deploy: link given (https://aaronvogel77-source.github.io/Roguelike/); always give the link after every deploy
 
 ## 30.11. after v0.52 test (owner screenshots)
-- [ ] Drowned King final form + Blutdurst (50 % lifesteal): impossible to lose (lifesteal with huge attack heals fully every hit)
-- [ ] More relic places unlocked: the figure row gets smaller (planning layout)
-- [ ] Battle top line: rule ticker runs under the Menü button (screenshot)
-- [ ] Supervisor: double-check every ability in combination with all relics, tarot cards and other figures' abilities for correctness
+- [x] Drowned King final form + Blutdurst (50 % lifesteal): impossible to lose (lifesteal with huge attack heals fully every hit)
+- [x] More relic places unlocked: the figure row gets smaller (planning layout)
+- [x] Battle top line: rule ticker runs under the Menü button (screenshot)
+- [x] Supervisor: double-check every ability in combination with all relics, tarot cards and other figures' abilities for correctness
+- [ ] Open from the audit: revives before absorb (Drowned King counts allies that come back); in-battle % growth (Zündschnur/Totenglocke) compounds

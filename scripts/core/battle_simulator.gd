@@ -558,7 +558,7 @@ func _execute(owner: BattleUnit, ability: Dictionary, context: Dictionary) -> vo
 ## Family echo item: the bearer's own ability fires once more (a few times per battle).
 func _family_echo(owner: BattleUnit, ability: Dictionary, context: Dictionary) -> void:
 	if owner.echo_left <= 0 or ability.get("gear", false) or context.get("echo", false) \
-			or context.get("family_echo", false):
+			or context.get("family_echo", false) or String(ability.get("effect", "")) in AbilityEffects.FACTOR_EFFECTS:
 		return
 	owner.echo_left -= 1
 	events.append({"type": "echo", "from": owner.uid, "uid": owner.uid})
@@ -588,6 +588,7 @@ func _chain_echo(owner: BattleUnit, context: Dictionary) -> void:
 			var trigger := String(ability.get("trigger", ""))
 			var own_trigger := String(context.get("trigger", ""))
 			if String(ability["target"]) in ["attack_target", "attacker", "dying_unit"] \
+					or String(ability.get("effect", "")) in AbilityEffects.FACTOR_EFFECTS \
 					or not trigger in ["battle_start", "turn_start"] or (own_trigger != "" and trigger != own_trigger):
 				continue
 			events.append({"type": "echo", "from": owner.uid, "uid": next.uid})

@@ -576,3 +576,14 @@ func test_lifesteal_heals_at_most_a_quarter_per_turn() -> void:
 		AbilityEffects.apply(sim, unit, "lifesteal", 0.5, [unit], {"damage_dealt": 100000})
 		healed += unit.health - before
 	assert_eq(healed, int(ceil(unit.max_health * AbilityEffects.LIFESTEAL_TURN_CAP)), "a quarter of max health per turn")
+
+
+func test_echoes_never_repeat_factor_abilities() -> void:
+	var entry := {"def": _db.figures["king_midas"], "level": 3, "echo": 2}
+	var result := BattleSimulator.simulate([entry], [{"def": _db.enemies["vault_warden"], "level": 3}], 100)
+	var midas: Array = result["events"].filter(func(e: Dictionary) -> bool: return e["type"] == "trigger" and e["effect"] == "midas")
+	assert_lte(midas.size(), 1, "the Midas factor is set once, not echoed")
+	var unit := BattleUnit.from_definition(_db.figures["coin_squire"], 0, 1, 1)
+	for i in 6:
+		unit.multipliers.append(2.0)
+	assert_almost_eq(unit.total_multiplier(), BattleUnit.TOTAL_MULTIPLIER_CAP, 0.001, "all factors together capped")

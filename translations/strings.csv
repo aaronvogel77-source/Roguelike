@@ -42,7 +42,7 @@ ABIL_ENRAGED_ONE,Wenn getroffen: Der Angreifer erhält Brennen {v}.,When hit: th
 ABIL_MISTRESS_OF_EMBERS,Dauerhaft: Brennen-Schaden an Gegnern ×{v}.,Always: burn damage to enemies ×{v}.
 ABIL_ASH_KING,"Nach Angriff: Ziel Brennen 3. Stirbt ein Gegner: sein Brennen springt über, Angriff ×{v}.","After attacking: target burn 3. An enemy dies: its burn jumps on, attack ×{v}."
 ABIL_ALTAR_SERVER,Zugbeginn: Heilt die Figur vor sich um {v}.,Turn start: heals the figure in front by {v}.
-ABIL_BLOOD_DRINKER,Nach Angriff: heilt sich um {v} % des Schadens.,After attacking: heals {v} % of the damage.
+ABIL_BLOOD_DRINKER,Nach Angriff: heilt sich um {v} % des Schadens (höchstens 20 % Leben je Zug).,After attacking: heals {v} % of the damage (at most 20 % health per turn).
 ABIL_CHALICE_OF_RETURN,Eigene Figur stirbt: kehrt einmal pro Kampf mit {v} Leben zurück.,Ally dies: returns once per battle with {v} health.
 ABIL_DROWNED_KING,Stirbt ein Verbündeter: erhält {v} % seines Angriffs und Lebens.,An ally dies: gains {v} % of its attack and health.
 ABIL_BLADE_APPRENTICE,Nach dem Angriff: Das Ziel erhält Blutung {v}.,After attacking: the target gains {v} bleed.
@@ -423,7 +423,7 @@ UI_UNIQUE_EFFECT,Einzigartig,Unique
 UI_RARE_UNIQUE,Einzigartig!,Unique!
 UI_RARE_MYTHIC,Mythisch!,Mythic!
 UNIQUE_PHOENIX_FEATHER,Phönixfeder – kehrt nach dem Tod 1× mit halbem Leben zurück,Phoenix Feather – returns once after death with half health
-UNIQUE_BLOODTHIRST,Blutdurst – heilt sich um 50 % seines Schadens,Bloodthirst – heals 50 % of its damage
+UNIQUE_BLOODTHIRST,Blutdurst – heilt sich um 50 % seines Schadens (höchstens 20 % Leben je Zug),Bloodthirst – heals 50 % of its damage (at most 20 % health per turn)
 UNIQUE_WARLORD,"Kriegsherr – ×1,5 Angriff",Warlord – ×1.5 attack
 UNIQUE_SOUL_HARVEST,Seelenernte – tötet er mit seinem Angriff: 15 % Chance auf +1 Seele,Soul Harvest – kills with its attack: 15 % chance for +1 soul
 FIG_MIDAS_SCALES,Waage des Midas,Scales of Midas
@@ -1204,13 +1204,13 @@ FIG_BLOOD_CHAPLAIN,Blutkaplan,Blood Chaplain
 ABIL_BLOOD_CHAPLAIN,Zugbeginn: heilt die Figur vor sich um {v}. Nach Angriff: heilt sich selbst.,Turn start: heals the figure in front by {v}. After attacking: heals itself.
 SPECIAL_BLOOD_CHAPLAIN,Blutsegen,Blood Blessing
 FIG_CRIMSON_GRAIL,Karmesin-Gral,Crimson Grail
-ABIL_CRIMSON_GRAIL,Zugbeginn: heilt vorn um {v}. Nach Angriff: heilt sich. Gefallene kehren einmal zurück.,Turn start: heals the front by {v}. After attacking: heals itself. The fallen return once.
+ABIL_CRIMSON_GRAIL,Zugbeginn: heilt vorn um {v}. Nach Angriff: heilt sich. Ein Gefallener kehrt einmal zurück.,Turn start: heals the front by {v}. After attacking: heals itself. One fallen ally returns once.
 SPECIAL_CRIMSON_GRAIL,Gral des Lebens,Grail of Life
 FIG_TIDE_LORD,Gezeitenfürst,Tide Lord
 ABIL_TIDE_LORD,"Stirbt ein Verbündeter: kehrt mit {v} Leben zurück, er erhält einen Teil seiner Kraft.","An ally dies: returns with {v} health, he gains part of its strength."
 SPECIAL_TIDE_LORD,Flut der Seelen,Flood of Souls
 FIG_ABYSS_SOVEREIGN,Herrscher der Tiefe,Sovereign of the Deep
-ABIL_ABYSS_SOVEREIGN,"Gefallene kehren mit {v} Leben zurück, er erhält ihre Kraft. Zugbeginn: heilt vorn.","The fallen return with {v} health, he gains their strength. Turn start: heals the front."
+ABIL_ABYSS_SOVEREIGN,"Gefallene kehren mit {v} Leben zurück; bleibt einer liegen, erhält er seine Kraft. Zugbeginn: heilt vorn.","The fallen return with {v} health, he gains their strength. Turn start: heals the front."
 SPECIAL_ABYSS_SOVEREIGN,Abgrund,Abyss
 FIG_HEADSMAN_BLADE,Henkersklinge,Headsman's Blade
 ABIL_HEADSMAN_BLADE,Nach Angriff: Blutung {v}. Ziele mit wenig Leben sterben sofort.,After attacking: bleed {v}. Targets low on health die at once.
@@ -1329,9 +1329,9 @@ ABIL_SUN_INFERNO,"Nach Angriff und wenn getroffen: Brennen {v}. Brennen an Gegne
 SPECIAL_SUN_INFERNO,Sonnensturm,Sun Storm
 ABIL_ETERNAL_PHOENIX,Brennen an Gegnern ×{v} und springt über. Nach Angriff: Brennen 3. Angreifer brennen. Stirbt er: einmal mit halbem Leben zurück.,Burn on enemies ×{v} and jumps on. After attacking: burn 3. Attackers burn. On death: returns once with half health.
 SPECIAL_ETERNAL_PHOENIX,Wiedergeburt,Rebirth
-ABIL_HOLY_GRAIL,Zugbeginn: heilt vorn um {v}. Nach Angriff: heilt sich. Gefallene kehren einmal zurück. Zugbeginn: alle Verbündeten heilen 2/3/4.,Turn start: heals the front by {v}. After attacking: heals itself. The fallen return once. Turn start: all allies heal 2/3/4.
+ABIL_HOLY_GRAIL,Zugbeginn: heilt vorn um {v}. Nach Angriff: heilt sich. Ein Gefallener kehrt einmal zurück. Zugbeginn: alle Verbündeten heilen 2/3/4.,Turn start: heals the front by {v}. After attacking: heals itself. One fallen ally returns once. Turn start: all allies heal 2/3/4.
 SPECIAL_HOLY_GRAIL,Gralslicht,Grail Light
-ABIL_ABYSS_EMPEROR,"Gefallene kehren mit {v} Leben zurück, er erhält ihre Kraft. Zugbeginn: heilt vorn. Kampfbeginn: alle Gegner Fluch 2/3/4.","The fallen return with {v} health, he gains their strength. Turn start: heals the front. Battle start: all enemies curse 2/3/4."
+ABIL_ABYSS_EMPEROR,"Gefallene kehren mit {v} Leben zurück; bleibt einer liegen, erhält er seine Kraft. Zugbeginn: heilt vorn. Kampfbeginn: alle Gegner Fluch 2/3/4.","The fallen return with {v} health, he gains their strength. Turn start: heals the front. Battle start: all enemies curse 2/3/4."
 SPECIAL_ABYSS_EMPEROR,Abgrundsfluch,Abyss Curse
 ABIL_DEATH_SOVEREIGN,"Kampfbeginn: Schilde werden Blutung. Nach Angriff: Blutung {v}, Geschwächte sterben sofort. Kampfbeginn: alle Gegner Blutung 3/4/5.","Battle start: shields become bleed. After attacking: bleed {v}, the weakened die at once. Battle start: all enemies bleed 3/4/5."
 SPECIAL_DEATH_SOVEREIGN,Blutige Ernte,Bloody Harvest

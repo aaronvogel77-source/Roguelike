@@ -351,4 +351,5 @@ func test_chain_echo_does_not_stack_battle_start_buffs() -> void:
 func test_lifesteal_share_grows_gently_on_endless_levels() -> void:
 	var unit := BattleUnit.from_definition({"id": "t", "attack": 1, "health": 5}, BattleSimulator.PLAYER, 1, 5)
 	assert_almost_eq(unit.level_value({"values": [0.5, 0.75, 1.0]}), 1.5, 0.001, "a share: +0.25 per level")
+	assert_almost_eq(unit.level_value({"effect": "lifesteal", "values": [0.5, 0.75, 1.0]}), 1.0, 0.001, "lifesteal stops at 100 %")
 	assert_eq(int(unit.level_value({"values": [1, 2, 3]})), 7, "an amount: grows by at least half per level")
