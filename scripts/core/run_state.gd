@@ -214,6 +214,12 @@ static func new_run(content: ContentDb, seed_value: int, options: Dictionary = {
 	var pages := run._figure_ids_of_rank("page")
 	var random_id: String = pages[run.rng.stream("start").randi_range(0, pages.size() - 1)]
 	run.row[0] = run._new_figure(random_id if start_id == "" else start_id)
+	if int(upgrades.get("start_level", 0)) > 0:  # crypt upgrade: the first figure starts on level II
+		run.row[0]["xp"] = mini(XP_FOR_LEVEL[1], run.xp_cap())
+	var tarot_ids: Array = run.db.items.get("tarot", [])
+	for i in mini(int(upgrades.get("start_tarot", 0)), MAX_TAROTS):  # crypt upgrade: tarot cards at the start
+		if not tarot_ids.is_empty():
+			run.add_tarot(String(tarot_ids[run.rng.stream("start_tarot").randi_range(0, tarot_ids.size() - 1)]))
 	if run.occultist.has("hero"):
 		run.hero = {"id": run.occultist["id"], "xp": 0, "talents": []}
 	run.region_order = run._roll_region_order(options.get("coins_first", false))
@@ -396,6 +402,7 @@ func interest_cap() -> int:
 	if cap > 0:
 		cap += hero_talent_sum("interest_cap", "amount")  # coin suit bonus: +1 per coin figure in the row
 		cap += suit_count("coins")
+		cap += upgrade_level("interest_cap")  # crypt upgrade
 	if "golden_oath" in pacts and cap > 0:  # the fencer never earns interest
 		cap = 10
 	if "return_pact" in pacts:

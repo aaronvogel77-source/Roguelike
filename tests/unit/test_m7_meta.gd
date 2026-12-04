@@ -16,37 +16,68 @@ func test_soul_conversion_shrinks_and_is_capped() -> void:
 	assert_eq(MetaState.glut_for_souls(_db, 100), 12, "cap")
 
 
-func test_locked_content_stays_out_of_a_new_run() -> void:
+func test_everything_is_open_from_the_start() -> void:
 	var meta := MetaState.new()
 	var run := RunState.new_run(_db, 3, meta.run_options(_db, "novice"))
-	assert_true(run.db.legendary_figures().is_empty(), "aces are locked")
+	assert_eq(run.db.legendary_figures().size(), 4, "aces are in every run")
 	var relic_ids: Array = run.db.items["relics"].map(func(r: Dictionary) -> String: return r["id"])
-	assert_false("death_bell" in relic_ids)
-	assert_true("war_chest" in relic_ids)
-	assert_false("duel" in run.db.items["events"]["ids"])
-	assert_false("hanged_man" in run.db.items["tarot"])
-	assert_eq(_db.legendary_figures().size(), 4, "the shared content stays complete")
+	assert_true("death_bell" in relic_ids)
+	assert_true("duel" in run.db.items["events"]["ids"])
+	assert_true("hanged_man" in run.db.items["tarot"])
 
 
-func test_chest_unlocks_and_refunds_duplicates() -> void:
+func test_skin_packs_by_rarity_and_refunds() -> void:
 	var meta := MetaState.new()
-	meta.glut = 100
+	meta.glut = 100000
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var opened := 0
-	var refunds := 0
-	for i in 18:
-		var before := meta.glut
-		var found := meta.open_chest(_db, "events", rng)
-		assert_eq(found.size(), 1, "one find per chest")
-		opened += found.filter(func(f: Dictionary) -> bool: return f["new"]).size()
-		refunds += found.filter(func(f: Dictionary) -> bool: return not f["new"]).size()
-		assert_eq(meta.glut, before - 3 + 1 * found.filter(func(f: Dictionary) -> bool: return not f["new"]).size())
-	assert_eq(opened, 3, "three locked events, each unlocked once")
-	assert_gt(refunds, 0)
-	assert_true(meta.locked_content(_db)["events"].is_empty())
+	var pool := MetaState.chest_pool(_db)
+	assert_gt(pool.size(), 5)
+	for entry in pool:
+		assert_false(MetaState.cosmetic(_db, entry[1]).get("default", false), "defaults are not in packs")
+	var counts := {"rare": 0, "epic": 0, "legendary": 0}
+	for pack in ["bronze", "silver", "gold"]:
+		var size := int(MetaState.chest(_db, pack)["size"])
+		for i in 40:
+			var before := meta.glut
+			var found := meta.open_chest(_db, pack, rng)
+			assert_eq(found.size(), size, "%s: %d finds" % [pack, size])
+			var ids := found.map(func(f: Dictionary) -> String: return f["id"])
+			for id in ids:
+				assert_eq(ids.count(id), 1, "never the same skin twice in one pack")
+			var refund := 0
+			for f in found:
+				counts[f["rarity"]] += 1
+				if pack == "gold":
+					assert_ne(f["rarity"], "rare", "gold packs are at least epic")
+				if not f["new"]:
+					assert_eq(int(f["refund"]), MetaState.duplicate_refund(_db, f["id"]))
+				refund += int(f["refund"])
+				assert_true(f["id"] in meta.cosmetics)
+			assert_eq(meta.glut, before - int(MetaState.chest(_db, pack)["price"]) + refund)
+	assert_gt(counts["legendary"], 0)
+	assert_gt(counts["rare"], counts["legendary"])
+	assert_eq(MetaState.duplicate_refund(_db, "skin_hell_executioner"), 50)
 	var poor := MetaState.new()
-	assert_eq(poor.open_chest(_db, "events", rng), [], "not enough glut")
+	assert_eq(poor.open_chest(_db, "bronze", rng), [], "not enough glut")
+
+
+func test_new_crypt_upgrades() -> void:
+	var meta := MetaState.new()
+	meta.glut = 1000
+	for id in ["start_tarot", "start_tarot", "interest_cap", "start_level", "glut_gain"]:
+		assert_true(meta.buy_upgrade(_db, id), id)
+	var plain := RunState.new_run(_db, 3, MetaState.new().run_options(_db, "novice"))
+	var run := RunState.new_run(_db, 3, meta.run_options(_db, "novice"))
+	assert_eq(run.tarots.size(), 2, "two tarot cards at the start")
+	assert_eq(run.figure_level(run.row[0]), 2, "the first figure starts on level II")
+	assert_eq(run.interest_cap(), plain.interest_cap() + 1)
+	run.stage = RunState.Stage.LOST
+	run.souls = 5
+	plain.stage = RunState.Stage.LOST
+	plain.souls = 5
+	var base := int(MetaState.new().finish_run(plain)["glut"])
+	assert_eq(int(meta.finish_run(run)["glut"]), int(round(base * 1.1)), "+10 % glut")
 
 
 func test_upgrades_cost_more_per_level_and_apply() -> void:
@@ -102,17 +133,17 @@ func test_save_round_trip_and_run_meta_survives_serialization() -> void:
 	assert_true(copy.is_discovered("figures", "executioner"))
 	var run := RunState.new_run(_db, 9, meta.run_options(_db, "novice"))
 	var loaded := RunState.from_dict(_db, str_to_var(var_to_str(run.to_dict())))  # the autosave format
-	assert_true(loaded.db.legendary_figures().is_empty(), "locks come back with the save")
 	assert_eq(JSON.stringify(loaded.to_dict()), JSON.stringify(run.to_dict()))
 
 
-func test_cosmetics_buy_and_equip() -> void:
+func test_cosmetics_only_from_packs_and_equip() -> void:
 	var meta := MetaState.new()
 	meta.glut = 300
-	assert_true(meta.buy_cosmetic(_db, "back_blood"))
+	assert_false(meta.buy_cosmetic(_db, "back_blood"), "no direct buying any more")
+	meta.cosmetics.append("back_blood")
+	meta.cosmetics.append("skin_hell_executioner")
 	assert_true(meta.equip(_db, "back_blood"))
 	assert_eq(meta.equipped["back"], "back_blood")
-	assert_true(meta.buy_cosmetic(_db, "skin_hell_executioner"))
 	meta.equip(_db, "skin_hell_executioner")
 	assert_eq(meta.equipped["skins"]["executioner"], "skin_hell_executioner")
 	meta.equip(_db, "skin_hell_executioner")

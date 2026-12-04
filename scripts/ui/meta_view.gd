@@ -12,8 +12,9 @@ const GRIMOIRE_TABS := ["figures", "relics", "tarot", "pacts", "masters", "recip
 const COSMETIC_KINDS := ["back", "stage", "aura", "skin"]
 const OCCULTIST_EMBLEMS := {"novice": "skull", "usurer": "coin", "fencer": "sword", "ember_mother": "burn",
 	"tide_priestess": "suit_cups", "gravedigger": "skull", "forgemaster": "level", "fortune_knight": "coin"}
-## Rarity (glow) of chest finds; legendary skins get their big reveal.
-const FIND_RARITY := {"tarot": 1, "relics": 2, "events": 2, "pacts": 3, "figures": 4, "skins": 5}
+## Glow of a pack find by its rarity; legendary skins get their big reveal.
+const FIND_RARITY := {"rare": 2, "epic": 3, "legendary": 4}
+const RARITY_COLORS := {"rare": Color("6aa8ff"), "epic": Color("c27aff"), "legendary": Color("ffb040")}
 
 var _db: ContentDb
 var _meta: MetaState
@@ -112,8 +113,8 @@ func _build_menu(column: VBoxContainer) -> void:
 	buttons.add_child(_button(tr("UI_MENU_GRIMOIRE"), Vector2(360, 66), _show.bind("grimoire")))
 	buttons.add_child(_button(tr("UI_MENU_SETTINGS"), Vector2(360, 66), _show.bind("settings")))
 	if _debug:
-		buttons.add_child(_button("+50 Seelenglut", Vector2(360, 48), func() -> void:
-			_meta.glut += 50
+		buttons.add_child(_button("+250 Seelenglut", Vector2(360, 48), func() -> void:
+			_meta.glut += 250
 			_meta.save()
 			_show("menu")))
 	column.add_child(_centered(buttons))
@@ -327,11 +328,11 @@ func _chest_card(chest: Dictionary) -> Control:
 	var id: String = chest["id"]
 	var price := int(chest["price"])
 	var pool := MetaState.chest_pool(_db, id)
-	var missing := pool.filter(func(p: Array) -> bool: return not _owns(p[0], p[1])).size()
-	var card := _panel(Vector2(300, 260), Cosmetics.back_colors()["border"])
+	var owned := pool.filter(func(p: Array) -> bool: return _owns(p[0], p[1])).size()
+	var card := _panel(Vector2(300, 320), Cosmetics.back_colors()["border"])
 	var box := _box(card)
-	var chest_tex := FigureActor._trial_sprite("chest_%s_closed" % id)
-	if chest_tex != null:  # the chest itself, pixel-sharp at 2x
+	var chest_tex := FigureActor._trial_sprite("chest_%s_closed" % _pack_art(id))
+	if chest_tex != null:  # the pack itself, pixel-sharp at 2x
 		var art := TextureRect.new()
 		art.texture = chest_tex
 		art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -342,7 +343,19 @@ func _chest_card(chest: Dictionary) -> Control:
 	else:
 		box.add_child(_centered(Emblem.create("pack", 56)))
 	box.add_child(_text_label(tr("CHEST_" + id.to_upper()), 24, Palette.GOLD))
-	box.add_child(_rich(tr("CHEST_" + id.to_upper() + "_DESC") + "\n" + tr("UI_CHEST_MISSING") % [missing, pool.size()], 15))
+	var odds: Array = chest.get("odds", [0, 0, 0])
+	var odds_lines: Array = []
+	for i in MetaState.PACK_RARITIES.size():  # one coloured line per rarity the pack can give
+		if i < odds.size() and int(odds[i]) > 0:
+			var rarity: String = MetaState.PACK_RARITIES[i]
+			odds_lines.append("[color=#%s]%s %d %%[/color]" % [RARITY_COLORS[rarity].to_html(false),
+				tr("COSMETIC_RARITY_" + rarity.to_upper()), int(odds[i])])
+	box.add_child(_rich(tr("CHEST_" + id.to_upper() + "_DESC") + "\n" + "\n".join(odds_lines)
+		+ "\n" + tr("UI_CHEST_MISSING") % [owned, pool.size()], 15))
+	box.alignment = BoxContainer.ALIGNMENT_BEGIN
+	var push := Control.new()  # the price buttons of all packs on one line at the bottom
+	push.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(push)
 	var open := _button(tr("UI_BUY_FOR") % price, Vector2(200, 50), func() -> void:
 		_last_chest = _meta.open_chest(_db, id, _rng)
 		_meta.save()
@@ -360,16 +373,12 @@ func _last_find_card() -> Control:
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_theme_constant_override("separation", 6)
 	column.add_child(_text_label(tr("UI_CHEST_FOUND"), 22, Palette.GOLD))
-	var face := _find_face(_last_chest[0])
-	# Bigger than a shop card, and a tap opens the info window (readable text).
-	for node in face.find_children("*", "", true, false):
-		if detail_panel == null:
-			break
-		if node is ObjectCard:
-			(node as ObjectCard).tapped.connect(detail_panel.show_object)
-		elif node is UnitCard:
-			(node as UnitCard).tapped.connect(detail_panel.show_card)
-	column.add_child(_scaled(face, 1.2))
+	var finds := HBoxContainer.new()  # every find of the last pack side by side
+	finds.alignment = BoxContainer.ALIGNMENT_CENTER
+	finds.add_theme_constant_override("separation", 12)
+	for found in _last_chest:
+		finds.add_child(_find_face(found))
+	column.add_child(finds)
 	return column
 
 
@@ -379,11 +388,22 @@ func _play_chest(id: String) -> void:
 		return
 	var cards: Array = []
 	for found in _last_chest:
-		cards.append({"face": _find_face(found), "rarity": FIND_RARITY.get(found["kind"], 1), "suit": _find_suit(found),
+		var entry := MetaState.cosmetic(_db, String(found["id"]))
+		var rarity := String(found.get("rarity", entry.get("rarity", "rare")))
+		var legend_skin: bool = rarity == "legendary" and entry.get("kind", "") == "skin"
+		cards.append({"face": _find_face(found), "rarity": 5 if legend_skin else int(FIND_RARITY.get(rarity, 2)),
+			"suit": _find_suit(found),
 			# Every legendary skin find gets its big reveal, also a duplicate.
-			"skin": found["id"] if found["kind"] == "skins" else ""})
-	var opening := PackOpening.create(cards, tr("CHEST_" + id.to_upper()), false, "", id)
+			"skin": String(found["id"]) if legend_skin else ""})
+	var opening := PackOpening.create(cards, tr("CHEST_" + id.to_upper()), false, "", _pack_art(id))
 	add_child(opening)
+
+
+## The art of a skin pack: its own sprite, else the older chest named in "art".
+func _pack_art(id: String) -> String:
+	if FigureActor._trial_sprite("chest_%s_closed" % id) != null:
+		return id
+	return String(MetaState.chest(_db, id).get("art", id))
 
 
 ## The suit family on a chest find's card back: a figure's (or skin's) own
@@ -394,7 +414,10 @@ func _find_suit(found: Dictionary) -> String:
 		"figures":
 			return String(_db.figures[id].get("suit", "coins"))
 		"skins":
-			return String(_db.figures[String(MetaState.cosmetic(_db, id)["figure"])].get("suit", "coins"))
+			var figure_id := String(MetaState.cosmetic(_db, id).get("figure", ""))
+			if _db.figures.has(figure_id):
+				return String(_db.figures[figure_id].get("suit", "coins"))
+			return {"back": "cups", "stage": "wands", "aura": "swords"}.get(String(MetaState.cosmetic(_db, id).get("kind", "")), "coins")
 	return {"tarot": "cups", "relics": "coins", "pacts": "swords", "events": "wands"}.get(found["kind"], "coins")
 
 
@@ -407,11 +430,7 @@ func _find_face(found: Dictionary) -> Control:
 		"figures":
 			face = _scaled(UnitCard.for_definition(_db.figures[id], 1, false), 1.15)
 		"skins":
-			var figure_id := String(MetaState.cosmetic(_db, id)["figure"])
-			var worn := Cosmetics.skins.duplicate()
-			Cosmetics.skins[figure_id] = id
-			face = _scaled(UnitCard.for_definition(_db.figures[figure_id], 1, false), 1.15)
-			Cosmetics.skins = worn
+			face = _cosmetic_face(MetaState.cosmetic(_db, id))
 		"relics", "tarot", "pacts":
 			var object_kind: String = {"relics": "relic", "tarot": "tarot", "pacts": "pact"}[kind]
 			face = ObjectCard.create(_db, {"kind": object_kind, "id": id}, Vector2(150, 222))
@@ -427,9 +446,49 @@ func _find_face(found: Dictionary) -> Control:
 	var column := VBoxContainer.new()
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_child(_centered(face))
-	var note := tr("UI_CHEST_NEW") if found["new"] else tr("UI_CHEST_DUPLICATE") % int(_db.meta["duplicate_refund"])
+	var note := tr("UI_CHEST_NEW") if found["new"] else tr("UI_CHEST_DUPLICATE") % int(found.get("refund", 0))
 	column.add_child(_text_label(note, 16, Color("ffe08a") if found["new"] else Palette.MUTED))
 	return column
+
+
+## A pack find as a card: a skin on its figure's card, the rest on a
+## card with its kind, name, rarity and preview.
+func _cosmetic_face(entry: Dictionary) -> Control:
+	var id := String(entry.get("id", ""))
+	if entry.get("kind", "") == "skin" and _db.figures.has(String(entry.get("figure", ""))):
+		var figure_id := String(entry["figure"])
+		var worn := Cosmetics.skins.duplicate()
+		Cosmetics.skins[figure_id] = id
+		var unit := _scaled(UnitCard.for_definition(_db.figures[figure_id], 1, false), 1.15)
+		Cosmetics.skins = worn
+		var column := VBoxContainer.new()
+		column.alignment = BoxContainer.ALIGNMENT_CENTER
+		column.add_theme_constant_override("separation", 2)
+		column.add_child(_centered(unit))
+		column.add_child(_rarity_label(entry, 15))
+		return column
+	# The same size as a skin's figure card, so the pack's cards never overlap.
+	var panel := _panel(Vector2(130, 180), RARITY_COLORS.get(String(entry.get("rarity", "rare")), Palette.GOLD))
+	var box := _box(panel)
+	box.add_child(_text_label(tr("COSMETIC_KIND_" + String(entry["kind"]).to_upper()), 12, Palette.MUTED))
+	var title := _text_label(tr("COSMETIC_" + id.to_upper()), 15, Palette.GOLD)
+	title.custom_minimum_size = Vector2(110, 0)
+	box.add_child(title)
+	var preview := _cosmetic_preview(entry)
+	if preview != null:
+		box.add_child(_centered(_scaled(preview, 0.58)))
+	var column := VBoxContainer.new()
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override("separation", 2)
+	column.add_child(_centered(panel))
+	column.add_child(_rarity_label(entry, 15))
+	return column
+
+
+## "Selten" / "Episch" / "Legendär" in the rarity colour.
+func _rarity_label(entry: Dictionary, size: int) -> Label:
+	var rarity := String(entry.get("rarity", ""))
+	return _text_label(tr("COSMETIC_RARITY_" + rarity.to_upper()) if rarity != "" else "", size, RARITY_COLORS.get(rarity, Palette.MUTED))
 
 
 func _celebrate(emblem: String, title: String, color: Color, big: bool) -> void:
@@ -576,28 +635,11 @@ func _cosmetic_card(entry: Dictionary) -> Control:
 	var box := _box(card)
 	box.add_child(_text_label(tr("COSMETIC_KIND_" + String(entry["kind"]).to_upper()), 14, Palette.MUTED))
 	box.add_child(_text_label(tr("COSMETIC_" + id.to_upper()), 20, Palette.GOLD if owned else Palette.PARCHMENT))
-	if entry["kind"] == "skin":  # the figure before and after, big
-		box.add_child(_centered(_skin_preview(entry)))
-	if entry["kind"] == "stage":  # the battle background itself
-		var stage_tex := FigureActor._trial_sprite("bg_" + id)
-		if stage_tex != null:
-			var stage_rect := TextureRect.new()
-			stage_rect.texture = stage_tex
-			stage_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-			stage_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			stage_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-			stage_rect.custom_minimum_size = Vector2(180, 78)
-			stage_rect.clip_contents = true
-			box.add_child(_centered(stage_rect))
-	if entry["kind"] == "aura":  # a small stage with one own figure wearing it
-		box.add_child(_centered(_aura_preview(id)))
-	if entry["kind"] == "back":  # the back with the ornament of each suit family
-		var backs := HBoxContainer.new()
-		backs.alignment = BoxContainer.ALIGNMENT_CENTER
-		backs.add_theme_constant_override("separation", 4)
-		for suit in CardBackArt.SUITS:
-			backs.add_child(CardBackArt.rect(id, suit, Vector2(40, 58)))
-		box.add_child(backs)
+	var preview := _cosmetic_preview(entry)
+	if preview != null:
+		box.add_child(_centered(preview))
+	if entry.has("rarity"):
+		box.add_child(_rarity_label(entry, 14))
 	box.alignment = BoxContainer.ALIGNMENT_BEGIN
 	var push := Control.new()  # the buttons of all cards on one line at the bottom
 	push.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -608,12 +650,40 @@ func _cosmetic_card(entry: Dictionary) -> Control:
 			_meta.save()
 			Cosmetics.apply(_meta)
 			_show("mirror")))
-	elif entry["kind"] == "skin":
-		box.add_child(_rich("[color=#%s]%s[/color]" % [Palette.MUTED.to_html(false), tr("UI_SKIN_FROM_CHEST")], 13))
-		box.add_child(_buy_cosmetic_button(id, int(entry["price"])))
-	else:
-		box.add_child(_buy_cosmetic_button(id, int(entry["price"])))
+	else:  # cosmetics only come from the skin packs now
+		box.add_child(_text_label(tr("UI_SKIN_FROM_CHEST"), 14, Palette.MUTED))
 	return card
+
+
+## The look of a cosmetic: a skin before and after, the battle background,
+## a small stage with the aura, or the card back in each suit.
+func _cosmetic_preview(entry: Dictionary) -> Control:
+	var id := String(entry["id"])
+	match String(entry["kind"]):
+		"skin":
+			return _skin_preview(entry)
+		"stage":
+			var stage_tex := FigureActor._trial_sprite("bg_" + id)
+			if stage_tex == null:
+				return null
+			var stage_rect := TextureRect.new()
+			stage_rect.texture = stage_tex
+			stage_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			stage_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			stage_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+			stage_rect.custom_minimum_size = Vector2(180, 78)
+			stage_rect.clip_contents = true
+			return stage_rect
+		"aura":
+			return _aura_preview(id)
+		"back":
+			var backs := HBoxContainer.new()
+			backs.alignment = BoxContainer.ALIGNMENT_CENTER
+			backs.add_theme_constant_override("separation", 4)
+			for suit in CardBackArt.SUITS:
+				backs.add_child(CardBackArt.rect(id, suit, Vector2(40, 58)))
+			return backs
+	return null
 
 
 ## A legendary skin: the plain figure, an arrow, and the figure in its skin.
@@ -680,20 +750,6 @@ func _aura_preview(id: String) -> Control:
 	actor.position = Vector2(95, minf((floor_y - region.position.y) * 2.0, 98.0))
 	tile.add_child(actor)
 	return tile
-
-
-func _buy_cosmetic_button(id: String, price: int) -> Button:
-	var buy := _button(tr("UI_BUY_FOR") % price, Vector2(170, 48), func() -> void:
-		if _meta.buy_cosmetic(_db, id):
-			_meta.save()
-			if MetaState.cosmetic(_db, id).get("rarity", "") == "legendary":
-				_show("mirror")
-				add_child(LegendaryReveal.create(id))
-				return
-			_celebrate("soul", tr("COSMETIC_" + id.to_upper()), Color("ffb060"), false)
-		_show("mirror"))
-	buy.disabled = _meta.glut < price
-	return buy
 
 
 func _is_worn(entry: Dictionary) -> bool:

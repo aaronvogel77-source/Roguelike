@@ -145,3 +145,6 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] Difficulty tiers (stakes): next tier unlocks after a win, own rewards
 - [x] v0.52.1 deploy now (after the balance measurement)
 - Owner choices 04.12.: the 8 recommended rule-breaker relics as normal relics with rarity; stakes with mixed rules (shared ladder, seal per hero); hints: glow + battle pulse
+
+## 04.12. Crypt (owner)
+- [ ] Crypt: only skin packs with different prices, no more unlocks through it. Owner choices: everything unlocked from the start; 3 packs Bronze 30 / Silver 80 / Gold 200 Glut (~16 new PixelLab skins rare/epic + legendary); card backs, stages, auras reworked into worthwhile pack cosmetics; upgrades stay and get more options

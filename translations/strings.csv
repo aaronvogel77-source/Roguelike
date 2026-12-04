@@ -36,7 +36,7 @@ UI_ENEMIES,Gegner,Enemies
 ABIL_COIN_SQUIRE,Kampfbeginn: Schild {v}. Nach Sieg: +1 Gold (Stufe III: +2).,Battle start: {v} shield. After a win: +1 gold (level III: +2).
 ABIL_GOLD_ARMORED,"Kampfbeginn: 1 Schild je {v} Gold, das du hast.",Battle start: 1 shield per {v} gold you own.
 ABIL_GOLDEN_SCALES,Kampfbeginn: Schild {v} je Münz-Figur im Team. Hinterste Figur: +5 % Angriff je 5 Gold.,Battle start: shield {v} per coin figure in the team. Rearmost figure: +5 % attack per 5 gold.
-"ABIL_KING_MIDAS","Kampfbeginn: Angriff wächst mit deinem Gold (+100 % je {v} Gold, höchstens ×3 / ×4 / ×5).","Battle start: attack grows with your gold (+100 % per {v} gold, at most ×3 / ×4 / ×5)."
+ABIL_KING_MIDAS,"Kampfbeginn: Angriff wächst mit deinem Gold (+100 % je {v} Gold, höchstens ×3 / ×4 / ×5).","Battle start: attack grows with your gold (+100 % per {v} gold, at most ×3 / ×4 / ×5)."
 ABIL_SPARK_BEARER,Nach dem Angriff: Das Ziel erhält Brennen {v}.,After attacking: the target gains {v} burn.
 ABIL_ENRAGED_ONE,Wenn getroffen: Der Angreifer erhält Brennen {v}.,When hit: the attacker gains {v} burn.
 ABIL_MISTRESS_OF_EMBERS,Dauerhaft: Brennen-Schaden an Gegnern ×{v}.,Always: burn damage to enemies ×{v}.
@@ -351,7 +351,7 @@ RESULT_DUEL_LOST,Niederlage – deine vorderste Figur ist gefallen.,Defeat – y
 PACK_SOUL,Seelen-Pack,Soul Pack
 UI_DEBUG_EVENT,Ereignis,Event
 UI_PACTS_SOULS,Seelen,souls
-UI_OBJECT_LIMIT,"Kein freier Platz. Jede Figur hat 1 Waffen- und 1 Segensplatz; Stufe 3 und jede Fusion geben einen Extra-Platz für Tarotkarten.","No free place. Every figure has 1 weapon and 1 blessing place; level 3 and each fusion add an extra place for tarot cards."
+UI_OBJECT_LIMIT,Kein freier Platz. Jede Figur hat 1 Waffen- und 1 Segensplatz; Stufe 3 und jede Fusion geben einen Extra-Platz für Tarotkarten.,No free place. Every figure has 1 weapon and 1 blessing place; level 3 and each fusion add an extra place for tarot cards.
 UI_NEEDS_FREE_SLOT,Braucht einen freien Platz oder eine gleiche Figur (unter Stufe 3). Verkaufe oder verschmelze zuerst eine Figur.,Needs a free slot or an equal figure (below level 3). Sell or merge a figure first.
 UI_COMPARE_TITLE,Ausrüstung für %s tauschen?,Swap equipment on %s?
 UI_COMPARE_OLD,Ausgerüstet,Equipped
@@ -595,19 +595,19 @@ UI_OCC_LOCKED,"Gesperrt – Herausforderung: %s, oder im Lager für %d Seelenglu
 UI_OCC_CHALLENGE,Gratis durch: %s,Free through: %s
 UI_OWNED,Freigeschaltet,Unlocked
 UI_VAULT_TITLE,Krypta-Lager,Crypt Vault
-UI_STATION_CHESTS,Truhen,Chests
-UI_STATION_CHESTS_DESC,Öffne Themen-Truhen und schalte neue Inhalte für künftige Runs frei.,Open themed chests to unlock new content for future runs.
+UI_STATION_CHESTS,Skin-Packs,Skin Packs
+UI_STATION_CHESTS_DESC,"Skins, Kartenrücken, Hintergründe und Auren.","Skins, card backs, backgrounds and auras."
 UI_STATION_ALTAR,Altar,Altar
 UI_STATION_ALTAR_DESC,Kleine dauerhafte Verbesserungen für jeden Run.,Small permanent upgrades for every run.
 UI_STATION_PORTRAITS,Bildnisse,Portraits
 UI_STATION_PORTRAITS_DESC,Neue Okkultisten mit eigener Grundregel.,New occultists with their own rule.
 UI_STATION_MIRROR,Spiegel,Mirror
-UI_STATION_MIRROR_DESC,"Kartenrücken, Hintergründe, Aura-Farben und Skins.","Card backs, backgrounds, aura colours and skins."
+UI_STATION_MIRROR_DESC,Lege deine gesammelten Skins an.,Wear the skins you collected.
 UI_OPEN,Öffnen,Open
 UI_BUY_FOR,%d Seelenglut,%d embers
 UI_GLUT,Seelenglut: %d,Soul embers: %d
 UI_BACK,Zurück,Back
-UI_CHEST_MISSING,Noch nicht gefunden: %d von %d,Not found yet: %d of %d
+UI_CHEST_MISSING,Gesammelt: %d von %d,Collected: %d of %d
 UI_CHEST_NEW,neu!,new!
 UI_CHEST_DUPLICATE,"doppelt, +%d Seelenglut","duplicate, +%d embers"
 UI_CHEST_FOUND,Gefunden,Found
@@ -615,7 +615,7 @@ UI_UPGRADE_LEVEL,Stufe %d / %d,Level %d / %d
 UI_MAXED,Höchststufe,Maxed
 UI_WEAR,Anlegen,Wear
 UI_WORN,Angelegt,Worn
-UI_SKIN_FROM_CHEST,auch aus der Figuren-Truhe,also from the figure chest
+UI_SKIN_FROM_CHEST,Nur aus Skin-Packs,Only from skin packs
 UI_GRIMOIRE_TITLE,Grimoire,Grimoire
 UI_GRIMOIRE_HINT,Tippe eine Karte an für Bild und Beschreibung. Unentdecktes bleibt ???.,Tap a card for its picture and description. Undiscovered things stay ???.
 GRIMOIRE_FIGURES,Figuren,Figures
@@ -630,12 +630,25 @@ UI_RUN_NEW_OCCULTIST,Neuer Okkultist freigeschaltet: %s,New occultist unlocked: 
 UI_TO_MENU,Zum Hauptmenü,To the main menu
 CHALLENGE_BEAT_ACT1_BOSS,Besiege den Akt-1-Boss,Defeat the act 1 boss
 CHALLENGE_WIN_RUN,Gewinne einen Run,Win a run
-CHEST_FIGURES,Figuren-Truhe,Figure Chest
-CHEST_FIGURES_DESC,Asse und Figuren-Skins.,Aces and figure skins.
-CHEST_RELICS,Relikt-Truhe,Relic Chest
-CHEST_RELICS_DESC,"Relikte, Tarot-Karten und Pakte.","Relics, tarot cards and pacts."
 CHEST_EVENTS,Ereignis-Truhe,Event Chest
 CHEST_EVENTS_DESC,Neue okkulte Ereignisse.,New occult events.
+CHEST_BRONZE,Bronze-Pack,Bronze Pack
+CHEST_BRONZE_DESC,1 Skin. Meist selten.,1 skin. Mostly rare.
+CHEST_SILVER,Silber-Pack,Silver Pack
+CHEST_SILVER_DESC,2 Skins. Oft episch.,2 skins. Often epic.
+CHEST_GOLD,Gold-Pack,Gold Pack
+CHEST_GOLD_DESC,3 Skins. Mindestens episch.,3 skins. At least epic.
+COSMETIC_RARITY_RARE,Selten,Rare
+COSMETIC_RARITY_EPIC,Episch,Epic
+COSMETIC_RARITY_LEGENDARY,Legendär,Legendary
+UPGRADE_START_TAROT,Kartenlegerin,Card Reader
+UPGRADE_START_TAROT_DESC,Jeder Run beginnt mit 1 Tarot-Karte mehr pro Stufe.,Each run starts with 1 more tarot card per level.
+UPGRADE_INTEREST_CAP,Zinsbuch,Ledger
+UPGRADE_INTEREST_CAP_DESC,+1 Zins-Obergrenze pro Stufe.,+1 interest cap per level.
+UPGRADE_START_LEVEL,Veteran,Veteran
+UPGRADE_START_LEVEL_DESC,Die erste Figur beginnt auf Stufe II.,The first figure starts on level II.
+UPGRADE_GLUT_GAIN,Glutsammler,Ember Hoarder
+UPGRADE_GLUT_GAIN_DESC,+10 % Seelenglut pro Stufe.,+10 % embers per level.
 UPGRADE_START_GOLD,Erbstück,Heirloom
 UPGRADE_START_GOLD_DESC,+1 Startgold pro Stufe.,+1 starting gold per level.
 UPGRADE_CHEAP_REROLL,Gezinkte Würfel,Loaded Dice
@@ -668,7 +681,7 @@ SPECIAL_SKIN_SUN_MIDAS,Sonnenaufgang,Sunrise
 UI_RARITY_LEGENDARY_SKIN,Legendär,Legendary
 UI_GLUT_SHORT,Glut: %d,Embers: %d
 UI_MENU_BUTTON,Menü,Menu
-UI_OBJECT_SLOTS,"Plätze: %d / %d (Waffe · Segen · Extra durch Stufe 3 und Fusion)","Places: %d / %d (weapon · blessing · extra from level 3 and fusion)"
+UI_OBJECT_SLOTS,Plätze: %d / %d (Waffe · Segen · Extra durch Stufe 3 und Fusion),Places: %d / %d (weapon · blessing · extra from level 3 and fusion)
 UI_REVEAL_ALL,Alle aufdecken,Reveal all
 UI_LEGENDARY,LEGENDÄR,LEGENDARY
 UI_UNLOCKED,Freigeschaltet!,Unlocked!
@@ -910,7 +923,7 @@ UI_CROWN_RELIC_DESC,Du kannst ein 4. Relikt tragen.,You can carry a 4th relic.
 UI_IMPRINT,Prägung +1/+1,Imprint +1/+1
 BOSS_THE_TOWER,Der Turm,The Tower
 BOSS_THE_TOWER_P2,Die Stürzenden,The Falling
-"BOSS_THE_TOWER_RULE","Blitzschlag: Alle 3 Züge 12 Schaden an deine hinterste Figur. Fällt das Bollwerk, stürzt der Turm ein: 10 Schaden an alle deine Figuren – dann kämpfen Die Stürzenden. Sie töten Ziele unter 25 % Leben sofort.","Lightning: every 3 turns 12 damage to your rearmost figure. When the bulwark falls, the tower collapses: 10 damage to all your figures – then The Falling fight on. They kill targets below 25 % health at once."
+BOSS_THE_TOWER_RULE,"Blitzschlag: Alle 3 Züge 12 Schaden an deine hinterste Figur. Fällt das Bollwerk, stürzt der Turm ein: 10 Schaden an alle deine Figuren – dann kämpfen Die Stürzenden. Sie töten Ziele unter 25 % Leben sofort.","Lightning: every 3 turns 12 damage to your rearmost figure. When the bulwark falls, the tower collapses: 10 damage to all your figures – then The Falling fight on. They kill targets below 25 % health at once."
 ENEMY_BOSS_THE_TOWER,Der Turm,The Tower
 ABIL_BOSS_THE_TOWER,Kampfbeginn: alle Verbündeten Schild {v}. Wenn getroffen: Schild +2.,Battle start: all allies {v} shield. When hit: +2 shield.
 SPECIAL_BOSS_THE_TOWER,Blitzschlag,Lightning
@@ -1180,10 +1193,10 @@ OCC_GRAVEDIGGER_TAG,Tod und Wiederkehr,Death and return
 OCC_FORGEMASTER_TAG,Fusionen · Schutz,Fusions · protection
 OCC_FORTUNE_KNIGHT_TAG,Glück · viel Gold,Luck · lots of gold
 FIG_GOLD_GUARD,Goldwache,Gold Guard
-"ABIL_GOLD_GUARD","Kampfbeginn: Schild {v}, dazu 1 Schild je 4 / 3 / 2 Gold.","Battle start: shield {v}, plus 1 shield per 4 / 3 / 2 gold."
+ABIL_GOLD_GUARD,"Kampfbeginn: Schild {v}, dazu 1 Schild je 4 / 3 / 2 Gold.","Battle start: shield {v}, plus 1 shield per 4 / 3 / 2 gold."
 SPECIAL_GOLD_GUARD,Goldener Wall,Golden Wall
 FIG_GOLDEN_BASTION,Goldene Bastion,Golden Bastion
-"ABIL_GOLDEN_BASTION","Kampfbeginn: Schild {v}, dazu 1 Schild je 3 / 2 / 1 Gold und je Münz-Figur. Hinterste Figur: +10 % Angriff je 5 Gold.","Battle start: shield {v}, plus 1 shield per 3 / 2 / 1 gold and per coin figure. Rearmost figure: +10 % attack per 5 gold."
+ABIL_GOLDEN_BASTION,"Kampfbeginn: Schild {v}, dazu 1 Schild je 3 / 2 / 1 Gold und je Münz-Figur. Hinterste Figur: +10 % Angriff je 5 Gold.","Battle start: shield {v}, plus 1 shield per 3 / 2 / 1 gold and per coin figure. Rearmost figure: +10 % attack per 5 gold."
 SPECIAL_GOLDEN_BASTION,Uneinnehmbar,Impregnable
 FIG_MIDAS_THRONE,Thron des Midas,Throne of Midas
 ABIL_MIDAS_THRONE,"Kampfbeginn: alle Verbündeten Angriff ×{v} (mehr bei viel Gold), dazu Schild je Gold.","Battle start: all allies attack ×{v} (more with lots of gold), plus shield per gold."
@@ -1192,7 +1205,7 @@ FIG_SPARK_FURY,Funkenzorn,Spark Fury
 ABIL_SPARK_FURY,Nach Angriff: Ziel Brennen {v}. Wenn getroffen: Angreifer Brennen {v}.,After attacking: target burn {v}. When hit: attacker burn {v}.
 SPECIAL_SPARK_FURY,Funkenregen,Spark Rain
 FIG_INFERNO_MISTRESS,Herrin des Infernos,Mistress of the Inferno
-"ABIL_INFERNO_MISTRESS","Nach Angriff und wenn getroffen: Brennen {v}. Brennen an Gegnern wirkt ×1,5 / 2 / 2,5.","After attacking and when hit: burn {v}. Burn on enemies hits ×1.5 / 2 / 2.5."
+ABIL_INFERNO_MISTRESS,"Nach Angriff und wenn getroffen: Brennen {v}. Brennen an Gegnern wirkt ×1,5 / 2 / 2,5.",After attacking and when hit: burn {v}. Burn on enemies hits ×1.5 / 2 / 2.5.
 SPECIAL_INFERNO_MISTRESS,Inferno,Inferno
 FIG_ASH_THRONE,Aschenthron,Ash Throne
 ABIL_ASH_THRONE,Brennen an Gegnern ×{v}. Nach Angriff: Brennen 3. Stirbt ein Gegner: sein Brennen springt über.,Burn on enemies ×{v}. After attacking: burn 3. An enemy dies: its burn jumps on.
@@ -1244,10 +1257,10 @@ FIG_CORPSE_PAWNER,Leichenpfänder,Corpse Pawner
 FIG_EMBER_SMITH,Glutschmied,Ember Smith
 FIG_WELL_WITCH,Brunnenhexe,Well Witch
 FIG_CUTTHROAT,Meuchler,Cutthroat
-"ABIL_CORPSE_PAWNER","Stirbt ein Verbündeter: +{v} Gold (höchstens 3× pro Kampf).","An ally dies: +{v} gold (at most 3 times per battle)."
-"ABIL_EMBER_SMITH","Setzt ein Verbündeter Brennen: Schild {v} (1× pro Zug).","An ally applies burn: {v} shield (once per turn)."
-"ABIL_WELL_WITCH","Nach dem Angriff: Ziel Fluch {v} (höchstens 4/5/6 auf einem Ziel, bleibt frisch).","After attacking: target gets {v} curse (at most 4/5/6 on one target, stays fresh)."
-"ABIL_CUTTHROAT","Kampfbeginn: hinterster Gegner Blutung {v}.","Battle start: rearmost enemy gets {v} bleed."
+ABIL_CORPSE_PAWNER,Stirbt ein Verbündeter: +{v} Gold (höchstens 3× pro Kampf).,An ally dies: +{v} gold (at most 3 times per battle).
+ABIL_EMBER_SMITH,Setzt ein Verbündeter Brennen: Schild {v} (1× pro Zug).,An ally applies burn: {v} shield (once per turn).
+ABIL_WELL_WITCH,"Nach dem Angriff: Ziel Fluch {v} (höchstens 4/5/6 auf einem Ziel, bleibt frisch).","After attacking: target gets {v} curse (at most 4/5/6 on one target, stays fresh)."
+ABIL_CUTTHROAT,Kampfbeginn: hinterster Gegner Blutung {v}.,Battle start: rearmost enemy gets {v} bleed.
 RELIC_HALO,Heiligenschein,Halo
 RELIC_HALO_DESC,Jede Figur hat einen 2. Segensplatz.,Every figure has a 2nd blessing place.
 RELIC_SOUL_LANTERN,Seelenlaterne,Soul Lantern
@@ -1290,7 +1303,7 @@ ABIL_BRINE_ACOLYTE,Nach dem Angriff: Ziel Fluch {v}.,After attacking: target {v}
 ABIL_EEL_SWARM,Getroffen: Angreifer Blutung {v}.,When hit: the attacker gets {v} bleed.
 ABIL_BELL_RINGER,Zugbeginn: vorderster Verbündeter Schild {v}.,Turn start: front ally {v} shield.
 UI_LEDGER_CANDLE,Ritualkerze (Fusion),Ritual candle (fusion)
-"UI_FUSION_PATH_MARK","Passt zu einem Fusionsweg mit {name}.","Continues a fusion path with {name}."
+UI_FUSION_PATH_MARK,Passt zu einem Fusionsweg mit {name}.,Continues a fusion path with {name}.
 UI_BLESSING_TITLE,Segen der Tiefe – wähle einen,Blessing of the depths – choose one
 UI_BLESSING_TAKEN,schon %d× gewählt,already taken %d×
 BLESSING_VIGOR,Lebenskraft,Vigor
@@ -1309,7 +1322,7 @@ PACK_ENDLESS_RELIC,Abgrund-Reliquien,Abyss Relics
 RELIC_ABYSS_CROWN,Krone des Abgrunds,Crown of the Abyss
 RELIC_ABYSS_CROWN_DESC,Alle: +6 % Angriff und Leben je Endlos-Ante.,All: +6 % attack and health per endless ante.
 RELIC_ETERNAL_ENGINE,Ewiges Uhrwerk,Eternal Clockwork
-RELIC_ETERNAL_ENGINE_DESC,"Alle: Angriff ×1,08 je Endlos-Ante.","All: attack ×1.08 per endless ante."
+RELIC_ETERNAL_ENGINE_DESC,"Alle: Angriff ×1,08 je Endlos-Ante.",All: attack ×1.08 per endless ante.
 RELIC_VOID_WARD,Leerenschild,Void Ward
 RELIC_VOID_WARD_DESC,Kampfbeginn: Schild 5 % Leben je Endlos-Ante (bis 50 %).,Battle start: shield 5 % health per endless ante (up to 50 %).
 UI_FUSION_ASCENDED,"Aufgestiegene Form, höchste Stufe","Ascended form, highest stage"
@@ -1339,7 +1352,7 @@ ABIL_LAST_JUDGMENT,Kampfbeginn: Schilde werden Blutung {v}. Nach Angriff: setzt 
 SPECIAL_LAST_JUDGMENT,Urteilsspruch,Verdict
 UI_ECHO,Echo!,Echo!
 UI_LEVEL_ROMAN,Stufe %s,Level %s
-SOURCE_FUSION_BOND,"Fusionsbund: +10 % Angriff und Leben je weitere Fusionsfigur.","Fusion bond: +10 % attack and health per further fusion figure."
+SOURCE_FUSION_BOND,Fusionsbund: +10 % Angriff und Leben je weitere Fusionsfigur.,Fusion bond: +10 % attack and health per further fusion figure.
 SOURCE_ANTE_BLESSING,Segen der Tiefe wirkt auf diese Figur.,Blessing of the depths affects this figure.
 TAROT_JUDGEMENT,Das Gericht,Judgement
 TAROT_JUDGEMENT_DESC,Eine Figur: Fähigkeit +{v} %.,A figure: ability +{v} %.

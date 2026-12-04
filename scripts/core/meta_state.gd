@@ -75,6 +75,7 @@ func finish_run(run: RunState) -> Dictionary:
 			stake_unlocked = run.stake + 1
 			stake_choice = stake_unlocked  # the next tier is ready to play
 			new_stake = true
+	earned = _with_glut_gain(earned)
 	glut += earned
 	run.flags["glut_paid"] = earned
 	best_ante = maxi(best_ante, mini(run.act, RunState.ACTS) if run.stage == RunState.Stage.WON else run.act)
@@ -127,6 +128,7 @@ func finish_endless(run: RunState) -> Dictionary:
 	var paid := int(run.flags.get("glut_paid", 0))
 	var earned := maxi(mini(glut_for_souls(run.db, run.souls, run.act), glut_cap(run.act) + WIN_GLUT - paid), 0)
 	earned += ENDLESS_GLUT_PER_ANTE * maxi(run.act - RunState.ACTS, 0)  # every endless ante pays
+	earned = _with_glut_gain(earned)
 	glut += earned
 	run.flags["glut_paid"] = paid + earned
 	best_ante = maxi(best_ante, run.act)
@@ -138,6 +140,14 @@ func finish_endless(run: RunState) -> Dictionary:
 func _complete(challenge: String) -> void:
 	if not challenge in challenges:
 		challenges.append(challenge)
+
+
+## Upgrade "glut_gain": +10 % Seelenglut per level.
+const GLUT_GAIN_STEP := 0.1
+
+
+func _with_glut_gain(earned: int) -> int:
+	return int(round(earned * (1.0 + GLUT_GAIN_STEP * int(upgrades.get("glut_gain", 0)))))
 
 
 # --- Locked content ----------------------------------------------------------------
@@ -170,48 +180,87 @@ static func chest(db: ContentDb, id: String) -> Dictionary:
 	return {}
 
 
-## Everything a chest can contain, as [kind, id] pairs.
-static func chest_pool(db: ContentDb, id: String) -> Array:
+## Skin packs (owner 04.12.): every cosmetic that is not a default, by rarity.
+const PACK_RARITIES := ["rare", "epic", "legendary"]
+
+
+## Everything a pack can contain, as ["skins", cosmetic id] pairs.
+static func chest_pool(db: ContentDb, _id: String = "") -> Array:
 	var pool: Array = []
-	for kind in chest(db, id).get("pools", []):
-		if kind == "skins":
-			for cosmetic in db.meta["cosmetics"]:
-				if cosmetic["kind"] == "skin":
-					pool.append(["skins", cosmetic["id"]])
-		else:
-			for content_id in db.meta["locked"].get(kind, []):
-				pool.append([kind, content_id])
+	for cosmetic in db.meta["cosmetics"]:
+		if String(cosmetic.get("rarity", "")) in PACK_RARITIES:
+			pool.append(["skins", cosmetic["id"]])
 	return pool
 
 
-## Opens a chest: 3 draws, new finds are unlocked, duplicates give glut back.
-## Returns [{"kind", "id", "new"}] or [] when it cannot be afforded.
+## Refund for a duplicate find of this cosmetic.
+static func duplicate_refund(db: ContentDb, id: String) -> int:
+	var refunds = db.meta.get("duplicate_refund", {})
+	if refunds is Dictionary:
+		return int(refunds.get(String(cosmetic(db, id).get("rarity", "rare")), 0))
+	return int(refunds)
+
+
+## The rarity of one pack draw by the pack's odds (rare, epic, legendary);
+## a rarity without cosmetics falls back to the nearest one that has some.
+static func _roll_rarity(db: ContentDb, odds: Array, rng: RandomNumberGenerator) -> String:
+	var total := 0
+	for weight in odds:
+		total += int(weight)
+	var roll := rng.randi_range(1, maxi(total, 1))
+	var index := 0
+	for i in odds.size():
+		roll -= int(odds[i])
+		if roll <= 0:
+			index = i
+			break
+	for step in [0, -1, 1, -2, 2]:
+		var at: int = index + step
+		if at >= 0 and at < PACK_RARITIES.size() and not _of_rarity(db, PACK_RARITIES[at]).is_empty():
+			return PACK_RARITIES[at]
+	return ""
+
+
+static func _of_rarity(db: ContentDb, rarity: String) -> Array:
+	return db.meta["cosmetics"].filter(func(c: Dictionary) -> bool: return String(c.get("rarity", "")) == rarity) \
+		.map(func(c: Dictionary) -> String: return String(c["id"]))
+
+
+## Opens a skin pack: "size" draws by its rarity odds (never the same cosmetic
+## twice in one pack), new finds are owned, duplicates give glut back by rarity.
+## Returns [{"kind": "skins", "id", "new", "rarity", "refund"}] or [] when it cannot be afforded.
 func open_chest(db: ContentDb, id: String, rng: RandomNumberGenerator) -> Array:
-	var price := int(chest(db, id).get("price", 0))
-	var pool := chest_pool(db, id)
-	if pool.is_empty() or glut < price:
+	var pack := chest(db, id)
+	var price := int(pack.get("price", 0))
+	if pack.is_empty() or chest_pool(db).is_empty() or glut < price:
 		return []
 	glut -= price
-	# Legendary skins are very rare: each draw finds one only with a small chance.
-	var skins := pool.filter(func(p: Array) -> bool: return p[0] == "skins")
-	var others := pool.filter(func(p: Array) -> bool: return p[0] != "skins")
 	var results: Array = []
-	for i in int(db.meta["chest_size"]):
-		var from := others
-		if others.is_empty() or (not skins.is_empty() and rng.randf() < float(db.meta.get("legendary_skin_weight", 0.05))):
-			from = skins
-		var pick: Array = from[rng.randi_range(0, from.size() - 1)]
-		var kind: String = pick[0]
-		var content_id: String = pick[1]
-		var fresh := not (content_id in cosmetics if kind == "skins" else is_unlocked(kind, content_id))
+	var taken: Array = []
+	for i in int(pack.get("size", 1)):
+		var rarity := _roll_rarity(db, pack.get("odds", [1]), rng)
+		# All of that rarity already in this pack: the next rarity up, then down.
+		var choices: Array = []
+		var at := PACK_RARITIES.find(rarity)
+		for step in [0, 1, -1, 2, -2]:
+			if at + step < 0 or at + step >= PACK_RARITIES.size():
+				continue
+			choices = _of_rarity(db, PACK_RARITIES[at + step]).filter(func(c: String) -> bool: return not c in taken)
+			if not choices.is_empty():
+				break
+		if choices.is_empty():
+			break
+		var content_id: String = choices[rng.randi_range(0, choices.size() - 1)]
+		taken.append(content_id)
+		var fresh := not content_id in cosmetics
+		var refund := 0
 		if fresh:
-			if kind == "skins":
-				cosmetics.append(content_id)
-			else:
-				unlocked.append("%s:%s" % [kind, content_id])
+			cosmetics.append(content_id)
 		else:
-			glut += int(db.meta["duplicate_refund"])
-		results.append({"kind": kind, "id": content_id, "new": fresh})
+			refund = duplicate_refund(db, content_id)
+			glut += refund
+		results.append({"kind": "skins", "id": content_id, "new": fresh,
+			"rarity": String(cosmetic(db, content_id).get("rarity", rarity)), "refund": refund})
 	return results
 
 
@@ -262,7 +311,7 @@ static func cosmetic(db: ContentDb, id: String) -> Dictionary:
 
 
 func buy_cosmetic(db: ContentDb, id: String) -> bool:
-	var price := int(cosmetic(db, id).get("price", -1))
+	var price := int(cosmetic(db, id).get("price", -1))  # cosmetics come from packs now
 	if id in cosmetics or price < 0 or glut < price:
 		return false
 	glut -= price
