@@ -1066,6 +1066,102 @@
       "figure": "king_midas",
       "rarity": "legendary",
       "fx": "sun"
+    },
+    {
+      "id": "skin_frost_squire",
+      "kind": "skin",
+      "figure": "coin_squire",
+      "rarity": "rare"
+    },
+    {
+      "id": "skin_obsidian_knight",
+      "kind": "skin",
+      "figure": "gold_armored",
+      "rarity": "epic"
+    },
+    {
+      "id": "skin_jade_empress",
+      "kind": "skin",
+      "figure": "golden_scales",
+      "rarity": "epic"
+    },
+    {
+      "id": "skin_rose_guard",
+      "kind": "skin",
+      "figure": "gold_guard",
+      "rarity": "rare"
+    },
+    {
+      "id": "skin_storm_spark",
+      "kind": "skin",
+      "figure": "spark_bearer",
+      "rarity": "rare"
+    },
+    {
+      "id": "skin_soulfire_berserker",
+      "kind": "skin",
+      "figure": "enraged_one",
+      "rarity": "epic"
+    },
+    {
+      "id": "skin_nightflame",
+      "kind": "skin",
+      "figure": "mistress_of_embers",
+      "rarity": "epic"
+    },
+    {
+      "id": "skin_thorn_king",
+      "kind": "skin",
+      "figure": "ash_king",
+      "rarity": "rare"
+    },
+    {
+      "id": "skin_blood_acolyte",
+      "kind": "skin",
+      "figure": "altar_server",
+      "rarity": "rare"
+    },
+    {
+      "id": "skin_moon_vampire",
+      "kind": "skin",
+      "figure": "blood_drinker",
+      "rarity": "epic"
+    },
+    {
+      "id": "skin_coral_queen",
+      "kind": "skin",
+      "figure": "chalice_of_return",
+      "rarity": "rare"
+    },
+    {
+      "id": "skin_wisp_witch",
+      "kind": "skin",
+      "figure": "well_witch",
+      "rarity": "epic"
+    },
+    {
+      "id": "skin_desert_blade",
+      "kind": "skin",
+      "figure": "blade_apprentice",
+      "rarity": "rare"
+    },
+    {
+      "id": "skin_blossom_blade",
+      "kind": "skin",
+      "figure": "clear_blade",
+      "rarity": "epic"
+    },
+    {
+      "id": "skin_crimson_rogue",
+      "kind": "skin",
+      "figure": "cutthroat",
+      "rarity": "rare"
+    },
+    {
+      "id": "skin_bone_headsman",
+      "kind": "skin",
+      "figure": "headsman_blade",
+      "rarity": "epic"
     }
   ]
 }

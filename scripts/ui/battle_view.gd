@@ -392,7 +392,18 @@ func _new_battle() -> void:
 	_rng_streams = RngStreams.new(seed_value)
 	var rng := _rng_streams.stream("debug_teams")
 	var player_team := DebugTeams.random_player_team(_db, rng, rng.randi_range(3, 6))
-	if OS.has_feature("web") and str(JavaScriptBridge.eval("window.location.search", true)).contains("skins=1"):
+	var query := str(JavaScriptBridge.eval("window.location.search", true)) if OS.has_feature("web") else ""
+	var skin_page := query.get_slice("skins=", 1).to_int() if query.contains("skins=") else 0
+	if skin_page >= 2:
+		# Pack skin showcase: six rare/epic skins per page (skins=2, 3, 4).
+		var pack_skins: Array = _db.meta["cosmetics"].filter(func(c: Dictionary) -> bool:
+			return c["kind"] == "skin" and String(c.get("rarity", "")) in ["rare", "epic"])
+		pack_skins = pack_skins.slice((skin_page - 2) * 6, (skin_page - 1) * 6)
+		Cosmetics.skins = {}
+		for entry in pack_skins:
+			Cosmetics.skins[String(entry["figure"])] = String(entry["id"])
+		player_team = pack_skins.map(func(c: Dictionary) -> Dictionary: return {"def": _db.figures[c["figure"]], "level": 3})
+	elif skin_page == 1:
 		# Skin showcase: the four legendary skins against a strong team.
 		Cosmetics.skins = {"executioner": "skin_hell_executioner", "drowned_king": "skin_frost_king",
 			"the_judge": "skin_star_judge", "king_midas": "skin_sun_midas"}
