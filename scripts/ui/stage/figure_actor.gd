@@ -126,7 +126,7 @@ func setup(unit_definition: Dictionary, unit_snapshot: Dictionary, enemy: bool) 
 	# PixelLab effect behind the figure: the skin's theme, else a bought aura.
 	if effect_theme != "":
 		_fx_art = _trial_sprite("fx_" + effect_theme)
-	elif not enemy and Cosmetics.aura in ["aura_violet", "aura_ember"]:
+	elif not enemy and Cosmetics.AURAS.has(Cosmetics.aura):
 		_fx_art = _trial_sprite("fx_" + Cosmetics.aura)
 	var worn_aura := Cosmetics.aura_ramps()
 	if stage > 0:
@@ -749,7 +749,7 @@ func _draw_aura() -> void:
 		var fh := _height * 1.15
 		var fw := fh * _fx_art.get_width() / float(_fx_art.get_height())
 		_aura.draw_texture_rect(_fx_art, Rect2(-fw / 2.0, -fh + 3.0, fw, fh), false, Color(1, 1, 1, breath))
-		if _aura_ramps.is_empty() or Cosmetics.aura in ["aura_violet", "aura_ember"]:
+		if _aura_ramps.is_empty() or Cosmetics.AURAS.has(Cosmetics.aura):
 			return
 	if fx_theme != "":
 		_draw_skin_back()

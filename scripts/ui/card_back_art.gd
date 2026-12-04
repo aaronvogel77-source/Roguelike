@@ -40,6 +40,11 @@ var _h := 0
 ## forge back (equipment packs).
 static func texture(back: String, suit: String, w := 56, h := 82) -> Texture2D:
 	# Style trial: a finished back per family / pack (cardback_coins, cardback_soul ...).
+	if back != "back_tarot" and not suit in ["soul", "forge"]:
+		# A pack back (owner 04.12.): one PixelLab design of its own for every suit.
+		var own := FigureActor._trial_sprite("cardback_" + back)
+		if own != null:
+			return own
 	var trial := FigureActor._trial_sprite("cardback_" + suit)
 	if trial != null:
 		return trial

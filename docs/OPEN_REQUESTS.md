@@ -148,3 +148,9 @@ Tick an item only when verified (screenshot or test). Newest on top.
 
 ## 04.12. Crypt (owner)
 - [ ] Crypt: only skin packs with different prices, no more unlocks through it. Owner choices: everything unlocked from the start; 3 packs Bronze 30 / Silver 80 / Gold 200 Glut (~16 new PixelLab skins rare/epic + legendary); card backs, stages, auras reworked into worthwhile pack cosmetics; upgrades stay and get more options
+  - [x] Everything unlocked from the start (tests)
+  - [x] 3 packs Bronze 30 / Silver 80 / Gold 200 with rarity odds, duplicate refund by rarity (tests + screenshot)
+  - [x] 16 new PixelLab skins (8 rare, 8 epic), checked in battle (arena screenshot)
+  - [ ] Pack art bronze/silver/gold (PixelLab, in progress)
+  - [ ] Card backs, stages, auras reworked (PixelLab, in progress)
+  - [x] 4 new upgrades: tarot at start, interest cap, veteran, glut gain (tests)

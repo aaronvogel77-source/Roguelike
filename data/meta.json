@@ -1010,6 +1010,16 @@
       "rarity": "rare"
     },
     {
+      "id": "back_void",
+      "kind": "back",
+      "rarity": "epic"
+    },
+    {
+      "id": "back_celestial",
+      "kind": "back",
+      "rarity": "legendary"
+    },
+    {
       "id": "stage_vault",
       "kind": "stage",
       "default": true
@@ -1025,6 +1035,16 @@
       "rarity": "epic"
     },
     {
+      "id": "stage_sunken_temple",
+      "kind": "stage",
+      "rarity": "epic"
+    },
+    {
+      "id": "stage_astral_throne",
+      "kind": "stage",
+      "rarity": "legendary"
+    },
+    {
       "id": "aura_suits",
       "kind": "aura",
       "default": true
@@ -1038,6 +1058,21 @@
       "id": "aura_ember",
       "kind": "aura",
       "rarity": "rare"
+    },
+    {
+      "id": "aura_frost",
+      "kind": "aura",
+      "rarity": "rare"
+    },
+    {
+      "id": "aura_void",
+      "kind": "aura",
+      "rarity": "epic"
+    },
+    {
+      "id": "aura_holy",
+      "kind": "aura",
+      "rarity": "legendary"
     },
     {
       "id": "skin_hell_executioner",
