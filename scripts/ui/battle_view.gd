@@ -695,6 +695,12 @@ func _show_special_banner(title: String, subtitle: String, color: Color = Palett
 	_special_sub.size = Vector2(size.x, 30)
 	_special_title.position = Vector2(0, size.y * 0.16)
 	_special_sub.position = Vector2(0, size.y * 0.16 + 64)
+	# Floating numbers keep clear of the special's name while it shows.
+	var font := get_theme_default_font()
+	var text_width := maxf(font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 54).x,
+		font.get_string_size(subtitle, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x) + 24.0
+	var band := Rect2((size.x - text_width) / 2.0, size.y * 0.16, text_width, 98)
+	_float_rects.append([band, Time.get_ticks_msec() + int(700.0 / _stage_speed())])
 	for label in [_special_title, _special_sub]:
 		label.modulate.a = 0.0
 		var tween := create_tween()
@@ -1114,7 +1120,8 @@ func _show_summary(event: Dictionary) -> void:
 		_summary.queue_free()
 	_banner.text = ""  # the summary names the result
 	for leftover in _fx_layer.get_children():  # floating numbers lie above the stage, not above the summary
-		leftover.queue_free()
+		if leftover != _special_title and leftover != _special_sub:  # those two are reused
+			leftover.queue_free()
 	_pause_button.disabled = true
 	_step_button.disabled = true
 	var overlay := ColorRect.new()
