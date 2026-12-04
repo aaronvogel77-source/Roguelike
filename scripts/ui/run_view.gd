@@ -1254,7 +1254,7 @@ func _show_debug_tools() -> void:
 	column.add_theme_constant_override("h_separation", 4)
 	column.add_theme_constant_override("v_separation", 4)
 	panel.add_child(column)
-	var entries := [["+10 Gold", _debug_gold], ["Boss", _debug_to_boss], [tr("UI_DEBUG_EVENT"), _debug_event], ["+5 " + tr("UI_PACTS_SOULS"), _debug_souls], ["Unikat", _debug_unique], ["Fusion", _debug_fusion], ["+50 Glut", _debug_glut], ["Schatz", _debug_treasure], ["Beute", _debug_loot], ["Wachstum", _debug_growth], ["Glücksrad", _debug_wheel], ["Talent", _debug_talent], ["Relikt", _debug_relic], ["Endlos", _debug_endless], ["Mythisch", _debug_mythic], ["Tarot", _debug_tarot]]
+	var entries := [["+10 Gold", _debug_gold], ["Boss", _debug_to_boss], [tr("UI_DEBUG_EVENT"), _debug_event], ["+5 " + tr("UI_PACTS_SOULS"), _debug_souls], ["Unikat", _debug_unique], ["Fusion", _debug_fusion], ["+50 Glut", _debug_glut], ["Schatz", _debug_treasure], ["Beute", _debug_loot], ["Wachstum", _debug_growth], ["Glücksrad", _debug_wheel], ["Talent", _debug_talent], ["Relikt", _debug_relic], ["Endlos", _debug_endless], ["Mythisch", _debug_mythic], ["Tarot", _debug_tarot], ["Regeln", _debug_rules]]
 	if _run.stage == RunState.Stage.PLANNING:
 		entries.insert(2, ["Legende", _debug_legend])
 	for entry in entries:
@@ -1288,6 +1288,14 @@ func _debug_endless() -> void:
 	_run.row[_run.row.size() - 1] = _run._new_figure("sun_inferno")
 	_run._roll_ante_blessings()
 	_run._roll_shop()
+	_show_stage()
+
+
+## A relic pack with rule breakers (to check the cards and the "fits" hint).
+func _debug_rules() -> void:
+	_run._open({"type": "relic", "size": "normal", "free": true}, false)
+	_run.open_pack["items"] = [{"kind": "relic", "id": "second_lance"}, {"kind": "relic", "id": "empty_throne"},
+		{"kind": "relic", "id": "echo_bell"}]
 	_show_stage()
 
 
@@ -2932,7 +2940,11 @@ func _pack_item_box(i: int) -> Control:
 		visual = _with_rarity(card, entry["def_id"])
 		visual = _scaled(visual, 1.3)
 	else:
-		var object_card := ObjectCard.create(_db, entry)
+		var shown := entry
+		if entry["kind"] == "relic":  # synergy hint: how many figures it fits
+			shown = entry.duplicate()
+			shown["fit"] = TeamBuilder.relic_fit(_run, String(entry["id"]))
+		var object_card := ObjectCard.create(_db, shown)
 		object_card.tapped.connect(_detail_panel.show_object)
 		visual = object_card
 	if entry.get("taken", false):

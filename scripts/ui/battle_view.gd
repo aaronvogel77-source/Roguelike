@@ -594,6 +594,16 @@ func _play_events(token: int) -> void:
 				await _wait(1.0)
 			"removed":
 				await _animate_removed(event)
+			"rule":  # a rule-breaker relic fires: its name pulses with a counter (owner 04.12.)
+				var rule := String(event["rule"])
+				_rule_counts[rule] = int(_rule_counts.get(rule, 0)) + 1
+				var text := ItemText.relic_name(rule) + ("  ×%d" % _rule_counts[rule] if _rule_counts[rule] > 1 else "")
+				Sound.play("bell" if rule == "echo_bell" else "hit_heavy", -6.0)
+				if event.has("uid"):
+					_float_on(int(event["uid"]), text, Palette.GOLD, 22)
+				else:
+					_float_number(text, get_viewport_rect().size * Vector2(0.5, 0.42), Palette.GOLD, 26)
+				await _wait(0.25)
 			"echo":  # Ketten-Echo: the next fusion figure answers
 				_float_on(int(event["uid"]), tr("UI_ECHO"), Palette.GOLD, 24)
 			"swap":  # Gezeiten: front and rear figure trade places
@@ -815,7 +825,8 @@ func _float_on(uid: int, text: String, color: Color, font_size := 28) -> void:
 
 var _float_times := {}  # uid -> msec of its recent floating numbers
 var _float_rects: Array = []
-var _arena_rule := ""  # arena "?boss=": a long rule line for the layout check  # [Rect2, msec] of the recent floating numbers
+var _arena_rule := ""
+var _rule_counts := {}  # rule-breaker relic -> how often it fired this battle  # arena "?boss=": a long rule line for the layout check  # [Rect2, msec] of the recent floating numbers
 
 
 ## Lowest top edge a floating number may reach (below the turn plate).

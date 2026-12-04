@@ -12,6 +12,8 @@ static func player_team(run: RunState, with_hero := false) -> Array:
 		if figure != null:
 			team.append(_figure_entry(run, figure))
 	_apply_ritual_circle(run, team)
+	if "twilight_seal" in run.effective_relics():
+		_apply_twilight(team)
 	_apply_suit_bonus(team)
 	# The hero fights like a figure: region blessing, relics and pacts act on it too.
 	if with_hero:
@@ -183,6 +185,11 @@ static func suit_counts(team: Array) -> Dictionary:
 			if counts.has(suit) and not suit in seen:
 				seen.append(suit)
 				counts[suit] += 1
+	# Zwielichtsiegel: at most two more than the figures that really have the suit.
+	if not team.is_empty() and team[0].has("twin_cap"):
+		var real: Dictionary = team[0]["twin_cap"]
+		for suit in counts:
+			counts[suit] = mini(counts[suit], int(real.get(suit, 0)) + 2)
 	return counts
 
 
@@ -309,6 +316,59 @@ static func _apply_objects(run: RunState, entry: Dictionary, figure: Dictionary)
 				_add_pct(entry, power if power > 0.0 else 0.25, 0.0)
 
 
+## How many figures of the row a relic would help (synergy hint, owner 04.12.).
+static func relic_fit(run: RunState, relic: String) -> int:
+	var figures: Array = run.row.filter(func(f: Variant) -> bool: return f != null)
+	var defs: Array = figures.map(func(f: Dictionary) -> Dictionary: return run.db.figures.get(f["def_id"], {}))
+	var effect_of := func(d: Dictionary) -> String: return String(d.get("ability", {}).get("effect", ""))
+	var trigger_of := func(d: Dictionary) -> String: return String(d.get("ability", {}).get("trigger", ""))
+	match relic:
+		"second_lance":
+			return 1 if figures.size() >= 2 else 0
+		"empty_throne":
+			return run.row.size() - figures.size()
+		"echo_bell":
+			return defs.filter(func(d: Dictionary) -> bool: return trigger_of.call(d) == "battle_start").size()
+		"undying_flame":
+			return defs.filter(func(d: Dictionary) -> bool: return effect_of.call(d) in ["apply_burn", "burn_mult"] or d.get("suit", "") == "wands").size()
+		"dusk_clock":
+			return defs.filter(func(d: Dictionary) -> bool: return effect_of.call(d) in ["heal", "lifesteal", "gain_shield"]).size()
+		"twilight_seal":
+			var suits: Array = figures.map(func(f: Dictionary) -> String: return run.figure_suit(f))
+			return suits.filter(func(s: String) -> bool: return TWINS.has(s) and TWINS[s] in suits).size()
+		"mirror_relic":
+			return 1 if not run.relics.is_empty() else 0
+		"reaper_scythe":
+			return 1 if not figures.is_empty() else 0
+	# Plain relics: the figures it would affect, measured on the team.
+	var had: bool = relic in run.relics
+	if not had:
+		run.relics.append(relic)
+	var count := player_team(run).filter(func(e: Dictionary) -> bool: return relic in e["sources"]).size()
+	if not had:
+		run.relics.erase(relic)
+		run.relic_meta.erase(relic)
+	return count
+
+
+## Zwielichtsiegel: wands and swords are one family, coins and cups too. A
+## suit counts at most two figures more than really have it.
+const TWINS := {"wands": "swords", "swords": "wands", "coins": "cups", "cups": "coins"}
+
+
+static func _apply_twilight(team: Array) -> void:
+	var real := suit_counts(team)
+	for entry in team:
+		var suits: Array = entry.get("suits", [entry.get("suit", "")]).duplicate()
+		for suit in suits.duplicate():
+			if TWINS.has(suit) and not TWINS[suit] in suits:
+				suits.append(TWINS[suit])
+		entry["suits"] = suits
+		entry["sources"].append("twilight_seal")
+	for entry in team:
+		entry["twin_cap"] = real
+
+
 ## Shares of attack and health (tarot, relics) add up and are capped in the
 ## simulator (×4 attack, ×3 health - owner 30.11.).
 static func _add_pct(entry: Dictionary, attack_share: float, health_share: float) -> void:
@@ -328,7 +388,8 @@ const CROWN_JEWEL_STEP := 0.15
 static func _apply_relics(run: RunState, team: Array) -> void:
 	var royals := team.filter(func(e: Dictionary) -> bool: return e["def"]["rank"] in ["queen", "king", "legend"]).size()
 	var pages := team.filter(func(e: Dictionary) -> bool: return e["def"]["rank"] == "page").size()
-	for relic in run.relics:
+	var empty_places := mini(run.row.filter(func(f: Variant) -> bool: return f == null).size(), 4)
+	for relic in run.effective_relics():
 		for i in team.size():
 			var entry: Dictionary = team[i]
 			var affected := true
@@ -424,6 +485,9 @@ static func _apply_relics(run: RunState, team: Array) -> void:
 					if affected:
 						_add_pct(entry, 1.0 * p, 0.0)
 						entry["bonus_health"] -= (int(entry["def"]["health"]) + int(entry["bonus_health"])) / 2
+				"empty_throne":  # rule breaker: +30 % attack and health per empty team place (at most 4)
+					affected = empty_places > 0
+					_add_pct(entry, 0.3 * empty_places * p, 0.3 * empty_places * p)
 				"crown_jewel":  # +15 % damage per relic owned (itself included)
 					_add_pct(entry, CROWN_JEWEL_STEP * run.relics.size() * p, 0.0)
 				_:
@@ -447,9 +511,9 @@ static func _applies(entry: Dictionary, effect: String) -> bool:
 static func status_bonus(run: RunState) -> Dictionary:
 	var bonus := {}
 	# Flat stacks plus a share (+30 % × relic power) so they keep mattering late.
-	if "eternal_ember" in run.relics:
+	if "eternal_ember" in run.effective_relics():
 		bonus["burn"] = {"wands": 1, "wands_pct": 0.3 * run.relic_power("eternal_ember")}
-	if "whetstone" in run.relics:
+	if "whetstone" in run.effective_relics():
 		bonus["bleed"] = {"swords": 2, "swords_pct": 0.3 * run.relic_power("whetstone")}
 	if "blood_seal" in run.relics and run.growth_steps("blood_seal") > 0:
 		var rule: Dictionary = bonus.get("bleed", {})
@@ -460,7 +524,7 @@ static func status_bonus(run: RunState) -> Dictionary:
 
 ## Extra gold after a won battle: relics, pacts and equipment drawbacks.
 static func gold_after_win(run: RunState) -> int:
-	var extra := 2 if "beggars_bowl" in run.relics else 0
+	var extra := 2 if "beggars_bowl" in run.effective_relics() else 0
 	extra += int(run.hero_talent_sum("win_gold", "amount"))
 	if "death_pact" in run.pacts:
 		extra -= 1

@@ -84,11 +84,20 @@ static func decay_damage(turn_number: int) -> int:
 var _options: Dictionary = {}
 ## Turn the darkness starts (earlier in the endless antes).
 var _decay_start := DECAY_START_TURN
+## Rule-breaker relics of the player (owner 04.12.) and the second lance's share.
+var rules: Array = []
+var _lance_share := 0.5
+## The darkness reaches the player this many turns later (Totenuhr).
+const DUSK_DELAY := 4
+## Ungelöschte Flamme: burn on enemies never goes out, at most this many stacks.
+const UNDYING_BURN_CAP := 12
 
 
 func _run(player_team: Array, enemy_team: Array, player_gold: int, options: Dictionary = {}) -> Dictionary:
 	_options = options
 	_decay_start = int(options.get("decay_start", DECAY_START_TURN))
+	rules = options.get("rules", [])
+	_lance_share = float(options.get("lance_share", 0.5))
 	real_gold = player_gold
 	_gold_hidden = options.get("gold_zero", false)
 	status_bonus = options.get("status_bonus", {})
@@ -119,6 +128,12 @@ func _run(player_team: Array, enemy_team: Array, player_gold: int, options: Dict
 	if not _battle_over():
 		_apply_blessing(options.get("blessing", {}))
 		_fire_trigger("battle_start", false)
+		if "echo_bell" in rules:  # Echoglocke: the player's battle-start abilities a second time
+			events.append({"type": "rule", "rule": "echo_bell"})
+			for unit: BattleUnit in rows[PLAYER].duplicate():
+				if unit.is_alive():
+					_fire_unit_abilities(unit, "battle_start", {"echo": true,
+						"skip_effects": AbilityEffects.FACTOR_EFFECTS + ["gather_shields"]})
 		_fire_trigger("battle_start", true)
 		_process_deaths()
 
@@ -283,6 +298,35 @@ func _clash() -> void:
 	for pair in [[player_front, enemy_front, dealt_to_enemy], [enemy_front, player_front, dealt_to_player]]:
 		var attacker: BattleUnit = pair[0]
 		_fire_unit_abilities(attacker, "on_attack", {"attack_target": pair[1], "damage_dealt": pair[2]})
+	# Schnittersense: the damage beyond the front enemy's last health hits the next one.
+	if "reaper_scythe" in rules and not enemy_front.is_alive() and enemy_front.health < 0:
+		var next := _first_living(ENEMY, enemy_front)
+		if next != null:
+			var overflow := mini(-enemy_front.health, damage_to_enemy)
+			events.append({"type": "rule", "rule": "reaper_scythe", "uid": next.uid})
+			_deal_damage(next, overflow, "attack")
+			if not next.is_alive():
+				next.flags["killed_by"] = player_front.uid
+	# Zweite Lanze: the second figure strikes too (half damage, no counter-strike).
+	if "second_lance" in rules and rows[PLAYER].size() > 1:
+		var second: BattleUnit = rows[PLAYER][1]
+		var target := _first_living(ENEMY, null)
+		if second.is_alive() and target != null:
+			var damage := int(floor(_attack_damage(second, target) * _lance_share))
+			if damage > 0:
+				events.append({"type": "rule", "rule": "second_lance", "uid": second.uid, "target": target.uid})
+				var dealt := _deal_damage(target, damage, "attack")
+				if not target.is_alive():
+					target.flags["killed_by"] = second.uid
+				_fire_unit_abilities(second, "on_attack", {"attack_target": target, "damage_dealt": dealt})
+
+
+## The first living unit of a side (skipping one unit), or null.
+func _first_living(side: int, skip: BattleUnit) -> BattleUnit:
+	for unit: BattleUnit in rows[side]:
+		if unit != skip and unit.is_alive():
+			return unit
+	return null
 
 
 ## Normal attack damage; "Glühhieb" (master) hits burning targets harder.
@@ -311,7 +355,11 @@ func _tick_damage_over_time() -> void:
 						_aura_heal(healer, "ember_heal", int(healer.level_value(ember)))
 				# A unit the fire kills dies burning: it keeps the whole stack, which
 				# the burn spreaders (Ash King, Ash Herald, ash pact) pass on.
-				if unit.is_alive():
+				# Ungelöschte Flamme: burn on enemies never goes out (capped).
+				if unit.side == ENEMY and "undying_flame" in rules:
+					if unit.status(BattleUnit.STATUS_BURN) > UNDYING_BURN_CAP:
+						unit.add_status(BattleUnit.STATUS_BURN, UNDYING_BURN_CAP - unit.status(BattleUnit.STATUS_BURN))
+				elif unit.is_alive():
 					unit.add_status(BattleUnit.STATUS_BURN, -1)
 					events.append({"type": "burn_tick", "uid": unit.uid, "from": burn, "to": burn - 1})
 					_emit_update(unit)
@@ -339,8 +387,13 @@ func _apply_decay() -> void:
 	var amount := decay_damage(turn - _decay_start + DECAY_START_TURN)
 	events.append({"type": "decay", "turn": turn, "amount": amount})
 	for side in [PLAYER, ENEMY]:
+		var side_amount := amount
+		if side == PLAYER and "dusk_clock" in rules:  # Totenuhr: it reaches you 4 turns later
+			if turn < _decay_start + DUSK_DELAY:
+				continue
+			side_amount = decay_damage(turn - _decay_start - DUSK_DELAY + DECAY_START_TURN)
 		for unit: BattleUnit in rows[side]:
-			_deal_damage(unit, amount, "decay")
+			_deal_damage(unit, side_amount, "decay")
 
 
 ## Burn damage multiplier from "burn_mult" auras of the burning unit's opponents.

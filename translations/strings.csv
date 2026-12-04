@@ -1359,3 +1359,20 @@ UI_PCT_HEALTH,%s % Leben,%s % health
 UI_PCT_ABILITY,Fähigkeit %s %,ability %s %
 UI_TAROT_ECHO,Fähigkeit +%d× je Kampf,ability +%d× per battle
 UI_TAROT_WORLD,+1 Platz,+1 place
+RELIC_MIRROR_RELIC,Zerrspiegel,Distorting Mirror
+RELIC_MIRROR_RELIC_DESC,Wirkt wie das Relikt links daneben.,Acts as the relic to its left.
+RELIC_SECOND_LANCE,Zweite Lanze,Second Lance
+RELIC_SECOND_LANCE_DESC,Die 2. Figur greift mit an (halber Schaden).,The 2nd figure attacks too (half damage).
+RELIC_REAPER_SCYTHE,Schnittersense,Reaper's Scythe
+RELIC_REAPER_SCYTHE_DESC,Überschuss-Schaden trifft den nächsten Gegner.,Excess damage hits the next enemy.
+RELIC_EMPTY_THRONE,Leerer Thron,Empty Throne
+RELIC_EMPTY_THRONE_DESC,+30 % Angriff und Leben je leerem Teamplatz.,+30 % attack and health per empty team place.
+RELIC_ECHO_BELL,Echoglocke,Echo Bell
+RELIC_ECHO_BELL_DESC,Kampfbeginn-Fähigkeiten wirken zweimal.,Battle start abilities act twice.
+RELIC_TWILIGHT_SEAL,Zwielichtsiegel,Twilight Seal
+RELIC_TWILIGHT_SEAL_DESC,"Stab und Schwert sind eine Familie, Münze und Kelch auch.","Wands and swords are one family, coins and cups too."
+RELIC_UNDYING_FLAME,Ungelöschte Flamme,Undying Flame
+RELIC_UNDYING_FLAME_DESC,Brennen auf Gegnern erlischt nicht (max. 12).,Burn on enemies never goes out (max. 12).
+RELIC_DUSK_CLOCK,Totenuhr,Dusk Clock
+RELIC_DUSK_CLOCK_DESC,Die Dunkelheit trifft dich 4 Züge später.,The darkness reaches you 4 turns later.
+UI_RELIC_FIT,Passt: %d,Fits: %d

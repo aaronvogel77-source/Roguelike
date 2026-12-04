@@ -126,6 +126,9 @@ func _build(db: ContentDb, card_size: Vector2, compact: bool) -> void:
 		_build_framed(card_size, margin, emblem_kind, subtitle, border)
 		if unique or _is_mythic():
 			_add_unique_shine(card_size, _is_mythic())
+		elif int(entry.get("fit", 0)) > 0:  # synergy hint: glows and names how many figures it fits
+			_add_rarity_shine(card_size, false)
+			_add_fit_tag(card_size, int(entry["fit"]))
 		return
 	var column := VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -373,6 +376,21 @@ func _build_framed(card_size: Vector2, margin: int, emblem_kind: String, subtitl
 	name.autowrap_mode = TextServer.AUTOWRAP_OFF
 	name.clip_text = true
 	place.call(name, name_box[0], name_box[1], w * 0.15)
+
+
+## "Passt: 3" above a relic that fits figures of the team (owner 04.12.).
+func _add_fit_tag(card_size: Vector2, fit: int) -> void:
+	var tag := _label(TranslationServer.translate("UI_RELIC_FIT") % fit, 16, Palette.GOLD)
+	tag.add_theme_color_override("font_outline_color", Color.BLACK)
+	tag.add_theme_constant_override("outline_size", 6)
+	# In a plain holder: the card (a container) would otherwise lay the tag over its text.
+	var holder := Control.new()
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(holder)
+	tag.size = Vector2(card_size.x, 24)
+	resized.connect(func() -> void: tag.size.x = size.x)
+	tag.position = Vector2(0, -26)
+	holder.add_child(tag)
 
 
 ## PixelLab light burst behind a rare (gold) or mythic (polychrome) tarot card.

@@ -284,6 +284,46 @@
     {
       "id": "pages_banner",
       "price": 5
+    },
+    {
+      "id": "mirror_relic",
+      "price": 8,
+      "rule": true
+    },
+    {
+      "id": "second_lance",
+      "price": 8,
+      "rule": true
+    },
+    {
+      "id": "reaper_scythe",
+      "price": 8,
+      "rule": true
+    },
+    {
+      "id": "empty_throne",
+      "price": 8,
+      "rule": true
+    },
+    {
+      "id": "echo_bell",
+      "price": 8,
+      "rule": true
+    },
+    {
+      "id": "twilight_seal",
+      "price": 8,
+      "rule": true
+    },
+    {
+      "id": "undying_flame",
+      "price": 8,
+      "rule": true
+    },
+    {
+      "id": "dusk_clock",
+      "price": 8,
+      "rule": true
     }
   ],
   "tarot": [

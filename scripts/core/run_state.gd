@@ -1243,6 +1243,25 @@ func tarot_value(card: String, rank: int) -> float:
 	return value
 
 
+## Rule-breaker relics (owner 04.12.): change a rule of the battle or run.
+const RULE_RELICS := ["mirror_relic", "second_lance", "reaper_scythe", "empty_throne", "echo_bell",
+	"twilight_seal", "undying_flame", "dusk_clock"]
+
+
+## The relics as they act: the Zerrspiegel acts as the relic to its left
+## (nothing at the far left or next to another mirror).
+func effective_relics() -> Array:
+	var result: Array = []
+	for i in relics.size():
+		var id: String = relics[i]
+		if id == "mirror_relic":
+			if i > 0 and relics[i - 1] != "mirror_relic":
+				result.append(relics[i - 1])
+			continue
+		result.append(id)
+	return result
+
+
 ## Relic strength: rarity tier × growth while held (+5 % per ante), rolled on first use.
 const RELIC_TIERS := [1.0, 1.25, 1.5, 2.0]
 const RELIC_RARITY_ODDS := [70, 22, 8]
@@ -1490,6 +1509,12 @@ func battle_options() -> Dictionary:
 		options["player_heal_factor"] = 0.75
 	if "return_pact" in pacts:
 		options["team_revives"] = 1
+	# Rule-breaker relics act in the battle itself.
+	var rules: Array = effective_relics().filter(func(id: String) -> bool: return id in RULE_RELICS)
+	if not rules.is_empty():
+		options["rules"] = rules
+		if "second_lance" in rules:
+			options["lance_share"] = minf(0.5 * relic_power("second_lance"), 0.75)
 	return options
 
 
