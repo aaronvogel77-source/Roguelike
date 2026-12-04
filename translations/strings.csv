@@ -221,7 +221,7 @@ RELIC_WHETSTONE_DESC,Schwert-Figuren: Blutung +2 und +30 %.,Sword figures: bleed
 RELIC_VANGUARD_BANNER,Vorhut-Banner,Vanguard Banner
 RELIC_VANGUARD_BANNER_DESC,Vorderste Figur +50 % Angriff.,Front figure +50 % attack.
 RELIC_DEATH_BELL,Totenglocke,Death Bell
-RELIC_DEATH_BELL_DESC,Stirbt ein Verbündeter: hinterste Figur +20 % Angriff.,An ally dies: rearmost figure +20 % attack.
+RELIC_DEATH_BELL_DESC,Stirbt ein Verbündeter: hinterste Figur +20 % Angriff (bis +100 % je Kampf).,An ally dies: rearmost figure +20 % attack (up to +100 % per battle).
 RELIC_BEGGARS_BOWL,Bettelschale,Beggar's Bowl
 RELIC_BEGGARS_BOWL_DESC,Nach jedem Sieg +2 Gold.,After every victory +2 gold.
 RELIC_ROYAL_COURT,Hofstaat,Royal Court
@@ -947,7 +947,7 @@ RELIC_CROWN_JEWEL_DESC,Alle: +15 % Angriff je Relikt.,All: +15 % attack per reli
 UI_LEDGER_GROWN,%s wächst,%s grows
 UI_GROWTH,Stufe %d · %d/%d,Step %d · %d/%d
 RELIC_FUSE_CORD,Zündschnur,Fuse Cord
-RELIC_FUSE_CORD_DESC,Setzt ein Verbündeter Brennen: alle anderen +5 % Angriff.,An ally applies burn: all others +5 % attack.
+RELIC_FUSE_CORD_DESC,Setzt ein Verbündeter Brennen: alle anderen +5 % Angriff (bis +100 % je Kampf).,An ally applies burn: all others +5 % attack (up to +100 % per battle).
 RELIC_BLOOD_RITE,Blutritus,Blood Rite
 RELIC_BLOOD_RITE_DESC,Setzt ein Verbündeter Blutung: vorderster Gegner verliert 3 % Leben.,An ally applies bleed: the front enemy loses 3 % health.
 RELIC_SPRING_CHOIR,Quellchor,Spring Choir

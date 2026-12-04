@@ -136,4 +136,4 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] More relic places unlocked: the figure row gets smaller (planning layout)
 - [x] Battle top line: rule ticker runs under the Menü button (screenshot)
 - [x] Supervisor: double-check every ability in combination with all relics, tarot cards and other figures' abilities for correctness
-- [ ] Open from the audit: revives before absorb (Drowned King counts allies that come back); in-battle % growth (Zündschnur/Totenglocke) compounds
+- [x] Open from the audit: revives before absorb (Drowned King counts allies that come back); in-battle % growth (Zündschnur/Totenglocke) compounds

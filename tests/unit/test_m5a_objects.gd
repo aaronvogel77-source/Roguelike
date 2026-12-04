@@ -587,3 +587,12 @@ func test_echoes_never_repeat_factor_abilities() -> void:
 	for i in 6:
 		unit.multipliers.append(2.0)
 	assert_almost_eq(unit.total_multiplier(), BattleUnit.TOTAL_MULTIPLIER_CAP, 0.001, "all factors together capped")
+
+
+func test_attack_share_growth_does_not_compound() -> void:
+	var sim := BattleSimulator.new()
+	var unit: BattleUnit = sim._make_unit({"def": _db.figures["coin_squire"], "level": 1, "pct_attack": 3.0}, 0)
+	var base := unit.attack
+	for i in 40:
+		AbilityEffects.apply(sim, unit, "gain_attack_pct", 20, [unit], {})
+	assert_eq(unit.attack, base * 2, "at most +100 % of the start attack per battle")

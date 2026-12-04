@@ -193,6 +193,7 @@ func _make_unit(entry: Dictionary, side: int) -> BattleUnit:
 	unit.damage_taken = maxf(float(entry.get("damage_taken", 1.0)), Items.GUARD_FLOOR)
 	unit.ability_mult = float(entry.get("ability_mult", 1.0))
 	unit.echo_left = int(entry.get("echo", 0))
+	unit.flags["start_attack"] = unit.attack  # base of the in-battle % growth
 	unit.max_health = unit.health
 	for factor in entry.get("multipliers", []):
 		unit.multipliers.append(float(factor))
@@ -441,8 +442,7 @@ func _process_deaths() -> void:
 				continue
 			unit.flags["death_resolved"] = true
 			events.append({"type": "dying", "uid": unit.uid})
-			_fire_death_abilities(unit)
-			_pact_death_hooks(unit)
+			_fire_death_abilities(unit)  # (team revives of pacts happen in there, before absorbing)
 			if unit.is_alive():  # revived by an ability
 				unit.flags["death_resolved"] = false
 				unit.flags.erase("killed_by")  # its next death has its own killer
@@ -496,12 +496,26 @@ func chain_trigger(source: BattleUnit, trigger: String) -> void:
 	_chain_depth -= 1
 
 
+## Abilities that bring a fallen ally back: they act before anything that
+## feeds on the death (absorbing, Death Bell ...), so a returning ally is not
+## eaten first (audit 30.11.).
+const REVIVE_EFFECTS := ["revive", "revive_half", "revive_third", "revive_full"]
+
+
 func _fire_death_abilities(dying_unit: BattleUnit) -> void:
 	# The unit's own "on death" abilities (e.g. equipment that pays gold).
 	_fire_unit_abilities(dying_unit, "on_death", {"dying_unit": dying_unit})
+	# First everything that revives it (allies' abilities, then the pact) ...
+	for owner: BattleUnit in rows[dying_unit.side].duplicate():
+		if owner != dying_unit and owner.is_alive() and not dying_unit.is_alive():
+			_fire_unit_abilities(owner, "on_ally_death", {"dying_unit": dying_unit, "only_effects": REVIVE_EFFECTS})
+	_pact_death_hooks(dying_unit)
+	if dying_unit.is_alive():
+		return  # it came back: nobody feeds on this death
+	# ... then what feeds on a real death.
 	for owner: BattleUnit in rows[dying_unit.side].duplicate():
 		if owner != dying_unit and owner.is_alive():
-			_fire_unit_abilities(owner, "on_ally_death", {"dying_unit": dying_unit})
+			_fire_unit_abilities(owner, "on_ally_death", {"dying_unit": dying_unit, "skip_effects": REVIVE_EFFECTS})
 	for owner: BattleUnit in rows[1 - dying_unit.side].duplicate():
 		if owner.is_alive():
 			_fire_unit_abilities(owner, "on_enemy_death", {"dying_unit": dying_unit})
@@ -522,6 +536,11 @@ func _fire_unit_abilities(unit: BattleUnit, trigger: String, context: Dictionary
 		context = context.merged({"trigger": trigger})
 	for ability in unit.abilities.duplicate():
 		if ability["trigger"] != trigger:
+			continue
+		var effect := String(ability.get("effect", ""))
+		if context.has("only_effects") and not effect in context["only_effects"]:
+			continue
+		if context.has("skip_effects") and effect in context["skip_effects"]:
 			continue
 		if trigger == "battle_start" and bool(ability.get("late", false)) != late_only:
 			continue

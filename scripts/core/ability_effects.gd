@@ -66,10 +66,20 @@ static func apply(battle: BattleSimulator, owner: BattleUnit, effect: String, va
 					healed_pct = true
 			return healed_pct
 		"gain_attack_pct":
+			# Shares of the attack the unit started with (not compounding), at most
+			# +100 % per battle (audit 30.11.: Fuse Cord and Death Bell exploded).
+			var grew := false
 			for t: BattleUnit in targets:
-				t.attack += maxi(int(ceil(t.attack * value / 100.0)), 1)
+				var base := int(t.flags.get("start_attack", t.attack))
+				var room := maxi(base - int(t.flags.get("pct_grown", 0)), 0)
+				var gain := mini(maxi(int(ceil(base * value / 100.0)), 1), room)
+				if gain <= 0:
+					continue
+				t.flags["pct_grown"] = int(t.flags.get("pct_grown", 0)) + gain
+				t.attack += gain
 				battle.emit_update(t)
-			return not targets.is_empty()
+				grew = true
+			return grew
 		"damage_pct":
 			for t: BattleUnit in targets:
 				battle.deal_damage(t, maxi(int(ceil(t.max_health * value / 100.0)), 1), "ability")
