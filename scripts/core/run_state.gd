@@ -126,6 +126,12 @@ var tarot_ranks: Array = []
 var relic_meta: Dictionary = {}
 ## Relic places (3; a crown choice can raise it to 4).
 var relic_slots := MAX_RELICS
+## Stake (Einsatz) of the run, 0-8 (owner 04.12.): every tier adds a rule, all
+## lower tiers stay in force.
+var stake := 0
+const MAX_STAKE := 8
+## Tier II: enemies get this much more health.
+const STAKE_ENEMY_HEALTH := 1.1
 ## Crown choice after the bosses of antes 4 and 6: +1 team place (up to 7)
 ## or +1 relic place (up to 4). Open while true.
 var crown_offer := false
@@ -201,6 +207,9 @@ static func new_run(content: ContentDb, seed_value: int, options: Dictionary = {
 	run.gold = int(run.occultist.get("start_gold", START_GOLD)) + int(upgrades.get("start_gold", 0))
 	run.souls = int(upgrades.get("start_soul", 0))
 	run.row.resize(int(run.occultist.get("slots", START_SLOTS)))
+	run.stake = clampi(int(options.get("stake", 0)), 0, MAX_STAKE)
+	if run.stake >= 8:  # VIII: only two relic places
+		run.relic_slots = MAX_RELICS - 1
 	var start_id := String(run.occultist.get("start", ""))
 	var pages := run._figure_ids_of_rank("page")
 	var random_id: String = pages[run.rng.stream("start").randi_range(0, pages.size() - 1)]
@@ -364,7 +373,7 @@ func can_merge_into(target: Dictionary, def_id: String) -> bool:
 
 
 func price_of(def_id: String) -> int:
-	return RANK_PRICES[db.figures[def_id]["rank"]]
+	return RANK_PRICES[db.figures[def_id]["rank"]] + (1 if stake >= 7 else 0)  # VII: figures cost +1
 
 
 ## Half the rank price (rounded down; fusions and recipe figures: of every
@@ -375,6 +384,8 @@ func sell_value(figure: Dictionary) -> int:
 	var total := 0
 	for part in parts:
 		total += price_of(part) / 2
+	if stake >= 7:  # the stake surcharge is not paid back
+		total -= parts.size() / 2
 	total += figure_level(figure) - 1 + Fusion.stage_of(figure)
 	if figure.has("equipment"):
 		total += Items.equipment_price(db, figure["equipment"]) / 2
@@ -391,6 +402,8 @@ func interest_cap() -> int:
 		cap = 10
 	if "return_pact" in pacts:
 		cap = mini(cap, 3)
+	if stake >= 3 and cap > 0:  # III: interest cap -1
+		cap -= 1
 	return cap
 
 
@@ -431,8 +444,12 @@ func fighting_team() -> Array:
 
 
 func enemy_battle_team() -> Array:
+	var tougher := stake >= 2  # II: enemies +10 % health
 	return chosen_enemy.get("team", []).map(func(u: Dictionary) -> Dictionary:
-		return {"def": EnemyGenerator.unit_def(db, u), "level": u["level"]})
+		var entry := {"def": EnemyGenerator.unit_def(db, u), "level": u["level"]}
+		if tougher:
+			entry["health_multipliers"] = [STAKE_ENEMY_HEALTH]
+		return entry)
 
 
 # --- Actions (each returns true on success) ---------------------------------------
@@ -730,7 +747,8 @@ func _roll_negative_event(rules: Dictionary) -> bool:
 		return false
 	var ids: Array = rules.get("negative_ids", [])
 	var stream := rng.stream("negative_events")
-	if ids.is_empty() or stream.randf() >= float(rules.get("negative_chance", 0.0)):
+	var bad_chance := float(rules.get("negative_chance", 0.0)) * (2.0 if stake >= 4 else 1.0)  # IV: bad events twice as often
+	if ids.is_empty() or stream.randf() >= bad_chance:
 		return false
 	flags["negative_event"] = true
 	start_event(ids[stream.randi_range(0, ids.size() - 1)])
@@ -1491,7 +1509,7 @@ func battle_options() -> Dictionary:
 		options[boss_rule()] = true
 	if boss_rule() == "lightning":
 		pass  # the tower's lightning is one of its abilities
-	if endless and omen != "":
+	if (endless or stake >= 5) and omen != "":
 		options[omen] = true
 	if act > ACTS:  # endless: the darkness comes earlier
 		options["decay_start"] = maxi(8, BattleSimulator.DECAY_START_TURN - (act - ACTS))
@@ -1521,7 +1539,8 @@ func battle_options() -> Dictionary:
 ## Applies a finished battle. Returns the new stage.
 func apply_battle_result(result: Dictionary) -> Stage:
 	gold = int(result.get("gold_after", gold))
-	if not result["victory"]:
+	# VI: a draw counts as a defeat.
+	if not result["victory"] or (stake >= 6 and int(result.get("outcome", 0)) == BattleSimulator.Outcome.DRAW):
 		stage = Stage.LOST
 		return stage
 	battles_won += 1
@@ -1538,8 +1557,9 @@ func apply_battle_result(result: Dictionary) -> Stage:
 	extra += overkill_gold
 	extra += ANTE_BLESSING_GOLD * ante_blessings.count("tithe")  # endless blessing: tithe
 	souls += ANTE_BLESSING_SOULS * ante_blessings.count("soulfire")
-	gold = maxi(gold + BASE_INCOME + bonus + paid_interest + extra, 0)
-	last_income = {"base": BASE_INCOME, "bonus": bonus, "interest": paid_interest, "extra": extra - overkill_gold}
+	var base := 0 if stake >= 1 and fight == 0 else BASE_INCOME  # I: small fights pay no base income
+	gold = maxi(gold + base + bonus + paid_interest + extra, 0)
+	last_income = {"base": base, "bonus": bonus, "interest": paid_interest, "extra": extra - overkill_gold}
 	if overkill_gold > 0:
 		last_income["overkill"] = overkill_gold
 	if not hero.is_empty():
@@ -1583,7 +1603,7 @@ func apply_battle_result(result: Dictionary) -> Stage:
 	if act > ACTS and not endless:
 		stage = Stage.WON
 		return stage
-	if endless and fight == 0:
+	if (endless or (stake >= 5 and act >= 5)) and fight == 0:  # V: an omen every ante from ante 5
 		_roll_omen()
 	stage = Stage.REWARD
 	_roll_rewards()
@@ -1752,7 +1772,7 @@ func take_crown(choice: String) -> bool:
 		return false
 	if choice == "slot" and slot_count() < CROWN_MAX_SLOTS:
 		row.append(null)
-	elif choice == "relic" and relic_slots < CROWN_MAX_RELICS:
+	elif choice == "relic" and relic_slots < CROWN_MAX_RELICS - (1 if stake >= 8 else 0):
 		relic_slots += 1
 	else:
 		return false
@@ -1990,7 +2010,7 @@ func to_dict() -> Dictionary:
 	return {
 		"rng": rng.to_dict(), "stage": stage, "region": region, "region_order": region_order.duplicate(), "act": act, "fight": fight, "gold": gold,
 		"row": row.duplicate(true), "shop": shop.duplicate(), "packs": packs.duplicate(true),
-		"open_pack": open_pack.duplicate(true), "relics": relics.duplicate(), "relic_growth": relic_growth.duplicate(), "hero": hero.duplicate(true), "talent_offer": talent_offer.duplicate(), "run_stats": run_stats.duplicate(), "relic_slots": relic_slots, "crown_offer": crown_offer, "blessing_offer": blessing_offer.duplicate(), "ante_blessings": ante_blessings.duplicate(), "wheel_offer": wheel_offer, "endless": endless, "omen": omen, "stash": stash.duplicate(true), "tarots": tarots.duplicate(), "tarot_ranks": tarot_ranks.duplicate(), "relic_meta": relic_meta.duplicate(true),
+		"open_pack": open_pack.duplicate(true), "relics": relics.duplicate(), "relic_growth": relic_growth.duplicate(), "hero": hero.duplicate(true), "talent_offer": talent_offer.duplicate(), "run_stats": run_stats.duplicate(), "relic_slots": relic_slots, "crown_offer": crown_offer, "blessing_offer": blessing_offer.duplicate(), "ante_blessings": ante_blessings.duplicate(), "wheel_offer": wheel_offer, "endless": endless, "omen": omen, "stash": stash.duplicate(true), "tarots": tarots.duplicate(), "stake": stake, "tarot_ranks": tarot_ranks.duplicate(), "relic_meta": relic_meta.duplicate(true),
 		"pacts": pacts.duplicate(), "souls": souls, "next_shop": next_shop.duplicate(), "flags": flags.duplicate(),
 		"event": event.duplicate(true), "fights_since_event": fights_since_event,
 		"reroll_count": reroll_count, "free_rerolls": free_rerolls, "enemy_options": enemy_options.duplicate(true), "choice_step": choice_step,
@@ -2016,6 +2036,7 @@ static func from_dict(content: ContentDb, data: Dictionary) -> RunState:
 	run.relics = data.get("relics", []).duplicate()
 	run.relic_growth = data.get("relic_growth", {}).duplicate()
 	run.relic_meta = data.get("relic_meta", {}).duplicate(true)
+	run.stake = int(data.get("stake", 0))
 	run.hero = data.get("hero", {}).duplicate(true)
 	run.talent_offer = data.get("talent_offer", []).duplicate()
 	run.run_stats = data.get("run_stats", {}).duplicate()

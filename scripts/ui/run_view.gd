@@ -1461,7 +1461,9 @@ func _boss_name() -> String:
 
 func _rule_text() -> String:
 	var parts: Array = []
-	if _run.endless and _run.omen != "":
+	if _run.stake > 0:  # the stake of the run stays in sight
+		parts.append(tr("UI_STAKE_SHORT") % MetaView.ROMAN[_run.stake])
+	if (_run.endless or _run.stake >= 5) and _run.omen != "":
 		parts.append(tr("UI_OMEN") % tr("OMEN_" + _run.omen.to_upper()))
 	var boss_id: String = _run.chosen_enemy.get("boss_id", "")
 	if boss_id != "":
@@ -3889,6 +3891,9 @@ func _build_run_end() -> void:
 		var glut_text := tr("UI_RUN_GLUT") % [_run.souls, int(_run_summary["glut"]), _meta.glut]
 		for id in _run_summary.get("occultists", []):
 			glut_text += "\n" + tr("UI_RUN_NEW_OCCULTIST") % tr("OCC_" + String(id).to_upper())
+		if int(_run_summary.get("new_stake", -1)) > 0:  # the next stake tier is open
+			var tier := int(_run_summary["new_stake"])
+			glut_text += "\n" + tr("UI_STAKE_NEW") % ["%s – %s" % [MetaView.ROMAN[tier], tr("STAKE_%d" % tier)]]
 		column.add_child(_rich_line(glut_text, 24))
 	column.add_child(_label(tr("UI_BEST_ANTE") % _meta.best_ante, 20, Palette.MUTED))
 	var buttons := HBoxContainer.new()

@@ -201,6 +201,8 @@ func _build_occultists(column: VBoxContainer) -> void:
 		column.add_child(warn)
 	# Eight heroes in a grid of four: picture, name, family, rule, start; a
 	# locked hero shows its quest and how far it is.
+	if _meta.stake_unlocked > 0:  # stakes: choose the tier (owner 04.12.)
+		column.add_child(_stake_picker())
 	var grid := GridContainer.new()
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 14)
@@ -457,6 +459,41 @@ func _upgrade_card(entry: Dictionary) -> Control:
 	return card
 
 
+## "◀  [seal] Einsatz III – Zinsgrenze −1 (+ alle vorherigen)  ▶".
+func _stake_picker() -> Control:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 14)
+	var stake := clampi(_meta.stake_choice, 0, _meta.stake_unlocked)
+	var step := func(delta: int) -> void:
+		_meta.stake_choice = clampi(stake + delta, 0, _meta.stake_unlocked)
+		_meta.save()
+		_show("occultists")
+	var left := _button("◀", Vector2(56, 48), step.bind(-1))
+	left.disabled = stake <= 0
+	row.add_child(left)
+	var seal := FigureActor._trial_sprite("icon_stake_%d" % stake) if stake > 0 else null
+	if seal != null:
+		var icon := TextureRect.new()
+		icon.texture = seal
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.custom_minimum_size = Vector2(48, 48)
+		row.add_child(icon)
+	var text := tr("UI_STAKE_NONE") if stake == 0 else tr("UI_STAKE") % [ROMAN[stake], tr("STAKE_%d" % stake)]
+	if stake > 1:
+		text += "  " + tr("UI_STAKE_ALL_BEFORE")
+	var label := _label(text, 20, Palette.GOLD if stake > 0 else Palette.PARCHMENT)
+	row.add_child(label)
+	var right := _button("▶", Vector2(56, 48), step.bind(1))
+	right.disabled = stake >= _meta.stake_unlocked
+	row.add_child(right)
+	return row
+
+
+const ROMAN := ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII"]
+
+
 func _hero_card(entry: Dictionary) -> Control:
 	var id: String = entry["id"]
 	var owned := id in _meta.occultists
@@ -465,7 +502,9 @@ func _hero_card(entry: Dictionary) -> Control:
 	var picture := _hero_picture(id, owned)
 	picture.custom_minimum_size = Vector2(96, 96)
 	box.add_child(_centered(picture))
-	box.add_child(_text_label(tr("OCC_" + id.to_upper()), 18, Palette.GOLD if owned else Palette.MUTED))
+	var won_stake := int(_meta.stake_wins.get(id, -1))
+	var hero_name: String = tr("OCC_" + id.to_upper()) + (("  · " + ROMAN[won_stake]) if won_stake > 0 else "")
+	box.add_child(_text_label(hero_name, 18, Palette.GOLD if owned else Palette.MUTED))
 	# One short line instead of the full rule (the rule is in the portrait gallery).
 	box.add_child(_text_label(tr("OCC_" + id.to_upper() + "_TAG"), 16, Palette.PARCHMENT if owned else Palette.MUTED))
 	if owned:

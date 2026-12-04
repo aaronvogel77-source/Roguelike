@@ -13,9 +13,12 @@ func _init() -> void:
 	var runs := 120
 	var out_path := ""
 	var endless := false
+	var stake := 0
 	for arg in args:
 		if arg == "--endless":
 			endless = true
+		elif arg.begins_with("--stake="):
+			stake = int(arg.substr(8))
 		if arg.begins_with("--out="):
 			out_path = arg.substr(6)
 		elif arg.begins_with("--compare="):
@@ -25,14 +28,14 @@ func _init() -> void:
 		elif arg.is_valid_int():
 			runs = int(arg)
 	var db := ContentDb.load_default()
-	var report := {"runs_per_bot": runs, "bots": {}, "figures": {}, "relics": {}, "pacts": {}, "masters": {}, "deaths": {}, "bosses": {},
+	var report := {"stake": stake, "runs_per_bot": runs, "bots": {}, "figures": {}, "relics": {}, "pacts": {}, "masters": {}, "deaths": {}, "bosses": {},
 		"equipment": {}, "endless_end": {}}
 	for strategy in BalanceBot.STRATEGIES:
 		var stats := {"wins": 0, "battles": 0, "acts": {}, "fusions": 0, "rerolls": 0, "sold": 0, "packs": 0,
 			"tarots": 0, "gold_end": 0, "power_end": 0.0}
 		for seed_value in range(1, runs + 1):
 			var bot := BalanceBot.create(strategy, seed_value)
-			var run := bot.play(db, seed_value, {"endless": endless})
+			var run := bot.play(db, seed_value, {"endless": endless, "stake": stake})
 			var won := run.stage == RunState.Stage.WON or run.endless
 			if run.endless:  # the ante where the endless run ended
 				var ends: Array = report["endless_end"].get(strategy, [])

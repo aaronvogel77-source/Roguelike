@@ -10,6 +10,14 @@ const DISCOVERY_KINDS := ["figures", "relics", "tarot", "pacts", "masters", "rec
 var glut := 0
 ## Content found in vault chests, as "kind:id" (e.g. "relics:death_bell").
 var unlocked: Array = []
+## Stakes (owner 04.12.): the highest tier unlocked (one more after each win at
+## the top tier), the chosen one, and the highest tier won per hero (its seal).
+var stake_unlocked := 0
+var stake_choice := 0
+var stake_wins: Dictionary = {}
+## Seelenglut per stake tier on a win, and once for the first win of a tier.
+const STAKE_GLUT := 5
+const STAKE_FIRST_WIN_GLUT := 20
 var upgrades: Dictionary = {}  # id -> level
 var occultists: Array = ["novice", "usurer"]  # heroes free from the start
 ## Hero quests: progress per quest stat (summed over runs, or the best single run).
@@ -55,8 +63,18 @@ static func glut_for_souls(db: ContentDb, souls: int, reached_ante: int = -1) ->
 func finish_run(run: RunState) -> Dictionary:
 	discover_from_run(run)
 	var earned := glut_for_souls(run.db, run.souls, run.act)
+	var new_stake := false
 	if run.stage == RunState.Stage.WON:
-		earned += WIN_GLUT  # reaching the end (and endless mode) pays properly
+		earned += WIN_GLUT + STAKE_GLUT * run.stake  # reaching the end (and endless mode) pays properly
+		var hero_id := String(run.occultist.get("id", "novice"))
+		if run.stake > int(stake_wins.get(hero_id, -1)):
+			if not stake_wins.values().any(func(v) -> bool: return int(v) >= run.stake):
+				earned += STAKE_FIRST_WIN_GLUT  # first win of this tier at all
+			stake_wins[hero_id] = run.stake
+		if run.stake >= stake_unlocked and stake_unlocked < RunState.MAX_STAKE:
+			stake_unlocked = run.stake + 1
+			stake_choice = stake_unlocked  # the next tier is ready to play
+			new_stake = true
 	glut += earned
 	run.flags["glut_paid"] = earned
 	best_ante = maxi(best_ante, mini(run.act, RunState.ACTS) if run.stage == RunState.Stage.WON else run.act)
@@ -80,7 +98,7 @@ func finish_run(run: RunState) -> Dictionary:
 		if done:
 			occultists.append(entry["id"])
 			fresh.append(entry["id"])
-	return {"glut": earned, "occultists": fresh}
+	return {"glut": earned, "occultists": fresh, "new_stake": stake_unlocked if new_stake else -1}
 
 
 ## Quest stats: "runs_won", "own_deaths", "fusion_f3", "wheel_jackpot" add up
@@ -140,7 +158,7 @@ func locked_content(db: ContentDb) -> Dictionary:
 ## Options for RunState.new_run.
 func run_options(db: ContentDb, occultist: String) -> Dictionary:
 	return {"occultist": occultist if occultist in occultists else "novice",
-		"locked": locked_content(db), "upgrades": upgrades.duplicate()}
+		"locked": locked_content(db), "upgrades": upgrades.duplicate(), "stake": clampi(stake_choice, 0, stake_unlocked)}
 
 
 # --- Vault: chests, upgrades, occultists, cosmetics ---------------------------------
@@ -314,7 +332,8 @@ func discover_from_run(run: RunState) -> void:
 func to_dict() -> Dictionary:
 	return {"glut": glut, "unlocked": unlocked, "upgrades": upgrades, "occultists": occultists,
 		"cosmetics": cosmetics, "equipped": equipped, "challenges": challenges, "discovered": discovered,
-		"runs": runs, "wins": wins, "best_ante": best_ante, "quest_progress": quest_progress}
+		"runs": runs, "wins": wins, "best_ante": best_ante, "quest_progress": quest_progress,
+		"stake_unlocked": stake_unlocked, "stake_choice": stake_choice, "stake_wins": stake_wins}
 
 
 static func from_dict(data: Dictionary) -> MetaState:
@@ -335,6 +354,9 @@ static func from_dict(data: Dictionary) -> MetaState:
 	meta.runs = int(data.get("runs", 0))
 	meta.wins = int(data.get("wins", 0))
 	meta.best_ante = int(data.get("best_ante", 0))
+	meta.stake_unlocked = int(data.get("stake_unlocked", 0))
+	meta.stake_choice = int(data.get("stake_choice", 0))
+	meta.stake_wins = data.get("stake_wins", {}).duplicate()
 	return meta
 
 

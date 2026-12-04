@@ -1377,3 +1377,16 @@ RELIC_DUSK_CLOCK,Totenuhr,Dusk Clock
 RELIC_DUSK_CLOCK_DESC,Die Dunkelheit trifft dich 4 Züge später.,The darkness reaches you 4 turns later.
 UI_RELIC_FIT,Passt: %d,Fits: %d
 UI_SUM_BEST_HIT,Größter Treffer %d,Biggest hit %d
+UI_STAKE_NONE,Einsatz: keiner,Stake: none
+UI_STAKE,Einsatz %s – %s,Stake %s – %s
+UI_STAKE_ALL_BEFORE,(+ alle vorherigen),(+ all before)
+UI_STAKE_NEW,Neuer Einsatz freigeschaltet: %s,New stake unlocked: %s
+STAKE_1,Kleine Kämpfe zahlen kein Grundeinkommen.,Small fights pay no base income.
+STAKE_2,Gegner +10 % Leben.,Enemies +10 % health.
+STAKE_3,Zinsgrenze −1.,Interest cap −1.
+STAKE_4,Unheil doppelt so oft.,Bad events twice as often.
+STAKE_5,Ab Ante 5 jede Ante ein Omen.,An omen every ante from ante 5.
+STAKE_6,Unentschieden zählt als Niederlage.,A draw counts as a defeat.
+STAKE_7,Figuren kosten +1 Gold.,Figures cost +1 gold.
+STAKE_8,Nur 2 Reliktplätze.,Only 2 relic places.
+UI_STAKE_SHORT,Einsatz %s,Stake %s
