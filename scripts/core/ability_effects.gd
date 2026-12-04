@@ -9,6 +9,8 @@ extends RefCounted
 ## only highlights abilities that had a visible result.
 
 const STEAL_CAP_PER_BATTLE := 3
+## Lifesteal heals at most this share of max health per turn (all sources together).
+const LIFESTEAL_TURN_CAP := 0.25
 ## Abilities that read the player's gold: the Spiegelmünze does not copy them.
 const GOLD_EFFECTS := ["midas", "shield_from_interest", "shield_per_gold", "health_per_gold", "scales_gold",
 	"midas_scales", "attack_per_ten_gold", "shield_per_five_gold", "gold_capped", "steal_gold", "gain_gold"]
@@ -389,6 +391,16 @@ static func _lifesteal(battle: BattleSimulator, owner: BattleUnit, share: float,
 	var amount := int(floor(int(context.get("damage_dealt", 0)) * share))
 	if amount <= 0 or owner.health >= owner.max_health:
 		return false
+	# All lifesteal of a unit heals at most a quarter of its health per turn
+	# (owner 30.11.: huge attack + lifesteal made a team unkillable).
+	if int(owner.flags.get("lifesteal_turn", -1)) != battle.turn:
+		owner.flags["lifesteal_turn"] = battle.turn
+		owner.flags["lifesteal_healed"] = 0
+	var room := maxi(int(ceil(owner.max_health * LIFESTEAL_TURN_CAP)) - int(owner.flags["lifesteal_healed"]), 0)
+	amount = mini(amount, room)
+	if amount <= 0:
+		return false
+	owner.flags["lifesteal_healed"] = int(owner.flags["lifesteal_healed"]) + amount
 	return battle.heal(owner, amount, true)  # right after its own hit, before deaths are resolved
 
 

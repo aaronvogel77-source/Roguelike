@@ -247,8 +247,12 @@ func _build_top_bar() -> Control:
 		plate.visible = false
 	else:
 		center.add_child(_turn_label)
-	_banner = _make_label("", 20, Palette.PARCHMENT)
+	_banner = _make_label("", 18, Palette.PARCHMENT)
 	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# Long rule lines (omen + boss rule) wrap inside the middle, never under
+	# the Menü button on the right (owner 30.11.).
+	_banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_banner.custom_minimum_size.x = maxf(get_viewport_rect().size.x - BANNER_SIDE_ROOM * 2.0, 240.0)
 	center.add_child(_banner)
 	holder.add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -259,6 +263,10 @@ func _build_top_bar() -> Control:
 	_gold_label.visible = false
 	holder.add_child(_gold_label)
 	return holder
+
+
+## Room kept free left and right of the rule line (the Menü button sits on the right).
+const BANNER_SIDE_ROOM := 190.0
 
 
 ## The battle menu: pauses the fight; speed 1x/2x/3x, skip, continue.

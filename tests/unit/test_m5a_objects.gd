@@ -564,3 +564,15 @@ func test_fusion_keeps_tarot_effects() -> void:
 	var src := FileAccess.get_file_as_string("res://scripts/core/run_state.gd")
 	for key in kept:
 		assert_true(src.contains('"%s"' % key), key + " survives a fusion")
+
+
+func test_lifesteal_heals_at_most_a_quarter_per_turn() -> void:
+	var sim := BattleSimulator.new()
+	var unit: BattleUnit = sim._make_unit({"def": _db.figures["coin_squire"], "level": 1, "health_multipliers": [10.0]}, 0)
+	unit.health = 1
+	var healed := 0
+	for i in 3:  # three huge hits in the same turn
+		var before := unit.health
+		AbilityEffects.apply(sim, unit, "lifesteal", 0.5, [unit], {"damage_dealt": 100000})
+		healed += unit.health - before
+	assert_eq(healed, int(ceil(unit.max_health * AbilityEffects.LIFESTEAL_TURN_CAP)), "a quarter of max health per turn")

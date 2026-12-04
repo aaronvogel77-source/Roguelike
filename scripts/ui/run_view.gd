@@ -1158,22 +1158,33 @@ func _item_shelf() -> Control:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 10)
 	panel.add_child(column)
+	# More relic places take a second line; the places shrink a little so the
+	# shelf keeps its height (owner 30.11.: the figure row must not shrink).
+	var two_lines := _run.relic_slots > SHELF_PER_LINE
+	var side := 48.0 if two_lines else 60.0
+	if two_lines:
+		column.add_theme_constant_override("separation", 6)
 	for group in [["relic", _run.relic_slots, _run.relics], ["tarot", RunState.MAX_TAROTS, _run.tarots],
 			["pact", RunState.MAX_PACTS, _run.pacts], ["equipment", RunState.MAX_STASH, _run.stash]]:
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 8)
-		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		# At most three places per line: more relic places (crown) add a second
+		# line instead of widening the shelf and shrinking the figure row.
+		var row: HBoxContainer = null
 		for i in int(group[1]):
+			if i % SHELF_PER_LINE == 0:
+				row = HBoxContainer.new()
+				row.add_theme_constant_override("separation", 8)
+				row.alignment = BoxContainer.ALIGNMENT_CENTER
+				column.add_child(row)
 			var list: Array = group[2]
 			if group[0] == "equipment":
-				row.add_child(_stash_slot(i, list[i] if i < list.size() else {}, 60))
+				row.add_child(_stash_slot(i, list[i] if i < list.size() else {}, side))
 			else:
-				row.add_child(_strip_slot(group[0], i, list[i] if i < list.size() else "", 60))
-		column.add_child(row)
+				row.add_child(_strip_slot(group[0], i, list[i] if i < list.size() else "", side))
 	return panel
 
 
 const STASH_EMBLEM := "sword"
+const SHELF_PER_LINE := 3
 
 
 ## An empty place: only the PixelLab box, no symbol in or beside it.
@@ -1311,6 +1322,8 @@ func _debug_relic() -> void:
 	if ids.is_empty():
 		return
 	var id: String = ids[randi() % ids.size()]
+	if _run.relics.size() >= _run.relic_slots:  # debug: one more place (to check the shelf)
+		_run.relic_slots += 1
 	_run.relics.append(id)
 	_show_stage()
 	_reveal_relic(id)
