@@ -201,6 +201,9 @@ func _build_occultists(column: VBoxContainer) -> void:
 		column.add_child(warn)
 	# Eight heroes in a grid of four: picture, name, family, rule, start; a
 	# locked hero shows its quest and how far it is.
+	if _debug and _meta.stake_unlocked == 0:  # debug: all stakes open (to check the picker)
+		_meta.stake_unlocked = RunState.MAX_STAKE
+		_meta.stake_choice = 3
 	if _meta.stake_unlocked > 0:  # stakes: choose the tier (owner 04.12.)
 		column.add_child(_stake_picker())
 	var grid := GridContainer.new()
