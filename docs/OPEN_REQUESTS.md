@@ -137,3 +137,9 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] Battle top line: rule ticker runs under the Menü button (screenshot)
 - [x] Supervisor: double-check every ability in combination with all relics, tarot cards and other figures' abilities for correctness
 - [x] Open from the audit: revives before absorb (Drowned King counts allies that come back); in-battle % growth (Zündschnur/Totenglocke) compounds
+
+## 04.12. Owner: "make it as addictive as Balatro" (choices)
+- [ ] Rule-breaker relics (Balatro-joker-like: change rules, not just values; combo hints)
+- [ ] Battle juice: abilities fire visibly one after another, rising tone, chain counter, shake on big hits, counting numbers, end summary "why you won"
+- [ ] Difficulty tiers (stakes): next tier unlocks after a win, own rewards
+- [ ] v0.52.1 deploy now (after the balance measurement)
