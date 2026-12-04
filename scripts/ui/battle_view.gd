@@ -242,6 +242,7 @@ func _build_top_bar() -> Control:
 		plate.add_theme_stylebox_override("panel", plaque)
 		plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		plate.add_child(_turn_label)
+		plate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER  # the wide rule line must not stretch it
 		center.add_child(plate)
 		_turn_plate = plate
 		plate.visible = false
@@ -404,6 +405,8 @@ func _new_battle() -> void:
 		if boss != null and _db.enemies.has(boss.get_string(1)):
 			enemy_team = [{"def": _db.enemies[boss.get_string(1)], "level": 1}]
 			player_team = DebugTeams.random_player_team(_db, rng, 7)
+			# Layout check of the rule line: an omen plus a long boss rule, as in a run.
+			_arena_rule = tr("BOSS_PYRE_ABBOT_RULE") + "  ·  " + tr("BOSS_PYRE_ABBOT_RULE")
 	_battle_gold = rng.randi_range(0, 30)
 	_battle = BattleSimulator.simulate(player_team, enemy_team, _battle_gold)
 	_player_entries = player_team
@@ -413,7 +416,7 @@ func _new_battle() -> void:
 	_turn_label.text = ""
 	if _turn_plate != null:
 		_turn_plate.visible = false
-	_banner.text = ""
+	_banner.text = _arena_rule
 	_banner.add_theme_color_override("font_color", Palette.PARCHMENT)
 	_start_button.disabled = false
 	_detail_panel.hide()
@@ -811,7 +814,8 @@ func _float_on(uid: int, text: String, color: Color, font_size := 28) -> void:
 
 
 var _float_times := {}  # uid -> msec of its recent floating numbers
-var _float_rects: Array = []  # [Rect2, msec] of the recent floating numbers
+var _float_rects: Array = []
+var _arena_rule := ""  # arena "?boss=": a long rule line for the layout check  # [Rect2, msec] of the recent floating numbers
 
 
 ## Lowest top edge a floating number may reach (below the turn plate).
