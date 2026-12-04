@@ -383,9 +383,7 @@ func sell_value(figure: Dictionary) -> int:
 	var parts: Array = figure["fusion"]["parts"] if figure.has("fusion") else figure.get("recipe_parts", [figure["def_id"]])
 	var total := 0
 	for part in parts:
-		total += price_of(part) / 2
-	if stake >= 7:  # the stake surcharge is not paid back
-		total -= parts.size() / 2
+		total += RANK_PRICES[db.figures[part]["rank"]] / 2  # (the stake VII surcharge is not paid back)
 	total += figure_level(figure) - 1 + Fusion.stage_of(figure)
 	if figure.has("equipment"):
 		total += Items.equipment_price(db, figure["equipment"]) / 2
@@ -1261,6 +1259,11 @@ func tarot_value(card: String, rank: int) -> float:
 	return value
 
 
+## Relic places the crown can raise to (one less on stake VIII).
+func max_crown_relics() -> int:
+	return CROWN_MAX_RELICS - (1 if stake >= 8 else 0)
+
+
 ## Rule-breaker relics (owner 04.12.): change a rule of the battle or run.
 const RULE_RELICS := ["mirror_relic", "second_lance", "reaper_scythe", "empty_throne", "echo_bell",
 	"twilight_seal", "undying_flame", "dusk_clock"]
@@ -1272,8 +1275,8 @@ func effective_relics() -> Array:
 	var result: Array = []
 	for i in relics.size():
 		var id: String = relics[i]
-		if id == "mirror_relic":
-			if i > 0 and relics[i - 1] != "mirror_relic":
+		if id == "mirror_relic":  # (it cannot copy the Empty Throne: one hero in an empty row was too strong)
+			if i > 0 and not relics[i - 1] in ["mirror_relic", "empty_throne"]:
 				result.append(relics[i - 1])
 			continue
 		result.append(id)
@@ -1338,7 +1341,7 @@ func use_tarot(tarot_index: int, row_index: int) -> bool:
 			figure["xp"] = mini(int(figure["xp"]) + int(value), xp_cap())
 		"star", "sun":
 			# Heiligenschein: a second blessing place before the first is replaced.
-			if figure.has("blessing") and "halo" in relics and not figure.has("blessing2"):
+			if figure.has("blessing") and "halo" in effective_relics() and not figure.has("blessing2"):
 				figure["blessing2"] = card
 				figure["blessing2_power"] = value
 			else:
@@ -1527,6 +1530,8 @@ func battle_options() -> Dictionary:
 		options["player_heal_factor"] = 0.75
 	if "return_pact" in pacts:
 		options["team_revives"] = 1
+	if stake >= 6:
+		options["draw_loses"] = true  # (shown in the battle summary)
 	# Rule-breaker relics act in the battle itself.
 	var rules: Array = effective_relics().filter(func(id: String) -> bool: return id in RULE_RELICS)
 	if not rules.is_empty():
@@ -1762,7 +1767,7 @@ func take_ante_blessing(id: String) -> bool:
 		return false
 	ante_blessings.append(id)
 	if id == "relic_place":
-		relic_slots += 1
+		relic_slots += 1  # (the endless blessing may go past the crown's limit)
 	blessing_offer.clear()
 	return true
 
@@ -1772,7 +1777,7 @@ func take_crown(choice: String) -> bool:
 		return false
 	if choice == "slot" and slot_count() < CROWN_MAX_SLOTS:
 		row.append(null)
-	elif choice == "relic" and relic_slots < CROWN_MAX_RELICS - (1 if stake >= 8 else 0):
+	elif choice == "relic" and relic_slots < max_crown_relics():
 		relic_slots += 1
 	else:
 		return false

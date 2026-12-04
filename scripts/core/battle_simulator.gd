@@ -127,6 +127,9 @@ func _run(player_team: Array, enemy_team: Array, player_gold: int, options: Dict
 
 	if not _battle_over():
 		_apply_blessing(options.get("blessing", {}))
+		for rule in rules:  # team-wide rule breakers show once at the start
+			if rule in ["empty_throne", "twilight_seal"]:
+				events.append({"type": "rule", "rule": rule})
 		_fire_trigger("battle_start", false)
 		if "echo_bell" in rules:  # Echoglocke: the player's battle-start abilities a second time
 			events.append({"type": "rule", "rule": "echo_bell"})
@@ -303,6 +306,7 @@ func _clash() -> void:
 		var next := _first_living(ENEMY, enemy_front)
 		if next != null:
 			var overflow := mini(-enemy_front.health, damage_to_enemy)
+			count("overkill", -overflow)  # the overflow is not paid as overkill gold as well
 			events.append({"type": "rule", "rule": "reaper_scythe", "uid": next.uid})
 			_deal_damage(next, overflow, "attack")
 			if not next.is_alive():
@@ -355,10 +359,12 @@ func _tick_damage_over_time() -> void:
 						_aura_heal(healer, "ember_heal", int(healer.level_value(ember)))
 				# A unit the fire kills dies burning: it keeps the whole stack, which
 				# the burn spreaders (Ash King, Ash Herald, ash pact) pass on.
-				# Ungelöschte Flamme: burn on enemies never goes out (capped).
-				if unit.side == ENEMY and "undying_flame" in rules:
-					if unit.status(BattleUnit.STATUS_BURN) > UNDYING_BURN_CAP:
-						unit.add_status(BattleUnit.STATUS_BURN, UNDYING_BURN_CAP - unit.status(BattleUnit.STATUS_BURN))
+				# Ungelöschte Flamme: burn on enemies up to the cap never goes out
+				# (above the cap it fades as usual, it is never lowered).
+				if unit.side == ENEMY and "undying_flame" in rules and burn <= UNDYING_BURN_CAP:
+					if not unit.flags.get("undying_shown", false):
+						unit.flags["undying_shown"] = true
+						events.append({"type": "rule", "rule": "undying_flame", "uid": unit.uid})
 				elif unit.is_alive():
 					unit.add_status(BattleUnit.STATUS_BURN, -1)
 					events.append({"type": "burn_tick", "uid": unit.uid, "from": burn, "to": burn - 1})
@@ -390,6 +396,8 @@ func _apply_decay() -> void:
 		var side_amount := amount
 		if side == PLAYER and "dusk_clock" in rules:  # Totenuhr: it reaches you 4 turns later
 			if turn < _decay_start + DUSK_DELAY:
+				if turn == _decay_start:
+					events.append({"type": "rule", "rule": "dusk_clock"})
 				continue
 			side_amount = decay_damage(turn - _decay_start - DUSK_DELAY + DECAY_START_TURN)
 		for unit: BattleUnit in rows[side]:

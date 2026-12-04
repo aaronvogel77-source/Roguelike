@@ -46,9 +46,12 @@ func test_undying_flame_keeps_burn() -> void:
 	foe.health = 999
 	foe.max_health = 999
 	sim.rows = [[], [foe]]
-	foe.add_status(BattleUnit.STATUS_BURN, 20)
+	foe.add_status(BattleUnit.STATUS_BURN, 8)
 	sim._tick_damage_over_time()
-	assert_eq(foe.status(BattleUnit.STATUS_BURN), BattleSimulator.UNDYING_BURN_CAP, "never goes out, capped")
+	assert_eq(foe.status(BattleUnit.STATUS_BURN), 8, "up to the cap it never goes out")
+	foe.add_status(BattleUnit.STATUS_BURN, 12)
+	sim._tick_damage_over_time()
+	assert_eq(foe.status(BattleUnit.STATUS_BURN), 19, "above the cap it fades as usual, never lowered")
 
 
 func test_dusk_clock_delays_the_darkness_for_the_player() -> void:
@@ -70,6 +73,8 @@ func test_mirror_copies_the_left_relic_and_throne_counts_empty_places() -> void:
 	assert_eq(run.effective_relics(), ["vanguard_banner", "vanguard_banner"])
 	run.relics = ["mirror_relic", "crown_jewel"]
 	assert_eq(run.effective_relics(), ["crown_jewel"], "nothing to copy at the far left")
+	run.relics = ["empty_throne", "mirror_relic"]
+	assert_eq(run.effective_relics(), ["empty_throne"], "the throne is not copied")
 	run.relics = ["empty_throne"]
 	run.relic_meta["empty_throne"] = {"rarity": 0, "since": run.act}
 	run.row = [{"uid": 1, "def_id": "coin_squire", "xp": 0}, null, null]
@@ -82,3 +87,10 @@ func test_twilight_seal_joins_twin_families() -> void:
 	run.row = [{"uid": 1, "def_id": "spark_bearer", "xp": 0}, null, null]
 	var entry: Dictionary = run.player_battle_team()[0]
 	assert_has(entry["suits"], "swords", "a wand figure counts as swords too")
+
+
+func test_relic_fit_does_not_roll_rarity() -> void:
+	var run := RunState.new_run(_db, 3)
+	run.row = [{"uid": 1, "def_id": "coin_squire", "xp": 0}, null, null]
+	TeamBuilder.relic_fit(run, "war_chest")
+	assert_false(run.relic_meta.has("war_chest"), "a hint leaves no trace")

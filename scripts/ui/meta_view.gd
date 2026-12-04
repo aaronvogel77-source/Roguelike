@@ -201,10 +201,7 @@ func _build_occultists(column: VBoxContainer) -> void:
 		column.add_child(warn)
 	# Eight heroes in a grid of four: picture, name, family, rule, start; a
 	# locked hero shows its quest and how far it is.
-	if _debug and _meta.stake_unlocked == 0:  # debug: all stakes open (to check the picker)
-		_meta.stake_unlocked = RunState.MAX_STAKE
-		_meta.stake_choice = 3
-	if _meta.stake_unlocked > 0:  # stakes: choose the tier (owner 04.12.)
+	if _meta.stake_unlocked > 0 or _debug:  # stakes: choose the tier (owner 04.12.; debug shows it always)
 		column.add_child(_stake_picker())
 	var grid := GridContainer.new()
 	grid.columns = 4
@@ -467,9 +464,11 @@ func _stake_picker() -> Control:
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 14)
-	var stake := clampi(_meta.stake_choice, 0, _meta.stake_unlocked)
+	# Debug shows every tier without unlocking anything in the save.
+	var unlocked := RunState.MAX_STAKE if _debug else _meta.stake_unlocked
+	var stake := clampi(_meta.stake_choice, 0, unlocked)
 	var step := func(delta: int) -> void:
-		_meta.stake_choice = clampi(stake + delta, 0, _meta.stake_unlocked)
+		_meta.stake_choice = clampi(stake + delta, 0, unlocked)
 		_meta.save()
 		_show("occultists")
 	var left := _button("◀", Vector2(56, 48), step.bind(-1))
@@ -485,11 +484,11 @@ func _stake_picker() -> Control:
 		row.add_child(icon)
 	var text := tr("UI_STAKE_NONE") if stake == 0 else tr("UI_STAKE") % [ROMAN[stake], tr("STAKE_%d" % stake)]
 	if stake > 1:
-		text += "  " + tr("UI_STAKE_ALL_BEFORE")
+		text += "  ·  " + tr("UI_STAKE_ALL_BEFORE")
 	var label := _label(text, 20, Palette.GOLD if stake > 0 else Palette.PARCHMENT)
 	row.add_child(label)
 	var right := _button("▶", Vector2(56, 48), step.bind(1))
-	right.disabled = stake >= _meta.stake_unlocked
+	right.disabled = stake >= unlocked
 	row.add_child(right)
 	return row
 

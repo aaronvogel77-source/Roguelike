@@ -80,6 +80,7 @@ func play_battle(player_team: Array, enemy_team: Array, gold: int, info: String,
 	_playback_token += 1
 	_battle_gold = gold
 	_player_entries = player_team
+	_options = options
 	_battle = BattleSimulator.simulate(player_team, enemy_team, gold, options)
 	_seed_label.text = info
 	_set_gold(gold)
@@ -408,7 +409,14 @@ func _new_battle() -> void:
 			# Layout check of the rule line: an omen plus a long boss rule, as in a run.
 			_arena_rule = tr("BOSS_PYRE_ABBOT_RULE") + "  ·  " + tr("BOSS_PYRE_ABBOT_RULE")
 	_battle_gold = rng.randi_range(0, 30)
-	_battle = BattleSimulator.simulate(player_team, enemy_team, _battle_gold)
+	var arena_options := {}
+	if OS.has_feature("web") and str(JavaScriptBridge.eval("window.location.search", true)).contains("big=1"):
+		# Layout check of the juice: strong own figures and two rule breakers.
+		for entry in player_team:
+			entry["bonus_attack"] = int(entry.get("bonus_attack", 0)) + 40
+		arena_options["rules"] = ["second_lance", "reaper_scythe"]
+	_options = arena_options
+	_battle = BattleSimulator.simulate(player_team, enemy_team, _battle_gold, arena_options)
 	_player_entries = player_team
 
 	_seed_label.text = "v%s · %s" % [ProjectSettings.get_setting("application/config/version"), tr("UI_SEED") % seed_value]
@@ -600,6 +608,8 @@ func _play_events(token: int) -> void:
 				await _animate_removed(event)
 			"rule":  # a rule-breaker relic fires: its name pulses with a counter (owner 04.12.)
 				var rule := String(event["rule"])
+				if rule == "second_lance":
+					_lance_uid = int(event.get("uid", -1))
 				_rule_counts[rule] = int(_rule_counts.get(rule, 0)) + 1
 				var text := ItemText.relic_name(rule) + ("  ×%d" % _rule_counts[rule] if _rule_counts[rule] > 1 else "")
 				Sound.play("bell" if rule == "echo_bell" else "hit_heavy", -6.0)
@@ -761,7 +771,13 @@ func _show_damage(event: Dictionary) -> void:
 	var amount := int(event["amount"])
 	var health_before := int(event.get("health_after", 0)) + amount
 	if not (event["uid"] in _player_uids()) and amount > int(_best_hit.get("amount", 0)):
-		_best_hit = {"amount": amount, "uid": _clash_pair[0] if _clash_pair.size() == 2 and event["source"] in ["attack", "pierce"] else _last_trigger}
+		var dealer := _last_trigger
+		if _lance_uid >= 0:
+			dealer = _lance_uid  # the second lance struck this one
+		elif _clash_pair.size() == 2 and event["source"] in ["attack", "pierce"]:
+			dealer = _clash_pair[0]
+		_best_hit = {"amount": amount, "uid": dealer}
+	_lance_uid = -1
 	if amount >= BIG_HIT and amount * 2 >= health_before:
 		# A big hit: the number counts up, grows, and the stage shakes.
 		_float_count(amount, _stage.screen_center(event["uid"]), color, mini(56 + amount / 20, 96))
@@ -878,6 +894,8 @@ func _float_on(uid: int, text: String, color: Color, font_size := 28) -> void:
 var _float_times := {}  # uid -> msec of its recent floating numbers
 var _float_rects: Array = []
 var _arena_rule := ""
+var _options: Dictionary = {}  # the run's battle options (stake VI note)
+var _lance_uid := -1  # the second lance's striker until its hit shows
 var _rule_counts := {}  # rule-breaker relic -> how often it fired this battle  # arena "?boss=": a long rule line for the layout check  # [Rect2, msec] of the recent floating numbers
 
 
@@ -904,7 +922,7 @@ func _float_number(text: String, at: Vector2, color: Color, font_size := 28) -> 
 	var now := Time.get_ticks_msec()
 	_float_rects = _float_rects.filter(func(r: Array) -> bool: return now - int(r[1]) < 450)
 	for attempt in 4:
-		var rect := Rect2(label.position, label.size).grow(2.0)
+		var rect := Rect2(label.position, label.size).grow(10.0)  # room for the pop (×1.2)
 		var hit: Array = _float_rects.filter(func(r: Array) -> bool: return (r[0] as Rect2).intersects(rect))
 		if hit.is_empty():
 			break
@@ -1150,6 +1168,10 @@ func _show_summary(event: Dictionary) -> void:
 	var title := _make_label(title_text, 40, Palette.GOLD if outcome != BattleSimulator.Outcome.LOSS else Palette.HEALTH)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
+	if outcome == BattleSimulator.Outcome.DRAW and _options.get("draw_loses", false):  # stake VI
+		var lost := _make_label(tr("UI_STAKE_DRAW_LOST"), 18, Palette.HEALTH)
+		lost.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		column.add_child(lost)
 	var moments := _summary_moments()
 	if moments != "":  # the big moments of the battle (why you won)
 		var line := _make_label(moments, 18, Palette.GOLD)

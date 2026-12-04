@@ -826,7 +826,7 @@ func _build_crown_choice() -> void:
 	choices.add_theme_constant_override("separation", 40)
 	column.add_child(choices)
 	for option in [["slot", "level", "UI_CROWN_SLOT", "UI_CROWN_SLOT_DESC", _run.slot_count() < RunState.CROWN_MAX_SLOTS],
-			["relic", "relic", "UI_CROWN_RELIC", "UI_CROWN_RELIC_DESC", _run.relic_slots < RunState.CROWN_MAX_RELICS]]:
+			["relic", "relic", "UI_CROWN_RELIC", "UI_CROWN_RELIC_DESC", _run.relic_slots < _run.max_crown_relics()]]:
 		var panel := _elegant_panel(0.8)
 		panel.custom_minimum_size = Vector2(320, 300)
 		var box := VBoxContainer.new()

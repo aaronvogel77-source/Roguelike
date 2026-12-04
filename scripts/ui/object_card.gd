@@ -380,7 +380,8 @@ func _build_framed(card_size: Vector2, margin: int, emblem_kind: String, subtitl
 
 ## "Passt: 3" above a relic that fits figures of the team (owner 04.12.).
 func _add_fit_tag(card_size: Vector2, fit: int) -> void:
-	var tag := _label(TranslationServer.translate("UI_RELIC_FIT") % fit, 16, Palette.GOLD)
+	var key := "UI_RELIC_EMPTY" if entry.get("id", "") == "empty_throne" else "UI_RELIC_FIT"
+	var tag := _label(TranslationServer.translate(key) % fit, 16, Palette.GOLD)
 	tag.add_theme_color_override("font_outline_color", Color.BLACK)
 	tag.add_theme_constant_override("outline_size", 6)
 	# In a plain holder: the card (a container) would otherwise lay the tag over its text.

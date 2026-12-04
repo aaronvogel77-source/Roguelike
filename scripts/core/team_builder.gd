@@ -342,12 +342,17 @@ static func relic_fit(run: RunState, relic: String) -> int:
 			return 1 if not figures.is_empty() else 0
 	# Plain relics: the figures it would affect, measured on the team.
 	var had: bool = relic in run.relics
+	var meta_before: Variant = run.relic_meta.get(relic)
 	if not had:
 		run.relics.append(relic)
+		run.relic_meta[relic] = {"rarity": 0, "since": run.act}  # no rarity roll for a mere hint
 	var count := player_team(run).filter(func(e: Dictionary) -> bool: return relic in e["sources"]).size()
 	if not had:
 		run.relics.erase(relic)
-		run.relic_meta.erase(relic)
+		if meta_before == null:
+			run.relic_meta.erase(relic)
+		else:
+			run.relic_meta[relic] = meta_before
 	return count
 
 
@@ -388,7 +393,7 @@ const CROWN_JEWEL_STEP := 0.15
 static func _apply_relics(run: RunState, team: Array) -> void:
 	var royals := team.filter(func(e: Dictionary) -> bool: return e["def"]["rank"] in ["queen", "king", "legend"]).size()
 	var pages := team.filter(func(e: Dictionary) -> bool: return e["def"]["rank"] == "page").size()
-	var empty_places := mini(run.row.filter(func(f: Variant) -> bool: return f == null).size(), 4)
+	var empty_places := mini(run.row.filter(func(f: Variant) -> bool: return f == null).size(), 3)
 	for relic in run.effective_relics():
 		for i in team.size():
 			var entry: Dictionary = team[i]
@@ -515,7 +520,7 @@ static func status_bonus(run: RunState) -> Dictionary:
 		bonus["burn"] = {"wands": 1, "wands_pct": 0.3 * run.relic_power("eternal_ember")}
 	if "whetstone" in run.effective_relics():
 		bonus["bleed"] = {"swords": 2, "swords_pct": 0.3 * run.relic_power("whetstone")}
-	if "blood_seal" in run.relics and run.growth_steps("blood_seal") > 0:
+	if "blood_seal" in run.effective_relics() and run.growth_steps("blood_seal") > 0:
 		var rule: Dictionary = bonus.get("bleed", {})
 		rule["swords"] = int(rule.get("swords", 0)) + run.growth_steps("blood_seal")
 		bonus["bleed"] = rule

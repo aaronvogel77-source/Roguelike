@@ -1368,7 +1368,7 @@ RELIC_REAPER_SCYTHE_DESC,Überschuss-Schaden trifft den nächsten Gegner.,Excess
 RELIC_EMPTY_THRONE,Leerer Thron,Empty Throne
 RELIC_EMPTY_THRONE_DESC,+30 % Angriff und Leben je leerem Teamplatz.,+30 % attack and health per empty team place.
 RELIC_ECHO_BELL,Echoglocke,Echo Bell
-RELIC_ECHO_BELL_DESC,Kampfbeginn-Fähigkeiten wirken zweimal.,Battle start abilities act twice.
+RELIC_ECHO_BELL_DESC,Kampfbeginn wirkt zweimal.,Battle start acts twice.
 RELIC_TWILIGHT_SEAL,Zwielichtsiegel,Twilight Seal
 RELIC_TWILIGHT_SEAL_DESC,"Stab und Schwert sind eine Familie, Münze und Kelch auch.","Wands and swords are one family, coins and cups too."
 RELIC_UNDYING_FLAME,Ungelöschte Flamme,Undying Flame
@@ -1379,14 +1379,16 @@ UI_RELIC_FIT,Passt: %d,Fits: %d
 UI_SUM_BEST_HIT,Größter Treffer %d,Biggest hit %d
 UI_STAKE_NONE,Einsatz: keiner,Stake: none
 UI_STAKE,Einsatz %s – %s,Stake %s – %s
-UI_STAKE_ALL_BEFORE,(+ alle vorherigen),(+ all before)
+UI_STAKE_ALL_BEFORE,+ alle davor,+ all before
 UI_STAKE_NEW,Neuer Einsatz freigeschaltet: %s,New stake unlocked: %s
-STAKE_1,Kleine Kämpfe zahlen kein Grundeinkommen.,Small fights pay no base income.
-STAKE_2,Gegner +10 % Leben.,Enemies +10 % health.
-STAKE_3,Zinsgrenze −1.,Interest cap −1.
-STAKE_4,Unheil doppelt so oft.,Bad events twice as often.
-STAKE_5,Ab Ante 5 jede Ante ein Omen.,An omen every ante from ante 5.
-STAKE_6,Unentschieden zählt als Niederlage.,A draw counts as a defeat.
-STAKE_7,Figuren kosten +1 Gold.,Figures cost +1 gold.
-STAKE_8,Nur 2 Reliktplätze.,Only 2 relic places.
+STAKE_1,Kleine Kämpfe ohne Grundeinkommen,Small fights pay no base income.
+STAKE_2,Gegner +10 % Leben,Enemies +10 % health.
+STAKE_3,Zinsgrenze −1,Interest cap −1.
+STAKE_4,Unheil doppelt so oft,Bad events twice as often.
+STAKE_5,Ab Ante 5 jede Ante ein Omen,An omen every ante from ante 5.
+STAKE_6,Unentschieden zählt als Niederlage,A draw counts as a defeat.
+STAKE_7,Figuren kosten +1 Gold,Figures cost +1 gold.
+STAKE_8,Reliktplätze −1,Relic places −1.
 UI_STAKE_SHORT,Einsatz %s,Stake %s
+UI_RELIC_EMPTY,Leere Plätze: %d,Empty places: %d
+UI_STAKE_DRAW_LOST,Einsatz VI: Unentschieden zählt als Niederlage,Stake VI: a draw counts as a defeat

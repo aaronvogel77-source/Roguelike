@@ -140,8 +140,8 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] Open from the audit: revives before absorb (Drowned King counts allies that come back); in-battle % growth (Zündschnur/Totenglocke) compounds
 
 ## 04.12. Owner: "make it as addictive as Balatro" (choices)
-- [ ] Rule-breaker relics (Balatro-joker-like: change rules, not just values; combo hints)
-- [ ] Battle juice: abilities fire visibly one after another, rising tone, chain counter, shake on big hits, counting numbers, end summary "why you won"
-- [ ] Difficulty tiers (stakes): next tier unlocks after a win, own rewards
+- [x] Rule-breaker relics (Balatro-joker-like: change rules, not just values; combo hints)
+- [x] Battle juice: abilities fire visibly one after another, rising tone, chain counter, shake on big hits, counting numbers, end summary "why you won"
+- [x] Difficulty tiers (stakes): next tier unlocks after a win, own rewards
 - [x] v0.52.1 deploy now (after the balance measurement)
 - Owner choices 04.12.: the 8 recommended rule-breaker relics as normal relics with rarity; stakes with mixed rules (shared ladder, seal per hero); hints: glow + battle pulse

@@ -39,3 +39,18 @@ func test_win_unlocks_the_next_stake_and_survives_saving() -> void:
 	var loaded := MetaState.from_dict(meta.to_dict())
 	assert_eq(loaded.stake_unlocked, 1)
 	assert_eq(int(loaded.run_options(_db, "novice")["stake"]), 1)
+
+
+func test_crown_limit_and_sell_value_on_high_stakes() -> void:
+	var run := RunState.new_run(_db, 4, {"stake": 8})
+	assert_eq(run.max_crown_relics(), RunState.CROWN_MAX_RELICS - 1)
+	var page := {"uid": 9, "def_id": "coin_squire", "xp": 0}
+	var plain := RunState.new_run(_db, 4, {"stake": 0})
+	assert_eq(run.sell_value(page), plain.sell_value(page), "the +1 price is not paid back")
+
+
+func test_small_fights_pay_no_base_income_on_stake_one() -> void:
+	var run := RunState.new_run(_db, 4, {"stake": 1})
+	run.choose_enemy(0)
+	run.apply_battle_result({"victory": true, "gold_after": run.gold, "stats": {}})
+	assert_eq(int(run.last_income["base"]), 0)
