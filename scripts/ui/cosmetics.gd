@@ -23,7 +23,7 @@ const AURAS := {
 	"aura_violet": [["2a1450", "5a2aa0", "a070e8", "f0d8ff"], ["2a1450", "6a34b8", "b080f0", "f4e4ff"]],
 	"aura_ember": [["4a1008", "a8401a", "f09030", "fff0b0"], ["5a1a08", "b85a1a", "ffb040", "fff4c8"]],
 	"aura_frost": [["0e2a44", "2a6aa0", "7cc4f0", "e8f8ff"], ["10304a", "3478b0", "8ad0f8", "f0fcff"]],
-	"aura_void": [["0c0418", "3a1460", "8a40d0", "e0c0ff"], ["140620", "4a1a78", "a058e8", "f0dcff"]],
+	"aura_void": [["0c0418", "4a0e60", "9c18dd", "f0a0f0"], ["14061e", "5a0c80", "b040e8", "fad0f8"]],
 	"aura_holy": [["4a3208", "a8781a", "f0d060", "fffce0"], ["5a400c", "c09028", "ffe080", "fffff0"]],
 }
 

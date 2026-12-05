@@ -151,6 +151,6 @@ Tick an item only when verified (screenshot or test). Newest on top.
   - [x] Everything unlocked from the start (tests)
   - [x] 3 packs Bronze 30 / Silver 80 / Gold 200 with rarity odds, duplicate refund by rarity (tests + screenshot)
   - [x] 16 new PixelLab skins (8 rare, 8 epic), checked in battle (arena screenshot)
-  - [ ] Pack art bronze/silver/gold (PixelLab, in progress)
-  - [ ] Card backs, stages, auras reworked (PixelLab, in progress)
+  - [x] Pack art bronze/silver/gold (PixelLab; crypt room + pack page + opening screenshot)
+  - [x] Card backs (4 own designs), stages (Versunkener Tempel, Sternenthron), auras (Frost, Leere, Heiligenschein) via PixelLab; checked in mirror + battle screenshots
   - [x] 4 new upgrades: tarot at start, interest cap, veteran, glut gain (tests)

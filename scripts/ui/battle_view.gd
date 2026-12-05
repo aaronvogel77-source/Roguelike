@@ -69,6 +69,13 @@ func _ready() -> void:
 	FigureActor.draw_status_icons = false  # this screen shows them big
 	FigureActor.draw_stat_numbers = false  # and attack/health as readable text
 	_db = ContentDb.load_default()
+	if sandbox and OS.has_feature("web"):
+		# Arena preview of a pack background or aura (?stage=stage_x&aura=aura_y).
+		var query := str(JavaScriptBridge.eval("window.location.search", true))
+		if query.contains("stage="):
+			Cosmetics.stage = query.get_slice("stage=", 1).get_slice("&", 0)
+		if query.contains("aura="):
+			Cosmetics.aura = query.get_slice("aura=", 1).get_slice("&", 0)
 	_build_layout()
 	if sandbox:
 		_new_battle()
