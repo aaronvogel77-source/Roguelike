@@ -147,7 +147,7 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - Owner choices 04.12.: the 8 recommended rule-breaker relics as normal relics with rarity; stakes with mixed rules (shared ladder, seal per hero); hints: glow + battle pulse
 
 ## 04.12. Crypt (owner)
-- [ ] Crypt: only skin packs with different prices, no more unlocks through it. Owner choices: everything unlocked from the start; 3 packs Bronze 30 / Silver 80 / Gold 200 Glut (~16 new PixelLab skins rare/epic + legendary); card backs, stages, auras reworked into worthwhile pack cosmetics; upgrades stay and get more options
+- [x] Crypt: only skin packs with different prices, no more unlocks through it. Owner choices: everything unlocked from the start; 3 packs Bronze 30 / Silver 80 / Gold 200 Glut (~16 new PixelLab skins rare/epic + legendary); card backs, stages, auras reworked into worthwhile pack cosmetics; upgrades stay and get more options
   - [x] Everything unlocked from the start (tests)
   - [x] 3 packs Bronze 30 / Silver 80 / Gold 200 with rarity odds, duplicate refund by rarity (tests + screenshot)
   - [x] 16 new PixelLab skins (8 rare, 8 epic), checked in battle (arena screenshot)
