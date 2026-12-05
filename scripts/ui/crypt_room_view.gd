@@ -8,7 +8,7 @@ extends Control
 signal station_pressed(station: String)
 
 const ART_H := 180
-const STATIONS := ["chests", "altar", "portraits", "mirror"]
+const STATIONS := ["chests", "altar", "mirror"]  # no portraits since the crypt only sells packs (owner 04.12.)
 ## Where each plate sits, in room pixels relative to the station's rect:
 ## [x fraction of the rect, y offset from the rect's bottom].
 const PLATE_AT := {"chests": [0.5, 6], "altar": [0.5, 10], "portraits": [0.5, 4], "mirror": [0.5, 6]}

@@ -748,6 +748,8 @@ func _draw_aura() -> void:
 		var breath := 0.75 + 0.25 * sin(_time * TAU / 2.5)
 		var fh := _height * 1.15
 		var fw := fh * _fx_art.get_width() / float(_fx_art.get_height())
+		if fx_theme == "":  # a worn aura is a bit softer than a skin's own effect: neighbours stay readable
+			breath *= 0.7
 		_aura.draw_texture_rect(_fx_art, Rect2(-fw / 2.0, -fh + 3.0, fw, fh), false, Color(1, 1, 1, breath))
 		if _aura_ramps.is_empty() or Cosmetics.AURAS.has(Cosmetics.aura):
 			return

@@ -75,9 +75,9 @@ func finish_run(run: RunState) -> Dictionary:
 			stake_unlocked = run.stake + 1
 			stake_choice = stake_unlocked  # the next tier is ready to play
 			new_stake = true
+	run.flags["glut_paid"] = glut_for_souls(run.db, run.souls, run.act)  # the souls part, for the endless cap
 	earned = _with_glut_gain(earned)
 	glut += earned
-	run.flags["glut_paid"] = earned
 	best_ante = maxi(best_ante, mini(run.act, RunState.ACTS) if run.stage == RunState.Stage.WON else run.act)
 	runs += 1
 	var won := run.stage == RunState.Stage.WON
@@ -126,11 +126,11 @@ func quest_value(stat: String) -> int:
 ## pay what the higher cap still allows; the furthest ante is kept.
 func finish_endless(run: RunState) -> Dictionary:
 	var paid := int(run.flags.get("glut_paid", 0))
-	var earned := maxi(mini(glut_for_souls(run.db, run.souls, run.act), glut_cap(run.act) + WIN_GLUT - paid), 0)
-	earned += ENDLESS_GLUT_PER_ANTE * maxi(run.act - RunState.ACTS, 0)  # every endless ante pays
+	var souls_part := maxi(mini(glut_for_souls(run.db, run.souls, run.act), glut_cap(run.act)) - paid, 0)
+	var earned := souls_part + ENDLESS_GLUT_PER_ANTE * maxi(run.act - RunState.ACTS, 0)  # every endless ante pays
+	run.flags["glut_paid"] = paid + souls_part
 	earned = _with_glut_gain(earned)
 	glut += earned
-	run.flags["glut_paid"] = paid + earned
 	best_ante = maxi(best_ante, run.act)
 	if run.act >= 10:
 		_complete("reach_ante_10")
@@ -147,7 +147,8 @@ const GLUT_GAIN_STEP := 0.1
 
 
 func _with_glut_gain(earned: int) -> int:
-	return int(round(earned * (1.0 + GLUT_GAIN_STEP * int(upgrades.get("glut_gain", 0)))))
+	var level := int(upgrades.get("glut_gain", 0))
+	return earned + (ceili(earned * GLUT_GAIN_STEP * level) if earned > 0 else 0)
 
 
 # --- Locked content ----------------------------------------------------------------
@@ -214,7 +215,7 @@ static func _roll_rarity(db: ContentDb, odds: Array, rng: RandomNumberGenerator)
 		if roll <= 0:
 			index = i
 			break
-	for step in [0, -1, 1, -2, 2]:
+	for step in [0, 1, -1, 2, -2]:  # an empty rarity gives the next one up first
 		var at: int = index + step
 		if at >= 0 and at < PACK_RARITIES.size() and not _of_rarity(db, PACK_RARITIES[at]).is_empty():
 			return PACK_RARITIES[at]
@@ -248,6 +249,10 @@ func open_chest(db: ContentDb, id: String, rng: RandomNumberGenerator) -> Array:
 			choices = _of_rarity(db, PACK_RARITIES[at + step]).filter(func(c: String) -> bool: return not c in taken)
 			if not choices.is_empty():
 				break
+		# Bad-luck protection: something new of that rarity comes first.
+		var fresh_choices := choices.filter(func(c: String) -> bool: return not c in cosmetics)
+		if not fresh_choices.is_empty():
+			choices = fresh_choices
 		if choices.is_empty():
 			break
 		var content_id: String = choices[rng.randi_range(0, choices.size() - 1)]

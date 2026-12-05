@@ -305,8 +305,6 @@ func _build_station(column: VBoxContainer) -> void:
 		"chests":
 			for chest in _db.meta["chests"]:
 				grid.add_child(_chest_card(chest))
-			if not _last_chest.is_empty():  # the find stays on show to look at
-				grid.add_child(_last_find_card())
 		"altar":
 			for entry in _db.meta["upgrades"]:
 				grid.add_child(_upgrade_card(entry))
@@ -364,22 +362,6 @@ func _chest_card(chest: Dictionary) -> Control:
 	open.disabled = _meta.glut < price
 	box.add_child(open)
 	return card
-
-
-## The last find beside the chests: its card (tap for details) and "neu!".
-func _last_find_card() -> Control:
-	# The found card itself (no extra frame around it), "Gefunden" above it.
-	var column := VBoxContainer.new()
-	column.alignment = BoxContainer.ALIGNMENT_CENTER
-	column.add_theme_constant_override("separation", 6)
-	column.add_child(_text_label(tr("UI_CHEST_FOUND"), 22, Palette.GOLD))
-	var finds := HBoxContainer.new()  # every find of the last pack side by side
-	finds.alignment = BoxContainer.ALIGNMENT_CENTER
-	finds.add_theme_constant_override("separation", 12)
-	for found in _last_chest:
-		finds.add_child(_find_face(found))
-	column.add_child(finds)
-	return column
 
 
 ## The chest opens with the pack animation; every find is a card.
@@ -455,33 +437,30 @@ func _find_face(found: Dictionary) -> Control:
 ## card with its kind, name, rarity and preview.
 func _cosmetic_face(entry: Dictionary) -> Control:
 	var id := String(entry.get("id", ""))
+	var card: Control
 	if entry.get("kind", "") == "skin" and _db.figures.has(String(entry.get("figure", ""))):
 		var figure_id := String(entry["figure"])
 		var worn := Cosmetics.skins.duplicate()
 		Cosmetics.skins[figure_id] = id
-		var unit := _scaled(UnitCard.for_definition(_db.figures[figure_id], 1, false), 1.15)
+		card = _scaled(UnitCard.for_definition(_db.figures[figure_id], 1, false), 1.15)
 		Cosmetics.skins = worn
-		var column := VBoxContainer.new()
-		column.alignment = BoxContainer.ALIGNMENT_CENTER
-		column.add_theme_constant_override("separation", 2)
-		column.add_child(_centered(unit))
-		column.add_child(_rarity_label(entry, 15))
-		return column
-	# The same size as a skin's figure card, so the pack's cards never overlap.
-	var panel := _panel(Vector2(130, 180), RARITY_COLORS.get(String(entry.get("rarity", "rare")), Palette.GOLD))
-	var box := _box(panel)
-	box.add_child(_text_label(tr("COSMETIC_KIND_" + String(entry["kind"]).to_upper()), 12, Palette.MUTED))
-	var title := _text_label(tr("COSMETIC_" + id.to_upper()), 15, Palette.GOLD)
-	title.custom_minimum_size = Vector2(110, 0)
-	box.add_child(title)
-	var preview := _cosmetic_preview(entry)
-	if preview != null:
-		box.add_child(_centered(_scaled(preview, 0.58)))
+	else:
+		# The same size as a skin's figure card (112 x 164 at 1.15), so all cards line up.
+		var panel := _panel(UnitCard.CARD_SIZE * 1.15, RARITY_COLORS.get(String(entry.get("rarity", "rare")), Palette.GOLD))
+		var box := _box(panel)
+		box.add_child(_text_label(tr("COSMETIC_KIND_" + String(entry["kind"]).to_upper()), 13, Palette.MUTED))
+		var preview := _cosmetic_preview(entry)
+		if preview != null:
+			box.add_child(_centered(_scaled(preview, 0.58)))
+		card = panel
 	var column := VBoxContainer.new()
-	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.alignment = BoxContainer.ALIGNMENT_BEGIN
 	column.add_theme_constant_override("separation", 2)
-	column.add_child(_centered(panel))
-	column.add_child(_rarity_label(entry, 15))
+	column.add_child(_centered(card))
+	var title := _text_label(tr("COSMETIC_" + id.to_upper()), 14, Palette.GOLD)  # every find with its name
+	title.custom_minimum_size = Vector2(130, 0)
+	column.add_child(title)
+	column.add_child(_rarity_label(entry, 14))
 	return column
 
 
@@ -505,6 +484,10 @@ func _upgrade_card(entry: Dictionary) -> Control:
 	box.add_child(_text_label(tr("UPGRADE_" + id.to_upper()), 24, Palette.GOLD))
 	box.add_child(_rich(tr("UPGRADE_" + id.to_upper() + "_DESC"), 15))
 	box.add_child(_text_label(tr("UI_UPGRADE_LEVEL") % [level, max_level], 18, Palette.PARCHMENT))
+	box.alignment = BoxContainer.ALIGNMENT_BEGIN
+	var push := Control.new()  # the buttons of all upgrades on one line at the bottom
+	push.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(push)
 	if price < 0:
 		box.add_child(_text_label(tr("UI_MAXED"), 20, Palette.MUTED))
 	else:
@@ -634,7 +617,10 @@ func _cosmetic_card(entry: Dictionary) -> Control:
 	var card := _panel(Vector2(240, 196), Palette.GOLD if worn else (Palette.PARCHMENT if owned else Color(1, 1, 1, 0.2)))
 	var box := _box(card)
 	box.add_child(_text_label(tr("COSMETIC_KIND_" + String(entry["kind"]).to_upper()), 14, Palette.MUTED))
-	box.add_child(_text_label(tr("COSMETIC_" + id.to_upper()), 20, Palette.GOLD if owned else Palette.PARCHMENT))
+	var name_label := _text_label(tr("COSMETIC_" + id.to_upper()), 20, Palette.GOLD if owned else Palette.PARCHMENT)
+	name_label.custom_minimum_size = Vector2(200, 52)  # two lines, so every preview starts at the same height
+	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	box.add_child(name_label)
 	var preview := _cosmetic_preview(entry)
 	if preview != null:
 		box.add_child(_centered(preview))

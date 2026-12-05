@@ -148,3 +148,23 @@ func test_cosmetics_only_from_packs_and_equip() -> void:
 	assert_eq(meta.equipped["skins"]["executioner"], "skin_hell_executioner")
 	meta.equip(_db, "skin_hell_executioner")
 	assert_false(meta.equipped["skins"].has("executioner"), "equipping again takes the skin off")
+
+
+func test_packs_prefer_new_items_and_glut_gain_rounds_up() -> void:
+	var meta := MetaState.new()
+	meta.glut = 100000
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var rare_count := MetaState._of_rarity(_db, "rare").size()
+	# Bronze packs that roll "rare" never repeat a rare item before all are found.
+	var seen_rare: Array = []
+	for i in 200:
+		for f in meta.open_chest(_db, "bronze", rng):
+			if f["rarity"] == "rare" and seen_rare.size() < rare_count:
+				assert_true(f["new"], "bad-luck protection: new before duplicates")
+				seen_rare.append(f["id"])
+	assert_eq(seen_rare.size(), rare_count)
+	var gain := MetaState.new()
+	gain.upgrades["glut_gain"] = 1
+	assert_eq(gain._with_glut_gain(4), 5, "+10 % rounds up, so small sums gain too")
+	assert_eq(gain._with_glut_gain(0), 0)

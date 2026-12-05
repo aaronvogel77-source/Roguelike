@@ -615,7 +615,7 @@ UI_UPGRADE_LEVEL,Stufe %d / %d,Level %d / %d
 UI_MAXED,Höchststufe,Maxed
 UI_WEAR,Anlegen,Wear
 UI_WORN,Angelegt,Worn
-UI_SKIN_FROM_CHEST,Nur aus Skin-Packs,Only from skin packs
+UI_SKIN_FROM_CHEST,Aus Skin-Packs,From skin packs
 UI_GRIMOIRE_TITLE,Grimoire,Grimoire
 UI_GRIMOIRE_HINT,Tippe eine Karte an für Bild und Beschreibung. Unentdecktes bleibt ???.,Tap a card for its picture and description. Undiscovered things stay ???.
 GRIMOIRE_FIGURES,Figuren,Figures
@@ -633,11 +633,11 @@ CHALLENGE_WIN_RUN,Gewinne einen Run,Win a run
 CHEST_EVENTS,Ereignis-Truhe,Event Chest
 CHEST_EVENTS_DESC,Neue okkulte Ereignisse.,New occult events.
 CHEST_BRONZE,Bronze-Pack,Bronze Pack
-CHEST_BRONZE_DESC,1 Skin. Meist selten.,1 skin. Mostly rare.
+CHEST_BRONZE_DESC,1 Teil. Meist selten.,1 item. Mostly rare.
 CHEST_SILVER,Silber-Pack,Silver Pack
-CHEST_SILVER_DESC,2 Skins. Oft episch.,2 skins. Often epic.
+CHEST_SILVER_DESC,2 Teile. Oft episch.,2 items. Often epic.
 CHEST_GOLD,Gold-Pack,Gold Pack
-CHEST_GOLD_DESC,3 Skins. Mindestens episch.,3 skins. At least epic.
+CHEST_GOLD_DESC,3 Teile. Mindestens episch.,3 items. At least epic.
 COSMETIC_RARITY_RARE,Selten,Rare
 COSMETIC_RARITY_EPIC,Episch,Epic
 COSMETIC_RARITY_LEGENDARY,Legendär,Legendary
