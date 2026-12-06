@@ -14,7 +14,10 @@ func _init() -> void:
 	var out_path := ""
 	var endless := false
 	var stake := 0
+	var only: Array = []  # --bots=Supertester,Stratege
 	for arg in args:
+		if arg.begins_with("--bots="):
+			only = Array(arg.substr(7).split(","))
 		if arg == "--endless":
 			endless = true
 		elif arg.begins_with("--stake="):
@@ -31,6 +34,8 @@ func _init() -> void:
 	var report := {"stake": stake, "runs_per_bot": runs, "bots": {}, "figures": {}, "relics": {}, "pacts": {}, "masters": {}, "deaths": {}, "bosses": {},
 		"equipment": {}, "endless_end": {}}
 	for strategy in BalanceBot.STRATEGIES:
+		if not only.is_empty() and not strategy in only:
+			continue
 		var stats := {"wins": 0, "battles": 0, "acts": {}, "fusions": 0, "rerolls": 0, "sold": 0, "packs": 0,
 			"tarots": 0, "gold_end": 0, "power_end": 0.0}
 		for seed_value in range(1, runs + 1):

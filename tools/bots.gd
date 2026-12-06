@@ -22,7 +22,23 @@ const STRATEGIES := {
 	"Stratege": {"save": 8, "rerolls": 3, "packs": 0.7, "enemy": "hard", "sell": true, "arrange": true,
 		"suit": false, "fuse": true, "events": "greedy", "plan": true,
 		"desc": "nimmt meist die schwere Bande, plant Käufe und Aufstellung gezielt gegen das Gegnerteam"},
+	# Owner 06.12.: plays as well as possible – Wucherer with a full crypt, always
+	# the hard band, simulates purchases and order, hunts the owner's power
+	# figures, saves gold while gold figures grow with it.
+	"Supertester": {"save": 0, "rerolls": 6, "packs": 0.8, "enemy": "always_hard", "sell": true, "arrange": true,
+		"suit": true, "fuse": true, "events": "greedy", "plan": true, "super": true,
+		"occultist": "usurer", "max_upgrades": true,
+		"desc": "spielt so stark wie möglich: Wucherer, volle Krypta, immer schwer, simuliert Käufe, spart mit Goldfiguren"},
 }
+## The owner's power figures (06.12.): the Supertester values them higher.
+const SUPER_TARGETS := {
+	"gold_armored": 3.0, "golden_scales": 3.0, "king_midas": 2.5, "coin_squire": 1.6,
+	"gold_guard": 3.0, "golden_bastion": 3.5, "midas_scales": 3.5, "midas_throne": 4.0,
+	"drowned_king": 2.5, "chalice_of_return": 2.5, "tide_lord": 3.5, "abyss_sovereign": 4.0,
+}
+## Figures whose strength grows with the gold held.
+const GOLD_FIGURES := ["gold_armored", "golden_scales", "king_midas", "gold_guard", "golden_bastion",
+	"midas_scales", "midas_throne", "midas_apotheosis", "aureate_citadel"]
 ## The strategist takes the hard band this often (otherwise the hardest it can beat).
 const HARD_PICK_CHANCE := 0.8
 ## Rows up to this size try every order; longer rows improve by swapping pairs.
@@ -34,6 +50,8 @@ var knobs: Dictionary = {}
 var run: RunState
 var rng := RandomNumberGenerator.new()
 var main_suit := ""
+## Supertester: the row would lose the coming band, so savings may be spent.
+var _must_spend := false
 var log: Dictionary = {"fusions": 0, "rerolls": 0, "sold": 0, "packs": 0, "tarots": 0, "events": [], "battles": []}
 
 
@@ -47,6 +65,15 @@ static func create(strategy: String, seed_value: int) -> BalanceBot:
 
 ## Plays the run to its end. Returns the finished RunState.
 func play(db: ContentDb, seed_value: int, options: Dictionary = {}) -> RunState:
+	if knobs.has("occultist") and not options.has("occultist"):
+		options = options.duplicate()
+		options["occultist"] = knobs["occultist"]
+	if knobs.get("max_upgrades", false) and not options.has("upgrades"):
+		options = options.duplicate()
+		var full := {}
+		for u in db.meta.get("upgrades", []):
+			full[String(u["id"])] = (u["prices"] as Array).size() if u.has("prices") else 1
+		options["upgrades"] = full
 	run = RunState.new_run(db, seed_value, options)
 	# Balancing tools: a relic or pact from the very start ("with this card").
 	for id in options.get("start_relics", []):
@@ -115,6 +142,8 @@ func _figure_value(def_id: String, level: int = 1) -> float:
 	value *= RANK_VALUE.get(d["rank"], 1.0) * 0.5 + 0.5
 	if knobs.get("suit", false) and main_suit != "" and d["suit"] == main_suit:
 		value *= 1.8
+	if knobs.get("super", false):
+		value *= float(SUPER_TARGETS.get(def_id, 1.0))
 	return value
 
 
@@ -152,7 +181,21 @@ func _team_power() -> float:
 func _spendable() -> int:
 	if _filled() < run.slot_count():
 		return run.gold
+	if knobs.get("super", false):
+		if _must_spend:
+			return run.gold
+		# Gold figures grow with the gold held: keep (almost) all of it;
+		# otherwise keep enough for full interest.
+		var reserve := 999 if _has_gold_figure() else 5 * run.interest_cap()
+		return maxi(run.gold - reserve, 0)
 	return maxi(run.gold - int(knobs["save"]), 0)
+
+
+func _has_gold_figure() -> bool:
+	for figure in run.row:
+		if figure != null and String(figure["def_id"]) in GOLD_FIGURES:
+			return true
+	return false
 
 
 # --- Enemy choice ----------------------------------------------------------------------
@@ -166,6 +209,8 @@ func _pick_enemy() -> int:
 			return 0
 		"medium":
 			return mini(1, count - 1)
+		"always_hard":
+			return count - 1
 		"hard":
 			if rng.randf() < HARD_PICK_CHANCE:
 				return count - 1
@@ -187,6 +232,12 @@ func _pick_enemy() -> int:
 func _plan() -> void:
 	if main_suit == "":
 		main_suit = run.figure_suit(run.row[0]) if run.row[0] != null else "coins"
+	if knobs.get("super", false):
+		main_suit = "coins"  # the Wucherer's gold build
+		# Spend savings only when the best order still loses the coming band.
+		var saved := run.row.duplicate()
+		_must_spend = _best_arrangement(run.enemy_battle_team()) < WIN_SCORE
+		run.row = saved
 	_use_tarots()
 	if "ritual_candle" in run.tarots and knobs["fuse"] and _has_fusable_pair():
 		run.start_candle_fusion()
