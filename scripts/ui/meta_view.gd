@@ -458,10 +458,17 @@ func _cosmetic_face(entry: Dictionary) -> Control:
 		# The same size as a skin's figure card (112 x 164 at 1.15), so all cards line up.
 		var panel := _panel(UnitCard.CARD_SIZE * 1.15, RARITY_COLORS.get(String(entry.get("rarity", "rare")), Palette.GOLD))
 		var box := _box(panel)
-		box.add_child(_text_label(tr("COSMETIC_KIND_" + String(entry["kind"]).to_upper()), 13, Palette.MUTED))
-		var preview := _cosmetic_preview(entry)
-		if preview != null:
-			box.add_child(_centered(_scaled(preview, 0.58)))
+		if entry.get("kind", "") == "back":
+			# One big back reads better than four tiny ones; it needs no kind label
+			# ("Kartenrücken" would touch the ornate frame).
+			var suit := String(entry.get("set", "coins"))
+			box.add_child(_centered(CardBackArt.rect(id, suit, Vector2(66, 96))))
+		else:
+			box.add_child(_text_label(tr("COSMETIC_KIND_" + String(entry["kind"]).to_upper()), 11, Palette.MUTED))
+			var preview := _cosmetic_preview(entry)
+			if preview != null:  # never wider than the card (an aura tile is 190 px)
+				var inner := UnitCard.CARD_SIZE.x * 1.15 - 56.0
+				box.add_child(_centered(_scaled(preview, minf(0.58, inner / maxf(preview.get_combined_minimum_size().x, 1.0)))))
 		card = panel
 	var column := VBoxContainer.new()
 	column.alignment = BoxContainer.ALIGNMENT_BEGIN
