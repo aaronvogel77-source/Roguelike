@@ -33,15 +33,15 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] arcana-supervisor agent: monitors all agents and me, regular status reports with improvement proposals, double-checks
 
 ## 29.11. Fusion request
-- [ ] Longer fusion chains and more fusions that influence and strengthen each other (owner choice: 3rd stage 'Aufgestiegene Form' = final form + 4th part; Fusionsbund +10 % per further fusion figure; Ketten-Echo: a fusion figure's ability also triggers the next fusion figure's once)
+- [x] Longer fusion chains and more fusions that influence and strengthen each other (owner choice: 3rd stage 'Aufgestiegene Form' = final form + 4th part; Fusionsbund +10 % per further fusion figure; Ketten-Echo: a fusion figure's ability also triggers the next fusion figure's once) (v0.51/0.52, geprüft 06.12.)
 
 ## 29.11. Feedback after v0.50.2 (owner reached ante 16 without problems)
-- [ ] Endless mode: no items, tarot cards or figures that still improve the team; boring because the best is already there
-- [ ] No more pack rewards after hard bands (gold is enough)
-- [ ] Equipment far too weak
-- [ ] Boss and enemy abilities must scale in endless mode
-- [ ] Real full screen in battle: the top line (turn display, region/boss description) is separate from the battle screen
-- [ ] Red boss banner does not show the text properly: make the banner with PixelLab
+- [x] Endless mode: no items, tarot cards or figures that still improve the team; boring because the best is already there (v0.51/0.52, geprüft 06.12.)
+- [x] No more pack rewards after hard bands (gold is enough) (v0.51/0.52, geprüft 06.12.)
+- [x] Equipment far too weak (v0.51/0.52, geprüft 06.12.)
+- [x] Boss and enemy abilities must scale in endless mode (v0.51/0.52, geprüft 06.12.)
+- [x] Real full screen in battle: the top line (turn display, region/boss description) is separate from the battle screen (v0.51/0.52, geprüft 06.12.)
+- [x] Red boss banner does not show the text properly: make the banner with PixelLab (v0.51/0.52, geprüft 06.12.)
 - Owner choices: endless growth = level IV and V + mythic equipment (from ante 9, grows with ante) + ante blessing after each endless boss (1 of 3) + endless relics in the shop; equipment grows with the ante; enemy/boss abilities grow from ante 3 (+10 %/ante, stronger in endless)
 
 ## 29.11. Next round (owner choice: Restpunkte Optik, Balance messen, Fusion-Bots)
