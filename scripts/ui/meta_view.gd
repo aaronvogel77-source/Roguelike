@@ -14,7 +14,8 @@ const OCCULTIST_EMBLEMS := {"novice": "skull", "usurer": "coin", "fencer": "swor
 	"tide_priestess": "suit_cups", "gravedigger": "skull", "forgemaster": "level", "fortune_knight": "coin"}
 ## Glow of a pack find by its rarity; legendary skins get their big reveal.
 const FIND_RARITY := {"rare": 2, "epic": 3, "legendary": 4}
-const RARITY_COLORS := {"rare": Color("6aa8ff"), "epic": Color("c27aff"), "legendary": Color("ffb040")}
+const RARITY_COLORS := {"rare": Color("6aa8ff"), "epic": Color("c27aff"), "legendary": Color("ffb040"),
+	"set": Color("5fd39a")}
 
 var _db: ContentDb
 var _meta: MetaState
@@ -377,6 +378,11 @@ func _play_chest(id: String) -> void:
 			"suit": _find_suit(found),
 			# Every legendary skin find gets its big reveal, also a duplicate.
 			"skin": String(found["id"]) if legend_skin else ""})
+	# A completed skin set: its card back joins the pack as the last card.
+	for back_id in _meta.last_sets:
+		cards.append({"face": _find_face({"kind": "skins", "id": back_id, "new": true, "set": true}),
+			"rarity": 4, "suit": String(MetaState.cosmetic(_db, back_id).get("set", "coins")), "skin": ""})
+	_meta.last_sets = []
 	var opening := PackOpening.create(cards, tr("CHEST_" + id.to_upper()), false, "", _pack_art(id))
 	add_child(opening)
 
@@ -428,7 +434,8 @@ func _find_face(found: Dictionary) -> Control:
 	var column := VBoxContainer.new()
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_child(_centered(face))
-	var note := tr("UI_CHEST_NEW") if found["new"] else tr("UI_CHEST_DUPLICATE") % int(found.get("refund", 0))
+	var note := tr("UI_COLLECT_DONE") % int(_db.meta.get("set_glut", 0)) if found.get("set", false) \
+		else tr("UI_CHEST_NEW") if found["new"] else tr("UI_CHEST_DUPLICATE") % int(found.get("refund", 0))
 	column.add_child(_text_label(note, 16, Color("ffe08a") if found["new"] else Palette.MUTED))
 	return column
 
@@ -636,6 +643,11 @@ func _cosmetic_card(entry: Dictionary) -> Control:
 			_meta.save()
 			Cosmetics.apply(_meta)
 			_show("mirror")))
+	elif entry.has("set"):  # a set back: won by owning every pack skin of its suit
+		var suit := String(entry["set"])
+		var skins := MetaState.set_skins(_db, suit)
+		var have := skins.filter(func(skin_id: String) -> bool: return skin_id in _meta.cosmetics).size()
+		box.add_child(_text_label(tr("UI_COLLECT_PROGRESS") % [tr("SUIT_" + suit.to_upper()), have, skins.size()], 14, RARITY_COLORS["set"]))
 	else:  # cosmetics only come from the skin packs now
 		box.add_child(_text_label(tr("UI_SKIN_FROM_CHEST"), 14, Palette.MUTED))
 	return card

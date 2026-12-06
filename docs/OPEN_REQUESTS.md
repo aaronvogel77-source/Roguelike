@@ -154,3 +154,10 @@ Tick an item only when verified (screenshot or test). Newest on top.
   - [x] Pack art bronze/silver/gold (PixelLab; crypt room + pack page + opening screenshot)
   - [x] Card backs (4 own designs), stages (Versunkener Tempel, Sternenthron), auras (Frost, Leere, Heiligenschein) via PixelLab; checked in mirror + battle screenshots
   - [x] 4 new upgrades: tarot at start, interest cap, veteran, glut gain (tests)
+
+## 06.12. Owner: next round (all four chosen)
+- [ ] 4–6 new legendary skins with their own effect (PixelLab) for the gold pack
+- [ ] Stage polish: vine (Versunkener Tempel) and throne (Sternenthron) out of the fight area, auras narrower
+- [ ] Collection reward: bonus for complete sets (e.g. all coin skins → own card back/title)
+- [ ] Balance measurement v0.54 (everything unlocked, new altar upgrades), damp outliers
+- Owner: tick the 7 old v0.51/52 items after a quick check

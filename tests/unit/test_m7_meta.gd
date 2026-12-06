@@ -168,3 +168,20 @@ func test_packs_prefer_new_items_and_glut_gain_rounds_up() -> void:
 	gain.upgrades["glut_gain"] = 1
 	assert_eq(gain._with_glut_gain(4), 5, "+10 % rounds up, so small sums gain too")
 	assert_eq(gain._with_glut_gain(0), 0)
+
+
+func test_completing_a_suit_wins_its_set_back_once() -> void:
+	var db := ContentDb.load_default()
+	var meta := MetaState.new()
+	var skins := MetaState.set_skins(db, "cups")
+	assert_gt(skins.size(), 1)
+	assert_false("back_set_cups" in MetaState.chest_pool(db).map(func(c: Dictionary) -> String: return String(c["id"])))
+	for id in skins.slice(1):
+		meta.cosmetics.append(id)
+	assert_eq(meta.check_sets(db), [], "one cup skin still missing")
+	meta.cosmetics.append(skins[0])
+	var glut := meta.glut
+	assert_eq(meta.check_sets(db), ["back_set_cups"])
+	assert_eq(meta.glut, glut + int(db.meta["set_glut"]))
+	assert_eq(meta.check_sets(db), [], "only once")
+	assert_true(meta.equip(db, "back_set_cups"))

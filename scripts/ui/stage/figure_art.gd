@@ -113,7 +113,21 @@ const SKINS := {
 const FX_COLORS := {
 	"hellfire": ["ff5a10", "ffd060"], "frost": ["8ad0ff", "ffffff"],
 	"void": ["9a50ff", "e0c0ff"], "sun": ["ffd040", "fffbe0"],
+	"storm": ["5ab4ff", "f0f8ff"], "eclipse": ["e05a20", "ffd070"], "tide": ["30c8c0", "d8fff8"],
+	"blood": ["d01830", "ff8090"], "bloom": ["ff80b0", "ffe8f0"], "shadow": ["40d070", "c8ffd8"],
 }
+## Effect theme of the PixelLab legendary skins that have no hand-made look.
+const PIXEL_SKIN_FX := {
+	"skin_storm_king": "storm", "skin_eclipse_mistress": "eclipse", "skin_tide_empress": "tide",
+	"skin_blood_lord": "blood", "skin_sakura_blade": "bloom", "skin_shadow_paladin": "shadow",
+}
+
+
+## The effect theme of a skin ("" for skins without one).
+static func skin_fx(skin_id: String) -> String:
+	if SKINS.has(skin_id):
+		return String(SKINS[skin_id].get("fx", ""))
+	return String(PIXEL_SKIN_FX.get(skin_id, ""))
 
 static var _cache: Dictionary = {}
 ## The player's gold, so gold-dependent looks (Gold-Armored) can grow with it.

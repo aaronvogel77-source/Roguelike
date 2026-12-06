@@ -21,7 +21,9 @@ var _can_close := false
 static func create(skin_id: String) -> LegendaryReveal:
 	var view := LegendaryReveal.new()
 	view._skin = skin_id
-	view._theme = String(FigureArt.SKINS.get(skin_id, {}).get("fx", "hellfire"))
+	view._theme = FigureArt.skin_fx(skin_id)
+	if not FigureArt.FX_COLORS.has(view._theme):
+		view._theme = "hellfire"
 	view._main = Color(FigureArt.FX_COLORS[view._theme][0])
 	view._light = Color(FigureArt.FX_COLORS[view._theme][1])
 	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -168,6 +170,15 @@ func _draw_weather() -> void:
 				var tw := 0.5 + 0.5 * sin(_time * (2.0 + i % 4) + i)
 				var c := Color(0.85, 0.75, 1.0, 0.35 + 0.6 * tw) if i % 4 else Color(0.7, 0.4, 1.0, 0.5 + 0.5 * tw)
 				draw_rect(Rect2(p, Vector2(4, 4) if i % 9 == 0 else Vector2(2, 2)), c)
+		"storm", "eclipse", "tide", "blood", "bloom", "shadow":  # motes of the theme's colours rising
+			for i in 90:
+				var ph := fmod(_time * (0.2 + (i % 5) * 0.05) + i * 0.127, 1.0)
+				var p := Vector2(fmod(i * 103.0, w) + sin(_time * 1.5 + i) * 12.0, h - ph * (h + 40))
+				var c := _light if i % 3 == 0 else _main
+				c.a = 0.85 * sin(ph * PI)
+				draw_rect(Rect2(p, Vector2(5, 5) if i % 4 == 0 else Vector2(3, 3)), c)
+			if _theme == "storm" and fmod(_time, 2.2) < 0.1:  # a flash of lightning
+				draw_rect(Rect2(Vector2.ZERO, size), Color(0.8, 0.9, 1.0, 0.18))
 		"sun":  # golden rain and slow sun rays
 			for i in 16:
 				var a := _time * 0.15 + TAU * i / 16.0

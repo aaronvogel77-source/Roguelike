@@ -121,8 +121,11 @@ func setup(unit_definition: Dictionary, unit_snapshot: Dictionary, enemy: bool) 
 	_fusion_stage = stage
 	fx_theme = String(look.get("fx", "")) if not enemy else ""
 	var effect_theme := fx_theme
-	if _trial and worn_skin != "" and FigureArt.SKINS.has(worn_skin):  # a PixelLab skin keeps its effect
-		effect_theme = String(FigureArt.SKINS[worn_skin]["fx"])
+	var skin_theme := FigureArt.skin_fx(worn_skin) if _trial and worn_skin != "" else ""
+	if skin_theme != "":  # a PixelLab skin keeps its effect
+		effect_theme = skin_theme
+		if fx_theme == "":
+			fx_theme = skin_theme
 	# PixelLab effect behind the figure: the skin's theme, else a bought aura.
 	if effect_theme != "":
 		_fx_art = _trial_sprite("fx_" + effect_theme)
@@ -749,7 +752,7 @@ func _draw_aura() -> void:
 		var fh := _height * 1.15
 		var fw := fh * _fx_art.get_width() / float(_fx_art.get_height())
 		if fx_theme == "":  # a worn aura is a bit softer than a skin's own effect: neighbours stay readable
-			breath *= 0.7
+			breath *= 0.6
 		_aura.draw_texture_rect(_fx_art, Rect2(-fw / 2.0, -fh + 3.0, fw, fh), false, Color(1, 1, 1, breath))
 		if _aura_ramps.is_empty() or Cosmetics.AURAS.has(Cosmetics.aura):
 			return
@@ -861,6 +864,8 @@ func _draw_suit_symbol(at: Vector2) -> void:
 
 ## Where the top of the head is (stage space relative to the actor).
 func _head_top() -> Vector2:
+	if not _sprites.has("head"):  # a PixelLab figure is one sprite: the top of its picture
+		return Vector2(0, -_height + 4)
 	var head: Sprite2D = _sprites["head"]
 	var p := head.position + Vector2(1, -float(_parts["dim"]["head"]) - 2)
 	return Vector2(p.x * _rig.scale.x, p.y)
@@ -868,6 +873,8 @@ func _head_top() -> Vector2:
 
 ## The tip of the weapon (rotates with the arm).
 func _weapon_tip() -> Vector2:
+	if not _sprites.has("weapon") or not _parts.has("weapon"):  # one sprite: about where a hand is
+		return Vector2(10 * _rig.scale.x, -_height * 0.55)
 	var weapon: Sprite2D = _sprites["weapon"]
 	var reach := float(weapon.texture.get_height()) - float(_parts["weapon"]["pivot"].y)
 	var p := weapon.position + Vector2(0, -reach).rotated(weapon.rotation)
@@ -895,6 +902,12 @@ func _draw_skin_back() -> void:
 				var a := i / 14.0 * TAU + _time * 0.4
 				var r := 13.0 + 2.0 * sin(_time * 1.5 + i)
 				_aura.draw_rect(Rect2(Vector2(cos(a) * r, -h * 0.55 + sin(a) * r * 1.4).round(), Vector2.ONE), Color(0.55, 0.3, 0.95, 0.35 + 0.25 * sin(_time * 3 + i)))
+		"storm", "eclipse", "tide", "blood", "bloom", "shadow":  # newer themes: a glowing ring at the feet
+			var ring := _fx_colors()
+			for i in 16:
+				var a := i / 16.0 * TAU + _time * 0.8
+				_aura.draw_rect(Rect2(Vector2(cos(a) * 12.0, -1.0 + sin(a) * 2.5).round(), Vector2.ONE),
+					Color(ring[0], 0.35 + 0.3 * sin(_time * 3.0 + i)))
 		"sun":
 			var head := _head_top() + Vector2(0, 6)
 			for i in 12:
@@ -951,6 +964,17 @@ func _draw_skin_front() -> void:
 					_fx.draw_rect(Rect2(p, Vector2.ONE), Color(0.95, 0.9, 1.0))
 					if ph < 0.1:
 						_fx.draw_rect(Rect2(p - Vector2(1, 0), Vector2(3, 1)), Color(0.85, 0.7, 1.0, 0.7))
+		"storm", "eclipse", "tide", "blood", "bloom", "shadow":  # motes of the theme rising around the body
+			var motes := _fx_colors()
+			for i in 8:
+				var ph := fmod(_time * 0.45 + i * 0.125, 1.0)
+				var p := Vector2(-14 + (i * 29) % 29 + sin(_time * 2.0 + i) * 2.0, -2.0 - ph * (h + 12))
+				var c: Color = motes[i % 2]
+				c.a = 1.0 - ph
+				_fx.draw_rect(Rect2(p.round(), Vector2.ONE), c)
+			if fx_theme == "storm" and fmod(_time, 1.7) < 0.08:  # a lightning flick at the weapon
+				_fx.draw_rect(Rect2(tip + Vector2(-1, -3), Vector2(1, 3)), Color.WHITE)
+				_fx.draw_rect(Rect2(tip + Vector2(0, 0), Vector2(1, 3)), Color.WHITE)
 		"sun":
 			for i in 8:  # golden sparks drifting upwards
 				var ph := fmod(_time * 0.4 + i * 0.125, 1.0)
@@ -979,3 +1003,8 @@ func _draw_skin_front() -> void:
 			col.a = 1.0 - q
 			_fx.draw_rect(Rect2(p.round(), Vector2.ONE), col)
 
+
+## The theme's [main, light] colours for the generic effects.
+func _fx_colors() -> Array:
+	var pair: Array = FigureArt.FX_COLORS.get(fx_theme, ["ffffff", "ffffff"])
+	return [Color(pair[0]), Color(pair[1])]

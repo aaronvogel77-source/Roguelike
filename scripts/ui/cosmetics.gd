@@ -15,6 +15,11 @@ const BACKS := {
 	"back_gold": {"bg": "2e2008", "border": "ffe08a"},
 	"back_void": {"bg": "140a24", "border": "a070e8"},
 	"back_celestial": {"bg": "0c1430", "border": "ffd870"},
+	# Collection rewards: every pack skin of one suit.
+	"back_set_coins": {"bg": "0e2414", "border": "ffd870"},
+	"back_set_wands": {"bg": "2a0c06", "border": "ff9040"},
+	"back_set_cups": {"bg": "081a34", "border": "c8d8f0"},
+	"back_set_swords": {"bg": "1a0a10", "border": "d0d4dc"},
 }
 ## Aura colours as two four-tone ramps (dark, mid, light, highlight), shadows
 ## cooler and highlights warmer: the ground ring uses the first, the light

@@ -1428,3 +1428,16 @@ COSMETIC_STAGE_ASTRAL_THRONE,Sternenthron,Astral Throne
 COSMETIC_AURA_FROST,Frosthauch,Frost Breath
 COSMETIC_AURA_VOID,Leerenflamme,Void Flame
 COSMETIC_AURA_HOLY,Heiligenschein,Holy Halo
+COSMETIC_BACK_SET_COINS,Münzkrone,Coin Crown
+COSMETIC_BACK_SET_WANDS,Flammenstäbe,Flame Wands
+COSMETIC_BACK_SET_CUPS,Meereskelch,Sea Chalice
+COSMETIC_BACK_SET_SWORDS,Blutklingen,Blood Blades
+COSMETIC_RARITY_SET,Satz-Belohnung,Set reward
+UI_COLLECT_PROGRESS,%s-Skins: %d / %d,%s skins: %d / %d
+UI_COLLECT_DONE,Satz komplett! +%d Glut,Set complete! +%d embers
+COSMETIC_SKIN_STORM_KING,Sturmkönig,Storm King
+COSMETIC_SKIN_ECLIPSE_MISTRESS,Finsternis-Herrin,Eclipse Mistress
+COSMETIC_SKIN_TIDE_EMPRESS,Gezeitenkaiserin,Tide Empress
+COSMETIC_SKIN_BLOOD_LORD,Blutfürst,Blood Lord
+COSMETIC_SKIN_SAKURA_BLADE,Kirschblütenklinge,Sakura Blade
+COSMETIC_SKIN_SHADOW_PALADIN,Schattenpaladin,Shadow Paladin

@@ -19,6 +19,8 @@ var stake_wins: Dictionary = {}
 const STAKE_GLUT := 5
 const STAKE_FIRST_WIN_GLUT := 20
 var upgrades: Dictionary = {}  # id -> level
+## Set backs won by the last pack (for the celebration), not saved.
+var last_sets: Array = []
 var occultists: Array = ["novice", "usurer"]  # heroes free from the start
 ## Hero quests: progress per quest stat (summed over runs, or the best single run).
 var quest_progress: Dictionary = {}
@@ -194,6 +196,29 @@ static func chest_pool(db: ContentDb, _id: String = "") -> Array:
 	return pool
 
 
+## Collection sets: every pack skin of one suit wins that suit's set card back
+## (rarity "set", never in a pack) and "set_glut" once.
+static func set_skins(db: ContentDb, suit: String) -> Array:
+	return db.meta["cosmetics"].filter(func(c: Dictionary) -> bool:
+		return c["kind"] == "skin" and String(c.get("rarity", "")) in PACK_RARITIES \
+			and String(db.figures.get(String(c["figure"]), {}).get("suit", "")) == suit) \
+		.map(func(c: Dictionary) -> String: return String(c["id"]))
+
+
+## Grants every set that is now complete; returns the set backs won.
+func check_sets(db: ContentDb) -> Array:
+	var won: Array = []
+	for entry in db.meta["cosmetics"]:
+		if String(entry.get("rarity", "")) != "set" or entry["id"] in cosmetics:
+			continue
+		var skins := set_skins(db, String(entry["set"]))
+		if not skins.is_empty() and skins.all(func(id: String) -> bool: return id in cosmetics):
+			cosmetics.append(entry["id"])
+			glut += int(db.meta.get("set_glut", 0))
+			won.append(entry["id"])
+	return won
+
+
 ## Refund for a duplicate find of this cosmetic.
 static func duplicate_refund(db: ContentDb, id: String) -> int:
 	var refunds = db.meta.get("duplicate_refund", {})
@@ -266,6 +291,7 @@ func open_chest(db: ContentDb, id: String, rng: RandomNumberGenerator) -> Array:
 			glut += refund
 		results.append({"kind": "skins", "id": content_id, "new": fresh,
 			"rarity": String(cosmetic(db, content_id).get("rarity", rarity)), "refund": refund})
+	last_sets = check_sets(db)
 	return results
 
 

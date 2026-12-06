@@ -1020,6 +1020,30 @@
       "rarity": "legendary"
     },
     {
+      "id": "back_set_coins",
+      "kind": "back",
+      "rarity": "set",
+      "set": "coins"
+    },
+    {
+      "id": "back_set_wands",
+      "kind": "back",
+      "rarity": "set",
+      "set": "wands"
+    },
+    {
+      "id": "back_set_cups",
+      "kind": "back",
+      "rarity": "set",
+      "set": "cups"
+    },
+    {
+      "id": "back_set_swords",
+      "kind": "back",
+      "rarity": "set",
+      "set": "swords"
+    },
+    {
       "id": "stage_vault",
       "kind": "stage",
       "default": true
@@ -1197,6 +1221,43 @@
       "kind": "skin",
       "figure": "headsman_blade",
       "rarity": "epic"
+    },
+    {
+      "id": "skin_storm_king",
+      "kind": "skin",
+      "figure": "ash_king",
+      "rarity": "legendary"
+    },
+    {
+      "id": "skin_eclipse_mistress",
+      "kind": "skin",
+      "figure": "mistress_of_embers",
+      "rarity": "legendary"
+    },
+    {
+      "id": "skin_tide_empress",
+      "kind": "skin",
+      "figure": "chalice_of_return",
+      "rarity": "legendary"
+    },
+    {
+      "id": "skin_blood_lord",
+      "kind": "skin",
+      "figure": "blood_drinker",
+      "rarity": "legendary"
+    },
+    {
+      "id": "skin_sakura_blade",
+      "kind": "skin",
+      "figure": "clear_blade",
+      "rarity": "legendary"
+    },
+    {
+      "id": "skin_shadow_paladin",
+      "kind": "skin",
+      "figure": "gold_armored",
+      "rarity": "legendary"
     }
-  ]
+  ],
+  "set_glut": 50
 }
