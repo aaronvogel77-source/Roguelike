@@ -314,6 +314,9 @@ func _build_station(column: VBoxContainer) -> void:
 				if entry.has("price"):
 					grid.add_child(_portrait_card(entry))
 		"mirror":
+			if not _meta.check_sets(_db).is_empty():  # sets owned some other way (old saves)
+				_meta.last_sets = []
+				_meta.save()
 			for kind in COSMETIC_KINDS:
 				for entry in _db.meta["cosmetics"]:
 					if entry["kind"] == kind:

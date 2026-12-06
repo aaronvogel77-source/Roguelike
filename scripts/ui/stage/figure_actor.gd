@@ -968,7 +968,7 @@ func _draw_skin_front() -> void:
 			var motes := _fx_colors()
 			for i in 8:
 				var ph := fmod(_time * 0.45 + i * 0.125, 1.0)
-				var p := Vector2(-14 + (i * 29) % 29 + sin(_time * 2.0 + i) * 2.0, -2.0 - ph * (h + 12))
+				var p := Vector2(-14 + (i * 11) % 29 + sin(_time * 2.0 + i) * 2.0, -2.0 - ph * (h + 12))
 				var c: Color = motes[i % 2]
 				c.a = 1.0 - ph
 				_fx.draw_rect(Rect2(p.round(), Vector2.ONE), c)
@@ -978,7 +978,7 @@ func _draw_skin_front() -> void:
 		"sun":
 			for i in 8:  # golden sparks drifting upwards
 				var ph := fmod(_time * 0.4 + i * 0.125, 1.0)
-				var p := Vector2(-14 + (i * 29) % 29 + sin(_time * 2 + i) * 2, -2 - ph * (h + 16))
+				var p := Vector2(-14 + (i * 11) % 29 + sin(_time * 2 + i) * 2, -2 - ph * (h + 16))
 				_fx.draw_rect(Rect2(p.round(), Vector2.ONE), Color(1.0, 0.85 + 0.15 * (i % 2), 0.35 + 0.4 * (i % 2), 1.0 - ph))
 			if fmod(_time + 0.4, 1.3) < 0.12:
 				_fx.draw_rect(Rect2(tip + Vector2(-2, 0), Vector2(5, 1)), Color.WHITE)
