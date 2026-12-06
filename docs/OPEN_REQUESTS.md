@@ -170,3 +170,7 @@ Tick an item only when verified (screenshot or test). Newest on top.
   - Always picks the hard enemy; arranges the team before every fight; sells/rebuilds a lot; takes pacts; levels figures, relics, tarot, equipment
   - Start: all crypt upgrades maxed; plays final (ante 8) + endless as deep as possible
 - [x] Balance target: Supertester wins the final in at most ~20 % (well under 50 %); report endless depth (measured 40 runs: 50 % → 20 %, endless median ante 9, max 13)
+
+## 06.12. Owner: after v0.56
+- [ ] Gold fusions with shield_per_gold (Goldwache, Goldene Bastion, Midas-Thron, Midas-Apotheose, Goldzitadelle) get their own shield cap, a bit above Goldgepanzerter's 30/45/60
+- [ ] Gold display shows a small hint from 150 gold on (gold effects count at most 150 in battle)
