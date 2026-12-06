@@ -263,9 +263,30 @@ func test_gold_effects_see_at_most_150_gold_and_gold_armored_is_capped() -> void
 	var oath := BattleSimulator.new()
 	oath._run([_unit(0, 10)], [_unit(0, 10)], 100, {"gold_factor": 1.5})
 	assert_eq(oath.gold, 150)
-	var result := BattleSimulator.simulate([armored], [{"def": db.enemies["vault_warden"], "level": 1}], 900)
+	# With the oath it sees 225 gold: 225 / 4 = 56 shield, capped at 30.
+	var result := BattleSimulator.simulate([armored], [{"def": db.enemies["vault_warden"], "level": 1}], 900, {"gold_factor": 1.5})
+	assert_eq(_most_player_shield(result), 30, "Gold-Armored level I: shield capped at 30")
+
+
+func test_gold_fusions_have_a_higher_shield_cap() -> void:
+	var db := ContentDb.load_default()
+	for id in ["gold_guard", "golden_bastion", "midas_throne", "aureate_citadel", "midas_apotheosis"]:
+		var caps: Array = []
+		for a in db.figures[id].get("extra_abilities", []):
+			if a["effect"] == "shield_per_gold":
+				caps = a.get("caps", [])
+		assert_eq(caps.size(), 3, "%s has a shield cap per level" % id)
+		if caps.size() == 3:
+			assert_gt(int(caps[0]), 30, "%s: above Gold-Armored's cap" % id)
+	var guard := {"def": db.figures["gold_guard"], "level": 1}
+	# With the oath: 225 / 4 = 56 shield from gold, capped at 40, plus 2 base shield.
+	var result := BattleSimulator.simulate([guard], [{"def": db.enemies["vault_warden"], "level": 1}], 900, {"gold_factor": 1.5})
+	assert_eq(_most_player_shield(result), 42, "Gold Guard level I: 2 + 40 shield")
+
+
+func _most_player_shield(result: Dictionary) -> int:
 	var most := 0
 	for e in result["events"]:
 		if e["type"] == "update" and e["unit"]["side"] == BattleSimulator.PLAYER:
-			most = maxi(most, int(e["unit"].get("shield", 0)))
-	assert_true(most <= 30, "Gold-Armored level I: at most 30 shield, got %d" % most)
+			most = maxi(most, int(e["unit"]["statuses"].get("shield", 0)))
+	return most

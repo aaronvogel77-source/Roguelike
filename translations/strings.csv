@@ -1193,13 +1193,13 @@ OCC_GRAVEDIGGER_TAG,Tod und Wiederkehr,Death and return
 OCC_FORGEMASTER_TAG,Fusionen · Schutz,Fusions · protection
 OCC_FORTUNE_KNIGHT_TAG,Glück · viel Gold,Luck · lots of gold
 FIG_GOLD_GUARD,Goldwache,Gold Guard
-ABIL_GOLD_GUARD,"Kampfbeginn: Schild {v}, dazu 1 Schild je 4 / 3 / 2 Gold.","Battle start: shield {v}, plus 1 shield per 4 / 3 / 2 gold."
+ABIL_GOLD_GUARD,"Kampfbeginn: Schild {v}, dazu 1 Schild je 4 / 3 / 2 Gold (bis 40 / 60 / 80).","Battle start: shield {v}, plus 1 shield per 4 / 3 / 2 gold (up to 40 / 60 / 80)."
 SPECIAL_GOLD_GUARD,Goldener Wall,Golden Wall
 FIG_GOLDEN_BASTION,Goldene Bastion,Golden Bastion
-ABIL_GOLDEN_BASTION,"Kampfbeginn: Schild {v}, dazu 1 Schild je 3 / 2 / 1 Gold und je Münz-Figur. Hinterste Figur: +10 % Angriff je 5 Gold.","Battle start: shield {v}, plus 1 shield per 3 / 2 / 1 gold and per coin figure. Rearmost figure: +10 % attack per 5 gold."
+ABIL_GOLDEN_BASTION,"Kampfbeginn: Schild {v}, dazu 1 Schild je 3 / 2 / 1 Gold (bis 40 / 60 / 80) und je Münz-Figur. Hinterste Figur: +10 % Angriff je 5 Gold.","Battle start: shield {v}, plus 1 shield per 3 / 2 / 1 gold (up to 40 / 60 / 80) and per coin figure. Rearmost figure: +10 % attack per 5 gold."
 SPECIAL_GOLDEN_BASTION,Uneinnehmbar,Impregnable
 FIG_MIDAS_THRONE,Thron des Midas,Throne of Midas
-ABIL_MIDAS_THRONE,"Kampfbeginn: alle Verbündeten Angriff ×{v} (mehr bei viel Gold), dazu Schild je Gold.","Battle start: all allies attack ×{v} (more with lots of gold), plus shield per gold."
+ABIL_MIDAS_THRONE,"Kampfbeginn: alle Verbündeten Angriff ×{v} (mehr bei viel Gold), dazu Schild je Gold (bis 40 / 60 / 80).","Battle start: all allies attack ×{v} (more with lots of gold), plus shield per gold (up to 40 / 60 / 80)."
 SPECIAL_MIDAS_THRONE,Alles wird Gold,All Turns to Gold
 FIG_SPARK_FURY,Funkenzorn,Spark Fury
 ABIL_SPARK_FURY,Nach Angriff: Ziel Brennen {v}. Wenn getroffen: Angreifer Brennen {v}.,After attacking: target burn {v}. When hit: attacker burn {v}.
@@ -1334,9 +1334,9 @@ FIG_HOLY_GRAIL,Heiliger Gral,Holy Grail
 FIG_ABYSS_EMPEROR,Abgrundkaiser,Abyss Emperor
 FIG_DEATH_SOVEREIGN,Todesherrscher,Death Sovereign
 FIG_LAST_JUDGMENT,Letztes Gericht,Last Judgment
-ABIL_AUREATE_CITADEL,"Kampfbeginn: Schild {v}, dazu 1 Schild je 3 / 2 / 1 Gold und je Münz-Figur. Hinterste Figur: +10 % Angriff je 5 Gold. Kampfbeginn: alle Verbündeten Schild 3/4/5.","Battle start: shield {v}, plus 1 shield per 3 / 2 / 1 gold and per coin figure. Rearmost figure: +10 % attack per 5 gold. Battle start: all allies shield 3/4/5."
+ABIL_AUREATE_CITADEL,"Kampfbeginn: Schild {v}, dazu 1 Schild je 3 / 2 / 1 Gold (bis 50 / 75 / 100) und je Münz-Figur. Hinterste Figur: +10 % Angriff je 5 Gold. Kampfbeginn: alle Verbündeten Schild 3/4/5.","Battle start: shield {v}, plus 1 shield per 3 / 2 / 1 gold (up to 50 / 75 / 100) and per coin figure. Rearmost figure: +10 % attack per 5 gold. Battle start: all allies shield 3/4/5."
 SPECIAL_AUREATE_CITADEL,Goldenes Bollwerk,Golden Bulwark
-ABIL_MIDAS_APOTHEOSIS,"Kampfbeginn: alle Verbündeten Angriff ×{v} (mehr bei viel Gold), dazu Schild je Gold. Zugbeginn: +2/3/4 Angriff.","Battle start: all allies attack ×{v} (more with lots of gold), plus shield per gold. Turn start: +2/3/4 attack."
+ABIL_MIDAS_APOTHEOSIS,"Kampfbeginn: alle Verbündeten Angriff ×{v} (mehr bei viel Gold), dazu Schild je Gold (bis 50 / 75 / 100). Zugbeginn: +2/3/4 Angriff.","Battle start: all allies attack ×{v} (more with lots of gold), plus shield per gold (up to 50 / 75 / 100). Turn start: +2/3/4 attack."
 SPECIAL_MIDAS_APOTHEOSIS,Goldrausch,Gold Rush
 ABIL_SUN_INFERNO,"Nach Angriff und wenn getroffen: Brennen {v}. Brennen an Gegnern wirkt ×1,5 / 2 / 2,5. Kampfbeginn: alle Gegner Brand 3/4/5.",After attacking and when hit: burn {v}. Burn on enemies hits ×1.5 / 2 / 2.5. Battle start: all enemies burn 3/4/5.
 SPECIAL_SUN_INFERNO,Sonnensturm,Sun Storm
