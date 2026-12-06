@@ -53,7 +53,7 @@ static var AWAKENED := Vector2(1.1, 1.3)
 ## Extra growth per ante from ante 4 on (owner 06.12., Supertester: good
 ## teams rolled through antes 4-8; was from ante 6 with 1.04 / 1.08).
 const LATE_FROM := 3
-static var LATE_GROWTH := Vector2(1.06, 1.07)
+static var LATE_GROWTH := Vector2(1.07, 1.08)
 ## Bosses from ante 4 on are this much stronger (unit only; owner 06.12.).
 static var LATE_BOSS := Vector2(1.1, 1.15)
 ## Stat factor of the bosses (unit only) in antes 1 and 2 (the rising funnel:
