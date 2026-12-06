@@ -156,8 +156,8 @@ Tick an item only when verified (screenshot or test). Newest on top.
   - [x] 4 new upgrades: tarot at start, interest cap, veteran, glut gain (tests)
 
 ## 06.12. Owner: next round (all four chosen)
-- [ ] 4–6 new legendary skins with their own effect (PixelLab) for the gold pack
-- [ ] Stage polish: vine (Versunkener Tempel) and throne (Sternenthron) out of the fight area, auras narrower
-- [ ] Collection reward: bonus for complete sets (e.g. all coin skins → own card back/title)
-- [ ] Balance measurement v0.54 (everything unlocked, new altar upgrades), damp outliers
-- Owner: tick the 7 old v0.51/52 items after a quick check
+- [x] 4–6 new legendary skins with their own effect (PixelLab) for the gold pack (6: Sturmkönig, Finsternis-Herrin, Gezeitenkaiserin, Blutfürst, Kirschblütenklinge, Schattenpaladin; arena screenshot)
+- [x] Stage polish: vine (Versunkener Tempel) and throne (Sternenthron) out of the fight area, auras narrower (also floating code candles removed on non-vault stages; screenshots)
+- [x] Collection reward: bonus for complete sets (4 set backs + 50 glut, progress in mirror; tests + mirror screenshot; pack celebration not screenshotted)
+- [x] Balance measurement v0.54 (bots 1.2–6.2 %, Ø ~4 %, like v0.53; no outlier to damp; bots do not use crypt upgrades)
+- [x] Owner: tick the 7 old v0.51/52 items after a quick check

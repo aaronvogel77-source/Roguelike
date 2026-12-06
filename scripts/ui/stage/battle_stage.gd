@@ -468,7 +468,10 @@ func _on_display_input(event: InputEvent) -> void:
 # --- Ambient: flickering candles and dust ----------------------------------------------
 
 func _draw_ambient() -> void:
-	for spot in [Vector2(VIEW.x * 0.31, FLOOR - 66), Vector2(VIEW.x * 0.69, FLOOR - 66), Vector2(12, FLOOR - 26), Vector2(VIEW.x - 12, FLOOR - 26)]:
+	# The candles belong to the vault; other backgrounds bring their own light.
+	var candles: Array = [Vector2(VIEW.x * 0.31, FLOOR - 66), Vector2(VIEW.x * 0.69, FLOOR - 66), Vector2(12, FLOOR - 26), Vector2(VIEW.x - 12, FLOOR - 26)] \
+		if Cosmetics.stage in ["", "stage_vault"] else []
+	for spot in candles:
 		var flicker := 1.0 if sin(_time * 9.0 + spot.x) > 0.0 else 0.0
 		for r in [14.0, 9.0, 5.0]:
 			_ambient.draw_circle(spot + Vector2(0, -3), r, Color(1.0, 0.66, 0.24, 0.05))

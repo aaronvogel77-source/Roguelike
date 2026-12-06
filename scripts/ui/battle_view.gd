@@ -402,10 +402,13 @@ func _new_battle() -> void:
 	var query := str(JavaScriptBridge.eval("window.location.search", true)) if OS.has_feature("web") else ""
 	var skin_page := query.get_slice("skins=", 1).to_int() if query.contains("skins=") else 0
 	if skin_page >= 2:
-		# Pack skin showcase: six rare/epic skins per page (skins=2, 3, 4).
+		# Pack skin showcase: six rare/epic skins per page (skins=2, 3, 4),
+		# the six PixelLab legendaries on skins=5.
 		var pack_skins: Array = _db.meta["cosmetics"].filter(func(c: Dictionary) -> bool:
-			return c["kind"] == "skin" and String(c.get("rarity", "")) in ["rare", "epic"])
-		pack_skins = pack_skins.slice((skin_page - 2) * 6, (skin_page - 1) * 6)
+			return c["kind"] == "skin" and (FigureArt.PIXEL_SKIN_FX.has(String(c["id"])) if skin_page == 5
+				else String(c.get("rarity", "")) in ["rare", "epic"]))
+		if skin_page < 5:
+			pack_skins = pack_skins.slice((skin_page - 2) * 6, (skin_page - 1) * 6)
 		Cosmetics.skins = {}
 		for entry in pack_skins:
 			Cosmetics.skins[String(entry["figure"])] = String(entry["id"])

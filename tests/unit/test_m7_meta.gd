@@ -187,3 +187,14 @@ func test_completing_a_suit_wins_its_set_back_once() -> void:
 	assert_eq(meta.glut, glut + int(db.meta["set_glut"]))
 	assert_eq(meta.check_sets(db), [], "only once")
 	assert_true(meta.equip(db, "back_set_cups"))
+
+
+func test_every_legendary_skin_has_names_and_its_effect() -> void:
+	var csv := FileAccess.get_file_as_string("res://translations/strings.csv")
+	var db := ContentDb.load_default()
+	for skin_id in FigureArt.PIXEL_SKIN_FX:
+		assert_eq(String(MetaState.cosmetic(db, skin_id).get("rarity", "")), "legendary", skin_id)
+		for prefix in ["COSMETIC_", "SPECIAL_"]:
+			assert_true(csv.contains("\n" + prefix + String(skin_id).to_upper() + ","), prefix + skin_id)
+		assert_true(FigureArt.FX_COLORS.has(FigureArt.skin_fx(skin_id)), skin_id)
+		assert_true(ResourceLoader.exists("res://assets/sprites_test/fx_%s.png" % FigureArt.skin_fx(skin_id)), skin_id)

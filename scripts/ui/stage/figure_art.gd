@@ -113,8 +113,8 @@ const SKINS := {
 const FX_COLORS := {
 	"hellfire": ["ff5a10", "ffd060"], "frost": ["8ad0ff", "ffffff"],
 	"void": ["9a50ff", "e0c0ff"], "sun": ["ffd040", "fffbe0"],
-	"storm": ["5ab4ff", "f0f8ff"], "eclipse": ["e05a20", "ffd070"], "tide": ["30c8c0", "d8fff8"],
-	"blood": ["d01830", "ff8090"], "bloom": ["ff80b0", "ffe8f0"], "shadow": ["40d070", "c8ffd8"],
+	"storm": ["5ab0ff", "e8f6ff"], "eclipse": ["c8301e", "ffc840"], "tide": ["30d0c0", "d0fff8"],
+	"blood": ["d01830", "ff8a90"], "bloom": ["ff8ab8", "ffe6f0"], "shadow": ["40e070", "c8ffd0"],
 }
 ## Effect theme of the PixelLab legendary skins that have no hand-made look.
 const PIXEL_SKIN_FX := {
