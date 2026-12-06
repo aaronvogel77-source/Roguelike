@@ -251,3 +251,21 @@ func test_events_match_the_real_state_in_random_battles() -> void:
 		if problems.size() > 10:
 			break
 	assert_eq(problems, [], "\n".join(problems.slice(0, 10)))
+
+
+func test_gold_effects_see_at_most_150_gold_and_gold_armored_is_capped() -> void:
+	var db := ContentDb.load_default()
+	var armored := {"def": db.figures["gold_armored"], "level": 1}
+	var battle := BattleSimulator.new()
+	battle._run([armored], [_unit(0, 10)], 900, {})
+	assert_eq(battle.gold, BattleSimulator.GOLD_SEEN_CAP, "hoarding past 150 brings nothing in battle")
+	assert_eq(battle.real_gold, 900, "the real gold stays")
+	var oath := BattleSimulator.new()
+	oath._run([_unit(0, 10)], [_unit(0, 10)], 100, {"gold_factor": 1.5})
+	assert_eq(oath.gold, 150)
+	var result := BattleSimulator.simulate([armored], [{"def": db.enemies["vault_warden"], "level": 1}], 900)
+	var most := 0
+	for e in result["events"]:
+		if e["type"] == "update" and e["unit"]["side"] == BattleSimulator.PLAYER:
+			most = maxi(most, int(e["unit"].get("shield", 0)))
+	assert_true(most <= 30, "Gold-Armored level I: at most 30 shield, got %d" % most)

@@ -34,7 +34,7 @@ UI_DRAW,Gleichstand – zählt als Sieg,Draw – counts as victory
 UI_YOUR_TEAM,Dein Team,Your team
 UI_ENEMIES,Gegner,Enemies
 ABIL_COIN_SQUIRE,Kampfbeginn: Schild {v}. Nach Sieg: +1 Gold (Stufe III: +2).,Battle start: {v} shield. After a win: +1 gold (level III: +2).
-ABIL_GOLD_ARMORED,"Kampfbeginn: 1 Schild je {v} Gold, das du hast.",Battle start: 1 shield per {v} gold you own.
+ABIL_GOLD_ARMORED,"Kampfbeginn: 1 Schild je {v} Gold, das du hast (höchstens 30 / 45 / 60).",Battle start: 1 shield per {v} gold you own (at most 30 / 45 / 60).
 ABIL_GOLDEN_SCALES,Kampfbeginn: Schild {v} je Münz-Figur im Team. Hinterste Figur: +5 % Angriff je 5 Gold.,Battle start: shield {v} per coin figure in the team. Rearmost figure: +5 % attack per 5 gold.
 ABIL_KING_MIDAS,"Kampfbeginn: Angriff wächst mit deinem Gold (+100 % je {v} Gold, höchstens ×3 / ×4 / ×5).","Battle start: attack grows with your gold (+100 % per {v} gold, at most ×3 / ×4 / ×5)."
 ABIL_SPARK_BEARER,Nach dem Angriff: Das Ziel erhält Brennen {v}.,After attacking: the target gains {v} burn.
@@ -283,7 +283,7 @@ PACT_BLOOD_PACT,Blutpakt,Blood Pact
 PACT_BLOOD_PACT_DESC,"Alle Figuren ×1,5 Angriff.",All figures ×1.5 attack.
 PACT_BLOOD_PACT_COST,Kampfbeginn: Jede Figur verliert 10 % Leben.,Battle start: every figure loses 10 % health.
 PACT_GOLDEN_OATH,Goldener Schwur,Golden Oath
-PACT_GOLDEN_OATH_DESC,Zinsgrenze +10. Gold-Effekte zählen doppelt.,Interest cap +10. Gold effects count double.
+PACT_GOLDEN_OATH_DESC,"Zinsgrenze +10. Gold-Effekte zählen ×1,5.",Interest cap +10. Gold effects count ×1.5.
 PACT_GOLDEN_OATH_COST,Neuwürfeln kostet +1.,Rerolls cost +1.
 PACT_ASH_PACT,Aschepakt,Ash Pact
 PACT_ASH_PACT_DESC,"Brennen an Gegnern ×1,75. Stirbt ein brennender Gegner, springt sein Brennen über.",Burn on enemies ×1.75. A burning enemy dies: its burn jumps on.

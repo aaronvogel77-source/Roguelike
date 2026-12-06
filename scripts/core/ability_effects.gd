@@ -97,8 +97,11 @@ static func apply(battle: BattleSimulator, owner: BattleUnit, effect: String, va
 		"health_per_gold":
 			return _health_per_gold(battle, owner, int(value))
 		"shield_per_gold":
-			# Gold-Armored: +1 shield per N gold owned.
+			# Gold-Armored: +1 shield per N gold owned, at most 30 / 45 / 60 (owner 06.12.).
 			var shield := battle.gold / maxi(int(value), 1)
+			var shield_caps: Array = context.get("ability", {}).get("caps", [])
+			if not shield_caps.is_empty():
+				shield = mini(shield, int(shield_caps[clampi(owner.level - 1, 0, shield_caps.size() - 1)]))
 			if shield <= 0:
 				return false
 			return _add_status(battle, owner, targets, BattleUnit.STATUS_SHIELD, shield)

@@ -1528,7 +1528,7 @@ func battle_options() -> Dictionary:
 	if not status_bonus.is_empty():
 		options["status_bonus"] = status_bonus
 	if "golden_oath" in pacts:
-		options["gold_factor"] = 2
+		options["gold_factor"] = 1.5  # owner 06.12.: was ×2
 	if "ash_pact" in pacts:
 		options["burn_factor_vs_enemy"] = 1.75
 		options["burn_spread"] = true

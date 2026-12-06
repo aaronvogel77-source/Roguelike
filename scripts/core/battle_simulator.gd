@@ -34,7 +34,10 @@ var _gold_hidden := false
 var status_bonus: Dictionary = {}
 ## Pact hooks (see RunState.battle_options): gold factor, burn ×2 and spread,
 ## bleed ×2, weaker player healing, team-wide revives.
-var gold_factor := 1
+var gold_factor := 1.0
+## Gold effects see at most this much gold (owner 06.12.: hoarding past it
+## brings nothing in battle; interest is not affected).
+const GOLD_SEEN_CAP := 150
 var burn_factor_vs_enemy := 1.0
 var burn_spread := false
 var bleed_factor := 1
@@ -101,14 +104,14 @@ func _run(player_team: Array, enemy_team: Array, player_gold: int, options: Dict
 	real_gold = player_gold
 	_gold_hidden = options.get("gold_zero", false)
 	status_bonus = options.get("status_bonus", {})
-	gold_factor = int(options.get("gold_factor", 1))
+	gold_factor = float(options.get("gold_factor", 1.0))
 	interest_cap = int(options.get("interest_cap", 5))
 	burn_factor_vs_enemy = float(options.get("burn_factor_vs_enemy", 1.0))
 	burn_spread = bool(options.get("burn_spread", false))
 	bleed_factor = int(options.get("bleed_factor", 1))
 	player_heal_factor = float(options.get("player_heal_factor", 1.0))
 	team_revives_left = int(options.get("team_revives", 0))
-	gold = real_gold * gold_factor / 2 if _gold_hidden else real_gold * gold_factor  # Steuereintreiber: gold counts half
+	gold = _seen_gold()
 	for entry in player_team:
 		rows[PLAYER].append(_make_unit(entry, PLAYER))
 	for entry in enemy_team:
@@ -750,7 +753,7 @@ func heal(unit: BattleUnit, amount: int, same_exchange := false) -> bool:
 func change_gold(delta: int) -> int:
 	var before := real_gold
 	real_gold = maxi(real_gold + delta, 0)
-	gold = real_gold * gold_factor / 2 if _gold_hidden else real_gold * gold_factor  # Steuereintreiber: gold counts half
+	gold = _seen_gold()
 	if real_gold != before:
 		events.append({"type": "gold", "gold": real_gold, "delta": real_gold - before})
 	return real_gold - before
@@ -802,3 +805,10 @@ func _outcome() -> Outcome:
 		return Outcome.LOSS
 	# Both wiped out at once (or the safety limit hit): counts as a draw.
 	return Outcome.DRAW
+
+
+## The gold abilities see: real gold up to GOLD_SEEN_CAP, times the pact
+## factor, halved by the Steuereintreiber.
+func _seen_gold() -> int:
+	var seen := float(mini(real_gold, GOLD_SEEN_CAP)) * gold_factor
+	return int(seen / 2.0) if _gold_hidden else int(seen)
