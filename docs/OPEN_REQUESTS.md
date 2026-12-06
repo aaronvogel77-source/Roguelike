@@ -163,10 +163,10 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] Owner: tick the 7 old v0.51/52 items after a quick check
 
 ## 06.12. Owner: Supertester (best-possible bot for balancing)
-- [ ] Bot "Supertester": plays as strong as possible (simulates fights and purchase options before deciding; slow but strong, ~40 runs)
+- [x] Bot "Supertester": plays as strong as possible (simulates fights and purchase options before deciding; slow but strong, ~40 runs)
   - Builds everything together: one strong suit + fusion chains + strongest single figures + relic/combos; exploits extremely strong figures and heroes
   - Hero: Wucherer; hunts Goldgepanzerter, Goldwaage, Ertrunkener König fusions, Waage fusion with Kelch der Wiederkehr
   - Gold: saves as much as possible with gold figures (they scale with gold), otherwise situational
   - Always picks the hard enemy; arranges the team before every fight; sells/rebuilds a lot; takes pacts; levels figures, relics, tarot, equipment
   - Start: all crypt upgrades maxed; plays final (ante 8) + endless as deep as possible
-- [ ] Balance target: Supertester wins the final in at most ~20 % (well under 50 %); report endless depth
+- [x] Balance target: Supertester wins the final in at most ~20 % (well under 50 %); report endless depth (measured 40 runs: 50 % → 20 %, endless median ante 9, max 13)
