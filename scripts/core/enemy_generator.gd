@@ -56,6 +56,8 @@ const LATE_FROM := 3
 static var LATE_GROWTH := Vector2(1.07, 1.08)
 ## Bosses from ante 4 on are this much stronger (unit only; owner 06.12.).
 static var LATE_BOSS := Vector2(1.1, 1.15)
+## The bosses of antes 7 and 8 instead get this (owner 06.12.: last walls).
+static var FINAL_BOSSES := Vector2(1.2, 1.3)
 ## Stat factor of the bosses (unit only) in antes 1 and 2 (the rising funnel:
 ## the first bosses are no wall any more).
 static var EARLY_BOSS := [Vector2(1.0, 0.95), Vector2(0.6, 0.45)]
@@ -220,7 +222,8 @@ static func _apply_ante_scale(team: Array, ante: int, boss_id: String = "", awak
 		if awakened and unit["def_id"] == boss_id:
 			f = Vector2(f.x * AWAKENED.x, f.y * AWAKENED.y)
 		if ante >= 4 and boss_id != "" and unit["def_id"] == boss_id:
-			f = Vector2(f.x * LATE_BOSS.x, f.y * LATE_BOSS.y)
+			var late_boss := FINAL_BOSSES if ante >= 7 else LATE_BOSS
+			f = Vector2(f.x * late_boss.x, f.y * late_boss.y)
 		if ante <= 2 and boss_id != "" and unit["def_id"] == boss_id:
 			f = Vector2(f.x * EARLY_BOSS[ante - 1].x, f.y * EARLY_BOSS[ante - 1].y)
 		var ability := ability_scale(ante)
