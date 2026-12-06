@@ -172,5 +172,5 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] Balance target: Supertester wins the final in at most ~20 % (well under 50 %); report endless depth (measured 40 runs: 50 % → 20 %, endless median ante 9, max 13)
 
 ## 06.12. Owner: after v0.56
-- [ ] Gold fusions with shield_per_gold (Goldwache, Goldene Bastion, Midas-Thron, Midas-Apotheose, Goldzitadelle) get their own shield cap, a bit above Goldgepanzerter's 30/45/60
-- [ ] Gold display shows a small hint from 150 gold on (gold effects count at most 150 in battle)
+- [x] Gold fusions with shield_per_gold (Goldwache, Goldene Bastion, Midas-Thron, Midas-Apotheose, Goldzitadelle) get their own shield cap, a bit above Goldgepanzerter's 30/45/60 (done: 40/60/80 intermediate, 50/75/100 final; tested)
+- [x] Gold display shows a small hint from 150 gold on (gold effects count at most 150 in battle) (done: second line 'Kampf zählt bis 150' + explanation; screenshot docs/preview_v0561.png)

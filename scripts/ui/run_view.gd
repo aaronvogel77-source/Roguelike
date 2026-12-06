@@ -86,6 +86,8 @@ func _new_run(occultist: String = "novice") -> void:
 	var options := _meta.run_options(_db, occultist)
 	options["coins_first"] = Guide.active()  # the guided first run starts in the coins
 	_run = RunState.new_run(_db, seed_value, options)
+	if _url_flag("rich"):  # testing: "?rich=1" starts with 200 gold
+		_run.gold = 200
 	_run_summary = {}
 	_undo.clear()
 	_show_stage()
@@ -916,7 +918,7 @@ var _debug_open := false
 
 
 func _add_resource_chips(bar: Control) -> void:
-	bar.add_child(_resource_chip("coin", str(_run.gold), Palette.GOLD, tr("UI_RES_GOLD") % [_run.gold, _run.interest()],
+	bar.add_child(_resource_chip("coin", str(_run.gold), Palette.GOLD, _gold_explanation(),
 		"+%d" % _run.interest() if _run.interest() > 0 else ""))
 	bar.add_child(_resource_chip("soul", str(_run.souls), Emblem.COLORS["soul"], tr("UI_RES_SOULS") % _run.souls))
 	bar.add_child(_resource_chip("slots", "%d/%d" % [_filled_slots(), _run.slot_count()], Palette.PARCHMENT,
@@ -930,7 +932,8 @@ func _resource_boxes(columns: int = 3) -> Control:
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 10)
 	_gold_box = _resource_box("coin", str(_run.gold), tr("UI_BOX_GOLD"), Palette.GOLD,
-		"+%d" % _run.interest() if _run.interest() > 0 else "", tr("UI_RES_GOLD") % [_run.gold, _run.interest()])
+		"+%d" % _run.interest() if _run.interest() > 0 else "", _gold_explanation(),
+		tr("UI_GOLD_SEEN_CAP") % BattleSimulator.GOLD_SEEN_CAP if _run.gold >= BattleSimulator.GOLD_SEEN_CAP else "")
 	grid.add_child(_gold_box)
 	var souls_box := _resource_box("soul", str(_run.souls), tr("UI_BOX_SOULS"), Emblem.COLORS["soul"], "",
 		tr("UI_RES_SOULS") % _run.souls)
@@ -942,7 +945,16 @@ func _resource_boxes(columns: int = 3) -> Control:
 	return grid
 
 
-func _resource_box(kind: String, value: String, name: String, color: Color, extra: String, explanation: String) -> Control:
+## Gold explanation; from 150 gold on it adds that gold effects stop there in battle.
+func _gold_explanation() -> String:
+	var text := tr("UI_RES_GOLD") % [_run.gold, _run.interest()]
+	if _run.gold >= BattleSimulator.GOLD_SEEN_CAP:
+		text += " " + tr("UI_RES_GOLD_CAP") % BattleSimulator.GOLD_SEEN_CAP
+	return text
+
+
+func _resource_box(kind: String, value: String, name: String, color: Color, extra: String, explanation: String,
+		note: String = "") -> Control:
 	var panel := _elegant_panel(0.6)
 	var plate := UiTheme.value_frame()  # PixelLab value box
 	if plate != null:
@@ -978,6 +990,10 @@ func _resource_box(kind: String, value: String, name: String, color: Color, extr
 		small.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		top.add_child(small)
 	texts.add_child(top)
+	if note != "":  # e.g. "Kampf zählt bis 150": a quiet second line
+		var line := _label(note, 15, Color(Palette.GOLD, 0.75))
+		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		texts.add_child(line)
 	row.add_child(texts)
 	panel.add_child(row)
 	panel.gui_input.connect(func(event: InputEvent) -> void:
