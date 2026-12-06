@@ -382,8 +382,13 @@ static func _add_pct(entry: Dictionary, attack_share: float, health_share: float
 
 
 ## Growing relics: +3 % per growth step, at most +60 %, times the relic's power.
-static func _grow_share(run: RunState, relic: String, power: float) -> float:
-	return minf(0.03 * run.growth_steps(relic), 0.6) * power
+static func _grow_share(run: RunState, relic: String, power: float, cap := 0.6) -> float:
+	return minf(0.03 * run.growth_steps(relic), cap) * power
+
+
+## Geizhals-Beutel (owner 06.12.): at most +40 % health and +10 flat health.
+const MISERS_PURSE_CAP := 0.4
+const MISERS_PURSE_FLAT := 10
 
 
 ## Kronjuwel: damage factor per owned relic.
@@ -415,7 +420,7 @@ static func _apply_relics(run: RunState, team: Array) -> void:
 					if affected:
 						entry["bonus_attack"] += 1
 						entry["bonus_health"] += 1
-						_add_pct(entry, 0.2 * p, 0.2 * p)
+						_add_pct(entry, 0.15 * p, 0.15 * p)  # owner 06.12.: was 20 %
 				"blood_chalice":  # cup figures heal 4 % of their health every turn
 					affected = "cups" in entry["suits"]
 					if affected:
@@ -459,8 +464,8 @@ static func _apply_relics(run: RunState, team: Array) -> void:
 						_add_pct(entry, 0.0, _grow_share(run, relic, p))
 				"misers_purse":
 					affected = run.growth_steps(relic) > 0
-					entry["bonus_health"] += run.growth_steps(relic)
-					_add_pct(entry, 0.0, _grow_share(run, relic, p))
+					entry["bonus_health"] += mini(run.growth_steps(relic), MISERS_PURSE_FLAT)
+					_add_pct(entry, 0.0, _grow_share(run, relic, p, MISERS_PURSE_CAP))
 				"soul_lantern":  # fusions grow with every 2 souls spent: +4 % per step (at most +40 %)
 					var steps := run.growth_steps(relic)
 					affected = steps > 0 and Fusion.stage_of(entry.get("figure", {})) > 0

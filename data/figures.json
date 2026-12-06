@@ -472,8 +472,8 @@
       "suit": "coins",
       "rank": "legend",
       "recipe": true,
-      "attack": 8,
-      "health": 14,
+      "attack": 7,
+      "health": 12,
       "ability": {
         "trigger": "battle_start",
         "target": "self",
@@ -524,8 +524,8 @@
       "suit": "coins",
       "rank": "legend",
       "recipe": true,
-      "attack": 9,
-      "health": 14,
+      "attack": 8,
+      "health": 12,
       "ability": {
         "trigger": "battle_start",
         "target": "all_allies",

@@ -50,9 +50,12 @@ static var ANTE_ATTACK := 1.24
 static var ANTE_HEALTH := 1.34
 ## Act-1 boss types return "awakened" in later antes (odd antes from 3).
 static var AWAKENED := Vector2(1.1, 1.3)
-## Extra growth per ante after ante 5 (antes 6 to 8).
-const LATE_FROM := 5
-static var LATE_GROWTH := Vector2(1.04, 1.08)
+## Extra growth per ante from ante 4 on (owner 06.12., Supertester: good
+## teams rolled through antes 4-8; was from ante 6 with 1.04 / 1.08).
+const LATE_FROM := 3
+static var LATE_GROWTH := Vector2(1.06, 1.07)
+## Bosses from ante 4 on are this much stronger (unit only; owner 06.12.).
+static var LATE_BOSS := Vector2(1.1, 1.15)
 ## Stat factor of the bosses (unit only) in antes 1 and 2 (the rising funnel:
 ## the first bosses are no wall any more).
 static var EARLY_BOSS := [Vector2(1.0, 0.95), Vector2(0.6, 0.45)]
@@ -216,6 +219,8 @@ static func _apply_ante_scale(team: Array, ante: int, boss_id: String = "", awak
 		var f := factor
 		if awakened and unit["def_id"] == boss_id:
 			f = Vector2(f.x * AWAKENED.x, f.y * AWAKENED.y)
+		if ante >= 4 and boss_id != "" and unit["def_id"] == boss_id:
+			f = Vector2(f.x * LATE_BOSS.x, f.y * LATE_BOSS.y)
 		if ante <= 2 and boss_id != "" and unit["def_id"] == boss_id:
 			f = Vector2(f.x * EARLY_BOSS[ante - 1].x, f.y * EARLY_BOSS[ante - 1].y)
 		var ability := ability_scale(ante)

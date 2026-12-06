@@ -74,7 +74,7 @@ func test_war_chest_and_vanguard_banner() -> void:
 	var team := run.player_battle_team()
 	assert_eq(team[0]["bonus_attack"], 1, "coin figure +1")
 	assert_eq(team[1]["bonus_attack"], 0)
-	assert_almost_eq(float(team[0]["pct_attack"]), 0.7, 0.001, "coins +20 %, front figure +50 %")
+	assert_almost_eq(float(team[0]["pct_attack"]), 0.65, 0.001, "coins +15 %, front figure +50 %")
 	assert_almost_eq(float(team[1].get("pct_attack", 0.0)), 0.0, 0.001)
 
 

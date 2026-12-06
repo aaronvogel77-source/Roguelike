@@ -211,7 +211,7 @@ EQUIP_CUP_PEARL_DESC,Kelch-Figur: Fähigkeit +{v}× je Kampf,Cup figure: ability
 EQUIP_SWORD_HORN_DESC,Schwert-Figur: Fähigkeit +{v}× je Kampf,Sword figure: ability +{v}× per battle
 AFFIX_GOLD_DRAIN,{v} Gold pro Kampf,{v} gold after every battle
 RELIC_WAR_CHEST,Kriegskasse,War Chest
-RELIC_WAR_CHEST_DESC,Münz-Figuren +1 und +20 % Angriff und Leben.,Coin figures +1 and +20 % attack and health.
+RELIC_WAR_CHEST_DESC,Münz-Figuren +1 und +15 % Angriff und Leben.,Coin figures +1 and +15 % attack and health.
 RELIC_ETERNAL_EMBER,Ewige Glut,Eternal Ember
 RELIC_ETERNAL_EMBER_DESC,Stab-Figuren: Brennen +1 und +30 %.,Wand figures: burn +1 and +30 %.
 RELIC_BLOOD_CHALICE,Blutkelch,Blood Chalice
@@ -952,7 +952,7 @@ RELIC_BLOOD_SEAL_DESC,"Je 15 Blutung, die dein Team setzt: Schwert-Figuren setze
 RELIC_WELLSPRING,Lebensquell,Wellspring
 RELIC_WELLSPRING_DESC,Je 10 Heilung: Kelch-Figuren +3 % Leben (bis +60 %).,Per 10 healing: cup figures +3 % health (up to +60 %).
 RELIC_MISERS_PURSE,Geizhals-Beutel,Miser's Purse
-RELIC_MISERS_PURSE_DESC,Je 4 Zinsgold: alle +3 % Leben (bis +60 %).,Per 4 interest gold: all +3 % health (up to +60 %).
+RELIC_MISERS_PURSE_DESC,Je 4 Zinsgold: alle +1 und +3 % Leben (bis +10 und +40 %).,Per 4 interest gold: all +1 and +3 % health (up to +10 and +40 %).
 RELIC_FOOLS_MASK,Narrenmaske,Fool's Mask
 RELIC_FOOLS_MASK_DESC,"Vorderste Figur: +100 % Angriff, halbes Leben.","Front figure: +100 % attack, half health."
 RELIC_CROWN_JEWEL,Kronjuwel,Crown Jewel
