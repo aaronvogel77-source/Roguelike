@@ -199,10 +199,12 @@ static func chest_pool(db: ContentDb, _id: String = "") -> Array:
 ## Collection sets: every pack skin of one suit wins that suit's set card back
 ## (rarity "set", never in a pack) and "set_glut" once.
 static func set_skins(db: ContentDb, suit: String) -> Array:
-	return db.meta["cosmetics"].filter(func(c: Dictionary) -> bool:
-		return c["kind"] == "skin" and String(c.get("rarity", "")) in PACK_RARITIES \
-			and String(db.figures.get(String(c["figure"]), {}).get("suit", "")) == suit) \
-		.map(func(c: Dictionary) -> String: return String(c["id"]))
+	var ids: Array = []
+	for c in db.meta["cosmetics"]:
+		var figure: Dictionary = db.figures.get(String(c.get("figure", "")), {})
+		if c["kind"] == "skin" and String(c.get("rarity", "")) in PACK_RARITIES and String(figure.get("suit", "")) == suit:
+			ids.append(String(c["id"]))
+	return ids
 
 
 ## Grants every set that is now complete; returns the set backs won.

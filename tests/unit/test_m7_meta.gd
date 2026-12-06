@@ -54,7 +54,8 @@ func test_skin_packs_by_rarity_and_refunds() -> void:
 					assert_eq(int(f["refund"]), MetaState.duplicate_refund(_db, f["id"]))
 				refund += int(f["refund"])
 				assert_true(f["id"] in meta.cosmetics)
-			assert_eq(meta.glut, before - int(MetaState.chest(_db, pack)["price"]) + refund)
+			var sets := meta.last_sets.size() * int(_db.meta["set_glut"])  # a completed suit set pays too
+			assert_eq(meta.glut, before - int(MetaState.chest(_db, pack)["price"]) + refund + sets)
 	assert_gt(counts["legendary"], 0)
 	assert_gt(counts["rare"], counts["legendary"])
 	assert_eq(MetaState.duplicate_refund(_db, "skin_hell_executioner"), 50)
@@ -175,7 +176,8 @@ func test_completing_a_suit_wins_its_set_back_once() -> void:
 	var meta := MetaState.new()
 	var skins := MetaState.set_skins(db, "cups")
 	assert_gt(skins.size(), 1)
-	assert_false("back_set_cups" in MetaState.chest_pool(db).map(func(c: Dictionary) -> String: return String(c["id"])))
+	for c in MetaState.chest_pool(db):
+		assert_ne(String(c[1]), "back_set_cups", "set backs are never in a pack")
 	for id in skins.slice(1):
 		meta.cosmetics.append(id)
 	assert_eq(meta.check_sets(db), [], "one cup skin still missing")

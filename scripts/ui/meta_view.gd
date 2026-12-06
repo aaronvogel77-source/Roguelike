@@ -646,7 +646,9 @@ func _cosmetic_card(entry: Dictionary) -> Control:
 	elif entry.has("set"):  # a set back: won by owning every pack skin of its suit
 		var suit := String(entry["set"])
 		var skins := MetaState.set_skins(_db, suit)
-		var have := skins.filter(func(skin_id: String) -> bool: return skin_id in _meta.cosmetics).size()
+		var have := 0
+		for skin_id in skins:
+			have += int(skin_id in _meta.cosmetics)
 		box.add_child(_text_label(tr("UI_COLLECT_PROGRESS") % [tr("SUIT_" + suit.to_upper()), have, skins.size()], 14, RARITY_COLORS["set"]))
 	else:  # cosmetics only come from the skin packs now
 		box.add_child(_text_label(tr("UI_SKIN_FROM_CHEST"), 14, Palette.MUTED))
