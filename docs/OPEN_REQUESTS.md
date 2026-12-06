@@ -174,3 +174,24 @@ Tick an item only when verified (screenshot or test). Newest on top.
 ## 06.12. Owner: after v0.56
 - [x] Gold fusions with shield_per_gold (Goldwache, Goldene Bastion, Midas-Thron, Midas-Apotheose, Goldzitadelle) get their own shield cap, a bit above Goldgepanzerter's 30/45/60 (done: 40/60/80 intermediate, 50/75/100 final; tested)
 - [x] Gold display shows a small hint from 150 gold on (gold effects count at most 150 in battle) (done: second line 'Kampf zählt bis 150' + explanation; screenshot docs/preview_v0561.png)
+
+## 06.12. Owner feedback after v0.56.1 (screenshots docs/feedback_0612_*.png)
+- [ ] "Fähigkeit +1×" makes no sense on tarot cards and other items: remove/rework where it does not fit
+- [ ] Equipped items open an info window when tapped
+- [ ] Dragging a level-3 figure onto a level-1 figure: forbid or ask first
+- [ ] Real fullscreen: top is cut off; iPhone 14 Pro leaves left/right screen parts unused
+- [ ] Too strong too early: ante 3 already >100 gold, Wucherer hero one-shots everything
+- [ ] Start clearly harder and slower (owner always took hard enemies without trouble); escalation only late with combos, not watching + hoarding gold from the start
+- [ ] Why do coin figures get health too (suit bonus?) – check and explain/fix
+- [ ] Upgrades "+1" on tarot/relics/equipment: always say WHAT gets +1; logic check of all cards/items
+- [ ] Tarot "Die Welt" does not work on the hero
+- [ ] "Passt: 6" above relics unclear; descriptions unclear (e.g. Leerenschild "5 % ♥ je Endlos-Ante"); many item texts still unclear – full text pass, supervisor must really check
+- [ ] "Kampf zählt bis 150" (gold) not understandable
+- [ ] Reroll price: not only +1 per reroll, rather like Balatro
+- [ ] Seelenhunger: soul chance too high
+- [ ] Only 2 abyss relics is too few
+- [ ] Endless mode: shop no longer highlights figures that can level others
+- [ ] Blood moon: only one fusion possible although 2 should be
+- [ ] Effect animations (PixelLab): caster and every affected figure visibly animated for all effects (casting and receiving)
+- [ ] Selling a figure: no "are you sure" question, equipment is taken off automatically
+- [ ] Skin pack chances lower
