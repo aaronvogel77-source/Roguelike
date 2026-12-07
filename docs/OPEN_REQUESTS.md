@@ -201,3 +201,10 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] Goldener Schwur: interest cap +10 (code fixed to match the text) (v0.57.0, Test/Screenshot 07.12.)
 - [x] Blutritus: 3 % once per bleed (not once per figure) (v0.57.0, Test/Screenshot 07.12.)
 - [x] Blood moon: hint when the second free fusion lapses + mark pairs that share a figure (v0.57.0, test_v057_ui_flows 07.12.)
+
+### 07.12. Supervisor-Funde (behoben)
+- [x] „Zusatz“-Reste weg (Bonus/Bonuseffekt), „+1/+1“ ausgeschrieben, Pfeile „→“ – CSV geprüft
+- [x] Spiegel + Blutritus: Kopie zählt eigens; Leerschild ohne Echo; Leerer-Thron-Hinweis höchstens 3; Goldener Schwur +10 – test_v057_fixes.gd
+- [x] Merge-Abzeichen über den Beinen, mittig; Text beim Ziehen sichtbar oben auf der Zielkarte – docs/preview_v057_shop.png, preview_v057_merge_drag.png
+- [x] Hinweis „Zieh eine Figur ins Team“ zweizeilig, mit Abstand zum Shop-Rahmen – docs/preview_v057_shop.png
+- [ ] Offen: Kampfbühne volle Reihe + Boss bei 852 px (Bosskopf, Wertetafeln) – vermutlich alt, an Pixel-Artist

@@ -328,7 +328,7 @@ static func relic_fit(run: RunState, relic: String) -> int:
 		"second_lance":
 			return 1 if figures.size() >= 2 else 0
 		"empty_throne":
-			return run.row.size() - figures.size()
+			return mini(run.row.size() - figures.size(), 3)
 		"echo_bell":
 			return defs.filter(func(d: Dictionary) -> bool: return trigger_of.call(d) == "battle_start").size()
 		"undying_flame":
@@ -401,7 +401,9 @@ static func _apply_relics(run: RunState, team: Array) -> void:
 	var royals := team.filter(func(e: Dictionary) -> bool: return e["def"]["rank"] in ["queen", "king", "legend"]).size()
 	var pages := team.filter(func(e: Dictionary) -> bool: return e["def"]["rank"] == "page").size()
 	var empty_places := mini(run.row.filter(func(f: Variant) -> bool: return f == null).size(), 3)
-	for relic in run.effective_relics():
+	var relics: Array = run.effective_relics()
+	for relic_index in relics.size():
+		var relic: String = relics[relic_index]
 		for i in team.size():
 			var entry: Dictionary = team[i]
 			var affected := true
@@ -417,7 +419,9 @@ static func _apply_relics(run: RunState, team: Array) -> void:
 				"void_ward":  # endless: battle start shield 5 % of health per endless ante (at most 50 %)
 					var share := minf(0.05 * endless_antes * p, 0.5)
 					if share > 0.0:
-						entry["abilities"].append(_ability("battle_start", "self", "gain_shield_pct", int(round(share * 100.0))))
+						var ward := _ability("battle_start", "self", "gain_shield_pct", int(round(share * 100.0)))
+						ward["no_echo"] = true  # the cap is the promise: echoes do not add more
+						entry["abilities"].append(ward)
 				# Abyss relics (owner 06.12.: at least 10, 3 to choose): grow per endless ante, capped.
 				"abyss_maw":  # battle start: every enemy loses 3 % health per endless ante (at most 30 %)
 					affected = i == 0 and endless_antes > 0
@@ -517,7 +521,7 @@ static func _apply_relics(run: RunState, team: Array) -> void:
 					entry["abilities"].append(_ability("on_ally_burn", "self", "gain_attack_pct", int(round(5.0 * p))))
 				"blood_rite":  # an ally applies bleed: the front enemy loses 3 % of its health
 					var rite := _ability("on_ally_bleed", "front_enemy", "damage_pct", int(round(3.0 * p)))
-					rite["once_per_event"] = "blood_rite"  # owner 07.12.: once per bleed, not once per figure
+					rite["once_per_event"] = "blood_rite_%d" % relic_index  # owner 07.12.: once per bleed and per rite (the mirror copy counts again)
 					entry["abilities"].append(rite)
 				"spring_choir":  # an ally is healed: this figure shield 3 % of its health
 					entry["abilities"].append(_ability("on_ally_heal", "self", "gain_shield_pct", int(round(3.0 * p))))
@@ -527,7 +531,7 @@ static func _apply_relics(run: RunState, team: Array) -> void:
 					if affected:
 						_add_pct(entry, 1.0 * p, 0.0)
 						entry["bonus_health"] -= (int(entry["def"]["health"]) + int(entry["bonus_health"])) / 2
-				"empty_throne":  # rule breaker: +30 % attack and health per empty team place (at most 4)
+				"empty_throne":  # rule breaker: +30 % attack and health per empty team place (at most 3)
 					affected = empty_places > 0
 					_add_pct(entry, 0.3 * empty_places * p, 0.3 * empty_places * p)
 				"crown_jewel":  # +15 % damage per relic owned (itself included)

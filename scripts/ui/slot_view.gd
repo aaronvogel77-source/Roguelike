@@ -146,12 +146,13 @@ func _notification(what: int) -> void:
 
 ## Insert marker: a gold bar at the edge; a gold frame when swapping/merging.
 func _draw() -> void:
+	if _drop_state == "" and _drop_label != null and _drop_label.visible:
+		_drop_label.visible = false
 	if _drop_state != "":
 		var color: Color = DROP_COLORS.get(_drop_state, Color.WHITE)
 		var pulse := 0.65 + 0.35 * sin(Time.get_ticks_msec() / 160.0)
 		draw_rect(Rect2(Vector2(-5, -5), size + Vector2(10, 10)), Color(color, 0.18 * pulse))
 		draw_rect(Rect2(Vector2(-5, -5), size + Vector2(10, 10)), Color(color, pulse), false, 4.0)
-		var font := ThemeDB.get_project_theme().default_font if ThemeDB.get_project_theme() != null else ThemeDB.fallback_font
 		var merging := _drop_state == "merge" and _hover_zone == "center"
 		if merging:
 			# Over the card: it glows gold and promises the level-up.
@@ -160,14 +161,7 @@ func _draw() -> void:
 				draw_rect(Rect2(Vector2(-grow, -grow), size + Vector2(grow, grow) * 2), Color(color, 0.22 * pulse / (ring + 1)), false, 5.0)
 		var gain: String = String(merge_text.call(index, get_viewport().gui_get_drag_data())) if merge_text.is_valid() else tr("UI_MERGE_GAIN")
 		var text: String = {"merge": gain, "no": "×"}.get(_drop_state, "")
-		if text != "":
-			var font_size := 26 if merging else (20 if _drop_state == "merge" else 34)
-			var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-			# Below the card while merging (the dragged card covers the middle).
-			var at := Vector2((size.x - width) / 2, size.y + 34.0 if merging else size.y / 2 + font_size / 2.0)
-			if _drop_state == "merge":
-				draw_rect(Rect2(at + Vector2(-10, -font_size - 4), Vector2(width + 20, font_size + 14)), Color(0.04, 0.18, 0.08, 0.9))
-			draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(color, 0.95))
+		_show_drop_text(text, color, merging)
 		queue_redraw()  # keeps the pulse going while dragging
 	# Edges: a glowing line where the figure will be placed beside this one.
 	var line := Color(0.95, 0.93, 0.88)  # placing: neutral white
@@ -180,3 +174,38 @@ func _draw() -> void:
 			draw_rect(Rect2(size.x + 4, -10, 6, size.y + 20), line)
 		"center":
 			draw_rect(Rect2(Vector2(-3, -3), size + Vector2(6, 6)), Palette.GOLD, false, 3.0)
+
+
+var _drop_label: Label
+
+
+## The drop text sits on a child label: the slot's own drawing lies under its
+## card, so drawn text was hidden. At the top of the card while merging (the
+## dragged card covers the middle; below are the page dots and the frame).
+func _show_drop_text(text: String, color: Color, merging: bool) -> void:
+	if _drop_label == null:
+		_drop_label = Label.new()
+		_drop_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_drop_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_drop_label.add_theme_color_override("font_outline_color", Color.BLACK)
+		_drop_label.add_theme_constant_override("outline_size", 6)
+		_drop_label.set_meta("text_fixed", true)
+		add_child(_drop_label)
+	_drop_label.visible = text != ""
+	if text == "":
+		return
+	var boxed := _drop_state == "merge"
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.04, 0.18, 0.08, 0.9) if boxed else Color(0, 0, 0, 0)
+	style.set_corner_radius_all(8)
+	style.content_margin_left = 10
+	style.content_margin_right = 10
+	_drop_label.add_theme_stylebox_override("normal", style)
+	_drop_label.add_theme_font_size_override("font_size", 22 if merging else (20 if boxed else 34))
+	_drop_label.add_theme_color_override("font_color", Color(color, 0.95))
+	_drop_label.text = text
+	_drop_label.reset_size()
+	var top := 4.0 if boxed else (size.y - _drop_label.size.y) / 2.0
+	_drop_label.position = Vector2((size.x - _drop_label.size.x) / 2.0, top)
+	if _drop_label.get_index() != get_child_count() - 1:
+		move_child(_drop_label, -1)

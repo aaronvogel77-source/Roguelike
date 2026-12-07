@@ -61,6 +61,7 @@ func _init() -> void:
 	set_meta("text_fixed", true)
 	_label = Label.new()
 	_label.add_theme_font_size_override("font_size", 24)
+	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label.add_theme_color_override("font_color", Palette.MONEY)
 	_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	_label.add_theme_constant_override("outline_size", 8)
@@ -91,7 +92,7 @@ func _process(delta: float) -> void:
 		visible = false
 		return
 	visible = true
-	var rect := target.get_global_rect()
+	var rect: Rect2 = target.get_global_transform() * Rect2(Vector2.ZERO, target.size)  # scaled shop cards: their real screen rect
 	position = Vector2.ZERO
 	# The playing area is the parent's rect (the window can be larger).
 	size = (get_parent() as Control).size if get_parent() is Control else get_viewport_rect().size
@@ -100,8 +101,8 @@ func _process(delta: float) -> void:
 	# (looked up again only when the target moves).
 	if rect != _placed_for:
 		_placed_for = rect
-		var avoid := FreeSpot.obstacles(get_tree().root, [self, target])
-		_label.position = FreeSpot.find(_label.size, rect, avoid, size, 14.0)
+		var avoid: Array = FreeSpot.obstacles(get_tree().root, [self, target]).map(func(r: Rect2) -> Rect2: return r.grow(12.0))  # room for frame ornaments
+		_label.position = FreeSpot.find(_label.size, rect, avoid, size, 28.0)  # clear of the shop frame around the target
 		# "End guide" at the right edge, on a free spot (never on another button).
 		_end.reset_size()
 		var wish := Vector2(size.x - _end.size.x - 16, size.y * 0.4)

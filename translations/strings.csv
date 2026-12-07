@@ -134,9 +134,9 @@ UI_FUSION_FREE_LAPSED,%d Gratis-Fusion verfällt: kein weiteres Paar in der Reih
 UI_MERGE_XP_GAIN,EP %s → %s/%s,XP %s → %s/%s
 UI_MERGE_LEVEL_GAIN,Stufe %s → %s,Level %s → %s
 UI_MERGE_GAIN,+1 Kopie (EP),+1 copy (XP)
-UI_XP_GAIN,EP %s -> %s,XP %s -> %s
-UI_STAT_CHANGE_ATTACK,Angriff %d -> %d,Attack %d -> %d
-UI_STAT_CHANGE_HEALTH,Leben %d -> %d,Health %d -> %d
+UI_XP_GAIN,EP %s → %s,XP %s → %s
+UI_STAT_CHANGE_ATTACK,Angriff %d → %d,Attack %d → %d
+UI_STAT_CHANGE_HEALTH,Leben %d → %d,Health %d → %d
 REGION_COINS,Münzen-Gebiet,Coin region
 BLESSING_COINS,Gebiets-Segen: Münz-Figuren erhalten zu Kampfbeginn Schild 1.,Region blessing: coin figures gain 1 shield at battle start.
 THEME_GREED,Gierige Bande,Greedy gang
@@ -268,7 +268,7 @@ UI_BONUS_STATS,Dauerhaft +%d/+%d,Permanent +%d/+%d
 UI_INCOME_EXTRA,Relikte/Ausrüstung %+d,Relics/equipment %+d
 UI_RARE_LEGEND,Legendär!,Legendary!
 UI_PACK_ROW_HINT,"Dein Team: aufeinanderziehen zum Verschmelzen, ins Verkaufsfeld zum Verkaufen","Your team: drag onto each other to merge, onto the sell field to sell"
-UI_BURN_TICK,Brennen %d -> %d,Burn %d -> %d
+UI_BURN_TICK,Brennen %d → %d,Burn %d → %d
 UI_AFFECTED_BY,Wirkt auf diese Figur: %s,Affecting this figure: %s
 UI_SOULS,Seelen: %d,Souls: %d
 UI_PACTS,Pakte,Pacts
@@ -283,13 +283,13 @@ UI_INCOME_SOULS,+%d Seelen,+%d souls
 MARK_MEGA_PACK,Marke: gratis Mega-Pack im nächsten Shop,Mark: free mega pack in the next shop
 MARK_SOULS,Marke: +2 Seelen,Mark: +2 souls
 MARK_ROYAL_SHOP,Marke: 2 garantierte Ritter im nächsten Shop,Mark: 2 guaranteed knights in the next shop
-MARK_EXPERIENCE,Marke: alle Figuren +1 Erfahrung,Mark: all figures +1 experience
+MARK_EXPERIENCE,Marke: alle Figuren 1 Kopie Erfahrung,Mark: all figures gain 1 copy of experience
 PACT_BLOOD_PACT,Blutpakt,Blood Pact
 PACT_BLOOD_PACT_DESC,"Alle Figuren ×1,5 Angriff.",All figures ×1.5 attack.
 PACT_BLOOD_PACT_COST,Kampfbeginn: Jede Figur verliert 10 % Leben.,Battle start: every figure loses 10 % health.
 PACT_GOLDEN_OATH,Goldener Schwur,Golden Oath
 PACT_GOLDEN_OATH_DESC,"Zinsgrenze +10. Gold-Effekte zählen ×1,5.",Interest cap +10. Gold effects count ×1.5.
-PACT_GOLDEN_OATH_COST,Neuwürfeln kostet +1.,Rerolls cost +1.
+PACT_GOLDEN_OATH_COST,Neuwürfeln kostet 1 Gold mehr.,Rerolls cost 1 gold more.
 PACT_ASH_PACT,Aschepakt,Ash Pact
 PACT_ASH_PACT_DESC,"Brennen an Gegnern ×1,75. Stirbt ein brennender Gegner, springt sein Brennen über.",Burn on enemies ×1.75. A burning enemy dies: its burn jumps on.
 PACT_ASH_PACT_COST,Kampfbeginn: Deine vorderste Figur erhält Brennen 1.,Battle start: your front figure gains 1 burn.
@@ -307,7 +307,7 @@ PACT_VANGUARD_PACT_DESC,"Vorderste Figur ×1,5 Angriff und erhält alle Schilde 
 PACT_VANGUARD_PACT_COST,Hinterste Figur -1 Angriff.,Rearmost figure -1 attack.
 PACT_SOUL_HUNGER,Seelenhunger,Soul Hunger
 PACT_SOUL_HUNGER_DESC,"Gegner besiegt: alle Figuren +1 Angriff, +1 Leben. 12,5 % Chance auf 1 Seele (höchstens 1 je Kampf).","Enemy defeated: all figures +1 attack, +1 health. 12.5 % chance of 1 soul (at most 1 per battle)."
-PACT_SOUL_HUNGER_COST,Seelen-Pack kostet +1.,Soul packs cost +1.
+PACT_SOUL_HUNGER_COST,Seelen-Pack kostet 1 Seele mehr.,Soul packs cost 1 soul more.
 PACT_COST_PREFIX,Preis: %s,Price: %s
 EVENT_ALTAR,Opferaltar,Sacrificial Altar
 EVENT_ALTAR_DESC,"Ein schwarzer Stein, noch warm. Er will etwas von dir.","A black stone, still warm. It wants something from you."
@@ -341,7 +341,7 @@ OPT_MEGA_ARCANA,1 Seele: Mega-Arcana-Pack,1 soul: mega arcana pack
 OPT_ROB,+8 Gold und ein Relikt – deine hinterste Figur bleibt im Grab,+8 gold and a relic – your rearmost figure stays in the grave
 OPT_SMALL,Nur ein wenig nehmen: +3 Gold,Take just a little: +3 gold
 OPT_DUPLICATE,Figur kopieren (gleiche Stufe) für 2 Seelen,Copy a figure (same level) for 2 souls
-OPT_TRAIN,Eine Figur gratis +1 Erfahrung,A figure +1 experience for free
+OPT_TRAIN,Eine Figur gratis 1 Kopie Erfahrung,One figure gains 1 copy of experience for free
 OPT_FIGHT,Kämpfen,Fight
 OPT_DECLINE,Ablehnen,Decline
 OPT_SOUL_TO_GOLD,1 Seele: 5 Gold,1 soul: 5 gold
@@ -364,12 +364,12 @@ UI_COMPARE_NEW,Neu,New
 UI_COMPARE_SWAP,Tauschen,Swap
 UI_COMPARE_KEEP,Altes behalten,Keep the old one
 UI_BASE_EFFECT,Basis,Base
-UI_EXTRA_EFFECT,Zusatz,Bonus
+UI_EXTRA_EFFECT,Bonus,Bonus
 UI_DRAWBACK,Nachteil,Drawback
 RARITY_0_DESC,nur Grundwirkung,base effect only
-RARITY_1_DESC,+1 Zusatzeffekt,+1 bonus effect
-RARITY_2_DESC,+2 Zusatzeffekte,+2 bonus effects
-RARITY_3_DESC,"+2 Zusatzeffekte, 1 Nachteil","+2 bonus effects, 1 drawback"
+RARITY_1_DESC,1 Bonuseffekt,1 bonus effect
+RARITY_2_DESC,2 Bonuseffekte,2 bonus effects
+RARITY_3_DESC,"2 Bonuseffekte, 1 Nachteil","2 bonus effects, 1 drawback"
 UI_MARKET_RELICS,Relikte,Relics
 UI_MARKET_PACKS,Packs,Packs
 UI_MARKET_FIGURES,Figuren,Figures
@@ -421,9 +421,9 @@ COST_PACT,1 Pakt,1 pact
 COST_RISK,Vorderste Figur riskieren,Risk your front figure
 UI_CHAMPION,Der Champion,The champion
 RARITY_4,Einzigartig,Unique
-RARITY_4_DESC,"+2 Zusatzeffekte, 1 einzigartiger Effekt","+2 bonus effects, 1 unique effect"
+RARITY_4_DESC,"2 Bonuseffekte, 1 einzigartiger Effekt","2 bonus effects, 1 unique effect"
 RARITY_5,Mythisch,Mythic
-RARITY_5_DESC,"+3 Zusatzeffekte, stärker (nur Endlos)","+3 bonus effects, stronger (endless only)"
+RARITY_5_DESC,"3 Bonuseffekte, stärker (nur Endlos)","3 bonus effects, stronger (endless only)"
 UI_UNIQUE_EFFECT,Einzigartig,Unique
 UI_RARE_UNIQUE,Einzigartig!,Unique!
 UI_RARE_MYTHIC,Mythisch!,Mythic!
@@ -870,7 +870,9 @@ UI_BUY_OPEN,Kaufen & öffnen (%d Gold),Buy & open (%d gold)
 UI_BUY_OPEN_SOULS,Kaufen & öffnen (%d Seelen),Buy & open (%d souls)
 UI_SOUL_PACK_INFO,"Wähle einen von mehreren Pakten: ein starker Vorteil für den Run, mit einem Preis.","Pick one of several pacts: a strong advantage for the run, at a price."
 GUIDE_CHOOSE,Wähle für den Anfang die leichte Bande.,Start with the easy band.
-GUIDE_BUY,Zieh eine Figur ins Team.,Drag a figure into your team.
+GUIDE_BUY,"Zieh eine Figur
+ins Team.","Drag a figure
+into your team."
 GUIDE_FIGHT,Starte den Kampf.,Start the fight.
 GUIDE_REWARD,Zieh eine Belohnung ins Team.,Drag a reward into your team.
 GUIDE_PACK,Tippe ein Pack an und öffne es.,Tap a pack and open it.
@@ -930,7 +932,7 @@ UI_CROWN_SLOT,Weiterer Teamplatz,Another team place
 UI_CROWN_SLOT_DESC,Dein Team bekommt einen 7. Platz.,Your team gains a 7th place.
 UI_CROWN_RELIC,Weiterer Reliktplatz,Another relic place
 UI_CROWN_RELIC_DESC,Du kannst ein 4. Relikt tragen.,You can carry a 4th relic.
-UI_IMPRINT,Prägung +1/+1,Imprint +1/+1
+UI_IMPRINT,"Prägung: +1 Angriff, +1 Leben","Imprint: +1 attack, +1 health"
 BOSS_THE_TOWER,Der Turm,The Tower
 BOSS_THE_TOWER_P2,Die Stürzenden,The Falling
 BOSS_THE_TOWER_RULE,"Blitzschlag: Alle 3 Züge 12 Schaden an deine hinterste Figur. Fällt das Bollwerk, stürzt der Turm ein: 10 Schaden an alle deine Figuren – dann kämpfen Die Stürzenden. Sie töten Ziele unter 25 % Leben sofort.","Lightning: every 3 turns 12 damage to your rearmost figure. When the bulwark falls, the tower collapses: 10 damage to all your figures – then The Falling fight on. They kill targets below 25 % health at once."
@@ -1103,7 +1105,7 @@ TALENT_GRA_SHOVEL_DESC,"Held: +3 Angriff, +3 Leben","Hero: +3 attack, +3 health"
 TALENT_GRA_MULT,Letzte Ruhe,Final Rest
 TALENT_GRA_MULT_DESC,"Held: Schaden ×1,4",Hero: damage ×1.4
 TALENT_GRA_HARVEST,Leichenfledderer,Grave Robber
-TALENT_GRA_HARVEST_DESC,Held – Stirbt ein Gegner: +1/+1,Hero – When an enemy dies: +1/+1
+TALENT_GRA_HARVEST_DESC,"Held – Stirbt ein Gegner: +1 Angriff, +1 Leben","Hero – When an enemy dies: +1 attack, +1 health"
 TALENT_GRA_GRAVE,Grabeskälte,Grave Chill
 TALENT_GRA_GRAVE_DESC,Held: +8 Leben,Hero: +8 health
 TALENT_FOR_ANVIL,Amboss,Anvil
@@ -1146,13 +1148,13 @@ OCC_NOVICE,Der Novize,The Novice
 OCC_NOVICE_RULE,"Kämpft mit, für alle Familien offen: seine Talente stärken jede Familie.","Fights along, open to every family: his talents strengthen any family."
 HERO_NOVICE,Der Novize,The Novice
 OCC_USURER,Der Wucherer,The Usurer
-OCC_USURER_RULE,"Münzen: Münz-Figuren +1/+1, Zinsen bis +7, nur 4 Startgold.","Coins: coin figures +1/+1, interest up to +7, only 4 starting gold."
+OCC_USURER_RULE,"Münzen: Münz-Figuren +1 Angriff und +1 Leben, Zinsen bis 7 Gold, nur 4 Startgold.","Coins: coin figures +1 attack and +1 health, interest up to 7 gold, only 4 starting gold."
 HERO_USURER,Der Wucherer,The Usurer
 OCC_FENCER,Der Fechter,The Fencer
 OCC_FENCER_RULE,"Schwerter: Schwert-Figuren +1 Angriff, 4 Plätze, aber keine Zinsen. Er selbst verteilt Blutung.","Swords: sword figures +1 attack, 4 places, but no interest. He applies bleed himself."
 HERO_FENCER,Der Fechter,The Fencer
 OCC_EMBER_MOTHER,Die Glutmutter,The Ember Mother
-OCC_EMBER_MOTHER_RULE,"Stäbe: Stab-Figuren +1/+1, sie selbst setzt Brennen.","Wands: wand figures +1/+1, she sets burn herself."
+OCC_EMBER_MOTHER_RULE,"Stäbe: Stab-Figuren +1 Angriff und +1 Leben, sie selbst setzt Brennen.","Wands: wand figures +1 attack and +1 health, she sets burn herself."
 HERO_EMBER_MOTHER,Die Glutmutter,The Ember Mother
 OCC_TIDE_PRIESTESS,Die Gezeitenpriesterin,The Tide Priestess
 OCC_TIDE_PRIESTESS_RULE,"Kelche: Kelch-Figuren +2 Leben, sie heilt den vordersten Verbündeten.","Cups: cup figures +2 health, she heals the front ally."
@@ -1161,7 +1163,7 @@ OCC_GRAVEDIGGER,Der Totengräber,The Gravedigger
 OCC_GRAVEDIGGER_RULE,"Tod und Wiederkehr: alle Figuren +1 Angriff, er wächst, wenn Verbündete fallen.","Death and return: all figures +1 attack, he grows when allies fall."
 HERO_GRAVEDIGGER,Der Totengräber,The Gravedigger
 OCC_FORGEMASTER,Der Schmiedemeister,The Forgemaster
-OCC_FORGEMASTER_RULE,"Fusionen: fusionierte Figuren +1/+1, er schützt den vordersten Verbündeten.","Fusions: fused figures +1/+1, he shields the front ally."
+OCC_FORGEMASTER_RULE,"Fusionen: fusionierte Figuren +1 Angriff und +1 Leben, er schützt den vordersten Verbündeten.","Fusions: fused figures +1 attack and +1 health, he shields the front ally."
 HERO_FORGEMASTER,Der Schmiedemeister,The Forgemaster
 OCC_FORTUNE_KNIGHT,Der Glücksritter,The Fortune Knight
 OCC_FORTUNE_KNIGHT_RULE,"Glück und Gold: 9 Startgold, alle Figuren +1 Leben.","Luck and gold: 9 starting gold, all figures +1 health."
@@ -1340,7 +1342,7 @@ PACK_ENDLESS_RELIC,Abgrund-Reliquien,Abyss Relics
 RELIC_ABYSS_CROWN,Krone des Abgrunds,Crown of the Abyss
 RELIC_ABYSS_CROWN_DESC,Jede Figur: Angriff und Leben +6 % je Endlos-Ante (höchstens +60 %).,Every figure: attack and health +6 % per endless ante (at most +60 %).
 RELIC_ETERNAL_ENGINE,Ewiges Uhrwerk,Eternal Clockwork
-RELIC_ETERNAL_ENGINE_DESC,"Jede Figur: Angriff ×1,08 je Endlos-Ante, vervielfacht sich (höchstens ×2,5).","Every figure: attack ×1.08 per endless ante, compounding (at most ×2.5)."
+RELIC_ETERNAL_ENGINE_DESC,"Jede Figur: Angriff +8 % je Endlos-Ante, mit Zinseszins (höchstens +150 %).","Every figure: attack +8 % per endless ante, compounding (at most +150 %)."
 RELIC_VOID_WARD,Leerenschild,Void Ward
 RELIC_VOID_WARD_DESC,Kampfbeginn: Jede Figur erhält Schild = 5 % ihres Lebens je Endlos-Ante (höchstens 50 %).,Battle start: every figure gains shield = 5 % of its health per endless ante (at most 50 %).
 RELIC_ABYSS_MAW,Schlund der Tiefe,Maw of the Deep

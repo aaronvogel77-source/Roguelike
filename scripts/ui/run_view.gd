@@ -2626,7 +2626,8 @@ func _merge_badge(imprint := false, figure: Variant = null) -> Control:
 	var label := _label(text, 14, Color.WHITE)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	badge.add_child(label)
-	badge.position = Vector2(UnitCard.CARD_SIZE.x / 2 - 28, 34)  # below the level seal, clear of the stats
+	badge.position = Vector2(0, UnitCard.CARD_SIZE.y - 66)  # over the legs: never on the face (owner rule 3)
+	badge.resized.connect(func() -> void: badge.position.x = (UnitCard.CARD_SIZE.x - badge.size.x) / 2.0)  # centred
 	return badge  # calm, no pulsing (owner: no blinking green spots)
 
 
