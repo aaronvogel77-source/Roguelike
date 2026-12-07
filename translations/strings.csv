@@ -130,7 +130,7 @@ UI_SELL_ZONE,Hierher ziehen zum Verkaufen,Drag here to sell
 UI_LEVEL_UP,Stufe %d!,Level %d!
 UI_MERGED,Verschmolzen!,Merged!
 UI_FUSION_SHARED,"Braucht %s – ein anderes Paar auch, nur eines geht.","Needs %s – so does another pair, only one can happen."
-UI_FUSION_FREE_LAPSED,"%d Gratis-Fusion verfällt: kein weiteres Paar in der Reihe.","%d free fusion lapses: no further pair in the row."
+UI_FUSION_FREE_LAPSED,%d Gratis-Fusion verfällt: kein weiteres Paar in der Reihe.,%d free fusion lapses: no further pair in the row.
 UI_MERGE_XP_GAIN,EP %s → %s/%s,XP %s → %s/%s
 UI_MERGE_LEVEL_GAIN,Stufe %s → %s,Level %s → %s
 UI_MERGE_GAIN,+1 Kopie (EP),+1 copy (XP)
@@ -210,10 +210,10 @@ EQUIP_COIN_SEAL_DESC,Münz-Figur: Fähigkeitswerte ×{v},Coin figure: ability va
 EQUIP_WAND_CORE_DESC,Stab-Figur: Fähigkeitswerte ×{v},Wand figure: ability values ×{v}
 EQUIP_CUP_CHALICE_DESC,Kelch-Figur: Fähigkeitswerte ×{v},Cup figure: ability values ×{v}
 EQUIP_SWORD_EMBLEM_DESC,Schwert-Figur: Fähigkeitswerte ×{v},Sword figure: ability values ×{v}
-EQUIP_COIN_BELL_DESC,Münz-Figur: erste {v} Auslösungen der Fähigkeit je Kampf doppelt,Coin figure: first {v} ability triggers per battle twice
-EQUIP_WAND_RING_DESC,Stab-Figur: erste {v} Auslösungen der Fähigkeit je Kampf doppelt,Wand figure: first {v} ability triggers per battle twice
-EQUIP_CUP_PEARL_DESC,Kelch-Figur: erste {v} Auslösungen der Fähigkeit je Kampf doppelt,Cup figure: first {v} ability triggers per battle twice
-EQUIP_SWORD_HORN_DESC,Schwert-Figur: erste {v} Auslösungen der Fähigkeit je Kampf doppelt,Sword figure: first {v} ability triggers per battle twice
+EQUIP_COIN_BELL_DESC,Münz-Figur: Fähigkeit wirkt je Kampf {v}× zusätzlich,Coin figure: ability acts {v} extra times per battle
+EQUIP_WAND_RING_DESC,Stab-Figur: Fähigkeit wirkt je Kampf {v}× zusätzlich,Wand figure: ability acts {v} extra times per battle
+EQUIP_CUP_PEARL_DESC,Kelch-Figur: Fähigkeit wirkt je Kampf {v}× zusätzlich,Cup figure: ability acts {v} extra times per battle
+EQUIP_SWORD_HORN_DESC,Schwert-Figur: Fähigkeit wirkt je Kampf {v}× zusätzlich,Sword figure: ability acts {v} extra times per battle
 AFFIX_GOLD_DRAIN,{v} Gold nach jedem Sieg,{v} gold after every win
 RELIC_WAR_CHEST,Kriegskasse,War Chest
 RELIC_WAR_CHEST_DESC,"Münz-Figuren: +1 Angriff, +1 Leben, dazu +15 % Angriff und Leben.","Coin figures: +1 attack, +1 health, plus +15 % attack and health."
@@ -1391,7 +1391,7 @@ SOURCE_RITUAL,Ritualkreis: +1 Angriff und +1 Leben je Nachbar derselben Familie.
 SOURCE_HERO,Held: Seine Talente oder seine Synergie stärken diese Figur (Werte siehe Held).,Hero: its talents or synergy strengthen this figure (values: see hero).
 SOURCE_ANTE_BLESSING,Segen der Tiefe wirkt auf diese Figur.,Blessing of the depths affects this figure.
 TAROT_JUDGEMENT,Das Gericht,Judgement
-TAROT_JUDGEMENT_DESC,"Eine Figur: Schild, Brennen, Blutung, Fluch, Heilung und Schaden ihrer Fähigkeit +{v} %.","A figure: shield, burn, bleed, curse, healing and damage of its ability +{v} %."
+TAROT_JUDGEMENT_DESC,Eine Figur: alle Werte ihrer Fähigkeit +{v} %.,A figure: all values of its ability +{v} %.
 TAROT_TOWER,Der Turm,The Tower
 TAROT_TOWER_DESC,"Eine Figur: +{v} % Angriff, −20 % Leben.","A figure: +{v} % attack, −20 % health."
 TAROT_WORLD,Die Welt,The World
@@ -1401,12 +1401,12 @@ TAROT_MOON_DESC,Eine Figur nimmt {v} % weniger Schaden (höchstens −40 %).,A f
 TAROT_EMPRESS,Die Herrscherin,The Empress
 TAROT_EMPRESS_DESC,Eine Figur: +{v} % Leben.,A figure: +{v} % health.
 TAROT_CHARIOT,Der Wagen,The Chariot
-TAROT_CHARIOT_DESC,Eine Figur: Die ersten {v} Auslösungen ihrer Fähigkeit je Kampf wirken doppelt.,A figure: the first {v} triggers of its ability each battle happen twice.
+TAROT_CHARIOT_DESC,Eine Figur: Ihre Fähigkeit wirkt je Kampf {v}× zusätzlich (Auren +50 %).,A figure: its ability acts {v} extra times each battle (auras +50 %).
 UI_RELIC_POWER,Stärke ×{v} · wächst jede Ante +5 %,Power ×{v} · grows +5 % every ante
 UI_PCT_ATTACK,%s % Angriff,%s % attack
 UI_PCT_HEALTH,%s % Leben,%s % health
 UI_PCT_ABILITY,Fähigkeitswerte %s %,Ability values %s %
-UI_TAROT_ECHO,Fähigkeit: erste %d Auslösungen doppelt,Ability: first %d triggers twice
+UI_TAROT_ECHO,Fähigkeit: %d× zusätzlich,Ability: %d extra times
 UI_TAROT_WORLD,+1 Platz,+1 place
 RELIC_MIRROR_RELIC,Zerrspiegel,Distorting Mirror
 RELIC_MIRROR_RELIC_DESC,Wirkt wie das Relikt links daneben.,Acts as the relic to its left.

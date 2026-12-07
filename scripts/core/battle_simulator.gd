@@ -133,6 +133,9 @@ func _run(player_team: Array, enemy_team: Array, player_gold: int, options: Dict
 		for rule in rules:  # team-wide rule breakers show once at the start
 			if rule in ["empty_throne", "twilight_seal"]:
 				events.append({"type": "rule", "rule": rule})
+		for side in [PLAYER, ENEMY]:
+			for unit: BattleUnit in rows[side]:
+				_echo_aura(unit)
 		_fire_trigger("battle_start", false)
 		if "echo_bell" in rules:  # Echoglocke: the player's battle-start abilities a second time
 			events.append({"type": "rule", "rule": "echo_bell"})
@@ -377,8 +380,9 @@ func _tick_damage_over_time() -> void:
 				var dealt := _deal_damage(unit, bleed, "bleed")
 				# "Aderlass" (master): opponents heal by the bleed damage dealt.
 				for healer: BattleUnit in living(1 - unit.side):
-					if dealt > 0 and not healer.aura("bloodletting").is_empty():
-						_aura_heal(healer, "bloodletting", dealt)
+					var bloodletting := healer.aura("bloodletting")
+					if dealt > 0 and not bloodletting.is_empty():
+						_aura_heal(healer, "bloodletting", int(ceil(dealt * healer.ability_factor(bloodletting))))
 
 
 func _tick_curses() -> void:
@@ -466,8 +470,13 @@ func _heal(unit: BattleUnit, amount: int, same_exchange := false) -> bool:
 	# for the bearer's whole team.
 	var excess := amount - maxi(healed, 0)
 	var overflowed := false
-	if excess > 0 and living(unit.side).any(func(u: BattleUnit) -> bool: return not u.aura("overflow").is_empty()):
-		unit.add_status(BattleUnit.STATUS_SHIELD, excess)
+	var overflow_owner: BattleUnit = null
+	for ally: BattleUnit in living(unit.side):
+		if not ally.aura("overflow").is_empty():
+			overflow_owner = ally
+			break
+	if excess > 0 and overflow_owner != null:
+		unit.add_status(BattleUnit.STATUS_SHIELD, int(ceil(excess * overflow_owner.ability_factor(overflow_owner.aura("overflow")))))
 		events.append({"type": "trigger", "uid": unit.uid, "effect": "overflow", "targets": [unit.uid]})
 		_emit_update(unit)
 		overflowed = true
@@ -621,16 +630,16 @@ func _fire_unit_abilities(unit: BattleUnit, trigger: String, context: Dictionary
 		_execute(unit, ability, context)
 
 
-func _execute(owner: BattleUnit, ability: Dictionary, context: Dictionary) -> void:
+## Returns true when the ability did something.
+func _execute(owner: BattleUnit, ability: Dictionary, context: Dictionary) -> bool:
 	var value := owner.level_value(ability)
 	var targets := _resolve_targets(owner, ability["target"], context)
 	if targets.is_empty() and ability["target"] != "self":
-		return
+		return false
 	# The trigger event is inserted before the effect's own events, so the view
 	# first highlights the source and then shows what the ability did.
 	var insert_at := events.size()
-	var changed := AbilityEffects.apply(self, owner, ability["effect"], value, targets,
-		context.merged({"ability": ability}) if ability.has("caps") or ability.has("suit") or ability.has("min") else context)
+	var changed := AbilityEffects.apply(self, owner, ability["effect"], value, targets, context.merged({"ability": ability}))
 	if changed:
 		var trigger_event := {
 			"type": "trigger", "uid": owner.uid, "effect": ability["effect"],
@@ -643,16 +652,51 @@ func _execute(owner: BattleUnit, ability: Dictionary, context: Dictionary) -> vo
 		events.insert(insert_at, trigger_event)
 		_chain_echo(owner, context)
 		_family_echo(owner, ability, context)
+	return changed
 
 
-## Family echo item: the bearer's own ability fires once more (a few times per battle).
+## Family echo (item, Chariot tarot): the bearer's own ability fires once more
+## (a few times per battle; owner 07.12.: on every ability). A charge is only
+## used when the repeat did something. Factor abilities grow their factor
+## instead of adding a second one, limited abilities (revives, once per turn)
+## get one more use when their limit is reached (AbilityEffects._echo_extra),
+## and a struck target that already fell passes the repeat to the next enemy.
 func _family_echo(owner: BattleUnit, ability: Dictionary, context: Dictionary) -> void:
+	var effect := String(ability.get("effect", ""))
 	if owner.echo_left <= 0 or ability.get("gear", false) or context.get("echo", false) \
-			or context.get("family_echo", false) or String(ability.get("effect", "")) in AbilityEffects.FACTOR_EFFECTS:
+			or context.get("family_echo", false) or effect in AbilityEffects.ECHO_LIMITED \
+			or effect in AbilityEffects.NO_REPEAT:
 		return
-	owner.echo_left -= 1
+	var echo_context := context.merged({"family_echo": true})
+	if effect in AbilityEffects.FACTOR_EFFECTS:
+		echo_context["factor_boost"] = AbilityEffects.FACTOR_ECHO_BOOST
+	if String(ability["target"]) == "attack_target":
+		var struck: BattleUnit = context.get("attack_target")
+		if struck == null or not struck.is_alive():
+			var next := _first_living(1 - owner.side, struck)
+			if next == null:
+				return
+			echo_context["attack_target"] = next
+	var at := events.size()
 	events.append({"type": "echo", "from": owner.uid, "uid": owner.uid})
-	_execute(owner, ability, context.merged({"family_echo": true}))
+	if _execute(owner, ability, echo_context):
+		owner.echo_left -= 1
+	else:
+		events.remove_at(at)  # nothing happened: the charge stays
+
+
+## An aura never fires, so a family echo makes it half again as strong for the
+## whole battle (one charge, used at battle start).
+func _echo_aura(unit: BattleUnit) -> void:
+	if unit.echo_left <= 0:
+		return
+	for ability in unit.abilities:
+		if ability["trigger"] == "aura" and not ability.get("gear", false) \
+				and String(ability["effect"]) in AbilityEffects.ECHO_AURAS:
+			unit.echo_left -= 1
+			unit.flags["aura_echo"] = true
+			events.append({"type": "echo", "from": unit.uid, "uid": unit.uid})
+			return
 
 
 ## Ketten-Echo: when a fusion figure's ability fires, the next fusion figure

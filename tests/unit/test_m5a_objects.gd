@@ -581,8 +581,16 @@ func test_lifesteal_heals_at_most_a_quarter_per_turn() -> void:
 func test_echoes_never_repeat_factor_abilities() -> void:
 	var entry := {"def": _db.figures["king_midas"], "level": 3, "echo": 2}
 	var result := BattleSimulator.simulate([entry], [{"def": _db.enemies["vault_warden"], "level": 3}], 100)
-	var midas: Array = result["events"].filter(func(e: Dictionary) -> bool: return e["type"] == "trigger" and e["effect"] == "midas")
-	assert_lte(midas.size(), 1, "the Midas factor is set once, not echoed")
+	# Owner 07.12.: an echo grows the Midas factor instead of adding a second one.
+	assert_eq(result["events"].filter(func(e: Dictionary) -> bool: return e["type"] == "echo").size(), 1)
+	var sim := BattleSimulator.new()
+	var king: BattleUnit = sim._make_unit(entry, 0)
+	sim.rows[0].append(king)
+	sim.gold = 100
+	sim._execute(king, king.abilities[0], {})
+	sim._family_echo(king, king.abilities[0], {})
+	assert_eq(king.multipliers.size(), 1, "the Midas factor is set once, never squared")
+	assert_almost_eq(king.multipliers[0], 1.0 + 4.0 * AbilityEffects.FACTOR_ECHO_BOOST, 0.001, "the echo grows its bonus part")
 	var unit := BattleUnit.from_definition(_db.figures["coin_squire"], 0, 1, 1)
 	for i in 6:
 		unit.multipliers.append(2.0)

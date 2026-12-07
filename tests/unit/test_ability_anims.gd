@@ -10,17 +10,22 @@ func before_all() -> void:
 	_db = ContentDb.load_default()
 
 
+## Every effect named anywhere in the content (figures, enemies, fusions,
+## items, regions, meta) plus the ones the simulator fires on its own.
 func _all_effects() -> Array:
-	var effects := {}
-	for group in [_db.figures, _db.enemies]:
-		for id in group:
-			for ability in group[id].get("abilities", []):
-				effects[String(ability["effect"])] = true
+	var effects := {"apply_burn": true, "gain_shield": true, "copy_ability": true, "overflow": true}
+	var pattern := RegEx.create_from_string("\"effect\":\\s*\"([a-z_]+)\"")
+	for file in DirAccess.get_files_at("res://data"):
+		if file.ends_with(".json"):
+			for found in pattern.search_all(FileAccess.get_file_as_string("res://data/" + file)):
+				effects[found.get_string(1)] = true
 	return effects.keys()
 
 
 func test_every_effect_has_an_animation_type() -> void:
-	for effect in _all_effects():
+	var effects := _all_effects()
+	assert_gt(effects.size(), 40, "the content's effects were found")
+	for effect in effects:
 		assert_true(AbilityAnim.EFFECT_FX.has(effect), "'%s' is mapped to an animation type" % effect)
 		assert_has(AbilityAnim.TYPES, AbilityAnim.fx_for_effect(effect), effect)
 

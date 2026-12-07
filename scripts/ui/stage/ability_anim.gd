@@ -13,6 +13,30 @@ const ROLES := ["cast", "receive"]
 ## has a part behind the figure, has a part in front of it].
 ## Written by the strip builder from the PixelLab game packs.
 const META := {
+	"bleed_cast": [8, -26, -38, 13, 52, true, true],
+	"bleed_receive": [8, -9, -37, 13, 36, false, true],
+	"buff_cast": [8, -30, -73, 12, 61, true, true],
+	"buff_receive": [8, -24, -42, 13, 51, true, true],
+	"burn_cast": [8, -31, -56, 13, 63, true, true],
+	"burn_receive": [8, -30, -35, 13, 58, true, true],
+	"curse_cast": [8, -41, -72, 13, 82, true, true],
+	"curse_receive": [8, -19, -46, 13, 40, true, true],
+	"damage_cast": [8, 12, -57, 14, 122, true, true],
+	"damage_receive": [8, -32, -63, 11, 62, false, true],
+	"execute_cast": [8, -38, -75, 13, 79, true, true],
+	"execute_receive": [8, -34, -34, 13, 69, false, true],
+	"gold_cast": [14, -24, -23, 15, 59, false, true],
+	"gold_receive": [8, 9, -75, 12, 30, false, true],
+	"heal_cast": [8, -47, -104, 13, 95, true, true],
+	"heal_receive": [8, -15, -37, 13, 31, true, true],
+	"magic_cast": [8, -29, -79, 13, 58, true, true],
+	"magic_receive": [8, -27, -44, 13, 59, true, true],
+	"revive_cast": [8, -27, -82, 14, 55, true, true],
+	"revive_receive": [8, -32, -153, 13, 65, true, true],
+	"shield_cast": [8, -38, -59, 12, 76, true, true],
+	"shield_receive": [8, 0, -62, 13, 61, false, true],
+	"soul_cast": [8, -25, -38, 13, 52, true, true],
+	"soul_receive": [8, 10, -55, 13, 42, false, true],
 }
 
 ## Which animation an ability effect plays.

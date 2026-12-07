@@ -21,6 +21,16 @@ const ASH_STACKS_CAP := 5
 ## Abilities that read the player's gold: the Spiegelmünze does not copy them.
 const GOLD_EFFECTS := ["midas", "shield_from_interest", "shield_per_gold", "health_per_gold", "scales_gold",
 	"midas_scales", "attack_per_ten_gold", "shield_per_five_gold", "gold_capped", "steal_gold", "gain_gold"]
+## Abilities limited per battle or per turn: a family echo does not repeat them
+## at once, it lifts their limit by one when it is reached (owner 07.12.).
+const ECHO_LIMITED := ["revive", "revive_half", "revive_third", "revive_full", "eternal_spring",
+	"gold_capped", "shield_once_per_turn"]
+## Abilities a second firing would undo or stack wrongly: never echoed.
+const NO_REPEAT := ["warden_shield", "swap_stats", "lose_health_pct", "copy_ability"]
+## An echo on a factor ability grows its bonus part by half (a second factor would square it).
+const FACTOR_ECHO_BOOST := 1.5
+## Auras a family echo strengthens (BattleUnit.AURA_ECHO_BOOST) for the whole battle.
+const ECHO_AURAS := ["burn_mult", "glow_strike", "ember_heal", "bloodletting", "overflow", "fortress_gold"]
 
 
 static func apply(battle: BattleSimulator, owner: BattleUnit, effect: String, value: float,
@@ -47,10 +57,9 @@ static func apply(battle: BattleSimulator, owner: BattleUnit, effect: String, va
 				battle.emit_update(t)
 			return not targets.is_empty()
 		"mult_attack":
-			for t: BattleUnit in targets:
-				t.multipliers.append(value)
-				battle.emit_update(t)
-			return not targets.is_empty()
+			# (Ability × already grew the value; an echo grows its bonus part.)
+			var mult := 1.0 + (value - 1.0) * float(context.get("factor_boost", 1.0))
+			return _put_factor(battle, owner, targets, effect, mult, context)
 		# Shares of health or attack (tarot and relics, owner 30.11.): value in percent.
 		"gain_shield_pct":
 			var changed := false
@@ -102,50 +111,51 @@ static func apply(battle: BattleSimulator, owner: BattleUnit, effect: String, va
 			var shield_caps: Array = context.get("ability", {}).get("caps", [])
 			if not shield_caps.is_empty():
 				shield = mini(shield, int(shield_caps[clampi(owner.level - 1, 0, shield_caps.size() - 1)]))
+			shield = _grown(owner, context, shield)
 			if shield <= 0:
 				return false
 			return _add_status(battle, owner, targets, BattleUnit.STATUS_SHIELD, shield)
 		"midas":
-			return _midas(battle, owner, value, context)
+			return _midas(battle, owner, value, targets, context)
 		"spread_burn_and_mult":
 			return _spread_burn_and_mult(battle, owner, value, context)
 		"lifesteal":
 			return _lifesteal(battle, owner, value, context)
 		"revive":
-			return _revive(battle, owner, int(value), targets)
+			return _revive(battle, owner, int(value), targets, context)
 		"absorb":
 			return _absorb(battle, owner, value, context)
 		"execute":
 			return _execute(battle, int(value), targets)
 		"shields_to_bleed":
-			return _shields_to_bleed(battle, owner, int(value), targets)
+			return _shields_to_bleed(battle, owner, int(value), targets, context)
 		"detonate_bleed":
-			return _detonate_bleed(battle, int(value), targets)
+			return _detonate_bleed(battle, value, targets)
 		"steal_gold":
 			return _steal_gold(battle, owner, int(value))
 		"gold_capped":
 			# Leichenpfänder: gold when an ally dies, at most 3 times per battle.
 			var times := int(owner.flags.get("gold_capped", 0))
-			if times >= 3 or owner.side != BattleSimulator.PLAYER:
+			if owner.side != BattleSimulator.PLAYER or (times >= 3 and not _echo_extra(battle, owner, context)):
 				return false
 			owner.flags["gold_capped"] = times + 1
 			return battle.change_gold(int(value)) > 0
 		"shield_once_per_turn":
 			# Glutschmied: shield when an ally sets burn, once per turn.
-			if int(owner.flags.get("shield_turn", -1)) == battle.turn:
-				return false
+			if int(owner.flags.get("shield_turn", -1)) == battle.turn and not _echo_extra(battle, owner, context):
+				return false  # an echo lets it fire once more this turn
 			owner.flags["shield_turn"] = battle.turn
 			return _add_status(battle, owner, targets, BattleUnit.STATUS_SHIELD, int(value))
 		"curse_capped":
 			# Brunnenhexe: curse, but a target never carries more than the cap.
 			var cap_list: Array = context.get("ability", {}).get("caps", [])
-			var curse_cap := int(cap_list[clampi(owner.level - 1, 0, cap_list.size() - 1)]) if not cap_list.is_empty() else 999
+			var curse_cap := _grown(owner, context, int(cap_list[clampi(owner.level - 1, 0, cap_list.size() - 1)])) if not cap_list.is_empty() else 999
 			var cursed := false
 			for t: BattleUnit in targets:
 				var room := curse_cap - t.status(BattleUnit.STATUS_CURSE)
 				if room > 0 and _add_status(battle, owner, [t], BattleUnit.STATUS_CURSE, mini(int(value), room)):
 					cursed = true
-				elif room <= 0 and t.is_alive():
+				elif room <= 0 and t.is_alive() and not context.get("family_echo", false):
 					t.curse_turns_left = BattleUnit.CURSE_DURATION  # at the cap: the curse stays fresh
 					cursed = true
 			return cursed
@@ -157,6 +167,7 @@ static func apply(battle: BattleSimulator, owner: BattleUnit, effect: String, va
 			var bonus_caps: Array = context.get("ability", {}).get("caps", [])
 			if not bonus_caps.is_empty():
 				bonus = mini(bonus, int(bonus_caps[clampi(owner.level - 1, 0, bonus_caps.size() - 1)]))
+			bonus = _grown(owner, context, bonus)
 			if bonus <= 0:
 				return false
 			owner.attack += bonus
@@ -195,14 +206,14 @@ static func apply(battle: BattleSimulator, owner: BattleUnit, effect: String, va
 			return battle.change_gold(int(value)) != 0
 		"shield_from_interest":
 			# Ace of Coins: shield = this run's interest (1 per 5 gold, up to its cap) × value.
-			var shield := mini(battle.gold / 5, battle.interest_cap) * int(value)
+			var shield := mini(battle.gold / 5, battle.interest_cap) * int(value)  # (value grown by ability ×)
 			if shield <= 0:
 				return false
 			return _add_status(battle, owner, targets, BattleUnit.STATUS_SHIELD, shield)
 		"revive_half":
-			return _revive_half(battle, owner, int(value), targets)
+			return _revive_half(battle, owner, int(value), targets, context)
 		"revive_third":  # Leviathan's depths: back once with a third of its health
-			return _revive_half(battle, owner, int(value), targets, 3)
+			return _revive_half(battle, owner, int(value), targets, context, 3)
 		# --- Fusion master abilities and secret recipes -------------------------
 		"fire_leap":
 			# Feuerspringen: a burning enemy's burn jumps doubled to the next one.
@@ -210,22 +221,23 @@ static func apply(battle: BattleSimulator, owner: BattleUnit, effect: String, va
 			return dying != null and battle.spread_burn(dying, int(value))
 		"shield_per_five_gold":
 			# Goldene Festung: shield 1 per 5 gold (max = value) on every target.
-			var amount := mini(battle.gold / 5, int(value))
+			var amount := _grown(owner, context, mini(battle.gold / 5, int(value)))
 			if amount <= 0:
 				return false
 			return _add_status(battle, owner, targets, BattleUnit.STATUS_SHIELD, amount)
 		"eternal_spring":
 			# Ewige Quelle: the first two fallen allies return at full health,
 			# the second one with +2/+2.
-			if owner.flags.get("full_revives", 0) >= int(value) or targets.is_empty():
+			if targets.is_empty() or targets[0].is_alive():
+				return false
+			if owner.flags.get("full_revives", 0) >= int(value) and not _echo_extra(battle, owner, context):
 				return false
 			var risen: BattleUnit = targets[0]
-			if risen.is_alive():
-				return false
 			owner.flags["full_revives"] = owner.flags.get("full_revives", 0) + 1
 			if owner.flags["full_revives"] >= 2:
-				risen.attack += 2
-				risen.max_health += 2
+				var plus := _grown(owner, context, 2)
+				risen.attack += plus
+				risen.max_health += plus
 			risen.health = risen.max_health
 			risen.statuses.clear()
 			battle.events.append({"type": "revive", "uid": risen.uid, "health": risen.health})
@@ -240,11 +252,11 @@ static func apply(battle: BattleSimulator, owner: BattleUnit, effect: String, va
 			return false
 		"revive_full":
 			# Tränenmeer: the first fallen ally per battle returns at full health.
-			if owner.flags.get("full_revives", 0) >= int(value) or targets.is_empty():
+			if targets.is_empty() or targets[0].is_alive():
+				return false
+			if owner.flags.get("full_revives", 0) >= int(value) and not _echo_extra(battle, owner, context):
 				return false
 			var unit: BattleUnit = targets[0]
-			if unit.is_alive():
-				return false
 			owner.flags["full_revives"] = owner.flags.get("full_revives", 0) + 1
 			unit.health = unit.max_health
 			unit.statuses.clear()
@@ -253,13 +265,13 @@ static func apply(battle: BattleSimulator, owner: BattleUnit, effect: String, va
 			return true
 		"burn_per_ten_gold":
 			# Goldglut: burn 1 per 10 gold on every target (max = value).
-			var stacks := mini(battle.gold / 10, int(value))
+			var stacks := _grown(owner, context, mini(battle.gold / 10, int(value)))
 			if stacks <= 0:
 				return false
 			return _add_status(battle, owner, targets, BattleUnit.STATUS_BURN, stacks)
 		"attack_per_five_gold":
 			# Bezahlte Klinge: +1 attack per 5 gold (max = value).
-			var bonus := mini(battle.gold / 5, int(value))
+			var bonus := _grown(owner, context, mini(battle.gold / 5, int(value)))
 			if bonus <= 0:
 				return false
 			owner.attack += bonus
@@ -277,25 +289,22 @@ static func apply(battle: BattleSimulator, owner: BattleUnit, effect: String, va
 			return _add_status(battle, owner, targets, BattleUnit.STATUS_SHIELD, int(value) * count)
 		"scales_gold":
 			# Goldene Waage: rearmost ally × (1 + value per full 5 gold).
+			# Ability × and an echo grow the bonus part (and with it the cap).
 			var steps := battle.gold / 5
 			if steps <= 0:
 				return false
-			for t: BattleUnit in targets:
-				t.multipliers.append(minf(1.0 + value * steps, SCALES_GOLD_CAP))
-				battle.emit_update(t)
-			return not targets.is_empty()
+			var scales := 1.0 + minf(value * steps, SCALES_GOLD_CAP - 1.0) * _factor_growth(owner, context)
+			return _put_factor(battle, owner, targets, effect, scales, context)
 		"midas_scales":
 			# Waage des Midas: all allies' attack × (value + 0.1 per 10 gold).
 			var factor := minf(value + 0.1 * (battle.gold / 10), MIDAS_SCALES_CAP)
-			for t: BattleUnit in targets:
-				t.multipliers.append(factor)
-				battle.emit_update(t)
-			return not targets.is_empty()
+			factor = 1.0 + (factor - 1.0) * _factor_growth(owner, context)
+			return _put_factor(battle, owner, targets, effect, factor, context)
 		"wind_up":
 			# Uhrwerk-Wächter: +value attack per turn, at most the cap in total.
 			var ability: Dictionary = context.get("ability", {})
 			var caps: Array = ability.get("caps", [])
-			var cap := int(caps[clampi(owner.level - 1, 0, caps.size() - 1)]) if not caps.is_empty() else 999
+			var cap := _grown(owner, context, int(caps[clampi(owner.level - 1, 0, caps.size() - 1)])) if not caps.is_empty() else 999
 			var grown := int(owner.flags.get("wound_up", 0))
 			var gain := mini(int(value), cap - grown)
 			if gain <= 0:
@@ -333,10 +342,11 @@ static func apply(battle: BattleSimulator, owner: BattleUnit, effect: String, va
 			battle.events.append({"type": "harvest", "uid": owner.uid, "chance": float(value)})
 			return true
 		"double_bleed":
+			# Ace of Swords: the bleed doubles (with ability ×1.5 it grows by 150 %).
 			for t: BattleUnit in targets:
 				var bleed := t.status(BattleUnit.STATUS_BLEED)
 				if bleed > 0 and t.is_alive():
-					return _add_status(battle, owner, [t], BattleUnit.STATUS_BLEED, bleed)
+					return _add_status(battle, owner, [t], BattleUnit.STATUS_BLEED, _grown(owner, context, bleed))
 			return false
 		"pawn_gold":
 			# Tax Collector boss: steals 1 real gold and grows (max 3x per battle).
@@ -357,6 +367,48 @@ static func apply(battle: BattleSimulator, owner: BattleUnit, effect: String, va
 			return false  # aura, read directly by the simulator when burn ticks
 	push_error("Unknown ability effect: " + effect)
 	return false
+
+
+## An amount grown by the owner's "ability ×" (rounded up); equipment abilities stay.
+static func _grown(owner: BattleUnit, context: Dictionary, amount: int) -> int:
+	var k := owner.ability_factor(context.get("ability", {}))
+	return int(ceil(amount * k)) if k > 1.0 and amount > 0 else amount
+
+
+## How much the bonus part of a factor grows: ability × times an echo's boost.
+static func _factor_growth(owner: BattleUnit, context: Dictionary) -> float:
+	return owner.ability_factor(context.get("ability", {})) * float(context.get("factor_boost", 1.0))
+
+
+## A family echo lifts a per-battle or per-turn limit by one: it uses up one
+## echo charge (shown as an echo) and returns true. Equipment never echoes.
+static func _echo_extra(battle: BattleSimulator, owner: BattleUnit, context: Dictionary) -> bool:
+	if owner.echo_left <= 0 or context.get("ability", {}).get("gear", false):
+		return false
+	owner.echo_left -= 1
+	battle.events.append({"type": "echo", "from": owner.uid, "uid": owner.uid})
+	return true
+
+
+## Sets an attack factor on the targets. An echo (context "factor_boost") does
+## not add a second factor - it raises the one this owner set before.
+static func _put_factor(battle: BattleSimulator, owner: BattleUnit, targets: Array, effect: String, factor: float,
+		context: Dictionary) -> bool:
+	var key := "factor_%s_%d" % [effect, owner.uid]
+	var changed := false
+	for t: BattleUnit in targets:
+		if context.has("factor_boost"):
+			var old := float(t.flags.get(key, 0.0))
+			var index := t.multipliers.rfind(old)
+			if index < 0 or factor <= old + 0.0001:
+				continue
+			t.multipliers[index] = factor
+		else:
+			t.multipliers.append(factor)
+		t.flags[key] = factor
+		battle.emit_update(t)
+		changed = true
+	return changed
 
 
 static func _add_status(battle: BattleSimulator, owner: BattleUnit, targets: Array, status: String, amount: int) -> bool:
@@ -392,25 +444,29 @@ static func _health_per_gold(battle: BattleSimulator, owner: BattleUnit, gold_pe
 	return true
 
 
-## King Midas: attack × (1 + gold / divisor).
-static func _midas(battle: BattleSimulator, owner: BattleUnit, divisor: float, context: Dictionary) -> bool:
+## King Midas: attack × (1 + gold / divisor). Ability × and an echo grow the
+## bonus part (gold / divisor) and the cap's bonus part alike.
+static func _midas(battle: BattleSimulator, owner: BattleUnit, divisor: float, targets: Array, context: Dictionary) -> bool:
 	if battle.gold <= 0:
 		return false
 	# At most ×3 / ×4 / ×5 (caps per level), however much gold there is.
 	var cap_list: Array = context.get("ability", {}).get("caps", [])
 	var cap := float(cap_list[clampi(owner.level - 1, 0, cap_list.size() - 1)]) if not cap_list.is_empty() else INF
-	owner.multipliers.append(minf(1.0 + battle.gold / divisor, cap))
-	battle.emit_update(owner)
-	return true
+	var factor := 1.0 + minf(battle.gold / divisor, cap - 1.0) * _factor_growth(owner, context)
+	return _put_factor(battle, owner, targets if not targets.is_empty() else [owner], "midas", factor, context)
 
 
 ## Ash King: a dying enemy's burn jumps to the next enemy; the king gains a multiplier.
 static func _spread_burn_and_mult(battle: BattleSimulator, owner: BattleUnit, factor: float, context: Dictionary) -> bool:
+	if context.has("factor_boost"):  # an echo: this stack grows by half its bonus (the burn has already jumped)
+		return _put_factor(battle, owner, [owner], "spread_burn_and_mult",
+			1.0 + (factor - 1.0) * float(context["factor_boost"]), context)
 	battle.spread_burn(context["dying_unit"])
 	# At most five stacks per battle (Leviathan's depths returned too many).
 	if int(owner.flags.get("ash_stacks", 0)) < ASH_STACKS_CAP:
 		owner.flags["ash_stacks"] = int(owner.flags.get("ash_stacks", 0)) + 1
 		owner.multipliers.append(factor)
+		owner.flags["factor_spread_burn_and_mult_%d" % owner.uid] = factor
 	battle.emit_update(owner)
 	return true
 
@@ -424,7 +480,9 @@ static func _lifesteal(battle: BattleSimulator, owner: BattleUnit, share: float,
 	if int(owner.flags.get("lifesteal_turn", -1)) != battle.turn:
 		owner.flags["lifesteal_turn"] = battle.turn
 		owner.flags["lifesteal_healed"] = 0
-	var room := maxi(int(ceil(owner.max_health * LIFESTEAL_TURN_CAP)) - int(owner.flags["lifesteal_healed"]), 0)
+	# Ability × lifts the turn limit too (at most twice as high).
+	var turn_cap := LIFESTEAL_TURN_CAP * minf(owner.ability_factor(context.get("ability", {})), 2.0)
+	var room := maxi(int(ceil(owner.max_health * turn_cap)) - int(owner.flags["lifesteal_healed"]), 0)
 	amount = mini(mini(amount, room), owner.max_health - owner.health)  # only what is missing
 	if amount <= 0:
 		return false
@@ -433,12 +491,13 @@ static func _lifesteal(battle: BattleSimulator, owner: BattleUnit, share: float,
 
 
 ## Chalice of Return: once per battle, a fallen ally comes back.
-static func _revive(battle: BattleSimulator, owner: BattleUnit, health: int, targets: Array) -> bool:
-	if owner.flags.get("revive_used", false) or targets.is_empty():
+## An echo brings one more ally back (health grown by ability ×, at most full).
+static func _revive(battle: BattleSimulator, owner: BattleUnit, health: int, targets: Array, context: Dictionary) -> bool:
+	if targets.is_empty() or targets[0].is_alive():
+		return false
+	if owner.flags.get("revive_used", false) and not _echo_extra(battle, owner, context):
 		return false
 	var unit: BattleUnit = targets[0]
-	if unit.is_alive():
-		return false
 	owner.flags["revive_used"] = true
 	unit.health = mini(health, unit.max_health)
 	unit.statuses.clear()
@@ -448,15 +507,17 @@ static func _revive(battle: BattleSimulator, owner: BattleUnit, health: int, tar
 
 
 ## Ace of Cups: a fallen ally returns with half its health (charges per battle).
-static func _revive_half(battle: BattleSimulator, owner: BattleUnit, charges: int, targets: Array, divisor := 2) -> bool:
+## Ability × grows the health it returns with (at most full), an echo is one more charge.
+static func _revive_half(battle: BattleSimulator, owner: BattleUnit, charges: int, targets: Array, context: Dictionary,
+		divisor := 2) -> bool:
+	if targets.is_empty() or targets[0].is_alive():
+		return false
 	var used: int = owner.flags.get("revives_used", 0)
-	if used >= charges or targets.is_empty():
+	if used >= charges and not _echo_extra(battle, owner, context):
 		return false
 	var unit: BattleUnit = targets[0]
-	if unit.is_alive():
-		return false
 	owner.flags["revives_used"] = used + 1
-	unit.health = maxi(unit.max_health / divisor, 1)
+	unit.health = clampi(_grown(owner, context, unit.max_health / divisor), 1, unit.max_health)
 	unit.statuses.clear()
 	battle.events.append({"type": "revive", "uid": unit.uid, "health": unit.health})
 	battle.emit_update(unit)
@@ -486,14 +547,22 @@ static func _execute(battle: BattleSimulator, threshold: int, targets: Array) ->
 
 
 ## Clear Blade: removes every enemy shield; each removed shield point adds bleed.
-static func _shields_to_bleed(battle: BattleSimulator, owner: BattleUnit, bleed_per_point: int, targets: Array) -> bool:
+## An echo finds the shields gone: the removed shields bleed a second time instead.
+static func _shields_to_bleed(battle: BattleSimulator, owner: BattleUnit, bleed_per_point: int, targets: Array,
+		context: Dictionary = {}) -> bool:
 	var any := false
+	var key := "stripped_%d" % owner.uid
 	for t: BattleUnit in targets:
 		var shield := t.status(BattleUnit.STATUS_SHIELD)
-		if shield <= 0:
+		if shield <= 0 and context.get("family_echo", false) and int(t.flags.get(key, 0)) > 0:
+			shield = int(t.flags[key])
+			t.flags.erase(key)  # each removed shield bleeds again only once
+		elif shield <= 0:
 			continue
-		t.statuses.erase(BattleUnit.STATUS_SHIELD)
-		battle.emit_update(t)
+		else:
+			t.statuses.erase(BattleUnit.STATUS_SHIELD)
+			t.flags[key] = shield
+			battle.emit_update(t)
 		any = true
 		# Through the normal bleed rule (Wetzstein, Blutsiegel, pacts, chains, counters).
 		_add_status(battle, owner, [t], BattleUnit.STATUS_BLEED, shield * bleed_per_point)
@@ -501,11 +570,11 @@ static func _shields_to_bleed(battle: BattleSimulator, owner: BattleUnit, bleed_
 
 
 ## The Judge: the target's bleed bursts at once (bleed × factor), bleed stays.
-static func _detonate_bleed(battle: BattleSimulator, factor: int, targets: Array) -> bool:
+static func _detonate_bleed(battle: BattleSimulator, factor: float, targets: Array) -> bool:
 	for t: BattleUnit in targets:
 		var bleed := t.status(BattleUnit.STATUS_BLEED)
 		if bleed > 0 and t.is_alive():
-			battle.deal_damage(t, bleed * factor, "ability")
+			battle.deal_damage(t, int(ceil(bleed * factor)), "ability")
 			return true
 	return false
 
