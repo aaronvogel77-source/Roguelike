@@ -350,6 +350,11 @@ func center() -> Vector2:
 	return position + Vector2(0, -_height * 0.55 * scale.y)
 
 
+## Height of the figure's art in stage pixels (unscaled).
+func figure_height() -> float:
+	return _height
+
+
 func top() -> Vector2:
 	return position + Vector2(0, (-_height - 4) * scale.y)
 

@@ -117,14 +117,52 @@ func effective_attack() -> int:
 
 ## Value of an ability for this unit's level (values hold one entry per level).
 ## A fused ability carries the level its figure had ("level"), the unit's own otherwise.
+## "Ability ×" (owner 07.12.: it works on every ability) grows the value by the
+## kind of number it is (see ability_factor); gold ratios, revive health and
+## caps are grown inside the effect itself (AbilityEffects).
 func level_value(ability: Dictionary) -> float:
 	var value := _raw_level_value(ability)
-	# Equipment "ability ×": the figure's own whole amounts grow (shares stay).
-	# Only real amounts (shield, burn, damage ...), never divisors or counts (Midas, revives).
-	if ability_mult > 1.0 and not ability.get("gear", false) and value >= 1.0 \
-			and String(ability.get("effect", "")) in Items.SCALING_EFFECTS and is_equal_approx(value, floorf(value)):
-		value = ceilf(value * ability_mult)
+	var k := ability_factor(ability)
+	if k <= 1.0:
+		return value
+	var effect := String(ability.get("effect", ""))
+	if effect in AMOUNT_EFFECTS:
+		# Whole amounts (shield, burn, damage, health threshold ...), rounded up.
+		if value >= 1.0 and is_equal_approx(value, floorf(value)):
+			return ceilf(value * k)
+	elif SHARE_CAPS.has(effect):
+		# Shares and percents (lifesteal, absorb, execute below ...), capped.
+		return maxf(value, minf(value * k, float(SHARE_CAPS[effect])))
+	elif effect in BONUS_FACTOR_EFFECTS:
+		# Factors: only the bonus part grows (×2 burn → ×2.5 with ability ×1.5).
+		return maxf(value, minf(1.0 + (value - 1.0) * k, BONUS_FACTOR_CAP))
 	return value
+
+
+## Whole amounts that "ability ×" grows directly.
+const AMOUNT_EFFECTS := ["gain_shield", "apply_burn", "apply_bleed", "apply_curse", "heal", "damage",
+	"gain_attack", "gain_stats", "execute", "revive", "gold_capped", "shield_once_per_turn", "curse_capped",
+	"shield_from_interest", "shield_per_suit", "shields_to_bleed", "fire_leap", "ember_heal", "fortress_gold",
+	"steal_gold", "wind_up", "cleanse_bleed", "pawn_gold", "warden_shield", "gain_gold"]
+## Shares and percents that "ability ×" grows, with their upper limit.
+const SHARE_CAPS := {"gain_shield_pct": 100.0, "heal_pct": 100.0, "gain_attack_pct": 100.0, "damage_pct": 100.0,
+	"detonate_bleed": 20.0, "lifesteal": 1.5, "absorb": 1.0, "execute_below": 0.5, "harvest_soul": 0.5}
+## Factors whose bonus part "ability ×" grows (auras and attack factors).
+const BONUS_FACTOR_EFFECTS := ["burn_mult", "glow_strike", "mult_attack", "spread_burn_and_mult"]
+const BONUS_FACTOR_CAP := 4.0
+## A family echo on an aura (it never fires twice) makes it half again as strong.
+const AURA_ECHO_BOOST := 1.5
+
+
+## How much "ability ×" (and an echo on an aura) grows this ability: 1.0 = not at all.
+## Equipment abilities keep their own values (their power already grew them).
+func ability_factor(ability: Dictionary) -> float:
+	if ability.is_empty() or ability.get("gear", false):
+		return 1.0
+	var k := ability_mult if ability_mult > 1.0 else 1.0
+	if String(ability.get("trigger", "")) == "aura" and flags.get("aura_echo", false):
+		k *= AURA_ECHO_BOOST
+	return k
 
 
 func _raw_level_value(ability: Dictionary) -> float:

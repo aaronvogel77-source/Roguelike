@@ -66,6 +66,27 @@ static func rarity_line(rarity: int) -> String:
 	return rarity_name(rarity)  # the effects themselves are listed below
 
 
+## What a growing relic gives right now, spelled out (owner 06.12.: never a bare "+1"),
+## e.g. "Angriff +3 · +9 %". Mirrors TeamBuilder._apply_relics / status_bonus.
+static func relic_growth_text(relic_id: String, steps: int, power: float) -> String:
+	if steps <= 0:
+		return TranslationServer.translate("UI_GROW_NONE")
+	var flat := mini(steps, TeamBuilder.GROW_FLAT_CAP)
+	var pct := minf(0.03 * steps, 0.6) * power
+	match relic_id:
+		"soul_lantern":
+			flat = mini(steps, RunState.SOUL_LANTERN_CAP)
+			pct = minf(0.04 * steps, 0.4) * power
+		"misers_purse":
+			flat = mini(steps, TeamBuilder.MISERS_PURSE_FLAT)
+			pct = minf(0.03 * steps, TeamBuilder.MISERS_PURSE_CAP) * power
+		"blood_seal":
+			return TranslationServer.translate("UI_GROW_BLEED") % steps
+	var key: String = {"ember_collector": "UI_GROW_ATTACK", "book_of_dead": "UI_GROW_ATTACK",
+		"wellspring": "UI_GROW_HEALTH", "misers_purse": "UI_GROW_HEALTH"}.get(relic_id, "UI_GROW_BOTH")
+	return TranslationServer.translate(key) % [flat, int(round(pct * 100.0))]
+
+
 static func relic_name(relic_id: String) -> String:
 	return TranslationServer.translate("RELIC_" + relic_id.to_upper())
 

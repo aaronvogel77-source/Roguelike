@@ -554,9 +554,10 @@ func chain_trigger(source: BattleUnit, trigger: String) -> void:
 	if _chain_depth >= MAX_CHAIN or not source.is_alive():
 		return
 	_chain_depth += 1
+	var once := {}  # abilities marked "once_per_event" fire for one ally only
 	for ally: BattleUnit in rows[source.side].duplicate():
 		if ally != source and ally.is_alive():
-			_fire_unit_abilities(ally, trigger, {"source": source})
+			_fire_unit_abilities(ally, trigger, {"source": source, "once": once})
 	_chain_depth -= 1
 
 
@@ -606,6 +607,12 @@ func _fire_unit_abilities(unit: BattleUnit, trigger: String, context: Dictionary
 			continue
 		if context.has("skip_effects") and effect in context["skip_effects"]:
 			continue
+		if context.get("echo", false) and ability.get("no_echo", false):  # e.g. Schlund der Tiefe
+			continue
+		if ability.has("once_per_event") and context.has("once"):
+			if context["once"].has(ability["once_per_event"]):
+				continue
+			context["once"][ability["once_per_event"]] = true
 		if trigger == "battle_start" and bool(ability.get("late", false)) != late_only:
 			continue
 		# "every": N fires on turn 1, 1+N, 1+2N ... only.

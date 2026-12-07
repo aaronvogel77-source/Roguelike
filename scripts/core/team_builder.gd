@@ -131,6 +131,8 @@ static func hero_entry(run: RunState) -> Dictionary:
 ## Ritual circle: two figures of the same family side by side in the row
 ## (no empty place between them) each get RITUAL_BONUS attack and health per
 ## such neighbour. Fusions share a family if any of their suits matches.
+## Growing relics: the flat +1 per step stops here (owner 07.12., as the texts say).
+const GROW_FLAT_CAP := 10
 const RITUAL_BONUS := 1
 
 
@@ -407,14 +409,42 @@ static func _apply_relics(run: RunState, team: Array) -> void:
 			var endless_antes := maxi(run.act - RunState.ACTS, 0)
 			match relic:
 				"abyss_crown":  # endless: +6 % attack and health per endless ante
-					_add_pct(entry, 0.06 * endless_antes * p, 0.06 * endless_antes * p)
+					var crown := minf(0.06 * endless_antes * p, 0.6)  # owner 07.12.: capped at +60 %
+					_add_pct(entry, crown, crown)
 				"eternal_engine":  # endless: attack ×1.08 per endless ante
 					if endless_antes > 0:
-						_add_pct(entry, (pow(1.08, endless_antes) - 1.0) * p, 0.0)
+						_add_pct(entry, minf((pow(1.08, endless_antes) - 1.0) * p, 1.5), 0.0)  # at most ×2.5
 				"void_ward":  # endless: battle start shield 5 % of health per endless ante (at most 50 %)
 					var share := minf(0.05 * endless_antes * p, 0.5)
 					if share > 0.0:
 						entry["abilities"].append(_ability("battle_start", "self", "gain_shield_pct", int(round(share * 100.0))))
+				# Abyss relics (owner 06.12.: at least 10, 3 to choose): grow per endless ante, capped.
+				"abyss_maw":  # battle start: every enemy loses 3 % health per endless ante (at most 30 %)
+					affected = i == 0 and endless_antes > 0
+					if affected:
+						var maw := _ability("battle_start", "all_enemies", "damage_pct", int(round(minf(3.0 * endless_antes * p, 30.0))))
+						maw["no_echo"] = true
+						entry["abilities"].append(maw)
+				"abyss_veil":  # every figure takes 3 % less damage per endless ante (at most 30 %)
+					affected = endless_antes > 0
+					entry["damage_taken"] = maxf(float(entry.get("damage_taken", 1.0)) * (1.0 - minf(0.03 * endless_antes * p, 0.3)), Items.GUARD_FLOOR)
+				"abyss_choir":  # abilities ×1.05 per endless ante (at most ×1.5)
+					affected = endless_antes > 0
+					entry["ability_mult"] = float(entry.get("ability_mult", 1.0)) * (1.0 + minf(0.05 * endless_antes * p, 0.5))
+				"abyss_pyre":
+					affected = "wands" in entry["suits"] and endless_antes > 0 and _applies(entry, "apply_burn")
+				"abyss_moon":
+					affected = "swords" in entry["suits"] and endless_antes > 0 and _applies(entry, "apply_bleed")
+				"abyss_spring":  # cup figures heal 1 % per endless ante every turn (at most 8 %)
+					affected = "cups" in entry["suits"] and endless_antes > 0
+					if affected:
+						entry["abilities"].append(_ability("turn_start", "self", "heal_pct", int(round(minf(endless_antes * p, 8.0)))))
+				"abyss_hoard":
+					affected = false
+				"abyss_reaper":  # after an attack: an enemy below 2 % per endless ante (at most 20 %) dies
+					affected = endless_antes > 0
+					if affected:
+						entry["abilities"].append(_ability("on_attack", "attack_target", "execute_below", minf(0.02 * endless_antes * p, 0.2)))
 				"war_chest":
 					affected = "coins" in entry["suits"]
 					if affected:
@@ -445,22 +475,22 @@ static func _apply_relics(run: RunState, team: Array) -> void:
 				"ember_collector":
 					affected = "wands" in entry["suits"] and run.growth_steps(relic) > 0
 					if affected:
-						entry["bonus_attack"] += run.growth_steps(relic)
+						entry["bonus_attack"] += mini(run.growth_steps(relic), GROW_FLAT_CAP)
 						_add_pct(entry, _grow_share(run, relic, p), 0.0)
 				"bone_counter":
 					affected = i == 0 and run.growth_steps(relic) > 0
 					if affected:
-						entry["bonus_attack"] += run.growth_steps(relic)
-						entry["bonus_health"] += run.growth_steps(relic)
+						entry["bonus_attack"] += mini(run.growth_steps(relic), GROW_FLAT_CAP)
+						entry["bonus_health"] += mini(run.growth_steps(relic), GROW_FLAT_CAP)
 						_add_pct(entry, _grow_share(run, relic, p), _grow_share(run, relic, p))
 				"book_of_dead":
 					affected = run.growth_steps(relic) > 0
-					entry["bonus_attack"] += run.growth_steps(relic)
+					entry["bonus_attack"] += mini(run.growth_steps(relic), GROW_FLAT_CAP)
 					_add_pct(entry, _grow_share(run, relic, p), 0.0)
 				"wellspring":
 					affected = "cups" in entry["suits"] and run.growth_steps(relic) > 0
 					if affected:
-						entry["bonus_health"] += run.growth_steps(relic)
+						entry["bonus_health"] += mini(run.growth_steps(relic), GROW_FLAT_CAP)
 						_add_pct(entry, 0.0, _grow_share(run, relic, p))
 				"misers_purse":
 					affected = run.growth_steps(relic) > 0
@@ -486,7 +516,9 @@ static func _apply_relics(run: RunState, team: Array) -> void:
 				"fuse_cord":  # an ally applies burn: this figure +5 % attack
 					entry["abilities"].append(_ability("on_ally_burn", "self", "gain_attack_pct", int(round(5.0 * p))))
 				"blood_rite":  # an ally applies bleed: the front enemy loses 3 % of its health
-					entry["abilities"].append(_ability("on_ally_bleed", "front_enemy", "damage_pct", int(round(3.0 * p))))
+					var rite := _ability("on_ally_bleed", "front_enemy", "damage_pct", int(round(3.0 * p)))
+					rite["once_per_event"] = "blood_rite"  # owner 07.12.: once per bleed, not once per figure
+					entry["abilities"].append(rite)
 				"spring_choir":  # an ally is healed: this figure shield 3 % of its health
 					entry["abilities"].append(_ability("on_ally_heal", "self", "gain_shield_pct", int(round(3.0 * p))))
 				# Big factors: added up (not multiplied) and capped with everything else.
@@ -525,6 +557,13 @@ static func status_bonus(run: RunState) -> Dictionary:
 		bonus["burn"] = {"wands": 1, "wands_pct": 0.3 * run.relic_power("eternal_ember")}
 	if "whetstone" in run.effective_relics():
 		bonus["bleed"] = {"swords": 2, "swords_pct": 0.3 * run.relic_power("whetstone")}
+	var endless_antes := maxi(run.act - RunState.ACTS, 0)
+	if endless_antes > 0:  # Schwarzes Feuer / Blutmond: +1 per endless ante (at most 8)
+		for pair in [["abyss_pyre", "burn", "wands"], ["abyss_moon", "bleed", "swords"]]:
+			if pair[0] in run.effective_relics():
+				var extra: Dictionary = bonus.get(pair[1], {})
+				extra[pair[2]] = int(extra.get(pair[2], 0)) + mini(roundi(endless_antes * run.relic_power(pair[0])), 8)
+				bonus[pair[1]] = extra
 	if "blood_seal" in run.effective_relics() and run.growth_steps("blood_seal") > 0:
 		var rule: Dictionary = bonus.get("bleed", {})
 		rule["swords"] = int(rule.get("swords", 0)) + run.growth_steps("blood_seal")
@@ -535,6 +574,8 @@ static func status_bonus(run: RunState) -> Dictionary:
 ## Extra gold after a won battle: relics, pacts and equipment drawbacks.
 static func gold_after_win(run: RunState) -> int:
 	var extra := 2 if "beggars_bowl" in run.effective_relics() else 0
+	if "abyss_hoard" in run.effective_relics():  # +1 gold per endless ante (at most 8)
+		extra += mini(roundi(maxi(run.act - RunState.ACTS, 0) * run.relic_power("abyss_hoard")), 8)
 	extra += int(run.hero_talent_sum("win_gold", "amount"))
 	if "death_pact" in run.pacts:
 		extra -= 1

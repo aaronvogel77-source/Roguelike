@@ -129,6 +129,11 @@ UI_NEW_RUN,Neuer Run,New run
 UI_SELL_ZONE,Hierher ziehen zum Verkaufen,Drag here to sell
 UI_LEVEL_UP,Stufe %d!,Level %d!
 UI_MERGED,Verschmolzen!,Merged!
+UI_FUSION_SHARED,"Braucht %s – ein anderes Paar auch, nur eines geht.","Needs %s – so does another pair, only one can happen."
+UI_FUSION_FREE_LAPSED,"%d Gratis-Fusion verfällt: kein weiteres Paar in der Reihe.","%d free fusion lapses: no further pair in the row."
+UI_MERGE_XP_GAIN,EP %s → %s/%s,XP %s → %s/%s
+UI_MERGE_LEVEL_GAIN,Stufe %s → %s,Level %s → %s
+UI_MERGE_GAIN,+1 Kopie (EP),+1 copy (XP)
 UI_XP_GAIN,EP %s -> %s,XP %s -> %s
 UI_STAT_CHANGE_ATTACK,Angriff %d -> %d,Attack %d -> %d
 UI_STAT_CHANGE_HEALTH,Leben %d -> %d,Health %d -> %d
@@ -175,24 +180,24 @@ EQUIP_PURSE,Geldkatze,Purse
 EQUIP_BLADE_DESC,+{v} Angriff,+{v} attack
 EQUIP_BUCKLER_DESC,Kampfbeginn: Schild {v},Battle start: {v} shield
 EQUIP_AMULET_DESC,+{v} Leben,+{v} health
-EQUIP_TORCH_DESC,Brennen {v},{v} burn
-EQUIP_DAGGER_DESC,Blutung {v},{v} bleed
-EQUIP_PURSE_DESC,+{v} Angriff je 10 Gold,Battle start: +{v} attack per 10 gold
+EQUIP_TORCH_DESC,Nach dem Angriff: Ziel Brennen {v},After attacking: target {v} burn
+EQUIP_DAGGER_DESC,Nach dem Angriff: Ziel Blutung {v},After attacking: target {v} bleed
+EQUIP_PURSE_DESC,Kampfbeginn: +{v} Angriff je 10 Gold,Battle start: +{v} attack per 10 gold
 AFFIX_PLUS_ATTACK,+{v} Angriff,+{v} attack
 AFFIX_PLUS_HEALTH,+{v} Leben,+{v} health
 AFFIX_START_SHIELD,Kampfbeginn: Schild {v},Battle start: {v} shield
-AFFIX_REGEN,Zugbeginn: heilt {v},Turn start: heals {v}
+AFFIX_REGEN,Zugbeginn: heilt sich um {v},Turn start: heals itself by {v}
 AFFIX_RAGE,Wenn getroffen: +{v} Angriff,When hit: +{v} attack
 AFFIX_DEATH_GOLD,Bei Tod: +{v} Gold,On death: +{v} gold
 AFFIX_MULTIPLIER,×{v} Angriff,×{v} attack
-AFFIX_BURNING_HITS,Brennen {v},{v} burn
-AFFIX_BLEEDING_HITS,Blutung {v},{v} bleed
+AFFIX_BURNING_HITS,Nach dem Angriff: Ziel Brennen {v},After attacking: target {v} burn
+AFFIX_BLEEDING_HITS,Nach dem Angriff: Ziel Blutung {v},After attacking: target {v} bleed
 AFFIX_FRAIL,{v} Leben,{v} health
-AFFIX_SELF_CURSE,Kampfbeginn: selbst Fluch {v},Battle start: {v} curse on itself
-AFFIX_SELF_BURN,Kampfbeginn: selbst Brennen {v},Battle start: {v} burn on itself
+AFFIX_SELF_CURSE,Kampfbeginn: Träger erhält Fluch {v},Battle start: the bearer gets {v} curse
+AFFIX_SELF_BURN,Kampfbeginn: Träger erhält Brennen {v},Battle start: the bearer gets {v} burn
 AFFIX_HEALTH_MULT,×{v} Leben,×{v} health
-AFFIX_GUARD,Schutz {v} %,Protection {v} %
-AFFIX_ABILITY_MULT,×{v} Fähigkeit,×{v} ability
+AFFIX_GUARD,−{v} % erlittener Schaden,−{v} % damage taken
+AFFIX_ABILITY_MULT,Fähigkeitswerte ×{v},Ability values ×{v}
 EQUIP_COIN_SEAL,Goldsiegel,Gold Seal
 EQUIP_COIN_BELL,Zinsglocke,Interest Bell
 EQUIP_WAND_CORE,Glutkern,Ember Core
@@ -201,23 +206,23 @@ EQUIP_CUP_CHALICE,Weihekelch,Blessed Chalice
 EQUIP_CUP_PEARL,Gezeitenperle,Tide Pearl
 EQUIP_SWORD_EMBLEM,Klingenwappen,Blade Crest
 EQUIP_SWORD_HORN,Kriegshorn,War Horn
-EQUIP_COIN_SEAL_DESC,Münz-Figur: ×{v} Fähigkeit,Coin figure: ×{v} ability
-EQUIP_WAND_CORE_DESC,Stab-Figur: ×{v} Fähigkeit,Wand figure: ×{v} ability
-EQUIP_CUP_CHALICE_DESC,Kelch-Figur: ×{v} Fähigkeit,Cup figure: ×{v} ability
-EQUIP_SWORD_EMBLEM_DESC,Schwert-Figur: ×{v} Fähigkeit,Sword figure: ×{v} ability
-EQUIP_COIN_BELL_DESC,Münz-Figur: Fähigkeit +{v}× je Kampf,Coin figure: ability +{v}× per battle
-EQUIP_WAND_RING_DESC,Stab-Figur: Fähigkeit +{v}× je Kampf,Wand figure: ability +{v}× per battle
-EQUIP_CUP_PEARL_DESC,Kelch-Figur: Fähigkeit +{v}× je Kampf,Cup figure: ability +{v}× per battle
-EQUIP_SWORD_HORN_DESC,Schwert-Figur: Fähigkeit +{v}× je Kampf,Sword figure: ability +{v}× per battle
-AFFIX_GOLD_DRAIN,{v} Gold pro Kampf,{v} gold after every battle
+EQUIP_COIN_SEAL_DESC,Münz-Figur: Fähigkeitswerte ×{v},Coin figure: ability values ×{v}
+EQUIP_WAND_CORE_DESC,Stab-Figur: Fähigkeitswerte ×{v},Wand figure: ability values ×{v}
+EQUIP_CUP_CHALICE_DESC,Kelch-Figur: Fähigkeitswerte ×{v},Cup figure: ability values ×{v}
+EQUIP_SWORD_EMBLEM_DESC,Schwert-Figur: Fähigkeitswerte ×{v},Sword figure: ability values ×{v}
+EQUIP_COIN_BELL_DESC,Münz-Figur: erste {v} Auslösungen der Fähigkeit je Kampf doppelt,Coin figure: first {v} ability triggers per battle twice
+EQUIP_WAND_RING_DESC,Stab-Figur: erste {v} Auslösungen der Fähigkeit je Kampf doppelt,Wand figure: first {v} ability triggers per battle twice
+EQUIP_CUP_PEARL_DESC,Kelch-Figur: erste {v} Auslösungen der Fähigkeit je Kampf doppelt,Cup figure: first {v} ability triggers per battle twice
+EQUIP_SWORD_HORN_DESC,Schwert-Figur: erste {v} Auslösungen der Fähigkeit je Kampf doppelt,Sword figure: first {v} ability triggers per battle twice
+AFFIX_GOLD_DRAIN,{v} Gold nach jedem Sieg,{v} gold after every win
 RELIC_WAR_CHEST,Kriegskasse,War Chest
-RELIC_WAR_CHEST_DESC,Münz-Figuren +1 und +15 % Angriff und Leben.,Coin figures +1 and +15 % attack and health.
+RELIC_WAR_CHEST_DESC,"Münz-Figuren: +1 Angriff, +1 Leben, dazu +15 % Angriff und Leben.","Coin figures: +1 attack, +1 health, plus +15 % attack and health."
 RELIC_ETERNAL_EMBER,Ewige Glut,Eternal Ember
-RELIC_ETERNAL_EMBER_DESC,Stab-Figuren: Brennen +1 und +30 %.,Wand figures: burn +1 and +30 %.
+RELIC_ETERNAL_EMBER_DESC,"Stab-Figuren setzen 1 Brennen mehr, dann +30 %.","Wand figures apply 1 more burn, then +30 %."
 RELIC_BLOOD_CHALICE,Blutkelch,Blood Chalice
-RELIC_BLOOD_CHALICE_DESC,Kelch-Figuren heilen jeden Zug 4 % Leben.,Cup figures heal 4 % health every turn.
+RELIC_BLOOD_CHALICE_DESC,Kelch-Figuren: Zugbeginn heilen sie 4 % ihres Lebens.,Cup figures: at turn start they heal 4 % of their health.
 RELIC_WHETSTONE,Wetzstein,Whetstone
-RELIC_WHETSTONE_DESC,Schwert-Figuren: Blutung +2 und +30 %.,Sword figures: bleed +2 and +30 %.
+RELIC_WHETSTONE_DESC,"Schwert-Figuren setzen 2 Blutung mehr, dann +30 %.","Sword figures apply 2 more bleed, then +30 %."
 RELIC_VANGUARD_BANNER,Vorhut-Banner,Vanguard Banner
 RELIC_VANGUARD_BANNER_DESC,Vorderste Figur +50 % Angriff.,Front figure +50 % attack.
 RELIC_DEATH_BELL,Totenglocke,Death Bell
@@ -225,19 +230,19 @@ RELIC_DEATH_BELL_DESC,Stirbt ein Verbündeter: hinterste Figur +20 % Angriff (bi
 RELIC_BEGGARS_BOWL,Bettelschale,Beggar's Bowl
 RELIC_BEGGARS_BOWL_DESC,Nach jedem Sieg +2 Gold.,After every victory +2 gold.
 RELIC_ROYAL_COURT,Hofstaat,Royal Court
-RELIC_ROYAL_COURT_DESC,"Je Königin, König oder Ass: alle +5 % Leben.","Per queen, king or ace: all +5 % health."
+RELIC_ROYAL_COURT_DESC,"Je Königin, König oder Legende im Team: alle +1 Leben und +5 % Leben.","Per queen, king or legend in the team: all +1 health and +5 % health."
 TAROT_STRENGTH,Die Kraft,Strength
-TAROT_STRENGTH_DESC,Eine Figur: +{v} % Angriff und Leben (und +2/+2).,A figure: +{v} % attack and health (and +2/+2).
+TAROT_STRENGTH_DESC,"Eine Figur: +2 Angriff, +2 Leben, dazu +{v} % Angriff und Leben.","A figure: +2 attack, +2 health, plus +{v} % attack and health."
 TAROT_MAGICIAN,Der Magier,The Magician
 TAROT_MAGICIAN_DESC,Eine Figur erhält {v} Erfahrung (3 = eine Kopie).,A figure gains {v} experience (3 = one copy).
 TAROT_STAR,Der Stern,The Star
-TAROT_STAR_DESC,Segen: Kampfbeginn Schild = {v} % Leben (mind. 3).,Blessing: battle start shield = {v} % health (at least 3).
+TAROT_STAR_DESC,Segen: Kampfbeginn Schild = {v} % ihres Lebens (mind. 3).,Blessing: battle start shield = {v} % of its health (min. 3).
 TAROT_SUN,Die Sonne,The Sun
 TAROT_SUN_DESC,Segen: +{v} % Angriff.,Blessing: +{v} % attack.
 TAROT_HANGED_MAN,Der Gehängte,The Hanged Man
-TAROT_HANGED_MAN_DESC,"Opfert eine Figur: ihr Kaufpreis als Gold, dazu {v} Seelen.","Sacrifice a figure: its price as gold, plus {v} souls."
+TAROT_HANGED_MAN_DESC,Opfere eine Figur: ihr Kaufpreis in Gold und {v} Seelen. Ihre Ausrüstung kommt ins Fach (wenn Platz ist).,Sacrifice a figure: its price in gold and {v} souls. Its equipment goes to the stash (if there is room).
 TAROT_WHEEL_OF_FORTUNE,Das Rad des Schicksals,Wheel of Fortune
-TAROT_WHEEL_OF_FORTUNE_DESC,Eine Figur: neue Familie und +{v} % Angriff und Leben.,A figure: a new family and +{v} % attack and health.
+TAROT_WHEEL_OF_FORTUNE_DESC,Eine Figur: zufällige andere Familie und +{v} % Angriff und Leben.,A figure: a random other family and +{v} % attack and health.
 PACK_EQUIPMENT,Schmiede-Pack,Forge Pack
 PACK_ARCANA,Arkana-Pack,Arcana Pack
 PACK_RELIC,Reliquien-Pack,Reliquary Pack
@@ -301,7 +306,7 @@ PACT_VANGUARD_PACT,Pakt der Vorhut,Vanguard Pact
 PACT_VANGUARD_PACT_DESC,"Vorderste Figur ×1,5 Angriff und erhält alle Schilde des Teams.",Front figure ×1.5 attack and takes all shields of the team.
 PACT_VANGUARD_PACT_COST,Hinterste Figur -1 Angriff.,Rearmost figure -1 attack.
 PACT_SOUL_HUNGER,Seelenhunger,Soul Hunger
-PACT_SOUL_HUNGER_DESC,"Gegner besiegt: alle Figuren +1/+1, 25 % Chance auf 1 Seele.","Enemy defeated: all figures +1/+1, 25 % chance of 1 soul."
+PACT_SOUL_HUNGER_DESC,"Gegner besiegt: alle Figuren +1 Angriff, +1 Leben. 12,5 % Chance auf 1 Seele (höchstens 1 je Kampf).","Enemy defeated: all figures +1 attack, +1 health. 12.5 % chance of 1 soul (at most 1 per battle)."
 PACT_SOUL_HUNGER_COST,Seelen-Pack kostet +1.,Soul packs cost +1.
 PACT_COST_PREFIX,Preis: %s,Price: %s
 EVENT_ALTAR,Opferaltar,Sacrificial Altar
@@ -335,7 +340,7 @@ OPT_NO_BOSS_RULE,Die nächste Boss-Regel entfällt,The next boss rule is lifted
 OPT_MEGA_ARCANA,1 Seele: Mega-Arcana-Pack,1 soul: mega arcana pack
 OPT_ROB,+8 Gold und ein Relikt – deine hinterste Figur bleibt im Grab,+8 gold and a relic – your rearmost figure stays in the grave
 OPT_SMALL,Nur ein wenig nehmen: +3 Gold,Take just a little: +3 gold
-OPT_DUPLICATE,Figur duplizieren (Stufe 1) für 2 Seelen,Duplicate a figure (level 1) for 2 souls
+OPT_DUPLICATE,Figur kopieren (gleiche Stufe) für 2 Seelen,Copy a figure (same level) for 2 souls
 OPT_TRAIN,Eine Figur gratis +1 Erfahrung,A figure +1 experience for free
 OPT_FIGHT,Kämpfen,Fight
 OPT_DECLINE,Ablehnen,Decline
@@ -376,9 +381,9 @@ OFFER_SACRIFICE_ONE_DESC,Eine Figur geht für immer. Du erhältst Seelen: Rangwe
 OFFER_SACRIFICE_TWO,Doppelopfer,Double offering
 OFFER_SACRIFICE_TWO_DESC,"Zwei Figuren gehen für immer. Du wählst 1 von 3 Pakten: ein starker Vorteil für den ganzen Run, aber jeder Pakt hat einen Preis. Höchstens 3 Pakte.","Two figures are gone for good. Choose 1 of 3 pacts: a strong boon for the whole run, but every pact has a price. At most 3 pacts."
 OFFER_THROW_3,Kupfer,Copper
-OFFER_THROW_3_DESC,Eine magische Ausrüstung (1 Zusatz).,One magic equipment piece (1 bonus).
+OFFER_THROW_3_DESC,Eine magische Ausrüstung mit 1 Bonus.,One magic item with 1 bonus.
 OFFER_THROW_6,Silber,Silver
-OFFER_THROW_6_DESC,Eine seltene Ausrüstung (2 Zusätze).,One rare equipment piece (2 bonuses).
+OFFER_THROW_6_DESC,Eine seltene Ausrüstung mit 2 Boni.,One rare item with 2 bonuses.
 OFFER_THROW_10,Gold,Gold
 OFFER_THROW_10_DESC,Du wählst 1 von 3 seltenen Ausrüstungen.,Choose 1 of 3 rare equipment pieces.
 OFFER_DRINK,Trinken,Drink
@@ -390,7 +395,7 @@ OFFER_NO_BOSS_RULE_DESC,Die Regel des nächsten Bosses entfällt.,The next boss 
 OFFER_MEGA_ARCANA,Großes Blatt,Grand spread
 OFFER_MEGA_ARCANA_DESC,Ein Mega-Arcana-Pack.,A mega arcana pack.
 OFFER_ROB,Plündern,Plunder
-OFFER_ROB_DESC,+8 Gold und ein Relikt. Deine hinterste Figur bleibt im Grab.,+8 gold and a relic. Your rearmost figure stays in the grave.
+OFFER_ROB_DESC,+8 Gold und ein Relikt (bei vollen Plätzen +4 Gold). Deine hinterste Figur bleibt im Grab.,+8 gold and a relic (+4 gold if your places are full). Your rearmost figure stays in the grave.
 OFFER_SMALL,Wenig nehmen,Take a little
 OFFER_SMALL_DESC,"+3 Gold, ohne Risiko.","+3 gold, no risk."
 OFFER_DUPLICATE,Spiegelbild,Reflection
@@ -792,15 +797,18 @@ HINT_FUSION,"Wähle zwei Figuren: Sie verschmelzen zu einer stärkeren, die Fäh
 HINT_TREASURY_TITLE,Die Schatzkammer,The treasury
 HINT_TREASURY,"Für jeden besiegten Boss darfst du einen Schatz wählen: ein Relikt, ein Ass-Pack oder Gold.","For every defeated boss you choose one treasure: a relic, an ace pack or gold."
 UI_SET_TEXT,Schriftgröße,Text size
-UI_MERGE_MAX,Diese Figur hat schon Stufe 3 (Maximum) – die beiden haben nur den Platz getauscht.,This figure is already at level 3 (maximum) – the two only swapped places.
+UI_MERGE_MAX,Diese Figur hat schon die höchste Stufe – die beiden haben nur den Platz getauscht.,This figure is already at the highest level – the two only swapped places.
+UI_MERGE_DOWN_TITLE,Verschmelzen?,Merge?
+UI_MERGE_DOWN,"Stufe %s auf Stufe %s legen? Die Erfahrung geht auf die Figur darunter über, Ausrüstung kommt ins Fach.","Put level %s onto level %s? The experience goes to the figure below, equipment goes to the stash."
+UI_MERGE_DOWN_OK,Verschmelzen,Merge
 UI_MERGE_FUSED,Fusionen und Rezeptfiguren verschmelzen nicht mit Duplikaten – die beiden haben nur den Platz getauscht.,Fusions and recipe figures do not merge with duplicates – the two only swapped places.
 UI_ABILITY_LEVEL,(Stufe %s),(level %s)
 UI_ITEMS,Gegenstände (%d),Items (%d)
 UI_ITEMS_HINT,"Tarot: antippen, dann eine Figur antippen.","Tarot: tap it, then tap a figure."
 UI_RES_TITLE,Übersicht,Overview
-UI_RES_GOLD,Gold: %d. Nach jedem Sieg bekommst du Einkommen und Zinsen (+%d jetzt: 1 je 5 Gold).,Gold: %d. After every win you get income and interest (+%d now: 1 per 5 gold).
+UI_RES_GOLD,Gold: %d. Nach jedem Sieg bekommst du Einkommen und Zinsen (+%d jetzt: 1 je 6 Gold).,Gold: %d. After every win you get income and interest (+%d now: 1 per 6 gold).
 UI_RES_GOLD_CAP,Gold-Effekte im Kampf zählen höchstens %d Gold.,Gold effects in battle count at most %d gold.
-UI_GOLD_SEEN_CAP,Kampf zählt bis %d,Battle counts up to %d
+UI_GOLD_SEEN_CAP,Gold-Effekte: max. %d,Gold effects: max. %d
 UI_RES_SOULS,Seelen: %d. Damit kaufst du Pakte (Seelen-Pack) und zahlst Opfer und Altäre.,Souls: %d. They buy pacts (soul pack) and pay for offerings and altars.
 UI_RES_SLOTS,Plätze: %d von %d belegt. Jeder besiegte Boss gibt einen Platz mehr (bis 6).,Slots: %d of %d used. Every defeated boss adds a slot (up to 6).
 UI_SHOW_ENEMY,Gegner ansehen,View enemy
@@ -944,29 +952,37 @@ ABIL_ASH_PHOENIX,Stirbt er: steht einmal mit halbem Leben wieder auf.,When it di
 UI_UNEQUIP,Ausrüstung abnehmen,Take off equipment
 UI_SELL_EQUIPMENT,Ausrüstung verkaufen (+%d),Sell equipment (+%d)
 RELIC_EMBER_COLLECTOR,Glutsammler,Ember Collector
-RELIC_EMBER_COLLECTOR_DESC,Je 12 Brennen deines Teams: Stab-Figuren +3 % Angriff (bis +60 %).,Per 12 burn your team applies: wand figures +3 % attack (up to +60 %).
+RELIC_EMBER_COLLECTOR_DESC,Je 12 Brennen deines Teams: Stab-Figuren +1 Angriff und +3 % Angriff (bis +10 und +60 %).,Per 12 burn your team applies: wand figures +1 attack and +3 % attack (up to +10 and +60 %).
 RELIC_BONE_COUNTER,Knochenzähler,Bone Counter
-RELIC_BONE_COUNTER_DESC,Je 4 besiegte Gegner: vorderste Figur +3 % Angriff und Leben (bis +60 %).,Per 4 defeated enemies: front figure +3 % attack and health (up to +60 %).
+RELIC_BONE_COUNTER_DESC,"Je 4 besiegte Gegner: vorderste Figur +1 Angriff, +1 Leben und +3 % beides (bis +10 und +60 %).","Per 4 defeated enemies: front figure +1 attack, +1 health and +3 % of both (up to +10 and +60 %)."
 RELIC_BOOK_OF_DEAD,Totenbuch,Book of the Dead
-RELIC_BOOK_OF_DEAD_DESC,Jede verkaufte Figur: alle +3 % Angriff (bis +60 %).,Every figure sold: all +3 % attack (up to +60 %).
+RELIC_BOOK_OF_DEAD_DESC,Je verkaufte Figur: alle +1 Angriff und +3 % Angriff (bis +10 und +60 %).,Per figure sold: all +1 attack and +3 % attack (up to +10 and +60 %).
 RELIC_BLOOD_SEAL,Blutsiegel,Blood Seal
 RELIC_BLOOD_SEAL_DESC,"Je 15 Blutung, die dein Team setzt: Schwert-Figuren setzen dauerhaft +1 Blutung mehr.",Per 15 bleed your team applies: sword figures apply +1 more bleed for good.
 RELIC_WELLSPRING,Lebensquell,Wellspring
-RELIC_WELLSPRING_DESC,Je 10 Heilung: Kelch-Figuren +3 % Leben (bis +60 %).,Per 10 healing: cup figures +3 % health (up to +60 %).
+RELIC_WELLSPRING_DESC,Je 10 Heilung: Kelch-Figuren +1 Leben und +3 % Leben (bis +10 und +60 %).,Per 10 healing: cup figures +1 health and +3 % health (up to +10 and +60 %).
 RELIC_MISERS_PURSE,Geizhals-Beutel,Miser's Purse
-RELIC_MISERS_PURSE_DESC,Je 4 Zinsgold: alle +1 und +3 % Leben (bis +10 und +40 %).,Per 4 interest gold: all +1 and +3 % health (up to +10 and +40 %).
+RELIC_MISERS_PURSE_DESC,Je 4 Zinsgold: alle +1 Leben und +3 % Leben (bis +10 und +40 %).,Per 4 interest gold: all +1 health and +3 % health (up to +10 and +40 %).
 RELIC_FOOLS_MASK,Narrenmaske,Fool's Mask
 RELIC_FOOLS_MASK_DESC,"Vorderste Figur: +100 % Angriff, halbes Leben.","Front figure: +100 % attack, half health."
 RELIC_CROWN_JEWEL,Kronjuwel,Crown Jewel
 RELIC_CROWN_JEWEL_DESC,Alle: +15 % Angriff je Relikt.,All: +15 % attack per relic.
 UI_LEDGER_GROWN,%s wächst,%s grows
+UI_GROWTH_NOW,Jetzt: %s,Now: %s
+UI_GROWTH_NEXT,Nächste Stufe: %d/%d,Next step: %d/%d
+UI_GROW_NONE,noch nichts,nothing yet
+UI_GROW_ATTACK,Angriff +%d · +%d %%,Attack +%d · +%d %%
+UI_GROW_HEALTH,Leben +%d · +%d %%,Health +%d · +%d %%
+UI_GROW_BOTH,Angriff und Leben +%d · +%d %%,Attack and health +%d · +%d %%
+UI_GROW_BLEED,Blutung +%d,Bleed +%d
+UI_LEDGER_GROWN_EXACT,%s: %s → %s,%s: %s → %s
 UI_GROWTH,Stufe %d · %d/%d,Step %d · %d/%d
 RELIC_FUSE_CORD,Zündschnur,Fuse Cord
 RELIC_FUSE_CORD_DESC,Setzt ein Verbündeter Brennen: alle anderen +5 % Angriff (bis +100 % je Kampf).,An ally applies burn: all others +5 % attack (up to +100 % per battle).
 RELIC_BLOOD_RITE,Blutritus,Blood Rite
-RELIC_BLOOD_RITE_DESC,Setzt ein Verbündeter Blutung: vorderster Gegner verliert 3 % Leben.,An ally applies bleed: the front enemy loses 3 % health.
+RELIC_BLOOD_RITE_DESC,Setzt ein Verbündeter Blutung: der vorderste Gegner verliert 3 % seines Lebens (einmal je Blutung).,An ally applies bleed: the front enemy loses 3 % of its health (once per bleed).
 RELIC_SPRING_CHOIR,Quellchor,Spring Choir
-RELIC_SPRING_CHOIR_DESC,Wird ein Verbündeter geheilt: alle anderen Schild 3 % Leben.,An ally is healed: all others shield 3 % health.
+RELIC_SPRING_CHOIR_DESC,Wird ein Verbündeter geheilt: jede andere Figur Schild = 3 % ihres Lebens.,An ally is healed: every other figure gains shield = 3 % of its health.
 UI_LEDGER_OVERKILL,Overkill,Overkill
 UI_CHAIN,Kette ×%d,Chain ×%d
 UI_WHEEL_TITLE,Glücksrad,Wheel of Fortune
@@ -1161,7 +1177,7 @@ UI_TALENT_TITLE,Talent für %s,Talent for %s
 UI_HERO_LEVEL,Stufe %d,Level %d
 UI_CHOOSE_HERO,Wähle deinen Helden,Choose your hero
 ABIL_HERO_NOVICE,Kampfbeginn: Schild {v}.,Battle start: shield {v}.
-ABIL_HERO_USURER,Kampfbeginn: +{v} Angriff je 10 Gold.,Battle start: +{v} attack per 10 gold.
+ABIL_HERO_USURER,Kampfbeginn: +{v} Angriff je 20 Gold (höchstens +10 / +20 / +30 je Heldenstufe).,Battle start: +{v} attack per 20 gold (at most +10 / +20 / +30 by hero level).
 ABIL_HERO_FENCER,Nach dem Angriff: Ziel Blutung {v}.,After attacking: target bleed {v}.
 ABIL_HERO_EMBER_MOTHER,Nach dem Angriff: Ziel Brennen {v}.,After attacking: target burn {v}.
 ABIL_HERO_TIDE_PRIESTESS,Zugbeginn: heilt den vordersten Verbündeten um {v}.,Turn start: heals the front ally by {v}.
@@ -1234,7 +1250,7 @@ FIG_REAPER_OF_CROWNS,Kronenschnitter,Reaper of Crowns
 ABIL_REAPER_OF_CROWNS,"Kampfbeginn: Schilde werden Blutung. Nach Angriff: Blutung {v}, Geschwächte sterben sofort.","Battle start: shields become bleed. After attacking: bleed {v}, the weakened die at once."
 SPECIAL_REAPER_OF_CROWNS,Kronenfall,Fall of Crowns
 FIG_VERDICT_KNIGHT,Urteilsritter,Verdict Knight
-ABIL_VERDICT_KNIGHT,Kampfbeginn: Schilde werden Blutung. Nach Angriff: Blutung trifft sofort ×{v}.,Battle start: shields become bleed. After attacking: bleed strikes at once ×{v}.
+ABIL_VERDICT_KNIGHT,Kampfbeginn: jeder Schildpunkt wird Blutung. Nach Angriff: Blutung des Ziels trifft sofort ×{v}.,Battle start: every shield point becomes bleed. After attacking: the target's bleed strikes at once ×{v}.
 SPECIAL_VERDICT_KNIGHT,Urteilsspruch,Verdict
 FIG_FINAL_JUDGMENT,Jüngstes Gericht,Final Judgment
 ABIL_FINAL_JUDGMENT,Kampfbeginn: Schilde werden Blutung {v}. Nach Angriff: setzt Blutung und lässt sie sofort zuschlagen.,Battle start: shields become bleed {v}. After attacking: applies bleed and makes it strike at once.
@@ -1252,7 +1268,7 @@ UI_FUSION_BOOK,Fusionswege,Fusion paths
 UI_TALENT_TREE,Talentbaum,Talent tree
 UI_TALENT_TREE_TITLE,Talente: %s,Talents: %s
 UI_TALENT_TREE_HINT,Gold = gewählt. Bei jedem Stufenaufstieg wählst du 1 von 3.,Gold = chosen. On every level-up you pick 1 of 3.
-UI_HERO_OBJECTS,"Der Held trägt eine Waffe und einen Segen (Stärke, Stern, Sonne).","The hero carries one weapon and one blessing (Strength, Star, Sun)."
+UI_HERO_OBJECTS,"Der Held trägt 1 Waffe und 1 Karte: Kraft, Stern, Sonne, Turm, Herrscherin, Mond oder Welt.","The hero carries 1 weapon and 1 card: Strength, Star, Sun, Tower, Empress, Moon or World."
 UI_OBJECT_PLACES,Plätze:,Places:
 
 FIG_CORPSE_PAWNER,Leichenpfänder,Corpse Pawner
@@ -1266,7 +1282,7 @@ ABIL_CUTTHROAT,Kampfbeginn: hinterster Gegner Blutung {v}.,Battle start: rearmos
 RELIC_HALO,Heiligenschein,Halo
 RELIC_HALO_DESC,Jede Figur hat einen 2. Segensplatz.,Every figure has a 2nd blessing place.
 RELIC_SOUL_LANTERN,Seelenlaterne,Soul Lantern
-RELIC_SOUL_LANTERN_DESC,Je 2 ausgegebene Seelen: Fusionen +4 % Angriff und Leben (bis +40 %).,Per 2 souls spent: fusions +4 % attack and health (up to +40 %).
+RELIC_SOUL_LANTERN_DESC,"Je 2 ausgegebene Seelen: Fusionen +1 Angriff, +1 Leben und +4 % beides (bis +5 und +40 %).","Per 2 souls spent: fusions +1 attack, +1 health and +4 % of both (up to +5 and +40 %)."
 RELIC_PAGES_BANNER,Bubenbanner,Pages' Banner
 RELIC_PAGES_BANNER_DESC,Buben +15 % Angriff je Bube im Team.,Pages +15 % attack per page in the team.
 ENEMY_DROWNED_PILGRIM,Ertrunkener Pilger,Drowned Pilgrim
@@ -1322,11 +1338,27 @@ BLESSING_SOULFIRE,Seelenfeuer,Soulfire
 BLESSING_SOULFIRE_DESC,+3 Seelen nach jedem Sieg.,+3 souls after every win.
 PACK_ENDLESS_RELIC,Abgrund-Reliquien,Abyss Relics
 RELIC_ABYSS_CROWN,Krone des Abgrunds,Crown of the Abyss
-RELIC_ABYSS_CROWN_DESC,Alle: +6 % Angriff und Leben je Endlos-Ante.,All: +6 % attack and health per endless ante.
+RELIC_ABYSS_CROWN_DESC,Jede Figur: Angriff und Leben +6 % je Endlos-Ante (höchstens +60 %).,Every figure: attack and health +6 % per endless ante (at most +60 %).
 RELIC_ETERNAL_ENGINE,Ewiges Uhrwerk,Eternal Clockwork
-RELIC_ETERNAL_ENGINE_DESC,"Alle: Angriff ×1,08 je Endlos-Ante.",All: attack ×1.08 per endless ante.
+RELIC_ETERNAL_ENGINE_DESC,"Jede Figur: Angriff ×1,08 je Endlos-Ante, vervielfacht sich (höchstens ×2,5).","Every figure: attack ×1.08 per endless ante, compounding (at most ×2.5)."
 RELIC_VOID_WARD,Leerenschild,Void Ward
-RELIC_VOID_WARD_DESC,Kampfbeginn: Schild 5 % Leben je Endlos-Ante (bis 50 %).,Battle start: shield 5 % health per endless ante (up to 50 %).
+RELIC_VOID_WARD_DESC,Kampfbeginn: Jede Figur erhält Schild = 5 % ihres Lebens je Endlos-Ante (höchstens 50 %).,Battle start: every figure gains shield = 5 % of its health per endless ante (at most 50 %).
+RELIC_ABYSS_MAW,Schlund der Tiefe,Maw of the Deep
+RELIC_ABYSS_MAW_DESC,Kampfbeginn: Jeder Gegner verliert 3 % seines Lebens je Endlos-Ante (höchstens 30 %).,Battle start: every enemy loses 3 % of its health per endless ante (at most 30 %).
+RELIC_ABYSS_VEIL,Schleier der Leere,Veil of the Void
+RELIC_ABYSS_VEIL_DESC,Jede Figur erleidet 3 % weniger Schaden je Endlos-Ante (höchstens 30 % weniger).,Every figure takes 3 % less damage per endless ante (at most 30 % less).
+RELIC_ABYSS_CHOIR,Chor der Tiefe,Choir of the Deep
+RELIC_ABYSS_CHOIR_DESC,"Fähigkeitswerte jeder Figur ×1,05 je Endlos-Ante (höchstens ×1,5).",Every figure's ability values ×1.05 per endless ante (at most ×1.5).
+RELIC_ABYSS_PYRE,Schwarzes Feuer,Black Fire
+RELIC_ABYSS_PYRE_DESC,"Stab-Figuren, die Brennen setzen, setzen 1 Brennen mehr je Endlos-Ante (höchstens 8 mehr).",Wand figures that apply burn apply 1 more burn per endless ante (at most 8 more).
+RELIC_ABYSS_MOON,Blutsichel,Blood Sickle
+RELIC_ABYSS_MOON_DESC,"Schwert-Figuren, die Blutung setzen, setzen 1 Blutung mehr je Endlos-Ante (höchstens 8 mehr).",Sword figures that apply bleed apply 1 more bleed per endless ante (at most 8 more).
+RELIC_ABYSS_SPRING,Tiefenquell,Deep Spring
+RELIC_ABYSS_SPRING_DESC,Kelch-Figuren heilen zu Beginn jedes Zuges 1 % ihres Lebens je Endlos-Ante (höchstens 8 %).,Cup figures heal 1 % of their health at the start of every turn per endless ante (at most 8 %).
+RELIC_ABYSS_HOARD,Hort der Tiefe,Hoard of the Deep
+RELIC_ABYSS_HOARD_DESC,Nach jedem Sieg: 1 Gold mehr je Endlos-Ante (höchstens 8 Gold mehr).,After every victory: 1 more gold per endless ante (at most 8 more gold).
+RELIC_ABYSS_REAPER,Sense der Tiefe,Scythe of the Deep
+RELIC_ABYSS_REAPER_DESC,"Nach einem Angriff: Hat das Ziel weniger als 2 % Leben je Endlos-Ante (höchstens 20 %), stirbt es sofort.","After an attack: if the target has less than 2 % health per endless ante (at most 20 %), it dies at once."
 UI_FUSION_ASCENDED,"Aufgestiegene Form, höchste Stufe","Ascended form, highest stage"
 FIG_AUREATE_CITADEL,Goldene Zitadelle,Aureate Citadel
 FIG_MIDAS_APOTHEOSIS,Midas' Verklärung,Midas Apotheosis
@@ -1355,24 +1387,26 @@ SPECIAL_LAST_JUDGMENT,Urteilsspruch,Verdict
 UI_ECHO,Echo!,Echo!
 UI_LEVEL_ROMAN,Stufe %s,Level %s
 SOURCE_FUSION_BOND,Fusionsbund: +10 % Angriff und Leben je weitere Fusionsfigur.,Fusion bond: +10 % attack and health per further fusion figure.
+SOURCE_RITUAL,Ritualkreis: +1 Angriff und +1 Leben je Nachbar derselben Familie.,Ritual circle: +1 attack and +1 health per neighbour of the same family.
+SOURCE_HERO,Held: Seine Talente oder seine Synergie stärken diese Figur (Werte siehe Held).,Hero: its talents or synergy strengthen this figure (values: see hero).
 SOURCE_ANTE_BLESSING,Segen der Tiefe wirkt auf diese Figur.,Blessing of the depths affects this figure.
 TAROT_JUDGEMENT,Das Gericht,Judgement
-TAROT_JUDGEMENT_DESC,Eine Figur: Fähigkeit +{v} %.,A figure: ability +{v} %.
+TAROT_JUDGEMENT_DESC,"Eine Figur: Schild, Brennen, Blutung, Fluch, Heilung und Schaden ihrer Fähigkeit +{v} %.","A figure: shield, burn, bleed, curse, healing and damage of its ability +{v} %."
 TAROT_TOWER,Der Turm,The Tower
 TAROT_TOWER_DESC,"Eine Figur: +{v} % Angriff, −20 % Leben.","A figure: +{v} % attack, −20 % health."
 TAROT_WORLD,Die Welt,The World
-TAROT_WORLD_DESC,Eine Figur: +1 Platz für Karten (einmal je Figur).,A figure: +1 card place (once per figure).
+TAROT_WORLD_DESC,Eine Figur oder der Held: +1 Kartenplatz (einmal je Figur).,A figure or the hero: +1 card place (once per figure).
 TAROT_MOON,Der Mond,The Moon
-TAROT_MOON_DESC,Eine Figur: Schutz {v} %.,A figure: protection {v} %.
+TAROT_MOON_DESC,Eine Figur nimmt {v} % weniger Schaden (höchstens −40 %).,A figure takes {v} % less damage (at most −40 %).
 TAROT_EMPRESS,Die Herrscherin,The Empress
 TAROT_EMPRESS_DESC,Eine Figur: +{v} % Leben.,A figure: +{v} % health.
 TAROT_CHARIOT,Der Wagen,The Chariot
-TAROT_CHARIOT_DESC,Eine Figur: Fähigkeit +{v}× je Kampf.,A figure: ability +{v}× per battle.
+TAROT_CHARIOT_DESC,Eine Figur: Die ersten {v} Auslösungen ihrer Fähigkeit je Kampf wirken doppelt.,A figure: the first {v} triggers of its ability each battle happen twice.
 UI_RELIC_POWER,Stärke ×{v} · wächst jede Ante +5 %,Power ×{v} · grows +5 % every ante
 UI_PCT_ATTACK,%s % Angriff,%s % attack
 UI_PCT_HEALTH,%s % Leben,%s % health
-UI_PCT_ABILITY,Fähigkeit %s %,ability %s %
-UI_TAROT_ECHO,Fähigkeit +%d× je Kampf,ability +%d× per battle
+UI_PCT_ABILITY,Fähigkeitswerte %s %,Ability values %s %
+UI_TAROT_ECHO,Fähigkeit: erste %d Auslösungen doppelt,Ability: first %d triggers twice
 UI_TAROT_WORLD,+1 Platz,+1 place
 RELIC_MIRROR_RELIC,Zerrspiegel,Distorting Mirror
 RELIC_MIRROR_RELIC_DESC,Wirkt wie das Relikt links daneben.,Acts as the relic to its left.
@@ -1381,7 +1415,7 @@ RELIC_SECOND_LANCE_DESC,Die 2. Figur greift mit an (halber Schaden).,The 2nd fig
 RELIC_REAPER_SCYTHE,Schnittersense,Reaper's Scythe
 RELIC_REAPER_SCYTHE_DESC,Überschuss-Schaden trifft den nächsten Gegner.,Excess damage hits the next enemy.
 RELIC_EMPTY_THRONE,Leerer Thron,Empty Throne
-RELIC_EMPTY_THRONE_DESC,+30 % Angriff und Leben je leerem Teamplatz.,+30 % attack and health per empty team place.
+RELIC_EMPTY_THRONE_DESC,+30 % Angriff und Leben je leerem Teamplatz (höchstens 3).,+30 % attack and health per empty team place (at most 3).
 RELIC_ECHO_BELL,Echoglocke,Echo Bell
 RELIC_ECHO_BELL_DESC,Kampfbeginn wirkt zweimal.,Battle start acts twice.
 RELIC_TWILIGHT_SEAL,Zwielichtsiegel,Twilight Seal

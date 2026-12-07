@@ -64,11 +64,11 @@ func test_duplicate_merges_and_levels_up_after_three() -> void:
 	var run := _planning_run()
 	run.gold = 100
 	run.row[0] = {"uid": 99, "def_id": "coin_squire", "xp": 0}
-	for i in 3:
+	for i in 4:  # owner 06.12.: level II after 4 copies, III after 8
 		run.shop[0] = "coin_squire"
 		assert_true(run.buy(0, 0))
 	assert_eq(run.figure_level(run.row[0]), 2)
-	for i in 3:
+	for i in 4:
 		run.shop[0] = "coin_squire"
 		run.buy(0, 0)
 	assert_eq(run.figure_level(run.row[0]), 3)
@@ -76,7 +76,7 @@ func test_duplicate_merges_and_levels_up_after_three() -> void:
 
 func test_sell_value_is_half_price_plus_level_bonus() -> void:
 	var run := _planning_run()
-	run.row[1] = {"uid": 50, "def_id": "the_judge", "xp": 9}
+	run.row[1] = {"uid": 50, "def_id": "the_judge", "xp": RunState.XP_FOR_LEVEL[1]}
 	var before := run.gold
 	assert_true(run.sell(1))
 	assert_eq(run.gold, before + 4 + 1, "king 8 / 2 + level 2 bonus")
@@ -98,13 +98,13 @@ func test_reroll_price_rises() -> void:
 	assert_eq(run.reroll_price(), 5)
 	run.reroll()
 	assert_eq(run.gold, 15)
-	assert_eq(run.reroll_price(), 6)
+	assert_eq(run.reroll_price(), 7, "+2 per reroll")
 	run.free_rerolls = 2
 	assert_eq(run.reroll_price(), 0)
 	run.reroll()
 	run.reroll()
 	assert_eq(run.gold, 15, "two free rerolls")
-	assert_eq(run.reroll_price(), 6)
+	assert_eq(run.reroll_price(), 7)
 
 
 func test_slots_cannot_be_bought() -> void:
@@ -114,13 +114,13 @@ func test_slots_cannot_be_bought() -> void:
 
 func test_income_with_difficulty_bonus_and_interest() -> void:
 	var run := _run()
-	run.choose_enemy(2)  # hard: +5 gold (no loot pack any more)
+	run.choose_enemy(2)  # hard: +4 gold (no loot pack any more)
 	run.gold = 12
 	run.apply_battle_result({"victory": true, "gold_after": 12})
-	# 12 gold -> interest 2; income 4 + 5 + 2 = 11 (+ coin figures' win gold).
+	# 12 gold -> interest 2 (1 per 6); income 3 + 4 + 2 = 9 (+ coin figures' win gold).
 	var extra := int(run.last_income["extra"])
-	assert_eq(run.gold, 23 + extra)
-	assert_eq(run.last_income["bonus"], 5)
+	assert_eq(run.gold, 21 + extra)
+	assert_eq(run.last_income["bonus"], 4)
 	assert_eq(run.last_income["interest"], 2)
 	assert_false(run.last_income.get("loot", false))
 	assert_true(run.open_pack.is_empty(), "no loot pack any more")

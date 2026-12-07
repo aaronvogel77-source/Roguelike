@@ -96,7 +96,7 @@ func test_upgrades_cost_more_per_level_and_apply() -> void:
 	assert_eq(run.reroll_price(), 4, "first reroll 5 - 1")
 	run.gold = 20
 	run.reroll()
-	assert_eq(run.reroll_price(), 6)
+	assert_eq(run.reroll_price(), 7, "5 + 2 per reroll")
 
 
 func test_heroes_free_or_by_quest() -> void:

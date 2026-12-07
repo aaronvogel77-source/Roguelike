@@ -151,7 +151,12 @@ static func apply(battle: BattleSimulator, owner: BattleUnit, effect: String, va
 			return cursed
 		"attack_per_ten_gold":
 			# Debt Collector: +value attack for every full 10 gold the player owns.
-			var bonus := battle.gold / 10 * int(value)
+			# The Usurer hero: every 20 gold, at most 10 / 20 / 30 (owner 06.12.).
+			var per := int(context.get("ability", {}).get("per", 10))
+			var bonus := battle.gold / maxi(per, 1) * int(value)
+			var bonus_caps: Array = context.get("ability", {}).get("caps", [])
+			if not bonus_caps.is_empty():
+				bonus = mini(bonus, int(bonus_caps[clampi(owner.level - 1, 0, bonus_caps.size() - 1)]))
 			if bonus <= 0:
 				return false
 			owner.attack += bonus

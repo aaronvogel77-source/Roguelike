@@ -73,8 +73,17 @@ func _rebuild() -> void:
 		offers.add_child(none)
 	# Few offers get big rows (the screen is not half empty); many stay compact.
 	_big_rows = pairs.size() <= 2
+	# Blood moon (owner 07.12.): mark pairs that need the same figure - only one of them can happen.
+	var uses := {}
 	for pair in pairs:
-		offers.add_child(_offer_row(pair[0], pair[1]))
+		for index in pair:
+			uses[index] = int(uses.get(index, 0)) + 1
+	for pair in pairs:
+		var shared := -1
+		for index in pair:
+			if int(uses[index]) > 1:
+				shared = index
+		offers.add_child(_offer_row(pair[0], pair[1], shared))
 	# The fusion paths open as their own big table (owner: not squeezed in here).
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -117,7 +126,7 @@ func _possible_pairs() -> Array:
 
 
 ## A + B -> result, the result's ability in one line and the fuse button.
-func _offer_row(main: int, partner: int) -> Control:
+func _offer_row(main: int, partner: int, shared := -1) -> Control:
 	var preview := Fusion.preview(_run, main, partner)
 	var panel := PanelContainer.new()
 	var frame := UiTheme.panel_frame()
@@ -149,6 +158,9 @@ func _offer_row(main: int, partner: int) -> Control:
 	var text := tr("ABIL_" + result_id.to_upper()).replace("{v}",
 		NumberFormat.ability_value(ability["effect"], float(ability["values"][0])))
 	info.add_child(_rich(Keywords.colorize(text), 21 if _big_rows else 17, 300))
+	if shared >= 0:
+		info.add_child(_label(tr("UI_FUSION_SHARED") % tr(ContentDb.name_key(_db.figures[_run.row[shared]["def_id"]])),
+			16, Palette.DANGER))
 	var cost := _run.fusion_cost(preview)
 	# The button sits beside the text (not below): the rows stay low, more fit on one screen.
 	var fuse := _button(tr("UI_FUSE_FREE") if cost == 0 else tr("UI_FUSE_FOR_SOULS") % cost, Vector2(190, 52),
@@ -236,6 +248,7 @@ func _path_card(id: String, lit: bool) -> Control:
 func _on_fuse(main: int, partner: int) -> void:
 	var preview := Fusion.preview(_run, main, partner)
 	Sound.play("fusion")
+	var free_left := int(_run.fusion_offer.get("left", 0))
 	if not _run.fuse(main, partner):
 		_rebuild()
 		return
@@ -244,6 +257,8 @@ func _on_fuse(main: int, partner: int) -> void:
 	var title := tr("UI_FUSION_DISCOVERED") % tr(ContentDb.name_key(definition))
 	var text := tr("ABIL_" + recipe.to_upper()).replace("{v}",
 		NumberFormat.ability_value(definition["ability"]["effect"], float(definition["ability"]["values"][0])))
+	if _run.fusion_offer.is_empty() and free_left > 1:  # owner 07.12.: say why the free fusion is gone
+		text += "\n\n" + tr("UI_FUSION_FREE_LAPSED") % (free_left - 1)
 	finished.emit(title, text)
 
 

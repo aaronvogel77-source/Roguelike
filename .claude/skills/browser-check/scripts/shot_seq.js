@@ -8,7 +8,12 @@ const { chromium, devices } = require('playwright');
   const [out, query, stepsJson] = process.argv.slice(2);
   const steps = JSON.parse(stepsJson || '[]');
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-  const ctx = await browser.newContext({ ...devices['iPhone 13 landscape'] });
+  const device = { ...devices[process.env.DEVICE || 'iPhone 13 landscape'] };  // DEVICE=... picks another phone
+  if (process.env.VIEWPORT) {  // VIEWPORT=852x393: e.g. an iPhone 14 Pro home-screen app (no browser bars)
+    const [w, h] = process.env.VIEWPORT.split('x').map(Number);
+    device.viewport = { width: w, height: h };
+  }
+  const ctx = await browser.newContext(device);
   const page = await ctx.newPage();
   page.on('console', m => { if (m.type() === 'error' || m.text().includes('ERROR')) console.log('ERR', m.text().slice(0, 300)); });
   await page.goto('http://localhost:8765/index.html' + (query || ''));

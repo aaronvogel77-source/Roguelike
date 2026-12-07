@@ -224,8 +224,9 @@ func test_endless_shop_offers_growing_relics() -> void:
 	assert_eq(run.packs[run.packs.size() - 1]["type"], "endless_relic")
 	var rng := RandomNumberGenerator.new()
 	var contents := Items.pack_contents(_db, run.packs[run.packs.size() - 1], run.act, rng, run.relics)
-	assert_eq(contents.size(), 2)
-	assert_has(["abyss_crown", "eternal_engine", "void_ward"], contents[0]["id"])
+	assert_eq(contents.size(), 3)
+	assert_has(["abyss_crown", "eternal_engine", "void_ward", "abyss_maw", "abyss_veil", "abyss_choir",
+		"abyss_pyre", "abyss_moon", "abyss_spring", "abyss_hoard", "abyss_reaper"], contents[0]["id"])
 	run.row = [{"uid": 1, "def_id": "coin_squire", "xp": 0}, null, null]
 	run.relics.append("abyss_crown")
 	run.relic_meta["abyss_crown"] = {"rarity": 0, "since": run.act}

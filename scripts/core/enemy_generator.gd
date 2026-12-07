@@ -20,7 +20,7 @@ static var BOSS_RETINUE := [2.0, 22.0]
 ## Easy / medium / hard options in the enemy choice.
 static var DIFFICULTY_FACTOR := [0.75, 1.0, 1.35]
 ## Extra gold for winning against easy / medium / hard (and bosses).
-const DIFFICULTY_BONUS := [0, 3, 5]
+static var DIFFICULTY_BONUS := [0, 2, 4]  # owner 06.12.: less gold (was 0 / 3 / 5)
 const BOSS_BONUS := 4
 ## Enemy row capacity in card widths (a boss figure takes 2-3 of them).
 const MAX_TEAM := 6
@@ -208,6 +208,7 @@ static func options(db: ContentDb, region: String, act: int, fight: int, rng: Ra
 	var result: Array = []
 	for difficulty in 3:
 		_apply_ante_scale(teams[difficulty]["team"], act)
+		_apply_early_strength(teams[difficulty]["team"], act, difficulty)
 		result.append({"kind": "normal", "difficulty": difficulty, "theme": teams[difficulty]["theme"],
 			"bonus": DIFFICULTY_BONUS[difficulty], "team": teams[difficulty]["team"]})
 	return result
@@ -229,6 +230,21 @@ static func _apply_ante_scale(team: Array, ante: int, boss_id: String = "", awak
 		var ability := ability_scale(ante)
 		if f != Vector2.ONE or ability > 1.0:
 			unit["scale"] = [f.x, f.y, ability]
+
+
+## Antes 1-3 (owner 06.12.: the start was too easy even on "hard"): medium
+## and hard bands get extra attack and health; easy stays as it is.
+static var EARLY_STRENGTH := [1.0, 1.08, 1.18]
+const EARLY_UNTIL := 3
+
+
+static func _apply_early_strength(team: Array, ante: int, difficulty: int) -> void:
+	if ante > EARLY_UNTIL or float(EARLY_STRENGTH[difficulty]) == 1.0:
+		return
+	var factor := float(EARLY_STRENGTH[difficulty])
+	for unit in team:
+		var scale: Array = unit.get("scale", [1.0, 1.0, ability_scale(ante)])
+		unit["scale"] = [float(scale[0]) * factor, float(scale[1]) * factor, float(scale[2])]
 
 
 ## Rough fighting strength of a team: sum of attack × health (with levels).

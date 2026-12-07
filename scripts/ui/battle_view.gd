@@ -578,6 +578,8 @@ func _play_events(token: int) -> void:
 			"burn_tick":
 				Sound.play("burn", -8.0)
 				_float_on(event["uid"], tr("UI_BURN_TICK") % [event["from"], event["to"]], Emblem.COLORS["burn"])
+				if not _skipping:  # the fire flares up on the burning figure
+					_stage.play_anim(int(event["uid"]), "burn", "receive", _stage_speed())
 			"blessing":
 				await _show_trigger({"uid": event["uid"], "effect": "gain_shield", "targets": [event["uid"]], "passive": true})
 			"trigger":
@@ -681,7 +683,7 @@ func _show_trigger(event: Dictionary) -> void:
 		return
 	# Pixel projectiles fly to every other target; on itself it bursts around
 	# the figure. The emblem rises above to name the effect.
-	_stage.ability_fx(event["uid"], kind, event["targets"], _stage_speed())
+	_stage.ability_fx(event["uid"], kind, event["targets"], _stage_speed(), String(event["effect"]))
 	_rise_emblem(kind, _stage.screen_top(event["uid"]))
 	await _wait(0.55)
 
@@ -893,6 +895,8 @@ func _animate_revive(event: Dictionary) -> void:
 	if unit == null:
 		return
 	unit.revive(0.4 / _stage_speed())
+	if not _skipping:  # holy light on the risen figure
+		_stage.play_anim(int(event["uid"]), "revive", "receive", _stage_speed(), 0.1 / _stage_speed())
 	_float_on(event["uid"], tr("UI_REVIVED"), Palette.PARCHMENT)
 	await _wait(0.3)
 

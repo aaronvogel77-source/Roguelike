@@ -54,7 +54,9 @@ func _build(db: ContentDb, card_size: Vector2, compact: bool) -> void:
 			title = ItemText.tarot_name(entry["id"])
 			border = Emblem.COLORS["tarot"]
 			var rank := int(entry.get("rarity", 0))
-			lines = [ItemText.tarot_text(entry["id"], rank)]
+			# The value it really gives (shares grow in endless, audit 07.12.).
+			lines = [ItemText.tarot_text_value(entry["id"], float(entry["value"])) if entry.has("value")
+				else ItemText.tarot_text(entry["id"], rank)]
 			if rank > 0:  # rarer cards: rarity in its colour above the effect (owner 30.11.)
 				var scale_rarity: int = ItemText.TAROT_RARITY[clampi(rank, 0, 3)]
 				lines.push_front("[color=#%s]%s[/color]" % [ItemText.RARITY_COLORS[scale_rarity].to_html(false),
@@ -72,8 +74,9 @@ func _build(db: ContentDb, card_size: Vector2, compact: bool) -> void:
 				lines.append(TranslationServer.translate("UI_RELIC_POWER").replace("{v}", NumberFormat.decimal(snappedf(float(entry["power"]), 0.01))))
 			if entry.has("growth"):  # growing relic: step and progress to the next
 				var growth: Dictionary = entry["growth"]
-				lines.append(TranslationServer.translate("UI_GROWTH") % [int(growth["steps"]),
-					int(growth["count"]) % int(growth["per"]), int(growth["per"])])
+				lines.append(TranslationServer.translate("UI_GROWTH_NOW") % ItemText.relic_growth_text(
+					String(entry["id"]), int(growth["steps"]), float(entry.get("power", 1.0))))
+				lines.append(TranslationServer.translate("UI_GROWTH_NEXT") % [int(growth["count"]) % int(growth["per"]), int(growth["per"])])
 		"pact":
 			emblem_kind = "pact"
 			var key := "PACT_" + String(entry["id"]).to_upper()
@@ -126,9 +129,8 @@ func _build(db: ContentDb, card_size: Vector2, compact: bool) -> void:
 		_build_framed(card_size, margin, emblem_kind, subtitle, border)
 		if unique or _is_mythic():
 			_add_unique_shine(card_size, _is_mythic())
-		elif int(entry.get("fit", 0)) > 0:  # synergy hint: glows and names how many figures it fits
+		elif int(entry.get("fit", 0)) > 0:  # synergy hint: it glows (the "Passt: N" line is gone, owner 06.12.)
 			_add_rarity_shine(card_size, false)
-			_add_fit_tag(card_size, int(entry["fit"]))
 		return
 	var column := VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -227,7 +229,7 @@ func _add_growth_badge(card_size: Vector2) -> void:
 	var steps := int(entry.get("growth", {}).get("steps", 0))
 	if steps <= 0:
 		return
-	var badge := _label("+%d" % steps, 15, Palette.GOLD)
+	var badge := _label("+%d" % steps, 15, Palette.GOLD)  # the step count; the text spells out what it gives
 	badge.add_theme_color_override("font_outline_color", Color.BLACK)
 	badge.add_theme_constant_override("outline_size", 5)
 	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -376,22 +378,6 @@ func _build_framed(card_size: Vector2, margin: int, emblem_kind: String, subtitl
 	name.autowrap_mode = TextServer.AUTOWRAP_OFF
 	name.clip_text = true
 	place.call(name, name_box[0], name_box[1], w * 0.15)
-
-
-## "Passt: 3" above a relic that fits figures of the team (owner 04.12.).
-func _add_fit_tag(card_size: Vector2, fit: int) -> void:
-	var key := "UI_RELIC_EMPTY" if entry.get("id", "") == "empty_throne" else "UI_RELIC_FIT"
-	var tag := _label(TranslationServer.translate(key) % fit, 16, Palette.GOLD)
-	tag.add_theme_color_override("font_outline_color", Color.BLACK)
-	tag.add_theme_constant_override("outline_size", 6)
-	# In a plain holder: the card (a container) would otherwise lay the tag over its text.
-	var holder := Control.new()
-	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(holder)
-	tag.size = Vector2(card_size.x, 24)
-	resized.connect(func() -> void: tag.size.x = size.x)
-	tag.position = Vector2(0, -26)
-	holder.add_child(tag)
 
 
 ## PixelLab light burst behind a rare (gold) or mythic (polychrome) tarot card.

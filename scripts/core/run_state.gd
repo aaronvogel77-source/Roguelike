@@ -24,8 +24,10 @@ const CROWN_ANTES := [4, 6]
 const RANK_PRICES := {"page": 3, "knight": 4, "queen": 6, "king": 8, "legend": 10}
 const SHOP_FIGURE_SLOTS := 3
 const REROLL_BASE := 5
-const BASE_INCOME := 4
-const GOLD_PER_INTEREST := 5
+## Each further reroll in the same shop costs this much more (owner 06.12.: was 1).
+const REROLL_STEP := 2
+const BASE_INCOME := 3  # owner 06.12.: about a quarter less gold (was 4)
+const GOLD_PER_INTEREST := 6  # owner 06.12.: was 5
 const MAX_INTEREST := 5
 const SHOP_PACK_SLOTS := 2
 const MAX_RELICS := 3
@@ -37,7 +39,7 @@ const TAROT_VALUE := 4
 const MAX_PACTS := 3
 const BOSS_SOULS := 2
 ## Gold for a won boss fight (paid with the income, no extra screen).
-const BOSS_GOLD := 6
+const BOSS_GOLD := 5  # owner 06.12.: was 6
 ## Boss treasury: gold treasure and the soul fallback when the relic bar is full.
 const TREASURE_GOLD := 12
 const TREASURE_SOULS := 3
@@ -50,7 +52,7 @@ const DEATH_SOUL_CHANCE := 0.05
 ## The hero's own object place (equipment, blessing, Strength): index for the object functions.
 const HERO_SLOT := -2
 const MAX_EXTRA_OBJECTS := 2
-const KILL_SOUL_CHANCE := 0.25  # Soul Hunger pact
+const KILL_SOUL_CHANCE := 0.125  # Soul Hunger pact (owner 06.12.: halved, at most 1 per fight)
 ## Negative events: what they take and give.
 const NEGATIVE_EVENTS := ["tax_raid", "plague", "ambush", "curse_fog"]
 const TAX_SHARE := 0.3
@@ -67,7 +69,8 @@ const REWARD_SKIP_GOLD := 2
 const XP_PER_DUPLICATE := 3
 const XP_PER_WIN := 1
 ## Levels I-III; IV and V only in the endless antes (owner 29.11.).
-const XP_FOR_LEVEL := [0, 9, 18, 30, 45]
+## Owner 06.12.: slower levelling (was 0 / 9 / 18 / 30 / 45): II after 4 copies, III after 8.
+const XP_FOR_LEVEL := [0, 12, 24, 39, 57]  # owner 06.12.: slower (4 / 8 / 13 / 19 copies; was 3 / 6 / 10 / 15)
 const RANKS := ["page", "knight", "queen", "king"]
 ## Shop rank odds in percent (page, knight, queen, king) from the given act on.
 ## Rarer strong figures (owner 30.11.: rarer than the supervisor's proposal).
@@ -304,12 +307,12 @@ func figure_level(figure: Dictionary) -> int:
 	return level_for_xp(int(figure["xp"]))
 
 
-## Rerolling the shop: 5 gold, +1 per reroll this visit (free while a skip
+## Rerolling the shop: 5 gold, +2 per reroll this visit (free while a skip
 ## mark's free rerolls last).
 func reroll_price() -> int:
 	if free_rerolls > 0:
 		return 0
-	var price := REROLL_BASE + reroll_count + (1 if "golden_oath" in pacts else 0)
+	var price := REROLL_BASE + REROLL_STEP * reroll_count + (1 if "golden_oath" in pacts else 0)
 	if reroll_count == 0:  # vault upgrade: the first reroll of each shop is cheaper
 		price -= upgrade_level("cheap_reroll")
 	return price
@@ -403,8 +406,8 @@ func interest_cap() -> int:
 		cap += hero_talent_sum("interest_cap", "amount")  # coin suit bonus: +1 per coin figure in the row
 		cap += suit_count("coins")
 		cap += upgrade_level("interest_cap")  # crypt upgrade
-	if "golden_oath" in pacts and cap > 0:  # the fencer never earns interest
-		cap = 10
+	if "golden_oath" in pacts and cap > 0:  # owner 07.12.: +10, as the text says
+		cap += 10
 	if "return_pact" in pacts:
 		cap = mini(cap, 3)
 	if stake >= 3 and cap > 0:  # III: interest cap -1
@@ -529,10 +532,25 @@ func growth_steps_all() -> Dictionary:
 func sell(row_index: int) -> bool:
 	if stage not in [Stage.PLANNING, Stage.REWARD, Stage.EVENT] or row_index < 0 or row_index >= row.size() or row[row_index] == null:
 		return false
-	gold += sell_value(row[row_index])
+	var figure: Dictionary = row[row_index]
+	if figure.has("equipment") and stash.size() < MAX_STASH:  # owner 06.12.: equipment comes off by itself
+		stash.append(figure["equipment"])
+		figure.erase("equipment")
+	gold += sell_value(figure)
 	row[row_index] = null
 	_grow("sold", 1)
 	return true
+
+
+## What selling a row figure brings: worn equipment goes to the stash first
+## (when there is room), so it is not part of the price then.
+func sell_price(row_index: int) -> int:
+	var figure: Dictionary = row[row_index]
+	if figure.has("equipment") and stash.size() < MAX_STASH:
+		var bare := figure.duplicate()
+		bare.erase("equipment")
+		return sell_value(bare)
+	return sell_value(figure)
 
 
 ## Whether figures may be moved now: while planning, on rewards and during
@@ -558,6 +576,8 @@ func move(from_index: int, to_index: int) -> bool:
 	if target != null and moving_plain and can_merge_into(target, row[from_index]["def_id"]):
 		var combined := int(target["xp"]) + int(row[from_index]["xp"]) + XP_PER_DUPLICATE
 		target["xp"] = mini(combined, xp_cap())
+		if row[from_index].has("equipment") and stash.size() < MAX_STASH:  # not lost in the merge
+			stash.append(row[from_index]["equipment"])
 		row[from_index] = null
 		return true
 	var moving: Variant = row[from_index]
@@ -608,6 +628,7 @@ func reroll() -> bool:
 func _collect_souls(result: Dictionary) -> void:
 	var stream := rng.stream("souls")
 	var gained := 0
+	var hunger := 0  # Soul Hunger: at most 1 soul per fight
 	for event in result.get("events", []):
 		if event["type"] == "harvest":  # unique "Soul Harvest": chance per kill
 			if stream.randf() < float(event["chance"]):
@@ -617,8 +638,9 @@ func _collect_souls(result: Dictionary) -> void:
 			continue
 		if event["side"] == BattleSimulator.PLAYER and stream.randf() < DEATH_SOUL_CHANCE:
 			gained += 1
-		elif event["side"] == BattleSimulator.ENEMY and "soul_hunger" in pacts and stream.randf() < KILL_SOUL_CHANCE:
+		elif event["side"] == BattleSimulator.ENEMY and "soul_hunger" in pacts and hunger < 1 and stream.randf() < KILL_SOUL_CHANCE:
 			gained += 1
+			hunger += 1
 	souls += gained
 	last_income["souls"] = gained
 
@@ -1231,8 +1253,8 @@ const TAROT_VALUES := {
 const PCT_CARDS := ["strength", "star", "sun", "wheel_of_fortune", "judgement", "tower", "empress", "moon"]
 ## Cards that sit in an object place like Strength (the blessings use their own).
 const STAT_CARDS := ["strength", "wheel_of_fortune", "judgement", "tower", "empress", "moon", "chariot"]
-## The hero takes the stat cards and blessings, not the figure cards.
-const HERO_CARDS := ["strength", "star", "sun", "tower", "empress", "moon"]
+## The hero takes the stat cards, the blessings and the World (+1 place), not the figure cards.
+const HERO_CARDS := ["strength", "star", "sun", "tower", "empress", "moon", "world"]
 ## Tarot rarity odds (common, magic, rare); endless adds mythic cards.
 const TAROT_RARITY_ODDS := [70, 22, 8]
 const TAROT_MYTHIC_CHANCE := 0.15
@@ -1357,6 +1379,8 @@ func use_tarot(tarot_index: int, row_index: int) -> bool:
 		"hanged_man":
 			gold += price_of(figure["def_id"])
 			souls += int(value)
+			if figure.has("equipment") and stash.size() < MAX_STASH:  # like selling (audit 07.12.)
+				stash.append(figure["equipment"])
 			row[row_index] = null
 		"wheel_of_fortune":
 			var suits := ContentDb.SUITS.filter(func(s: String) -> bool: return s != figure_suit(figure))

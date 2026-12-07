@@ -18,6 +18,10 @@ func _init() -> void:
 	for arg in args:
 		if arg.begins_with("--bots="):
 			only = Array(arg.substr(7).split(","))
+		if arg.begins_with("--early="):  # --early=1,1.08,1.18: test the early enemy strength
+			EnemyGenerator.EARLY_STRENGTH = Array(arg.substr(8).split(",")).map(func(v: String) -> float: return float(v))
+		if arg.begins_with("--bonus="):  # --bonus=0,3,5: test the gold bonus per difficulty
+			EnemyGenerator.DIFFICULTY_BONUS = Array(arg.substr(8).split(",")).map(func(v: String) -> int: return int(v))
 		if arg == "--endless":
 			endless = true
 		elif arg.begins_with("--stake="):

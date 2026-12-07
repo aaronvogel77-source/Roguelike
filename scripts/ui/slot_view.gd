@@ -25,6 +25,8 @@ var _press_position := Vector2.INF
 var _hover_zone := ""  # "", "left", "right", "center" while a drag hovers
 ## Set by the run screen: (drag data, slot index) -> "merge", "free", "swap", "no" or "".
 var drop_check: Callable
+## Exact gain of a merge onto this place ("EP 1 → 2/3", "Stufe I → II").
+var merge_text: Callable
 var _drop_state := ""
 ## Fixed color meanings (Palette): green = merge/level-up, white = place or
 ## swap, red = not possible.
@@ -156,13 +158,14 @@ func _draw() -> void:
 			for ring in 3:
 				var grow := 6.0 + ring * 5.0
 				draw_rect(Rect2(Vector2(-grow, -grow), size + Vector2(grow, grow) * 2), Color(color, 0.22 * pulse / (ring + 1)), false, 5.0)
-		var text: String = {"merge": "+1 Stufe" if merging else "+1", "no": "×"}.get(_drop_state, "")
+		var gain: String = String(merge_text.call(index, get_viewport().gui_get_drag_data())) if merge_text.is_valid() else tr("UI_MERGE_GAIN")
+		var text: String = {"merge": gain, "no": "×"}.get(_drop_state, "")
 		if text != "":
-			var font_size := 26 if merging else 34
+			var font_size := 26 if merging else (20 if _drop_state == "merge" else 34)
 			var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 			# Below the card while merging (the dragged card covers the middle).
 			var at := Vector2((size.x - width) / 2, size.y + 34.0 if merging else size.y / 2 + font_size / 2.0)
-			if merging:
+			if _drop_state == "merge":
 				draw_rect(Rect2(at + Vector2(-10, -font_size - 4), Vector2(width + 20, font_size + 14)), Color(0.04, 0.18, 0.08, 0.9))
 			draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(color, 0.95))
 		queue_redraw()  # keeps the pulse going while dragging

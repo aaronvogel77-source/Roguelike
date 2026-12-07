@@ -45,6 +45,7 @@ func _ready() -> void:
 	_screen = Control.new()
 	_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_screen)
+	SafeArea.fit.call_deferred(_screen)  # controls clear of the notch, backgrounds to the edges
 	_detail_panel = DetailPanel.new()
 	_detail_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_detail_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -1048,8 +1049,8 @@ func _shop_counter() -> Control:
 			slot.set_card(UnitCard.for_definition(_db.figures[_run.shop[i]], 1, false))
 			_add_rarity_effect(slot, _run.shop[i])
 			var merge_into := _run.reward_target(_run.shop[i])
-			if merge_into >= 0 and _run.row[merge_into] != null and _run.figure_level(_run.row[merge_into]) < 3:
-				slot.add_child(_merge_badge())  # buying it levels up a figure in the row
+			if merge_into >= 0 and _run.row[merge_into] != null and _run.figure_level(_run.row[merge_into]) < _run.max_level():  # endless: up to V
+				slot.add_child(_merge_badge(false, _run.row[merge_into]))  # buying it levels up a figure in the row
 			var partner := Fusion.path_partner(_db, _row_ids(), _run.shop[i])
 			if partner != "":  # Wegweiser: this figure continues a fusion path with the row
 				slot.add_child(_path_badge(partner))
@@ -1873,6 +1874,13 @@ func _own_row_slots() -> HBoxContainer:
 		slot.dropped.connect(_on_slot_dropped)
 		slot.inserted.connect(_on_slot_inserted)
 		slot.drop_check = _drop_state
+		slot.merge_text = func(i: int, data: Variant) -> String:
+			if _run.row[i] == null:
+				return ""
+			var extra := 0  # a row figure brings its own experience along
+			if data is Dictionary and data.get("kind") == "row" and _run.row[int(data["index"])] != null:
+				extra = int(_run.row[int(data["index"])]["xp"])
+			return _merge_gain_text(_run.row[i], extra)
 		own_row.add_child(slot)
 		_row_slots.append(slot)
 	# The hero in its own place at the very front (right), set apart by a gap.
@@ -2037,7 +2045,7 @@ func _select(kind: String, index: int) -> void:
 			_detail_panel.show_card(slot.card)
 	if kind == "row":
 		var figure: Dictionary = _run.row[index]
-		_sell_zone.show_text(tr("UI_SELL_FOR") % _run.sell_value(figure), true)
+		_sell_zone.show_text(tr("UI_SELL_FOR") % _run.sell_price(index), true)
 		_offer_unequip(index)
 
 
@@ -2173,10 +2181,12 @@ func _drop_state(data: Dictionary, index: int) -> String:
 				return "free" if gear != null and _run.can_add_object(gear, "equipment") else "no"
 			"tarot":
 				var card := String(_run.tarots[data["index"]]) if int(data["index"]) < _run.tarots.size() else ""
-				if card == "strength":
-					return "free" if _run.can_add_object(gear, "strength") else "no"
+				if card == "world":  # +1 place, once
+					return "free" if gear != null and not gear.has("world") else "no"
 				if card in ["star", "sun"]:
 					return "free" if _run.can_add_object(gear, "blessing") else "no"
+				if card in RunState.HERO_CARDS:  # Strength, Tower, Empress, Moon take a card place
+					return "free" if _run.can_add_object(gear, "strength") else "no"
 				return "no"
 		return ""
 	if _run == null or index >= _run.row.size():
@@ -2242,9 +2252,16 @@ func _merge_block_text(target: Dictionary, source: Dictionary) -> String:
 
 
 ## Moves (or swaps) row figures; dropping onto an equal figure merges them.
-func _move(from_index: int, to_index: int) -> void:
+## A higher figure onto a lower one asks first (owner 06.12.).
+func _move(from_index: int, to_index: int, asked := false) -> void:
 	var target: Variant = _run.row[to_index] if to_index < _run.row.size() else null
 	var source: Variant = _run.row[from_index] if from_index < _run.row.size() else null
+	if not asked and target != null and source != null and merging_possible(target, source) \
+			and _run.figure_level(source) > _run.figure_level(target):
+		_confirm(tr("UI_MERGE_DOWN_TITLE"), tr("UI_MERGE_DOWN") % [
+				MetaView.ROMAN[_run.figure_level(source)], MetaView.ROMAN[_run.figure_level(target)]],
+			tr("UI_MERGE_DOWN_OK"), func() -> void: _move(from_index, to_index, true))
+		return
 	var merging: bool = target != null and source != null and target["def_id"] == source["def_id"]
 	var before_xp := int(target["xp"]) if merging else -1
 	Sound.play("card_slide")
@@ -2345,12 +2362,7 @@ func _request_sell(index: int) -> void:
 	var figure: Variant = _run.row[index] if index < _run.row.size() else null
 	if figure == null:
 		return
-	if _run.figure_level(figure) >= 2 and _sell_armed != index:
-		_select("row", index)
-		_sell_armed = index
-		_sell_zone.show_text(tr("UI_SELL_CONFIRM") % _run.sell_value(figure), true)
-		return
-	Sound.play("sell")
+	Sound.play("sell")  # owner 06.12.: no "are you sure", equipment comes off by itself
 	_apply_action(func() -> bool: return _run.sell(index))
 
 
@@ -2522,6 +2534,7 @@ func _strip_slot(kind: String, index: int, id: String, side: float = 52.0) -> Co
 	var object_entry := {"kind": kind, "id": id}
 	if kind == "tarot":
 		object_entry["rarity"] = _run.tarot_rank(index)
+		object_entry["value"] = _run.tarot_value(id, _run.tarot_rank(index))
 	if kind == "relic":  # rarity and power (owner 30.11.: relics grow while held)
 		object_entry["power"] = _run.relic_power(id)
 		object_entry["rarity"] = int(_run.relic_meta.get(id, {}).get("rarity", 0))
@@ -2582,7 +2595,22 @@ func _velvet() -> Control:
 
 
 ## Green "+1" with an arrow: this shop figure would level up one in the row.
-func _merge_badge(imprint := false) -> Control:
+## Exact gain of one more copy for a row figure (owner 06.12.: no bare "+1"):
+## "Stufe I → II" when it levels up, otherwise "EP 1 → 2/3".
+func _merge_gain_text(figure: Dictionary, extra_xp := 0) -> String:
+	var level := _run.figure_level(figure)
+	var xp := int(figure["xp"])
+	var after := mini(xp + extra_xp + RunState.XP_PER_DUPLICATE, _run.xp_cap())
+	var probe := figure.duplicate()
+	probe["xp"] = after
+	var new_level := _run.figure_level(probe)
+	if new_level > level:
+		return tr("UI_MERGE_LEVEL_GAIN") % [MetaView.ROMAN[level], MetaView.ROMAN[new_level]]
+	var needed: int = RunState.XP_FOR_LEVEL[level]
+	return tr("UI_MERGE_XP_GAIN") % [NumberFormat.decimal(xp / 3.0), NumberFormat.decimal(after / 3.0), NumberFormat.decimal(needed / 3.0)]
+
+
+func _merge_badge(imprint := false, figure: Variant = null) -> Control:
 	var badge := PanelContainer.new()
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.1, 0.45, 0.18, 0.95)
@@ -2594,7 +2622,8 @@ func _merge_badge(imprint := false) -> Control:
 	badge.add_theme_stylebox_override("panel", style)
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	badge.set_meta("text_fixed", true)
-	var label := _label(tr("UI_IMPRINT") if imprint else "+1 Stufe", 14, Color.WHITE)
+	var text: String = tr("UI_IMPRINT") if imprint else (_merge_gain_text(figure) if figure is Dictionary else tr("UI_MERGE_GAIN"))
+	var label := _label(text, 14, Color.WHITE)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	badge.add_child(label)
 	badge.position = Vector2(UnitCard.CARD_SIZE.x / 2 - 28, 34)  # below the level seal, clear of the stats
@@ -3674,7 +3703,7 @@ func _build_reward() -> void:
 		holder.add_child(reward_visual)
 		var target := _run.reward_target(def_id)
 		if target >= 0 and _run.row[target] != null:
-			var badge := _merge_badge(_run.figure_level(_run.row[target]) >= 3)
+			var badge := _merge_badge(_run.figure_level(_run.row[target]) >= _run.max_level(), _run.row[target])
 			badge.position.y = UnitCard.CARD_SIZE.y + 2
 			holder.add_child(badge)
 		elif target < 0:
@@ -3751,7 +3780,10 @@ func _reward_ledger() -> Control:
 	# Growing relics that got stronger in this battle.
 	var grown: Dictionary = income.get("grown", {})
 	for id in grown:
-		_ledger_line(grid, "relic", Emblem.COLORS["relic"], tr("UI_LEDGER_GROWN") % ItemText.relic_name(id), "+%d" % int(grown[id]))
+		var after := _run.growth_steps(id)
+		var power := _run.relic_power(id)
+		_ledger_line(grid, "relic", Emblem.COLORS["relic"], tr("UI_LEDGER_GROWN_EXACT") % [ItemText.relic_name(id),
+			ItemText.relic_growth_text(id, after - int(grown[id]), power), ItemText.relic_growth_text(id, after, power)], "")
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 8)
 	column.add_child(grid)

@@ -356,7 +356,7 @@
       },
       "endless_relic": {
         "price": 10,
-        "choices": 2
+        "choices": 3
       }
     },
     "type_weights": {
@@ -496,6 +496,38 @@
     },
     {
       "id": "void_ward",
+      "price": 10
+    },
+    {
+      "id": "abyss_maw",
+      "price": 10
+    },
+    {
+      "id": "abyss_veil",
+      "price": 10
+    },
+    {
+      "id": "abyss_choir",
+      "price": 10
+    },
+    {
+      "id": "abyss_pyre",
+      "price": 10
+    },
+    {
+      "id": "abyss_moon",
+      "price": 10
+    },
+    {
+      "id": "abyss_spring",
+      "price": 10
+    },
+    {
+      "id": "abyss_hoard",
+      "price": 10
+    },
+    {
+      "id": "abyss_reaper",
       "price": 10
     }
   ],

@@ -254,11 +254,11 @@ func show_unit(definition: Dictionary, snapshot: Dictionary, is_enemy: bool, ext
 		var pact_names: Array = []
 		var suit_names: Array = []
 		for source in extras.get("sources", []):
-			if source == "tarot_strength":
+			if source == "tarot_strength" or (source == "hero" and figure.get("hero", false)):
 				continue
 			elif source in ["plague", "curse_fog"]:
 				details.append("%s %s" % [_tag("UI_CAT_DANGER", Color(0.7, 0.45, 0.85)), Keywords.colorize(tr("SOURCE_" + String(source).to_upper()))])
-			elif source in ["fusion_bond", "ante_blessing"]:
+			elif source in ["fusion_bond", "ante_blessing", "ritual", "hero"]:
 				details.append("%s %s" % [_tag("UI_CAT_BLESSING", CATEGORY_COLORS["blessing"]), Keywords.colorize(tr("SOURCE_" + String(source).to_upper()))])
 			elif String(source).begins_with("region_"):
 				details.append("%s %s" % [_tag("UI_CAT_BLESSING", CATEGORY_COLORS["blessing"]), tr("SOURCE_" + String(source).to_upper())])
@@ -338,18 +338,19 @@ func _fill_items_row(figure: Dictionary, sources: Array) -> void:
 	# Fixed places like the hero: weapon, blessing, then the extra places
 	# (level III, fusion stages) for Strength cards. Empty places stay empty boxes.
 	var objects: Array = [[], []]  # [emblem kind, colour] or [] for an empty place
+	# A third entry: what tapping the place shows (owner 06.12.: worn objects open their info).
 	if figure.has("equipment"):
 		objects[0] = [Emblem.EQUIPMENT_KINDS.get(figure["equipment"]["base"], "sword"),
-			ItemText.RARITY_COLORS[int(figure["equipment"]["rarity"])]]
+			ItemText.RARITY_COLORS[int(figure["equipment"]["rarity"])], {"kind": "equipment", "item": figure["equipment"]}]
 	if figure.has("blessing"):
-		objects[1] = ["blessing_" + String(figure["blessing"]), Color.WHITE]
+		objects[1] = ["blessing_" + String(figure["blessing"]), Color.WHITE, {"kind": "tarot", "id": String(figure["blessing"])}]
 	if figure.has("blessing2"):  # the Heiligenschein's second blessing place
-		objects.append(["blessing_" + String(figure["blessing2"]), Color.WHITE])
+		objects.append(["blessing_" + String(figure["blessing2"]), Color.WHITE, {"kind": "tarot", "id": String(figure["blessing2"])}])
 	for i in int(figure.get("strength", 0)):
 		if objects[1].is_empty():
-			objects[1] = ["tarot", Color.WHITE]  # Strength in the blessing place
+			objects[1] = ["tarot", Color.WHITE, {"kind": "tarot", "id": "strength"}]  # Strength in the blessing place
 		else:
-			objects.append(["tarot", Color.WHITE])
+			objects.append(["tarot", Color.WHITE, {"kind": "tarot", "id": "strength"}])
 	if figure.has("xp"):
 		while objects.size() < RunState.slots_for(figure):
 			objects.append([])
@@ -363,7 +364,7 @@ func _fill_items_row(figure: Dictionary, sources: Array) -> void:
 	for source in sources:
 		if _db != null and (String(source) in _db.items.get("pacts", {})):
 			continue
-		if not (String(source).begins_with("suit_") or String(source).begins_with("region_") or source in ["tarot_strength", "plague", "curse_fog", "hero"]):
+		if not (String(source).begins_with("suit_") or String(source).begins_with("region_") or source in ["tarot_strength", "plague", "curse_fog", "hero", "ritual", "fusion_bond", "ante_blessing"]):
 			relic_count += 1
 	if relic_count > 0:
 		# PixelLab relic symbol + count (the font has no star glyph: it showed a box).
@@ -390,7 +391,18 @@ func _socket(object: Array) -> Control:
 		if object[1] != Color.WHITE:
 			emblem.color = object[1]
 		emblem.position = Vector2(8, 8)
+		emblem.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		holder.add_child(emblem)
+		if object.size() > 2:  # tap = the object's own info
+			var entry: Dictionary = object[2]
+			holder.mouse_filter = Control.MOUSE_FILTER_STOP
+			holder.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+			holder.gui_input.connect(func(event: InputEvent) -> void:
+				if (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) \
+						or (event is InputEventScreenTouch and event.pressed):
+					if _db == null:
+						_db = ContentDb.load_default()
+					show_object(ObjectCard.create(_db, entry, Vector2(120, 178))))
 	return holder
 
 

@@ -346,12 +346,15 @@ func _chest_card(chest: Dictionary) -> Control:
 		box.add_child(_centered(Emblem.create("pack", 56)))
 	box.add_child(_text_label(tr("CHEST_" + id.to_upper()), 24, Palette.GOLD))
 	var odds: Array = chest.get("odds", [0, 0, 0])
+	var odds_total := 0
+	for weight in odds:
+		odds_total += int(weight)
 	var odds_lines: Array = []
 	for i in MetaState.PACK_RARITIES.size():  # one coloured line per rarity the pack can give
 		if i < odds.size() and int(odds[i]) > 0:
 			var rarity: String = MetaState.PACK_RARITIES[i]
-			odds_lines.append("[color=#%s]%s %d %%[/color]" % [RARITY_COLORS[rarity].to_html(false),
-				tr("COSMETIC_RARITY_" + rarity.to_upper()), int(odds[i])])
+			odds_lines.append("[color=#%s]%s %s %%[/color]" % [RARITY_COLORS[rarity].to_html(false),
+				tr("COSMETIC_RARITY_" + rarity.to_upper()), NumberFormat.decimal(100.0 * int(odds[i]) / maxi(odds_total, 1))])
 	box.add_child(_rich(tr("CHEST_" + id.to_upper() + "_DESC") + "\n" + "\n".join(odds_lines)
 		+ "\n" + tr("UI_CHEST_MISSING") % [owned, pool.size()], 15))
 	box.alignment = BoxContainer.ALIGNMENT_BEGIN

@@ -34,6 +34,12 @@ var _dim: Node2D
 var _dim_amount := 0.0
 var _particles: Node2D
 var _sparks: Array = []  # {pos, vel, color, life, max}
+## PixelLab ability animations (AbilityAnim): a small pool of sprites reused
+## for every cast and receive, so playing one allocates no new nodes.
+var _anim_back: Node2D  # behind the figures
+var _anim_layer: Node2D  # in front of the figures
+var _anim_pool := {"back": [], "front": []}  # idle Sprite2D per layer
+var _anims: Array = []  # playing: {sprite, layer, actor, time, length, frames}
 
 ## Colors of ability effects (by emblem kind).
 const FX_COLORS := {
@@ -74,9 +80,13 @@ func _init() -> void:
 		if _dim_amount > 0.0:
 			_dim.draw_rect(Rect2(-40, -40, VIEW.x + 80, VIEW.y + 80), Color(0, 0, 0, _dim_amount)))
 	_viewport.add_child(_dim)
+	_anim_back = Node2D.new()
+	_viewport.add_child(_anim_back)
 	_actors_layer = Node2D.new()
 	_actors_layer.y_sort_enabled = false
 	_viewport.add_child(_actors_layer)
+	_anim_layer = Node2D.new()
+	_viewport.add_child(_anim_layer)
 	_shots_layer = Node2D.new()
 	_viewport.add_child(_shots_layer)
 	_particles = Node2D.new()
@@ -114,6 +124,8 @@ func _process(delta: float) -> void:
 		spark["life"] -= delta
 	_sparks = _sparks.filter(func(s: Dictionary) -> bool: return s["life"] > 0.0)
 	_particles.queue_redraw()
+	if not _anims.is_empty():
+		_step_anims(delta)
 
 
 # --- Setup and layout -----------------------------------------------------------------
@@ -125,6 +137,9 @@ func setup(start_event: Dictionary, db: ContentDb) -> void:
 		child.queue_free()
 	for child in _shots_layer.get_children():
 		child.queue_free()
+	for entry in _anims:
+		_release_anim(entry)
+	_anims.clear()
 	_actors.clear()
 	_player_order.clear()
 	_enemy_order.clear()
@@ -368,16 +383,30 @@ func remove(uid: int, speed: float) -> void:
 
 # --- Ability effects and special attacks ----------------------------------------------
 
-## An ability fires: a projectile in the ability's color flies to every other
-## target and bursts there; an ability on the figure itself bursts around it.
-func ability_fx(source_uid: int, kind: String, targets: Array, speed: float) -> void:
+## Flight time of an ability's projectile at speed 1.
+const ABILITY_FLIGHT := 0.25
+
+
+## An ability fires: the caster plays the effect's cast animation, a projectile
+## in the ability's color flies to every other target, and every target plays
+## the receive animation (on the caster itself right after its cast flare).
+## `effect` picks the animation set (AbilityAnim); without one only sparks fly.
+func ability_fx(source_uid: int, kind: String, targets: Array, speed: float, effect := "") -> void:
 	var source := actor(source_uid)
 	if source == null:
 		return
 	var color: Color = FX_COLORS.get(kind, Color("ffe08a"))
+	var fx_type := AbilityAnim.fx_for_effect(effect) if effect != "" else ""
+	if fx_type != "":
+		play_anim(source_uid, fx_type, "cast", speed)
+		if source_uid in targets:
+			play_anim(source_uid, fx_type, "receive", speed, 0.18 / speed)
+		for uid in targets:
+			if uid != source_uid:
+				play_anim(uid, fx_type, "receive", speed, ABILITY_FLIGHT / speed)
 	var others: Array = targets.filter(func(uid: int) -> bool: return uid != source_uid and actor(uid) != null)
 	if others.is_empty():
-		burst(source.center(), color, 14, 26.0, -30.0)
+		burst(source.center(), color, 14 if fx_type == "" else 6, 26.0, -30.0)
 		return
 	for uid in others:
 		var target := actor(uid)
@@ -394,11 +423,78 @@ func ability_fx(source_uid: int, kind: String, targets: Array, speed: float) -> 
 			if randf() < 0.6:
 				_sparks.append({"pos": orb.position, "vel": Vector2(randf_range(-6, 6), randf_range(-6, 6)), "color": color, "life": 0.25, "max": 0.25})
 		var tween := create_tween()
-		tween.tween_method(fly, 0.0, 1.0, 0.3 / speed)
+		tween.tween_method(fly, 0.0, 1.0, ABILITY_FLIGHT / speed)
 		tween.tween_callback(func() -> void:
 			orb.queue_free()
 			if is_instance_valid(target):
 				burst(target.center(), color, 10, 22.0, 0.0))
+
+
+## Plays an ability animation (AbilityAnim) on a figure: "cast" on the one
+## that fires the ability, "receive" on every figure it acts on. Each has a
+## part behind the figure and one in front of it (kept off the face); it
+## follows the figure, faces its way and grows with big figures (bosses).
+func play_anim(uid: int, fx_type: String, role: String, speed: float, delay := 0.0) -> bool:
+	var target := actor(uid)
+	var key := "%s_%s" % [fx_type, role]
+	if target == null or not AbilityAnim.META.has(key):
+		return false
+	var meta: Array = AbilityAnim.META[key]
+	var frames := int(meta[0])
+	var length := float(frames) / float(meta[3]) / speed
+	var width := float(meta[4])
+	var grow := clampf(roundf(target.figure_height() / 61.0 * 2.0) / 2.0, 1.0, 2.0) * target.scale.x
+	var played := false
+	for layer in ["back", "front"]:
+		var texture := AbilityAnim.strip(fx_type, role, layer)
+		if texture == null:
+			continue
+		var pool: Array = _anim_pool[layer]
+		var sprite: Sprite2D = pool.pop_back() if not pool.is_empty() else null
+		if sprite == null:
+			sprite = Sprite2D.new()
+			sprite.centered = false
+			(_anim_back if layer == "back" else _anim_layer).add_child(sprite)
+		sprite.texture = texture
+		sprite.hframes = frames
+		sprite.frame = 0
+		sprite.flip_h = target.is_enemy  # enemies face left
+		sprite.offset = Vector2(-float(meta[1]) - width if target.is_enemy else float(meta[1]), float(meta[2]))
+		sprite.scale = Vector2(grow, grow)
+		sprite.position = target.position.round()
+		sprite.visible = delay <= 0.0
+		_anims.append({"sprite": sprite, "layer": layer, "actor": target, "time": -delay, "length": length, "frames": frames})
+		played = true
+	return played
+
+
+func _step_anims(delta: float) -> void:
+	var i := _anims.size() - 1
+	while i >= 0:
+		var entry: Dictionary = _anims[i]
+		entry["time"] += delta
+		var t: float = entry["time"]
+		var sprite: Sprite2D = entry["sprite"]
+		var target: FigureActor = entry["actor"]
+		if t >= entry["length"] or not is_instance_valid(target):
+			_release_anim(entry)
+			_anims.remove_at(i)
+		elif t >= 0.0:
+			sprite.visible = true
+			sprite.position = target.position.round()
+			sprite.frame = mini(int(t / entry["length"] * entry["frames"]), entry["frames"] - 1)
+		i -= 1
+
+
+func _release_anim(entry: Dictionary) -> void:
+	var sprite: Sprite2D = entry["sprite"]
+	sprite.visible = false
+	_anim_pool[entry["layer"]].append(sprite)
+
+
+## How many ability animations are playing (tests).
+func playing_anims() -> int:
+	return _anims.size()
 
 
 ## A small burst of pixel sparks.

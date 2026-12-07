@@ -14,7 +14,7 @@ func _fig(def_id: String, xp := 0) -> Dictionary:
 
 func _event_run(id: String) -> RunState:
 	var run := RunState.new_run(_db, 4)
-	run.row = [_fig("the_judge", 9), _fig("coin_squire"), null]
+	run.row = [_fig("the_judge", RunState.XP_FOR_LEVEL[1]), _fig("coin_squire"), null]
 	run.gold = 20
 	run.start_event(id)
 	return run

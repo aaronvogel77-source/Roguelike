@@ -195,3 +195,9 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [ ] Effect animations (PixelLab): caster and every affected figure visibly animated for all effects (casting and receiving)
 - [ ] Selling a figure: no "are you sure" question, equipment is taken off automatically
 - [ ] Skin pack chances lower
+
+## 07.12. Owner decisions (planning round)
+- [ ] Ability × and echo (Judgement, Chariot, focus/echo items, ×ability affix) work on EVERY ability ("soll bei allen Fähigkeiten wirken")
+- [ ] Goldener Schwur: interest cap +10 (code fixed to match the text)
+- [ ] Blutritus: 3 % once per bleed (not once per figure)
+- [ ] Blood moon: hint when the second free fusion lapses + mark pairs that share a figure
