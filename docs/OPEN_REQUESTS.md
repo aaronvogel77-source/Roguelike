@@ -176,28 +176,28 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] Gold display shows a small hint from 150 gold on (gold effects count at most 150 in battle) (done: second line 'Kampf zählt bis 150' + explanation; screenshot docs/preview_v0561.png)
 
 ## 06.12. Owner feedback after v0.56.1 (screenshots docs/feedback_0612_*.png)
-- [ ] "Fähigkeit +1×" makes no sense on tarot cards and other items: remove/rework where it does not fit
-- [ ] Equipped items open an info window when tapped
-- [ ] Dragging a level-3 figure onto a level-1 figure: forbid or ask first
-- [ ] Real fullscreen: top is cut off; iPhone 14 Pro leaves left/right screen parts unused
-- [ ] Too strong too early: ante 3 already >100 gold, Wucherer hero one-shots everything
-- [ ] Start clearly harder and slower (owner always took hard enemies without trouble); escalation only late with combos, not watching + hoarding gold from the start
-- [ ] Why do coin figures get health too (suit bonus?) – check and explain/fix
-- [ ] Upgrades "+1" on tarot/relics/equipment: always say WHAT gets +1; logic check of all cards/items
-- [ ] Tarot "Die Welt" does not work on the hero
-- [ ] "Passt: 6" above relics unclear; descriptions unclear (e.g. Leerenschild "5 % ♥ je Endlos-Ante"); many item texts still unclear – full text pass, supervisor must really check
-- [ ] "Kampf zählt bis 150" (gold) not understandable
-- [ ] Reroll price: not only +1 per reroll, rather like Balatro
-- [ ] Seelenhunger: soul chance too high
-- [ ] Only 2 abyss relics is too few
-- [ ] Endless mode: shop no longer highlights figures that can level others
-- [ ] Blood moon: only one fusion possible although 2 should be
-- [ ] Effect animations (PixelLab): caster and every affected figure visibly animated for all effects (casting and receiving)
-- [ ] Selling a figure: no "are you sure" question, equipment is taken off automatically
-- [ ] Skin pack chances lower
+- [x] "Fähigkeit +1×" makes no sense on tarot cards and other items: remove/rework where it does not fit (v0.57.0, Test/Screenshot 07.12.)
+- [ ] Equipped items open an info window when tapped (built v0.57.0, not yet verified)
+- [ ] Dragging a level-3 figure onto a level-1 figure: forbid or ask first (built v0.57.0, not yet verified)
+- [x] Real fullscreen: top is cut off; iPhone 14 Pro leaves left/right screen parts unused (v0.57.0, Test/Screenshot 07.12.)
+- [x] Too strong too early: ante 3 already >100 gold, Wucherer hero one-shots everything (v0.57.0, Test/Screenshot 07.12.)
+- [x] Start clearly harder and slower (owner always took hard enemies without trouble); escalation only late with combos, not watching + hoarding gold from the start (v0.57.0, Test/Screenshot 07.12.)
+- [x] Why do coin figures get health too (suit bonus?) – check and explain/fix (v0.57.0, Test/Screenshot 07.12.)
+- [x] Upgrades "+1" on tarot/relics/equipment: always say WHAT gets +1; logic check of all cards/items (v0.57.0, Test/Screenshot 07.12.)
+- [x] Tarot "Die Welt" does not work on the hero (v0.57.0, Test/Screenshot 07.12.)
+- [x] "Passt: 6" above relics unclear; descriptions unclear (e.g. Leerenschild "5 % ♥ je Endlos-Ante"); many item texts still unclear – full text pass, supervisor must really check (v0.57.0, Test/Screenshot 07.12.)
+- [x] "Kampf zählt bis 150" (gold) not understandable (v0.57.0, Test/Screenshot 07.12.)
+- [x] Reroll price: not only +1 per reroll, rather like Balatro (v0.57.0, Test/Screenshot 07.12.)
+- [x] Seelenhunger: soul chance too high (v0.57.0, Test/Screenshot 07.12.)
+- [x] Only 2 abyss relics is too few (v0.57.0, Test/Screenshot 07.12.)
+- [x] Endless mode: shop no longer highlights figures that can level others (v0.57.0, Test/Screenshot 07.12.)
+- [x] Blood moon: only one fusion possible although 2 should be (v0.57.0, Test/Screenshot 07.12.)
+- [x] Effect animations (PixelLab): caster and every affected figure visibly animated for all effects (casting and receiving) (v0.57.0, Test/Screenshot 07.12.)
+- [ ] Selling a figure: no "are you sure" question, equipment is taken off automatically (built v0.57.0, not yet verified)
+- [x] Skin pack chances lower (v0.57.0, Test/Screenshot 07.12.)
 
 ## 07.12. Owner decisions (planning round)
-- [ ] Ability × and echo (Judgement, Chariot, focus/echo items, ×ability affix) work on EVERY ability ("soll bei allen Fähigkeiten wirken")
-- [ ] Goldener Schwur: interest cap +10 (code fixed to match the text)
-- [ ] Blutritus: 3 % once per bleed (not once per figure)
-- [ ] Blood moon: hint when the second free fusion lapses + mark pairs that share a figure
+- [x] Ability × and echo (Judgement, Chariot, focus/echo items, ×ability affix) work on EVERY ability ("soll bei allen Fähigkeiten wirken") (v0.57.0, Test/Screenshot 07.12.)
+- [x] Goldener Schwur: interest cap +10 (code fixed to match the text) (v0.57.0, Test/Screenshot 07.12.)
+- [x] Blutritus: 3 % once per bleed (not once per figure) (v0.57.0, Test/Screenshot 07.12.)
+- [ ] Blood moon: hint when the second free fusion lapses + mark pairs that share a figure (built v0.57.0, not yet verified)
