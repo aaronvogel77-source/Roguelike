@@ -55,3 +55,9 @@ func test_void_ward_is_not_echoed() -> void:
 func test_empty_throne_hint_stops_at_three() -> void:
 	var run := _run([])
 	assert_eq(TeamBuilder.relic_fit(run, "empty_throne"), 3)
+
+
+func test_magician_gives_whole_copies_only() -> void:
+	for value in RunState.TAROT_VALUES["magician"]:
+		assert_eq(int(value) % RunState.XP_PER_DUPLICATE, 0, "whole copies (owner 07.12.)")
+	assert_string_contains(ItemText.tarot_text_value("magician", 6.0), "2")

@@ -1240,7 +1240,7 @@ const TAROT_VALUES := {
 	"star": [0.2, 0.25, 0.3, 0.4],  # blessing: battle start shield = % of health (at least 3)
 	"sun": [0.25, 0.3, 0.4, 0.5],  # blessing: +% attack
 	"wheel_of_fortune": [0.1, 0.15, 0.2, 0.3],  # new family and +% attack and health
-	"magician": [3, 4, 5, 6],  # experience
+	"magician": [3, 3, 6, 6],  # experience: whole copies only (owner 07.12.)
 	"hanged_man": [1, 2, 3, 5],  # souls besides the figure's price in gold
 	"judgement": [0.3, 0.4, 0.5, 0.7],  # ability ×(1 + value)
 	"tower": [0.5, 0.6, 0.75, 1.0],  # +% attack, -20 % health

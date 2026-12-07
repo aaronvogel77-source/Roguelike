@@ -208,3 +208,9 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] Merge-Abzeichen über den Beinen, mittig; Text beim Ziehen sichtbar oben auf der Zielkarte – docs/preview_v057_shop.png, preview_v057_merge_drag.png
 - [x] Hinweis „Zieh eine Figur ins Team“ zweizeilig, mit Abstand zum Shop-Rahmen – docs/preview_v057_shop.png
 - [ ] Offen: Kampfbühne volle Reihe + Boss bei 852 px (Bosskopf, Wertetafeln) – vermutlich alt, an Pixel-Artist
+
+### 07.12. Antworten Owner
+- [x] Balance bleibt hart (kein Zurücknehmen)
+- [x] Neuwürfeln bleibt +2 je Wurf
+- [x] Magier nur ganze Kopien (1/1/2/2), Text in Kopien – test_v057_fixes.gd
+- [x] Wucherer-Deckel wächst mit ×Fähigkeit (bleibt so)

@@ -234,7 +234,7 @@ RELIC_ROYAL_COURT_DESC,"Je Königin, König oder Legende im Team: alle +1 Leben 
 TAROT_STRENGTH,Die Kraft,Strength
 TAROT_STRENGTH_DESC,"Eine Figur: +2 Angriff, +2 Leben, dazu +{v} % Angriff und Leben.","A figure: +2 attack, +2 health, plus +{v} % attack and health."
 TAROT_MAGICIAN,Der Magier,The Magician
-TAROT_MAGICIAN_DESC,Eine Figur erhält {v} Erfahrung (3 = eine Kopie).,A figure gains {v} experience (3 = one copy).
+TAROT_MAGICIAN_DESC,Eine Figur erhält Erfahrung für {v} Kopie(n).,A figure gains experience for {v} copy(ies).
 TAROT_STAR,Der Stern,The Star
 TAROT_STAR_DESC,Segen: Kampfbeginn Schild = {v} % ihres Lebens (mind. 3).,Blessing: battle start shield = {v} % of its health (min. 3).
 TAROT_SUN,Die Sonne,The Sun
