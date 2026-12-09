@@ -105,7 +105,7 @@ func _process(delta: float) -> void:
 		_label.position = FreeSpot.find(_label.size, rect, avoid, size, 28.0)  # clear of the shop frame around the target
 		# "End guide" at the right edge, on a free spot (never on another button).
 		_end.reset_size()
-		var wish := Vector2(size.x - _end.size.x - 16, size.y * 0.4)
+		var wish := Vector2(size.x - _end.size.x - 16 - float(SafeArea.current[2]), size.y * 0.4)  # clear of the notch
 		avoid.append(Rect2(_label.position, _label.size))
 		avoid.append(rect.grow(8))  # never on the element the guide points at
 		if FreeSpot.cover(wish, _end.size, Rect2(), avoid) > 0.5:

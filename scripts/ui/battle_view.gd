@@ -178,6 +178,7 @@ func _build_layout() -> void:
 	var top := _build_top_bar()
 	add_child(top)
 	top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	SafeArea.fit.call_deferred(top)  # the menu button clear of the notch (owner 09.12.)
 	top.offset_top = 8
 	top.offset_bottom = 8 + top.custom_minimum_size.y
 

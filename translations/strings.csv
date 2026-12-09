@@ -334,7 +334,7 @@ OPT_BUY_FIGURE,%s zum halben Preis (%d Gold),%s at half price (%d gold)
 OPT_THROW_3,3 Gold hineinwerfen: magische Ausrüstung,Throw in 3 gold: magic equipment
 OPT_THROW_6,6 Gold hineinwerfen: seltene Ausrüstung,Throw in 6 gold: rare equipment
 OPT_THROW_10,10 Gold hineinwerfen: 1 von 3 seltenen Ausrüstungen,Throw in 10 gold: 1 of 3 rare equipment pieces
-OPT_DRINK,"Trinken: Figur dauerhaft +3/+3, aber verflucht (Kampfbeginn Fluch 2)","Drink: a figure +3/+3 permanently, but cursed (battle start: 2 curse)"
+OPT_DRINK,"Trinken: Figur dauerhaft +3 Angriff, +3 Leben, aber verflucht (Kampfbeginn Fluch 2)","Drink: a figure +3 attack, +3 health permanently, but cursed (battle start: 2 curse)"
 OPT_TAROT,Eine von 3 Tarot-Karten gratis,One of 3 tarot cards for free
 OPT_NO_BOSS_RULE,Die nächste Boss-Regel entfällt,The next boss rule is lifted
 OPT_MEGA_ARCANA,1 Seele: Mega-Arcana-Pack,1 soul: mega arcana pack
@@ -387,7 +387,7 @@ OFFER_THROW_6_DESC,Eine seltene Ausrüstung mit 2 Boni.,One rare item with 2 bon
 OFFER_THROW_10,Gold,Gold
 OFFER_THROW_10_DESC,Du wählst 1 von 3 seltenen Ausrüstungen.,Choose 1 of 3 rare equipment pieces.
 OFFER_DRINK,Trinken,Drink
-OFFER_DRINK_DESC,"Eine Figur dauerhaft +3/+3, aber verflucht (Kampfbeginn: Fluch 2).","A figure +3/+3 permanently, but cursed (battle start: 2 curse)."
+OFFER_DRINK_DESC,"Eine Figur dauerhaft +3 Angriff, +3 Leben, aber verflucht (Kampfbeginn: Fluch 2).","A figure +3 attack, +3 health permanently, but cursed (battle start: 2 curse)."
 OFFER_TAROT,Die Karten,The cards
 OFFER_TAROT_DESC,Eine von 3 Tarot-Karten.,One of 3 tarot cards.
 OFFER_NO_BOSS_RULE,Die Prophezeiung,The prophecy
@@ -444,7 +444,7 @@ MASTER_GOLDEN_FORTRESS_DESC,Kampfbeginn: alle Verbündeten Schild 1 je 5 Gold (m
 MASTER_EMBER_CORE,Glutkern,Ember Core
 MASTER_EMBER_CORE_DESC,Brennen an Gegnern ×2. Jedes Brennen-Ticken heilt diese Figur um 1.,Burn on enemies ×2. Every burn tick heals this figure by 1.
 MASTER_ETERNAL_SPRING,Ewige Quelle,Eternal Spring
-MASTER_ETERNAL_SPRING_DESC,"Die ersten 2 gefallenen Verbündeten kehren voll zurück, der zweite +2/+2.","The first 2 fallen allies return at full health, the second +2/+2."
+MASTER_ETERNAL_SPRING_DESC,"Die ersten 2 gefallenen Verbündeten kehren voll zurück, der zweite +2 Angriff, +2 Leben.","The first 2 fallen allies return at full health, the second +2 attack, +2 health."
 MASTER_EXECUTION,Hinrichtung,Execution
 MASTER_EXECUTION_DESC,"Durchbohrt Schild, Blutung 3. Gegner unter 30 % Leben sterben.","Pierces shield, 3 bleed. Enemies below 30 % health die."
 MASTER_GOLD_EMBER,Goldglut,Gold Ember
@@ -1007,15 +1007,15 @@ TALENT_NOV_SHARP_DESC,Held: +3 Angriff,Hero: +3 attack
 TALENT_NOV_GUARD,Schützende Hand,Guarding Hand
 TALENT_NOV_GUARD_DESC,Held – Kampfbeginn: alle Verbündeten Schild 2,Hero – Battle start: all allies shield 2
 TALENT_NOV_RALLY,Trotz,Defiance
-TALENT_NOV_RALLY_DESC,Held – Stirbt ein Verbündeter: +2/+2,Hero – When an ally dies: +2/+2
+TALENT_NOV_RALLY_DESC,"Held – Stirbt ein Verbündeter: +2 Angriff, +2 Leben","Hero – When an ally dies: +2 attack, +2 health"
 TALENT_NOV_COINS,Münzschwur,Coin Oath
-TALENT_NOV_COINS_DESC,Münz-Figuren: +1/+2,coin figures: +1/+2
+TALENT_NOV_COINS_DESC,"Münz-Figuren: +1 Angriff, +2 Leben","coin figures: +1 attack, +2 health"
 TALENT_NOV_CUPS,Kelchschwur,Cup Oath
-TALENT_NOV_CUPS_DESC,Kelch-Figuren: +1/+2,cup figures: +1/+2
+TALENT_NOV_CUPS_DESC,"Kelch-Figuren: +1 Angriff, +2 Leben","cup figures: +1 attack, +2 health"
 TALENT_NOV_WANDS,Stabschwur,Wand Oath
-TALENT_NOV_WANDS_DESC,Stab-Figuren: +1/+2,wand figures: +1/+2
+TALENT_NOV_WANDS_DESC,"Stab-Figuren: +1 Angriff, +2 Leben","wand figures: +1 attack, +2 health"
 TALENT_NOV_SWORDS,Schwertschwur,Sword Oath
-TALENT_NOV_SWORDS_DESC,Schwert-Figuren: +1/+2,sword figures: +1/+2
+TALENT_NOV_SWORDS_DESC,"Schwert-Figuren: +1 Angriff, +2 Leben","sword figures: +1 attack, +2 health"
 TALENT_NOV_PURSE,Taschengeld,Pocket Money
 TALENT_NOV_PURSE_DESC,+1 Gold nach jedem Sieg,+1 gold after every win
 TALENT_USU_CAP,Zinseszins,Compound Interest
@@ -1111,7 +1111,7 @@ TALENT_GRA_GRAVE_DESC,Held: +8 Leben,Hero: +8 health
 TALENT_FOR_ANVIL,Amboss,Anvil
 TALENT_FOR_ANVIL_DESC,"Held: +2 Angriff, +6 Leben","Hero: +2 attack, +6 health"
 TALENT_FOR_TEMPER,Gehärteter Stahl,Tempered Steel
-TALENT_FOR_TEMPER_DESC,Fusionen: +2/+2,Fusions: +2/+2
+TALENT_FOR_TEMPER_DESC,"Fusionen: +2 Angriff, +2 Leben","Fusions: +2 attack, +2 health"
 TALENT_FOR_MULT,Meisterstück,Masterpiece
 TALENT_FOR_MULT_DESC,"Held: Schaden ×1,4",Hero: damage ×1.4
 TALENT_FOR_SPARKS,Funkenflug,Flying Sparks

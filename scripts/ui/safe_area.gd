@@ -7,6 +7,17 @@ extends RefCounted
 ## in CSS pixels. "?safe=N" fakes N CSS pixels left and right (testing).
 
 
+## The last insets measured (left, top, right, bottom): free-placed notes,
+## guides and info windows keep clear of them (owner 09.12.: no text in the notch).
+static var current: Array = [0.0, 0.0, 0.0, 0.0]
+
+
+## The part of the screen clear of the notch, in viewport units.
+static func rect(viewport: Viewport) -> Rect2:
+	var view := viewport.get_visible_rect().size
+	return Rect2(Vector2(current[0], current[1]), view - Vector2(current[0] + current[2], current[1] + current[3]))
+
+
 ## Insets as [left, top, right, bottom] in viewport units.
 static func insets(viewport: Viewport) -> Array:
 	if not OS.has_feature("web"):
@@ -34,6 +45,7 @@ static func fit(control: Control) -> void:
 		if not is_instance_valid(control) or control.get_viewport() == null:
 			return
 		var inset: Array = insets(control.get_viewport())
+		current = inset
 		control.offset_left = inset[0]
 		control.offset_right = -float(inset[2])
 	apply.call()

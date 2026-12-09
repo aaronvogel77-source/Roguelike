@@ -46,11 +46,17 @@ func _ready() -> void:
 	_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_screen)
 	SafeArea.fit.call_deferred(_screen)  # controls clear of the notch, backgrounds to the edges
+	# Info windows inside the safe area too (owner 09.12.: no text in the notch).
+	var info_layer := Control.new()
+	info_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	info_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(info_layer)
+	SafeArea.fit.call_deferred(info_layer)
 	_detail_panel = DetailPanel.new()
 	_detail_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_detail_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_detail_panel.position.y += 64
-	add_child(_detail_panel)
+	info_layer.add_child(_detail_panel)
 	_meta = MetaState.load_saved()
 	Cosmetics.apply(_meta)  # also in the arena, so worn cosmetics show there
 	# "?arena=1": random test battles with full teams (sandbox battle view).
@@ -2882,26 +2888,45 @@ func _play_pack_opening(open: Dictionary) -> void:
 		match entry["kind"]:
 			"figure":
 				var definition: Dictionary = _db.figures[entry["def_id"]]
-				face = _scaled(UnitCard.for_definition(definition, 1, false), 1.15)
+				face = _scaled(UnitCard.for_definition(definition, 1, false), 1.3)  # as on the pick screen
 				rarity = 4 if definition["rank"] == "legend" else RunState.RANKS.find(definition["rank"])
 				suit = String(definition.get("suit", _run.region))
 			"equipment":
-				face = ObjectCard.create(_db, entry, Vector2(150, 222))
+				face = ObjectCard.create(_db, entry)
 				rarity = mini(int(entry["item"]["rarity"]), 4)  # mythic shows like the best glow
 				suit = "forge"
 			"relic":
-				face = ObjectCard.create(_db, entry, Vector2(150, 222))
+				face = ObjectCard.create(_db, entry)
 				rarity = 2
 			"pact":
-				face = ObjectCard.create(_db, entry, Vector2(150, 222))
+				face = ObjectCard.create(_db, entry)
 				rarity = 3
 				suit = "soul"
 			_:
-				face = ObjectCard.create(_db, entry, Vector2(150, 222))
+				face = ObjectCard.create(_db, entry)
 				rarity = 3 if entry.get("id", "") == "ritual_candle" else 1
 		cards.append({"face": face, "rarity": rarity, "suit": suit})
 	var pack_suit: String = {"soul": "soul", "equipment": "forge", "endless_relic": "abyss"}.get(open["pack"].get("type", ""), _run.region)
-	add_child(PackOpening.create(cards, ItemText.pack_name(open["pack"]), open["pack"].get("loot", false), pack_suit))
+	var opening := PackOpening.create(cards, ItemText.pack_name(open["pack"]), open["pack"].get("loot", false), pack_suit,
+		"", _pack_backdrop_kind(open["pack"]))
+	# The cards land where the pick screen below shows them, at full size (owner 09.12.).
+	opening.target_rect = func(i: int) -> Rect2:
+		if i >= _pack_visuals.size() or not is_instance_valid(_pack_visuals[i]):
+			return Rect2()
+		var visual: Control = _pack_visuals[i]
+		var screen_rect: Rect2 = visual.get_global_transform() * Rect2(Vector2.ZERO, visual.size)
+		return opening.get_global_transform().affine_inverse() * screen_rect
+	add_child(opening)
+
+
+## The card visuals of the pick screen, by item index (the opening lands on them).
+var _pack_visuals: Array = []
+
+
+## The PixelLab scene behind a pack (PackBackdrop.KINDS): golden loot packs
+## open in the treasure hoard, all others by their type.
+func _pack_backdrop_kind(pack: Dictionary) -> String:
+	return "loot" if pack.get("loot", false) else String(pack.get("type", "arcana"))
 
 
 ## Overlay while a pack is open: pick items, choose targets, discard the rest.
@@ -2912,6 +2937,10 @@ func _build_pack_overlay() -> void:
 	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	overlay.add_to_group("modal")  # hint notes step aside
 	_screen.add_child(overlay)
+	# The same PixelLab scene as the opening: opening and choosing look like one place.
+	var scene := PackBackdrop.create(_pack_backdrop_kind(_run.open_pack["pack"]))
+	if scene != null:
+		overlay.add_child(scene)
 	var column := VBoxContainer.new()
 	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -2929,6 +2958,7 @@ func _build_pack_overlay() -> void:
 	var items := HBoxContainer.new()
 	items.alignment = BoxContainer.ALIGNMENT_CENTER
 	items.add_theme_constant_override("separation", 28)
+	_pack_visuals.clear()
 	for i in open["items"].size():
 		items.add_child(_pack_item_box(i))
 	# Room at the edges and on top: the rarity tags ("Legendär!") stand above
@@ -3000,6 +3030,7 @@ func _pack_item_box(i: int) -> Control:
 	elif _run.pack_item_target(i) != "":
 		_make_draggable(visual, {"kind": "pack", "index": i}, entry.get("def_id", "") if entry["kind"] == "figure" else "")
 	box.add_child(visual)
+	_pack_visuals.append(visual)
 	var text := tr("UI_PICK")
 	var enabled: bool = not entry.get("taken", false)
 	if entry["kind"] == "tarot" and _run.tarots.size() >= RunState.MAX_TAROTS:

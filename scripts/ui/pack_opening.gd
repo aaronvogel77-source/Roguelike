@@ -37,10 +37,17 @@ var _chest := ""
 var _chest_art: TextureRect
 var _rays: Control
 var _rays_from := -1.0
+## Pack kind of the PixelLab scene behind everything (PackBackdrop.KINDS), "" = plain dark.
+var _backdrop_kind := ""
+## Optional: index -> the card's rect (in this view) on the pick screen that
+## follows. The cards then fly straight to their full size and place there
+## (owner 09.12.: full card size right away, no jump afterwards).
+var target_rect: Callable
 
 
-static func create(cards: Array, title: String, loot := false, suit := "", chest := "") -> PackOpening:
+static func create(cards: Array, title: String, loot := false, suit := "", chest := "", backdrop := "") -> PackOpening:
 	var view := PackOpening.new()
+	view._backdrop_kind = backdrop
 	if FigureActor._trial_sprite("chest_%s_closed" % chest) != null:
 		view._chest = chest
 	if CardBackArt.GEMS.has(suit):
@@ -59,7 +66,13 @@ func _ready() -> void:
 	dim.color = Color(0.01, 0.005, 0.02, 1.0)  # opaque: the pack view below must not shine through (its title showed twice)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dim.show_behind_parent = true  # coin rain and bursts (drawn by this view) stay on top
 	add_child(dim)
+	# Each pack kind opens in its own PixelLab scene (forge, tarot study, abyss ...).
+	var scene := PackBackdrop.create(_backdrop_kind) if _backdrop_kind != "" else null
+	if scene != null:
+		scene.show_behind_parent = true
+		add_child(scene)
 	var title := Label.new()
 	title.text = _title
 	title.add_theme_font_size_override("font_size", 34)
@@ -260,26 +273,35 @@ func _deal() -> void:
 	var start := Vector2(size.x / 2 - total / 2, size.y / 2 - CARD.y / 2 - 10)
 	for i in _cards.size():
 		var card: Dictionary = _cards[i]
+		var face: Control = card["face"]
+		var card_size: Vector2 = CARD
+		var target := start + Vector2(i * (CARD.x + GAP), 0)
+		var big := _big()
+		if target_rect.is_valid():
+			var rect: Rect2 = target_rect.call(i)
+			if rect.size.x > 1.0:
+				card_size = face.get_combined_minimum_size().max(Vector2.ONE)
+				big = rect.size.x / card_size.x
+				target = rect.position - card_size / 2.0 * (1.0 - big)  # scaled around the centre
 		var root := Control.new()
-		root.size = CARD
-		root.pivot_offset = CARD / 2
-		root.position = (_chest_mouth() if _chest != "" else size / 2) - CARD / 2
+		root.size = card_size
+		root.pivot_offset = card_size / 2
+		root.position = (_chest_mouth() if _chest != "" else size / 2) - card_size / 2
 		root.scale = Vector2(0.2, 0.2)
 		root.mouse_filter = Control.MOUSE_FILTER_STOP
 		add_child(root)
 		move_child(root, _button.get_index())
-		var face: Control = card["face"]
 		var face_holder := CenterContainer.new()
-		face_holder.size = CARD
+		face_holder.size = card_size
 		face_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		face_holder.add_child(face)
 		face_holder.visible = false
 		root.add_child(face_holder)
-		var back := _card_back(CARD, int(card["rarity"]), false, String(card.get("suit", _suit)))
+		var back := _card_back(card_size, int(card["rarity"]), false, String(card.get("suit", _suit)))
 		back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		root.add_child(back)
 		var slot := {"root": root, "back": back, "face": face_holder, "rarity": int(card["rarity"]),
-			"skin": String(card.get("skin", "")), "open": false}
+			"skin": String(card.get("skin", "")), "open": false, "big": big}
 		_slots.append(slot)
 		root.gui_input.connect(func(event: InputEvent) -> void:
 			if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
@@ -287,9 +309,8 @@ func _deal() -> void:
 			elif event is InputEventScreenTouch and event.pressed:
 				_flip(slot))
 		var tween := create_tween().set_parallel(true)
-		var target := start + Vector2(i * (CARD.x + GAP), 0)
 		tween.tween_property(root, "position", target, 0.35).set_delay(i * 0.08).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tween.tween_property(root, "scale", Vector2(_big(), _big()), 0.35).set_delay(i * 0.08)
+		tween.tween_property(root, "scale", Vector2(big, big), 0.35).set_delay(i * 0.08)
 	get_tree().create_timer(0.45 + _cards.size() * 0.08).timeout.connect(func() -> void:
 		_ready_to_flip = true
 		_auto_reveal())
@@ -361,8 +382,8 @@ func _turn(slot: Dictionary) -> void:
 		slot["back"].visible = false
 		slot["face"].visible = true
 		if slot["rarity"] >= 1:
-			_burst(root.position + CARD / 2, GLOW[slot["rarity"]], 10 + slot["rarity"] * 6))
-	tween.tween_property(root, "scale:x", _big(), 0.12)
+			_burst(root.position + root.size / 2, GLOW[slot["rarity"]], 10 + slot["rarity"] * 6))
+	tween.tween_property(root, "scale:x", float(slot["big"]), 0.12)
 	tween.tween_callback(_check_done)
 
 

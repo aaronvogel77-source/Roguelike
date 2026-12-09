@@ -214,3 +214,9 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] Neuwürfeln bleibt +2 je Wurf
 - [x] Magier nur ganze Kopien (1/1/2/2), Text in Kopien – test_v057_fixes.gd
 - [x] Wucherer-Deckel wächst mit ×Fähigkeit (bleibt so)
+
+## 09.12. Owner
+- [x] Infofenster und Texte nie in der Kamera-Notch (sichere Ränder): Infofenster in sicherer Ebene, Hinweise/Führung via FreeSpot, Kampf-Menü – test_v058_pack_full_size.gd, Screenshots safe=50
+- [x] Pack-Öffnen: eigener PixelLab-Hintergrund je Pack (Schmiede, Arkana, Relikt, Abgrund, Seelen, Beute, Krypta) – Schmiede/Arkana im Spiel geprüft (docs/preview_v058_pack_*.png), andere 5 nur simuliert
+- [x] Pack-Öffnen: Karten sofort in voller Größe, landen genau auf der Auswahl – test_v058_pack_full_size.gd
+- [x] Restliche „+a/+b“-Texte ausgeschrieben (Talente, Trinken, Ewiger Quell)

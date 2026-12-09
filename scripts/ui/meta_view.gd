@@ -389,7 +389,7 @@ func _play_chest(id: String) -> void:
 		cards.append({"face": _find_face({"kind": "skins", "id": back_id, "new": true, "set": true}),
 			"rarity": 4, "suit": String(MetaState.cosmetic(_db, back_id).get("set", "coins")), "skin": ""})
 	_meta.last_sets = []
-	var opening := PackOpening.create(cards, tr("CHEST_" + id.to_upper()), false, "", _pack_art(id))
+	var opening := PackOpening.create(cards, tr("CHEST_" + id.to_upper()), false, "", _pack_art(id), "crypt")
 	add_child(opening)
 
 
