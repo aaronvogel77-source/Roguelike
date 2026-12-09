@@ -2907,7 +2907,7 @@ func _play_pack_opening(open: Dictionary) -> void:
 				rarity = 3 if entry.get("id", "") == "ritual_candle" else 1
 		cards.append({"face": face, "rarity": rarity, "suit": suit})
 	var pack_suit: String = {"soul": "soul", "equipment": "forge", "endless_relic": "abyss"}.get(open["pack"].get("type", ""), _run.region)
-	var opening := PackOpening.create(cards, ItemText.pack_name(open["pack"]), open["pack"].get("loot", false), pack_suit,
+	var opening := PackOpening.create(cards, _pack_title(open), open["pack"].get("loot", false), pack_suit,
 		"", _pack_backdrop_kind(open["pack"]))
 	# The cards land where the pick screen below shows them, at full size (owner 09.12.).
 	opening.target_rect = func(i: int) -> Rect2:
@@ -2916,7 +2916,16 @@ func _play_pack_opening(open: Dictionary) -> void:
 		var visual: Control = _pack_visuals[i]
 		var screen_rect: Rect2 = visual.get_global_transform() * Rect2(Vector2.ZERO, visual.size)
 		return opening.get_global_transform().affine_inverse() * screen_rect
+	opening.title_size = PACK_TITLE_SIZE  # the same title as the pick screen below
 	add_child(opening)
+
+
+const PACK_TITLE_SIZE := 26
+const PACK_TITLE_TOP := 24.0
+
+
+func _pack_title(open: Dictionary) -> String:
+	return "%s  ·  %s" % [ItemText.pack_name(open["pack"]), tr("UI_OPEN_PACK") % [open["picks_left"], open["items"].size()]]
 
 
 ## The card visuals of the pick screen, by item index (the opening lands on them).
@@ -2937,21 +2946,33 @@ func _build_pack_overlay() -> void:
 	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	overlay.add_to_group("modal")  # hint notes step aside
 	_screen.add_child(overlay)
+	# Dim and scene reach the screen edges past the notch inset, exactly like
+	# the opening (no strip at the sides, no jump between the two).
+	overlay.offset_left = -float(SafeArea.current[0])
+	overlay.offset_right = float(SafeArea.current[2])
 	# The same PixelLab scene as the opening: opening and choosing look like one place.
 	var scene := PackBackdrop.create(_pack_backdrop_kind(_run.open_pack["pack"]))
 	if scene != null:
 		overlay.add_child(scene)
+	var content := Control.new()  # the controls stay inside the safe area
+	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	content.offset_left = float(SafeArea.current[0])
+	content.offset_right = -float(SafeArea.current[2])
+	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(content)
+	var open: Dictionary = _run.open_pack
+	# The title stands exactly where the opening shows it (same size and text).
+	var title := _label(_pack_title(open), PACK_TITLE_SIZE, Palette.GOLD)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	title.offset_top = PACK_TITLE_TOP
+	overlay.add_child(title)
 	var column := VBoxContainer.new()
 	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_theme_constant_override("separation", 14)
-	column.offset_top = 14  # the title keeps a margin to the top edge
-	overlay.add_child(column)
-	var open: Dictionary = _run.open_pack
-	var title := _label("%s  ·  %s" % [ItemText.pack_name(open["pack"]),
-		tr("UI_OPEN_PACK") % [open["picks_left"], open["items"].size()]], 26, Palette.GOLD)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(title)
+	column.offset_top = PACK_TITLE_TOP + PACK_TITLE_SIZE + 16.0  # below the title
+	content.add_child(column)
 
 	# The cards fill the screen; equipment goes into the stash, so the own row
 	# only shows up when a figure (ace, legend) waits for its place.

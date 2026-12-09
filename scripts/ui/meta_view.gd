@@ -67,9 +67,12 @@ func _show(page: String) -> void:
 		backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		backdrop.modulate = Color(0.55, 0.5, 0.55) if page == "menu" else Color(0.5, 0.47, 0.52)
 		backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_to_edges(backdrop)
 		add_child(backdrop)
 	if page != "vault":
-		add_child(_vignette())
+		var vignette := _vignette()
+		_to_edges(vignette)
+		add_child(vignette)
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE  # the crypt room's stations lie below
@@ -262,6 +265,17 @@ func _glass(content: Control) -> PanelContainer:
 
 
 ## A soft dark edge around the screen (cheap radial gradient).
+## Backgrounds run under the notch to the screen edges; the buttons stay inside.
+## (Deferred: on the first screen the insets are measured after this page is built.)
+func _to_edges(control: Control) -> void:
+	var apply := func() -> void:
+		if is_instance_valid(control):
+			control.offset_left = -float(SafeArea.current[0])
+			control.offset_right = float(SafeArea.current[2])
+	apply.call()
+	apply.call_deferred()
+
+
 func _vignette() -> TextureRect:
 	var gradient := Gradient.new()
 	gradient.set_color(0, Color(0, 0, 0, 0))
@@ -390,6 +404,7 @@ func _play_chest(id: String) -> void:
 			"rarity": 4, "suit": String(MetaState.cosmetic(_db, back_id).get("set", "coins")), "skin": ""})
 	_meta.last_sets = []
 	var opening := PackOpening.create(cards, tr("CHEST_" + id.to_upper()), false, "", _pack_art(id), "crypt")
+	_to_edges(opening)  # the chamber runs to the screen edges, the cards stay centred
 	add_child(opening)
 
 

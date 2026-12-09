@@ -854,7 +854,7 @@ func _float_count(value: int, at: Vector2, color: Color, font_size: int) -> void
 	var view := get_viewport_rect().size
 	label.position = at - Vector2(label.size.x / 2, label.size.y)
 	label.position.y = maxf(label.position.y, FLOAT_MIN_TOP + 56.0)
-	label.position.x = clampf(label.position.x, 8.0, view.x - label.size.x - 8.0)
+	label.position.x = clampf(label.position.x, 8.0 + float(SafeArea.current[0]), view.x - label.size.x - 8.0 - float(SafeArea.current[2]))  # clear of the notch
 	label.text = "-0"
 	var count := create_tween()
 	count.tween_method(func(v: float) -> void: label.text = "-%d" % int(v), 0.0, float(value), 0.35 / _speed)
@@ -942,7 +942,7 @@ func _float_number(text: String, at: Vector2, color: Color, font_size := 28) -> 
 	# the top edge, and stay inside the screen sideways.
 	var view := get_viewport_rect().size
 	label.position.y = maxf(label.position.y, FLOAT_MIN_TOP + 56.0)
-	label.position.x = clampf(label.position.x, 8.0, view.x - label.size.x - 8.0)
+	label.position.x = clampf(label.position.x, 8.0 + float(SafeArea.current[0]), view.x - label.size.x - 8.0 - float(SafeArea.current[2]))  # clear of the notch
 	# Numbers on neighbouring figures at the same moment must not overlap either:
 	# the newer one moves up above the older one.
 	var now := Time.get_ticks_msec()

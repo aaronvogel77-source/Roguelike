@@ -27,9 +27,9 @@ static func insets(viewport: Viewport) -> Array:
 	if not css is Array or css.size() < 4:
 		css = [0, 0, 0, 0]
 	var search := str(JavaScriptBridge.eval("window.location.search", true))
-	var fake := search.find("safe=")
-	if fake >= 0:
-		var amount := search.substr(fake + 5).to_int()
+	var fake := RegEx.create_from_string("safe=(\\d+)").search(search)  # digits only: "safe=50&debug=1" is 50
+	if fake != null:
+		var amount := fake.get_string(1).to_int()
 		css = [amount, 0, amount, 0]
 	var css_width := float(JavaScriptBridge.eval("window.innerWidth", true))
 	if css_width <= 0.0:

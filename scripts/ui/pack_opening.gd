@@ -43,6 +43,8 @@ var _backdrop_kind := ""
 ## follows. The cards then fly straight to their full size and place there
 ## (owner 09.12.: full card size right away, no jump afterwards).
 var target_rect: Callable
+## Title size; the run's pick screen uses the same title (owner 09.12.: one place).
+var title_size := 34
 
 
 static func create(cards: Array, title: String, loot := false, suit := "", chest := "", backdrop := "") -> PackOpening:
@@ -75,7 +77,7 @@ func _ready() -> void:
 		add_child(scene)
 	var title := Label.new()
 	title.text = _title
-	title.add_theme_font_size_override("font_size", 34)
+	title.add_theme_font_size_override("font_size", title_size)
 	title.add_theme_color_override("font_color", Palette.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
@@ -269,14 +271,17 @@ func _tear_open() -> void:
 
 ## Cards fly from the centre to their places, face down.
 func _deal() -> void:
-	var total := _cards.size() * CARD.x + (_cards.size() - 1) * GAP
-	var start := Vector2(size.x / 2 - total / 2, size.y / 2 - CARD.y / 2 - 10)
+	# Without a pick screen (crypt chests) the cards are as big as the screen
+	# allows (owner 09.12.: full size right away).
+	var fill := _big()
+	var step := (CARD.x + GAP) * fill
+	var first_center := Vector2(size.x / 2 - step * (_cards.size() - 1) / 2.0, size.y / 2 - 5)
 	for i in _cards.size():
 		var card: Dictionary = _cards[i]
 		var face: Control = card["face"]
 		var card_size: Vector2 = CARD
-		var target := start + Vector2(i * (CARD.x + GAP), 0)
-		var big := _big()
+		var target := first_center + Vector2(i * step, 0) - CARD / 2  # scaled around the card's centre
+		var big := fill
 		if target_rect.is_valid():
 			var rect: Rect2 = target_rect.call(i)
 			if rect.size.x > 1.0:
@@ -364,9 +369,13 @@ func _flip(slot: Dictionary) -> void:
 		shake.tween_property(root, "rotation", 0.0, 0.04)
 
 
-## A single find (crypt chest) is shown large enough to read.
+## Card scale without a pick screen: as large as the screen allows between the
+## title and the button (a single crypt find is not blown up past 1.7).
 func _big() -> float:
-	return 1.7 if _cards.size() == 1 else 1.0
+	var n := maxi(_cards.size(), 1)
+	var by_width := (size.x - 80.0) / (n * CARD.x + (n - 1) * GAP)
+	var by_height := (size.y - 200.0) / CARD.y
+	return clampf(minf(by_width, by_height), 0.6, 1.7)
 
 
 func _turn(slot: Dictionary) -> void:

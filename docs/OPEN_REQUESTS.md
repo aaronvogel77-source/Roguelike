@@ -216,7 +216,10 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] Wucherer-Deckel wächst mit ×Fähigkeit (bleibt so)
 
 ## 09.12. Owner
-- [x] Infofenster und Texte nie in der Kamera-Notch (sichere Ränder): Infofenster in sicherer Ebene, Hinweise/Führung via FreeSpot, Kampf-Menü – test_v058_pack_full_size.gd, Screenshots safe=50
-- [x] Pack-Öffnen: eigener PixelLab-Hintergrund je Pack (Schmiede, Arkana, Relikt, Abgrund, Seelen, Beute, Krypta) – Schmiede/Arkana im Spiel geprüft (docs/preview_v058_pack_*.png), andere 5 nur simuliert
-- [x] Pack-Öffnen: Karten sofort in voller Größe, landen genau auf der Auswahl – test_v058_pack_full_size.gd
+- [x] Infofenster und Texte nie in der Kamera-Notch (sichere Ränder): Infofenster, Hinweise, Führung, Kampfbühne, Schadenszahlen – test_v058_pack_full_size.gd, Screenshots safe=50 (Shop, Gegnerwahl, Kampf, Packs) in docs/preview_v058_ingame.png
+- [x] Pack-Öffnen: eigener PixelLab-Hintergrund je Pack, bis an den Bildschirmrand – im Spiel geprüft: Schmiede, Arkana, Seelen, Beute, Reliquien, Abgrund, Krypta (docs/preview_v058_ingame.png, preview_v058_pack_*.png)
+- [x] Pack-Öffnen: Karten sofort in voller Größe, landen genau auf der Auswahl, auch Krypta-Truhen – test_v058_pack_full_size.gd + Screenshots
+- [x] Titel beim Öffnen und in der Auswahl gleich (kein Sprung) – Screenshots
+- [x] Hauptmenü-Hintergrund bis an den Rand – Screenshot
 - [x] Restliche „+a/+b“-Texte ausgeschrieben (Talente, Trinken, Ewiger Quell)
+- [ ] Krypta-Lager-Raum (Stationen) hat am Rand noch schwarze Streifen (Raumbild mit festen Stationen) – offen

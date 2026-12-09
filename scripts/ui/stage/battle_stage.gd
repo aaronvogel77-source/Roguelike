@@ -196,24 +196,29 @@ func _layout(duration: float) -> void:
 		total += w
 	for uid in _actors:
 		(_actors[uid] as FigureActor).scale = Vector2.ONE
-	var usable := float(VIEW.x) - 12.0 - MIDDLE_GAP
-	var own_room := PLAYER_FRONT + SLOT / 2.0 - 6.0
-	var enemy_room := float(VIEW.x) - ENEMY_FRONT + SLOT / 2.0 - 6.0
+	# The outer figures keep clear of the notch (owner 09.12.): the safe insets
+	# in stage pixels widen the edge margins.
+	var px := pixel_scale()
+	var left := 6.0 + (float(SafeArea.current[0]) / px if px > 0.01 else 0.0)
+	var right := 6.0 + (float(SafeArea.current[2]) / px if px > 0.01 else 0.0)
+	var usable := float(VIEW.x) - left - right - MIDDLE_GAP
+	var own_room := PLAYER_FRONT + SLOT / 2.0 - left
+	var enemy_room := float(VIEW.x) - ENEMY_FRONT + SLOT / 2.0 - right
 	var own_stagger := own_total > own_room and _player_order.size() > 2
 	var enemy_stagger := total > enemy_room and _enemy_order.size() > 2
 	var own_need := _row_need(own_widths, own_stagger)
 	var enemy_need := _row_need(widths, enemy_stagger)
 	var own_front_x := PLAYER_FRONT + SLOT / 2.0
 	if own_need > own_room or enemy_need > enemy_room:
-		own_front_x = 6.0 + usable * own_need / maxf(own_need + enemy_need, 1.0)
+		own_front_x = left + usable * own_need / maxf(own_need + enemy_need, 1.0)
 	var enemy_front_x := own_front_x + MIDDLE_GAP  # classic: 146 / 154
-	var own_squeeze := minf(1.0, (own_front_x - 6.0) / maxf(own_need, 1.0))
+	var own_squeeze := minf(1.0, (own_front_x - left) / maxf(own_need, 1.0))
 	var own_cursor := own_front_x
 	for i in _player_order.size():
 		var w: float = own_widths[i] * (STAGGER_STEP if own_stagger and i > 0 else 1.0) * own_squeeze
 		_move(_actors[_player_order[i]], own_cursor - w / 2.0, duration, own_stagger and i % 2 == 1)
 		own_cursor -= w
-	var squeeze := minf(1.0, (float(VIEW.x) - 6.0 - enemy_front_x) / maxf(enemy_need, 1.0))
+	var squeeze := minf(1.0, (float(VIEW.x) - right - enemy_front_x) / maxf(enemy_need, 1.0))
 	var cursor := enemy_front_x
 	for i in _enemy_order.size():
 		var w: float = widths[i] * (STAGGER_STEP if enemy_stagger and i > 0 else 1.0) * squeeze
