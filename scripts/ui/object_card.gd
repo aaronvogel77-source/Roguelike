@@ -13,10 +13,11 @@ const TAROT_NUMERALS := {"magician": "I", "strength": "VIII", "wheel_of_fortune"
 ## PixelLab fronts: where the window (symbol + text) and the name plate sit,
 ## as parts of the card height (measured on the pictures).
 const FRAMED := {
-	"relic": {"front": "relic", "window": [0.15, 0.74], "name": [0.83, 0.945]},
-	"pact": {"front": "pact", "window": [0.16, 0.78], "name": [0.865, 0.945]},
-	"equipment": {"front": "forge", "window": [0.15, 0.82], "name": [0.88, 0.96]},
-	"mythic": {"front": "mythic", "window": [0.15, 0.82], "name": [0.88, 0.96]},
+	# inset: the text's distance to the card edge (relic fronts have pillars beside the window).
+	"relic": {"front": "relic", "window": [0.15, 0.74], "name": [0.83, 0.945], "inset": 0.25},
+	"pact": {"front": "pact", "window": [0.16, 0.78], "name": [0.865, 0.945], "inset": 0.19},
+	"equipment": {"front": "forge", "window": [0.15, 0.82], "name": [0.88, 0.96], "inset": 0.19},
+	"mythic": {"front": "mythic", "window": [0.15, 0.82], "name": [0.88, 0.96], "inset": 0.19},
 }
 
 ## {"kind": "equipment|tarot|relic", ...} as stored in the run.
@@ -179,7 +180,7 @@ func _build(db: ContentDb, card_size: Vector2, compact: bool) -> void:
 		text.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 		text.add_theme_constant_override("outline_size", 3)
 	text.add_theme_color_override("default_color", Palette.PARCHMENT)
-	text.text = "[center]" + "\n".join(lines.map(func(l: String) -> String: return _highlight_label(Keywords.colorize(l, true, 15)).replace(" [", "\u00a0[").replace("[/img] ", "[/img]\u00a0"))) + "[/center]"
+	text.text = "[center]" + "\n".join(lines.map(func(l: String) -> String: return _highlight_label(Keywords.colorize(_keep_units(l), true, 15)).replace(" [", "\u00a0[").replace("[/img] ", "[/img]\u00a0"))) + "[/center]"
 	column.add_child(text)
 	if unique:
 		_add_unique_shine(card_size)
@@ -326,7 +327,7 @@ func _build_tarot(card_size: Vector2, margin: int) -> void:
 	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	text.add_theme_font_size_override("normal_font_size", 13 if h < 240 else 14)
 	text.add_theme_color_override("default_color", Color("f6f0e2"))
-	text.text = "[center]" + "\n".join(lines.map(func(l: String) -> String: return Keywords.colorize(l, true, 15))) + "[/center]"
+	text.text = "[center]" + "\n".join(lines.map(func(l: String) -> String: return Keywords.colorize(_keep_units(l), true, 15))) + "[/center]"
 	place.call(text, CardArt.TAROT_TEXT[0] + 0.01, CardArt.TAROT_TEXT[1] - 0.005, 18.0)
 
 
@@ -363,10 +364,12 @@ func _build_framed(card_size: Vector2, margin: int, emblem_kind: String, subtitl
 	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	text.add_theme_font_size_override("normal_font_size", 13 if h < 240 else 14)
 	text.add_theme_color_override("default_color", Color("f6f0e2"))
-	text.text = "[center]" + "\n".join(lines.map(func(l: String) -> String: return _highlight_label(Keywords.colorize(l, true, 15)).replace(" [", "\u00a0[").replace("[/img] ", "[/img]\u00a0"))) + "[/center]"
+	text.text = "[center]" + "\n".join(lines.map(func(l: String) -> String: return _highlight_label(Keywords.colorize(_keep_units(l), true, 15)).replace(" [", "\u00a0[").replace("[/img] ", "[/img]\u00a0"))) + "[/center]"
 	column.add_child(text)
-	place.call(column, split, window[1] - 0.01, w * 0.17)
-	_fit_text.call_deferred(text, h * (window[1] - 0.01 - split) - 4.0)
+	# A little air under the picture and to the frame (icons in the text never touch either).
+	var text_top := split + 0.02
+	place.call(column, text_top, window[1] - 0.015, w * float(layout["inset"]))
+	_fit_text.call_deferred(text, h * (window[1] - 0.015 - text_top) - 4.0)
 	# The name shrinks until it fits on the plate.
 	var name_box: Array = layout["name"]
 	var font_size := 15 if h < 240 else 17
@@ -404,6 +407,12 @@ func _add_rarity_shine(card_size: Vector2, mythic: bool) -> void:
 func _is_mythic() -> bool:
 	return entry["kind"] == "equipment" and int(entry["item"].get("rarity", 0)) == Items.RARITY_MYTHIC \
 		and FigureActor._trial_sprite("front_mythic") != null
+
+
+## A number and its unit stay on one line: "+8 %" becomes "+8%" (Godot's
+## line breaking does not keep a non-breaking space together).
+static func _keep_units(line: String) -> String:
+	return line.replace(" %", "%")
 
 
 ## Long texts (pacts) shrink until they fit in the window, never over the plate.

@@ -262,7 +262,8 @@ func _build_top_bar() -> Control:
 	# Long rule lines (omen + boss rule) wrap inside the middle, never under
 	# the Menü button on the right (owner 30.11.).
 	_banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_banner.custom_minimum_size.x = maxf(get_viewport_rect().size.x - BANNER_SIDE_ROOM * 2.0, 240.0)
+	_fit_banner()
+	_fit_banner.call_deferred()  # again once the notch insets are measured
 	center.add_child(_banner)
 	holder.add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -277,6 +278,20 @@ func _build_top_bar() -> Control:
 
 ## Room kept free left and right of the rule line (the Menü button sits on the right).
 const BANNER_SIDE_ROOM := 190.0
+
+
+## The rule line keeps clear of the Menü button and the notch on both sides.
+func _fit_banner() -> void:
+	if not is_instance_valid(_banner) or not is_inside_tree():
+		return
+	var notch := maxf(float(SafeArea.current[0]), float(SafeArea.current[2]))
+	_banner.custom_minimum_size.x = maxf(get_viewport_rect().size.x - (BANNER_SIDE_ROOM + notch) * 2.0, 240.0)
+	# The middle column does not shrink by itself: size it anew and centre it again.
+	var column := _banner.get_parent() as Control
+	var holder := column.get_parent() as Control if column != null else null
+	if column != null and holder != null:
+		column.size = column.get_combined_minimum_size()
+		column.position.x = (holder.size.x - column.size.x) / 2.0
 
 
 ## The battle menu: pauses the fight; speed 1x/2x/3x, skip, continue.

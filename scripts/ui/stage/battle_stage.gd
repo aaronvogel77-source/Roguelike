@@ -17,6 +17,8 @@ const MIDDLE_GAP := 8.0
 ## Crowded rows: neighbours stand this much closer, every second one lifted.
 const STAGGER_STEP := 0.62
 const BACK_LIFT := 12
+## The tallest a figure may stand (stage pixels): its head stays clear of the top bar.
+const MAX_FIGURE_H := 86.0
 
 var _db: ContentDb
 var _viewport: SubViewport
@@ -181,21 +183,25 @@ func _layout(duration: float) -> void:
 	# figure a little higher and behind, so the figures can stand closer without
 	# hiding faces. The middle moves if one side needs more room; only then
 	# would a row still squeeze.
+	# Very tall figures (bosses) shrink until the head stays below the turn
+	# plaque and the rule line at the top (never cut, never under text).
+	for uid in _actors:
+		var figure: FigureActor = _actors[uid]
+		var fit := minf(1.0, MAX_FIGURE_H / maxf(figure.figure_height(), 1.0))
+		figure.scale = Vector2(fit, fit)
 	var own_widths: Array = []
 	var own_total := 0.0
 	for uid in _player_order:
-		var w := maxf((_actors[uid] as FigureActor).footprint(), SLOT)
+		var w := maxf((_actors[uid] as FigureActor).footprint() * (_actors[uid] as FigureActor).scale.x, SLOT)
 		own_widths.append(w)
 		own_total += w
 	var widths: Array = []
 	var total := 0.0
 	for uid in _enemy_order:
 		var unit: FigureActor = _actors[uid]
-		var w := maxf(unit.footprint(), float(unit.definition.get("width", 1)) * SLOT)
+		var w := maxf(unit.footprint() * unit.scale.x, float(unit.definition.get("width", 1)) * SLOT * unit.scale.x)
 		widths.append(w)
 		total += w
-	for uid in _actors:
-		(_actors[uid] as FigureActor).scale = Vector2.ONE
 	# The outer figures keep clear of the notch (owner 09.12.): the safe insets
 	# in stage pixels widen the edge margins.
 	var px := pixel_scale()

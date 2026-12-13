@@ -49,14 +49,16 @@ static func stage(width: int, height: int, floor_y: int) -> ImageTexture:
 ## The Krypta-Lager room (vault screen), 180 px high and as wide as the screen
 ## needs: chests left, the altar in a deep arch in the middle, two portraits,
 ## the mirror right. station_rects() gives where each station is.
-static func room(width: int, height := 180) -> ImageTexture:
-	var key := "room/%d/%d" % [width, height]
+## pad: extra wall on both sides (under the phone's notch); the stations keep
+## their places in the inner width, shifted right by pad.
+static func room(width: int, height := 180, pad := 0) -> ImageTexture:
+	var key := "room/%d/%d/%d" % [width, height, pad]
 	if not _cache.has(key):
-		var trial := _trial_room(width, height)
+		var trial := _trial_room(width, height, pad)
 		if trial != null:
 			_cache[key] = ImageTexture.create_from_image(trial)
 			return _cache[key]
-		var r := CryptArt.new(width, height, room_floor(height))
+		var r := CryptArt.new(width + 2 * pad, height, room_floor(height))
 		r._paint_room()
 		_cache[key] = ImageTexture.create_from_image(r._render(0.6))
 	return _cache[key]
@@ -64,7 +66,7 @@ static func room(width: int, height := 180) -> ImageTexture:
 
 ## Style trial: the finished room picture (cut or stretched to the width) with
 ## the finished furniture placed exactly on the tappable stations.
-static func _trial_room(width: int, height: int) -> Image:
+static func _trial_room(width: int, height: int, pad := 0) -> Image:
 	var bg_tex := FigureActor._trial_sprite("crypt_room")
 	if bg_tex == null:
 		return null
@@ -72,23 +74,24 @@ static func _trial_room(width: int, height: int) -> Image:
 	bg.convert(Image.FORMAT_RGBA8)
 	var scale := float(height) / bg.get_height()
 	bg.resize(maxi(1, int(bg.get_width() * scale)), height, Image.INTERPOLATE_NEAREST)
-	var out := Image.create(width, height, false, Image.FORMAT_RGBA8)
+	var full := width + 2 * pad
+	var out := Image.create(full, height, false, Image.FORMAT_RGBA8)
 	# Wider than the picture: repeat its middle part; narrower: cut the middle.
 	var x := 0
-	var offset := maxi(0, (bg.get_width() - width) / 2)
-	while x < width:
-		var part := mini(bg.get_width() - offset, width - x)
+	var offset := maxi(0, (bg.get_width() - full) / 2)
+	while x < full:
+		var part := mini(bg.get_width() - offset, full - x)
 		out.blit_rect(bg, Rect2i(offset, 0, part, height), Vector2i(x, 0))
 		x += part
 		offset = bg.get_width() / 4
 	var rects := station_rects(width, height)
 	var pieces := {"chests": "crypt_chests", "altar": "crypt_altar", "mirror": "crypt_mirror"}
 	for station in pieces:
-		_blit_piece(out, pieces[station], rects[station])
+		_blit_piece(out, pieces[station], Rect2((rects[station] as Rect2).position + Vector2(pad, 0), (rects[station] as Rect2).size))
 	# Two portraits on the wall.
 	var frame: Rect2 = rects["portraits"]
 	for i in 2:
-		_blit_piece(out, "crypt_portrait", Rect2(_portrait_x(width, i), frame.position.y + 3, 22, 28))
+		_blit_piece(out, "crypt_portrait", Rect2(_portrait_x(width, i) + pad, frame.position.y + 3, 22, 28))
 	return out
 
 

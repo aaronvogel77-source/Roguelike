@@ -58,6 +58,7 @@ func _show(page: String) -> void:
 		if page != "vault":
 			room.modulate = Color(0.55, 0.52, 0.56)
 		room.station_pressed.connect(_show)
+		_to_edges(room)  # the room's walls run under the notch, its stations stay inside
 		add_child(room)
 	else:
 		var backdrop := TextureRect.new()

@@ -92,7 +92,7 @@ var rules: Array = []
 var _lance_share := 0.5
 ## The darkness reaches the player this many turns later (Totenuhr).
 const DUSK_DELAY := 4
-## Ungelöschte Flamme: burn on enemies never goes out, at most this many stacks.
+## Nimmerglut: burn on enemies never goes out, at most this many stacks.
 const UNDYING_BURN_CAP := 12
 
 
@@ -365,7 +365,7 @@ func _tick_damage_over_time() -> void:
 						_aura_heal(healer, "ember_heal", int(healer.level_value(ember)))
 				# A unit the fire kills dies burning: it keeps the whole stack, which
 				# the burn spreaders (Ash King, Ash Herald, ash pact) pass on.
-				# Ungelöschte Flamme: burn on enemies up to the cap never goes out
+				# Nimmerglut: burn on enemies up to the cap never goes out
 				# (above the cap it fades as usual, it is never lowered).
 				if unit.side == ENEMY and "undying_flame" in rules and burn <= UNDYING_BURN_CAP:
 					if not unit.flags.get("undying_shown", false):
@@ -616,7 +616,7 @@ func _fire_unit_abilities(unit: BattleUnit, trigger: String, context: Dictionary
 			continue
 		if context.has("skip_effects") and effect in context["skip_effects"]:
 			continue
-		if context.get("echo", false) and ability.get("no_echo", false):  # e.g. Schlund der Tiefe
+		if context.get("echo", false) and ability.get("no_echo", false):  # e.g. Tiefenschlund
 			continue
 		if ability.has("once_per_event") and context.has("once"):
 			if context["once"].has(ability["once_per_event"]):

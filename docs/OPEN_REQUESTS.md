@@ -222,4 +222,6 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] Titel beim Öffnen und in der Auswahl gleich (kein Sprung) – Screenshots
 - [x] Hauptmenü-Hintergrund bis an den Rand – Screenshot
 - [x] Restliche „+a/+b“-Texte ausgeschrieben (Talente, Trinken, Ewiger Quell)
-- [ ] Krypta-Lager-Raum (Stationen) hat am Rand noch schwarze Streifen (Raumbild mit festen Stationen) – offen
+- [x] Krypta-Lager-Raum bis an den Rand, Stationen bleiben im sicheren Bereich – Screenshot safe=50
+- [x] Kartentexte (Supervisor): Pakt-Text mit Abstand zum Bild, Relikt-Text innerhalb der Säulen, „+8%“ bricht nicht mehr um, lange Reliktnamen gekürzt (Abgrundkrone, Leerenschleier, Tiefenschlund, Nimmerglut) – Screenshots
+- [x] Kampf volle Reihe + Boss: große Bosse kleiner, Kopf unter der Regelzeile; Regelzeile frei vom Menü-Knopf und der Notch – Arena-Screenshots (Goldene Mauer, Leviathan, Turm)

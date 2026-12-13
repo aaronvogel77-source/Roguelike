@@ -16,6 +16,7 @@ const PLATE_AT := {"chests": [0.5, 6], "altar": [0.5, 10], "portraits": [0.5, 4]
 var interactive := true
 var _art: TextureRect
 var _art_w := 0
+var _pad := -1
 var _hotspots: Dictionary = {}  # station -> [area Button, plate Button]
 
 
@@ -87,25 +88,31 @@ func _layout() -> void:
 	if _art == null or size.y <= 0.0:
 		return
 	var scale := size.y / ART_H
-	var art_w := maxi(240, int(ceil(size.x / scale)))
-	if art_w != _art_w:
+	# The view runs under the notch; the stations stay in the safe middle.
+	var inset := maxf(float(SafeArea.current[0]), float(SafeArea.current[2]))
+	var pad := int(ceil(inset / scale))
+	var art_w := maxi(240, int(ceil((size.x - 2.0 * pad * scale) / scale)))
+	if art_w != _art_w or pad != _pad:
 		_art_w = art_w
-		_art.texture = CryptArt.room(art_w, ART_H)
-	_art.position = Vector2((size.x - art_w * scale) / 2.0, 0)
-	_art.size = Vector2(art_w * scale, size.y)
+		_pad = pad
+		_art.texture = CryptArt.room(art_w, ART_H, pad)
+	var full := (art_w + 2 * pad) * scale
+	_art.position = Vector2((size.x - full) / 2.0, 0)
+	_art.size = Vector2(full, size.y)
 	if not interactive:
 		return
+	var origin := _art.position + Vector2(pad * scale, 0)
 	var rects := CryptArt.station_rects(art_w, ART_H)
 	for station in STATIONS:
 		var r: Rect2 = rects[station]
 		var area: Button = _hotspots[station][0]
 		var plate: Button = _hotspots[station][1]
-		area.position = _art.position + r.position * scale
+		area.position = origin + r.position * scale
 		area.size = r.size * scale
 		plate.size = plate.get_combined_minimum_size()
 		var at: Array = PLATE_AT[station]
-		var center := _art.position + Vector2(r.position.x + r.size.x * at[0], r.end.y + at[1]) * scale
+		var center := origin + Vector2(r.position.x + r.size.x * at[0], r.end.y + at[1]) * scale
 		var p := center - Vector2(plate.size.x / 2.0, 0)
-		p.x = clampf(p.x, 8.0, size.x - plate.size.x - 8.0)
+		p.x = clampf(p.x, inset + 8.0, size.x - inset - plate.size.x - 8.0)
 		p.y = clampf(p.y, 8.0, size.y - plate.size.y - 8.0)
 		plate.position = p
