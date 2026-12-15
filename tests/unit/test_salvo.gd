@@ -277,3 +277,19 @@ func test_salvo_texts_exist_for_every_relic_pact_and_tarot() -> void:
 	for pact in _db.items["pacts"]:
 		assert_true(ItemText.desc_key("PACT_" + String(pact).to_upper()).ends_with("_SALVO_DESC"), pact)
 	ItemText.salvo = false
+
+
+func test_boss_rules_no_place_and_half_kraft() -> void:
+	var placed := BattleSimulator.simulate([_plain("a", 1), _fig("sv_blade_knight")], _enemy(), 0, _trial(1000, {"rules": ["no_place"]}))
+	assert_eq(_salvos(placed)[0]["kraft"], 1 + 4, "the blade knight's back bonus is gone")
+	var halved := BattleSimulator.simulate([_plain("a", 10), _plain("b", 7)], _enemy(), 0, _trial(1000, {"rules": ["kraft_half"]}))
+	assert_eq(_salvos(halved)[0]["kraft"], 5 + 3)
+
+
+func test_fortune_teller_clears_trial_rules() -> void:
+	var run := RunState.new_run(_db, 11, {"salvo": true})
+	run.stage = RunState.Stage.ENEMY_CHOICE
+	run.enemy_options = [{"kind": "boss", "trial": true, "rule": "half_faktor", "rules": ["half_faktor"], "hp": 10, "team": [{"def_id": "beggar_ghost", "level": 1}]}]
+	run.flags["no_boss_rule"] = true
+	assert_true(run.choose_enemy(0))
+	assert_eq(run.chosen_enemy["rules"], [])

@@ -108,10 +108,17 @@ static func mods(run: RunState) -> Dictionary:
 			"abyss_reaper": m["execute"] = float(m.get("execute", 0.0)) + minf(0.02 * endless * p, 0.2)
 	for pact in run.pacts:
 		match pact:
-			"blood_pact": m["mult"] *= 1.5
+			"blood_pact":
+				m["mult"] *= 1.5
+				m["enemy_life"] = float(m.get("enemy_life", 0.0)) + 0.2  # its price: the enemy is tougher
 			"golden_oath": m["gold_factor"] = 1.5
-			"ash_pact": m["burn_factor"] = 1.75
-			"blade_oath": m["bleed_factor"] = 2.0
+			"ash_pact":
+				m["burn_factor"] = float(m.get("burn_factor", 1.0)) * 1.75
+				m["bleed_factor"] = float(m.get("bleed_factor", 1.0)) * 0.5  # its price: bleed hits half
+			"blade_oath":
+				m["bleed_factor"] = float(m.get("bleed_factor", 1.0)) * 2.0
+				m["burn_factor"] = float(m.get("burn_factor", 1.0)) * 0.5  # its price: burn hits half
 			"death_pact": m["faktor_ramp"] = 0.25
 			"return_pact": m["rescue"] = 0.1
+			"vanguard_pact": m["back_mute"] = true  # its price: the rearmost figure is mute
 	return m

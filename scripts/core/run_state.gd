@@ -480,6 +480,7 @@ func choose_enemy(index: int) -> bool:
 	# The fortune teller can cancel the next boss rule.
 	if chosen_enemy.get("kind", "") == "boss" and flags.get("no_boss_rule", false):
 		chosen_enemy["rule"] = ""
+		chosen_enemy["rules"] = []  # Salven-Prototyp: the trial's boss rules too
 		flags.erase("no_boss_rule")
 	stage = Stage.PLANNING
 	reroll_count = 0

@@ -245,10 +245,12 @@ func show_unit(definition: Dictionary, snapshot: Dictionary, is_enemy: bool, ext
 		lines.append("[b]" + Keywords.colorize(text.replace("{v}", NumberFormat.ability_value(ability["effect"], value))) + "[/b]")
 	lines.append_array(class_lines)
 	var stats := tr("UI_STATS") % [snapshot["effective_attack"], maxi(snapshot["health"], 0), snapshot["max_health"]]
+	if definition.get("salvo", false) and not is_enemy:  # Salven-Prototyp: Kraft only
+		stats = tr("UI_TRIAL_KRAFT") % int(snapshot["effective_attack"])
 	var multiplier: float = snapshot.get("multiplier", 1.0)
 	if absf(multiplier - 1.0) > 0.001:
 		stats += " · ×" + NumberFormat.decimal(multiplier)
-	if extras.has("base_attack") and (int(extras["base_attack"]) != int(snapshot["effective_attack"])
+	if extras.has("base_attack") and not definition.get("salvo", false) and (int(extras["base_attack"]) != int(snapshot["effective_attack"])
 			or int(extras["base_health"]) != int(snapshot["max_health"])):
 		stats += "  [color=#%s]%s[/color]" % [Palette.MUTED.to_html(false), tr("UI_STATS_BASE") % [extras["base_attack"], extras["base_health"]]]
 	var details: Array[String] = [Keywords.colorize(stats)]

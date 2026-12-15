@@ -476,12 +476,13 @@ func _new_battle() -> void:
 ## what else is affecting them.
 func _on_unit_tapped(unit: FigureActor) -> void:
 	if not _trial.is_empty() and unit.uid == _trial_enemy:  # Salven-Prototyp: life, pressure and rules
-		var lines: Array = ["%s %d / %d" % [tr("UI_TRIAL_LIFE"), maxi(int(unit.snapshot.get("health", 0)), 0), int(unit.snapshot.get("max_health", 0))]]
+		var lines: Array = ["%s %d / %d" % [tr("UI_TRIAL_LIFE"), maxi(_trial_life[0], 0), _trial_life[1]]]
 		for rule in _trial.get("rules", []):
 			lines.append(tr("UI_BOSS_RULE") % tr("TRIAL_RULE_" + String(rule).to_upper()))
 		var pressure := String(_trial.get("pressure", ""))
 		if pressure != "":
-			lines.append("%s: %s" % [tr("PRESSURE_" + pressure.to_upper()), tr("PRESSURE_" + pressure.to_upper() + "_DESC")])
+			var big: bool = _trial.get("big", false)
+			lines.append("%s: %s" % [tr("PRESSURE_" + pressure.to_upper()), tr("PRESSURE_" + pressure.to_upper() + ("_BIG_DESC" if big else "_DESC"))])
 		_detail_panel.show_message(ContentDb.display_name(unit.definition), "\n".join(lines))
 		return
 	var extras := {}
@@ -642,7 +643,7 @@ func _play_events(token: int) -> void:
 						muted_actor.glow(Color(0.4, 0.4, 0.45), 0.6 / _stage_speed())
 				await _wait(0.35)
 			"family":  # family bonus (Kelche: less life, Schwerter: execution)
-				_float_on(int(event["uid"]), tr("FAMILY_" + String(event["suit"]).to_upper()), Emblem.COLORS["suit_" + String(event["suit"])], 28)
+				_float_on(int(event["uid"]), tr("FAMILY_" + String(event["suit"]).to_upper()), Palette.GOLD, 28)
 				await _wait(0.3)
 			"class":  # a class tier acts (Ritter 2: the front figure's shield)
 				_float_on(int(event["uid"]), "%s %d" % [tr("CLASS_" + String(event["class"]).to_upper()), int(event["tier"])], Palette.GOLD, 24)
@@ -954,7 +955,11 @@ func _setup_trial(start: Dictionary) -> void:
 	_float_rects.append([Rect2(_life_bar.position, _life_bar.size), Time.get_ticks_msec() + 3600000])
 
 
+var _trial_life := [0, 1]
+
+
 func _set_trial_life(health: int, max_health: int) -> void:
+	_trial_life = [health, max_health]
 	if not is_instance_valid(_life_bar):
 		return
 	var share := clampf(float(maxi(health, 0)) / maxf(max_health, 1.0), 0.0, 1.0)
@@ -1088,7 +1093,7 @@ func _float_count(value: int, at: Vector2, color: Color, font_size: int) -> void
 	label.pivot_offset = label.size / 2
 	var view := get_viewport_rect().size
 	label.position = at - Vector2(label.size.x / 2, label.size.y)
-	label.position.y = maxf(label.position.y, FLOAT_MIN_TOP + 56.0)
+	label.position.y = maxf(label.position.y, _float_low())
 	label.position.x = clampf(label.position.x, 8.0 + float(SafeArea.current[0]), view.x - label.size.x - 8.0 - float(SafeArea.current[2]))  # clear of the notch
 	_place_float(label)
 	label.text = "-0"
@@ -1166,7 +1171,7 @@ var _rule_counts := {}  # rule-breaker relic -> how often it fired this battle  
 ## sideways. All of them rise at the same pace, so clear now stays clear.
 func _place_float(label: Label) -> void:
 	var view := get_viewport_rect().size
-	var low := FLOAT_MIN_TOP + 56.0
+	var low := _float_low()
 	var left := 8.0 + float(SafeArea.current[0])
 	var right := view.x - label.size.x - 8.0 - float(SafeArea.current[2])
 	_float_labels = _float_labels.filter(func(l: Variant) -> bool: return is_instance_valid(l) and not (l as Label).is_queued_for_deletion())
@@ -1204,6 +1209,12 @@ func _float_hit(rect: Rect2) -> Variant:
 var _float_labels: Array = []  # the floating texts still on screen
 
 
+## Where floating texts start at the highest: so high that, rising, they
+## never reach the turn plate (nor the trial's life bar).
+func _float_low() -> float:
+	return FLOAT_MIN_TOP + 56.0 + (44.0 if not _trial.is_empty() else 0.0)
+
+
 ## Lowest top edge a floating number may reach (below the turn plate).
 const FLOAT_MIN_TOP := 64.0
 
@@ -1220,7 +1231,7 @@ func _float_number(text: String, at: Vector2, color: Color, font_size := 28) -> 
 	# It rises 56 px: start low enough that it never reaches the turn plate or
 	# the top edge, and stay inside the screen sideways.
 	var view := get_viewport_rect().size
-	label.position.y = maxf(label.position.y, FLOAT_MIN_TOP + 56.0)
+	label.position.y = maxf(label.position.y, _float_low())
 	label.position.x = clampf(label.position.x, 8.0 + float(SafeArea.current[0]), view.x - label.size.x - 8.0 - float(SafeArea.current[2]))  # clear of the notch
 	_place_float(label)
 	label.scale = Vector2(0.4, 0.4)

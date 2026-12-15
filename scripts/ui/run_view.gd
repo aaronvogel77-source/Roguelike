@@ -1507,8 +1507,9 @@ func _trial_lines(option: Dictionary) -> Array:
 		lines.append(tr("UI_BOSS_RULE") % tr("TRIAL_RULE_" + String(rule).to_upper()))
 	var pressure := String(option.get("pressure", ""))
 	if pressure != "":
-		lines.append("%s: %s" % [tr("PRESSURE_" + pressure.to_upper()) + (" (" + tr("PRESSURE_BIG") + ")" if option.get("big", false) else ""),
-			tr("PRESSURE_" + pressure.to_upper() + "_DESC")])
+		var big: bool = option.get("big", false)
+		lines.append("%s: %s" % [tr("PRESSURE_" + pressure.to_upper()) + (" (" + tr("PRESSURE_BIG") + ")" if big else ""),
+			tr("PRESSURE_" + pressure.to_upper() + ("_BIG_DESC" if big else "_DESC"))])
 	return lines
 
 
@@ -1788,7 +1789,8 @@ func _enemy_option_panel(option: Dictionary, index: int) -> Control:
 ## Salven-Prototyp: one enemy, its life, its pressure and (boss) rules.
 func _trial_option(box: VBoxContainer, option: Dictionary, index: int) -> void:
 	var heading: String = tr(["UI_TRIAL_SMALL", "UI_TRIAL_BIG", "UI_TRIAL_BOSS"][clampi(int(option.get("difficulty", 0)), 0, 2)])
-	var title := _label("%s · %s" % [heading, tr("UI_BONUS_GOLD") % int(option.get("bonus", 0))], 22, Palette.GOLD)
+	var bonus := int(option.get("bonus", 0))
+	var title := _label(heading if bonus <= 0 else "%s · %s" % [heading, tr("UI_BONUS_GOLD") % bonus], 22, Palette.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 	var face_id := String(option["team"][0]["def_id"]) if not option["team"].is_empty() else ""

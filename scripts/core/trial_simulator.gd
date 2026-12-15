@@ -19,13 +19,13 @@ const GOLD_SEEN_CAP := 150
 const SPARK_GOLD_CAP := 3
 const THIEF_CAP := 3
 const VULN_CAP := 1.0  # Fluchschenkin: at most ×2 damage taken
-const MIN_FAKTOR := 0.25
+const MIN_FAKTOR := 0.5
 
 ## Pressure effects of normal enemies (big enemies press harder).
 const PRESSURES := ["lame", "weak", "armor", "heal", "thief"]
 ## Boss rules (owner 15.12.: all kinds and more); the final boss has two.
 const BOSS_RULES := ["mute_coins", "mute_wands", "mute_cups", "mute_swords", "half_faktor", "front_mute",
-	"three_salvos", "cap_quarter", "shuffle", "back_mute", "reverse", "heal_ten", "double_once",
+	"three_salvos", "cap_quarter", "no_place", "back_mute", "kraft_half", "heal_ten", "double_once",
 	"first_void", "half_mult", "gold_zero"]
 
 var events: Array = []
@@ -117,8 +117,9 @@ func _run(player_team: Array, enemy_team: Array, player_gold: int, options: Dict
 		"player": _row.map(func(r: Dictionary) -> Dictionary: return _snap(r["unit"])),
 		"enemy": [_snap(_enemy)]})
 	if float(mods.get("enemy_life", 0.0)) > 0.0:  # Narrenmaske: the enemy is tougher
-		_enemy.max_health = int(ceil(_enemy.max_health * (1.0 + float(mods["enemy_life"]))))
+		_enemy.max_health = int(round(_enemy.max_health * (1.0 + float(mods["enemy_life"]))))
 		_enemy.health = _enemy.max_health
+		_emit(_enemy)
 	# Kelche: the enemy starts with less life (6 % per cup figure, at most 30 %).
 	var cut := minf(CUP_CUT * int(_families.get("cups", 0)), CUP_CUT_MAX) + float(mods.get("enemy_cut", 0.0))
 	if cut > 0.0:
@@ -260,7 +261,7 @@ func _press() -> Array:
 	# Boss rules that act on the row.
 	if "front_mute" in rules and not _row.is_empty():
 		muted.append(0)
-	if "back_mute" in rules and not _row.is_empty():
+	if ("back_mute" in rules or mods.get("back_mute", false)) and not _row.is_empty():
 		muted.append(_row.size() - 1)
 	for suit in ["coins", "wands", "cups", "swords"]:
 		if "mute_" + suit in rules:
@@ -274,14 +275,6 @@ func _press() -> Array:
 func _salvo(muted: Array) -> void:
 	var t := {"kraft": 0.0, "faktor": 1.0 + float(mods.get("faktor", 0.0)), "mult": float(mods.get("mult", 1.0)), "steps": []}
 	var order := range(_row.size())
-	if "shuffle" in rules:
-		for i in range(order.size() - 1, 0, -1):
-			var j := _rng.randi_range(0, i)
-			var tmp = order[i]
-			order[i] = order[j]
-			order[j] = tmp
-	elif "reverse" in rules:
-		order.reverse()
 	# Back to front: the last index first, the front figure (index 0) fires.
 	for k in range(order.size() - 1, -1, -1):
 		var i: int = order[k]
@@ -296,11 +289,14 @@ func _salvo(muted: Array) -> void:
 			times = 2  # Zweite Lanze, Wagen: this figure counts twice
 		for repeat in times:
 			var kraft := float(r["kraft"]) + float(r["extra"].get("kraft", 0))
-			kraft *= float(r["extra"].get("kraft_mult", 1.0))
+			if not "no_place" in rules:
+				kraft *= float(r["extra"].get("kraft_mult", 1.0))
 			if int(classes.get("warden", 0)) >= 4 and String(r["def"].get("class", "")) == "warden":
 				kraft *= 2.0  # Ritter 4: the knights' own Kraft doubles
-			if i == 0 and int(classes.get("warden", 0)) >= 2:
+			if i == 0 and int(classes.get("warden", 0)) >= 2 and not "no_place" in rules:
 				kraft += 5.0  # Ritter 2: the front figure
+			if "kraft_half" in rules:
+				kraft = floorf(kraft / 2.0)
 			t["kraft"] = float(t["kraft"]) + kraft
 			t["faktor"] = float(t["faktor"]) + float(r["extra"].get("faktor", 0.0))
 			t["mult"] = float(t["mult"]) * float(r["extra"].get("mult", 1.0))
@@ -326,7 +322,7 @@ func _salvo(muted: Array) -> void:
 		t["faktor"] = float(t["faktor"]) + minf(floorf(gold / 10.0), 5.0)
 	# Pressure and boss rules on the sum.
 	if pressure == "weak":
-		t["faktor"] = float(t["faktor"]) - (1.0 if big else 0.5)
+		t["faktor"] = float(t["faktor"]) - (0.75 if big else 0.5)
 	if "half_faktor" in rules:
 		t["faktor"] = float(t["faktor"]) / 2.0
 	if "half_mult" in rules and float(t["mult"]) > 1.0:
@@ -372,7 +368,7 @@ func _rule(r: Dictionary, i: int, t: Dictionary) -> void:
 		"mult_gold":  # Wucherer: ×(1 + gold ÷ v)
 			t["mult"] = float(t["mult"]) * (1.0 + gold / maxf(v, 1.0))
 		"front_burn":  # Fackelritter
-			if i == 0:
+			if i == 0 and not "no_place" in rules:
 				_status(BattleUnit.STATUS_BURN, int(v), r["unit"])
 		"mult_per_burn":  # Glutweberin
 			t["mult"] = float(t["mult"]) * (1.0 + v * _enemy.status(BattleUnit.STATUS_BURN))
@@ -384,14 +380,14 @@ func _rule(r: Dictionary, i: int, t: Dictionary) -> void:
 				_spark_gold += amount
 				_change_gold(amount)
 		"half_behind":  # Kelchwächter: part of the Kraft of the figure behind it
-			if i + 1 < _row.size():
+			if i + 1 < _row.size() and not "no_place" in rules:
 				t["kraft"] = float(t["kraft"]) + floorf(float(_row[i + 1]["kraft"]) * v)
 		"vuln":  # Fluchschenkin: the enemy takes more damage each salvo (applied after)
 			r["vuln_step"] = v
 		"mult_per_sold":  # Ertrunkene Braut: ×(1 + v per figure sold this run)
 			t["mult"] = float(t["mult"]) * (1.0 + v * float(mods.get("sold", 0)))
 		"back_kraft":  # Klingenritter: at the very back
-			if i == _row.size() - 1:
+			if i == _row.size() - 1 and not "no_place" in rules:
 				t["kraft"] = float(t["kraft"]) + v
 		"after_bleed":  # Blutleserin (after the salvo)
 			r["bleed_after"] = int(v)

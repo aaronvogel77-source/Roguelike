@@ -242,6 +242,7 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [ ] Spiel fesselt nicht, kein Balatro-Effekt (Joker ausprobieren, kombinieren, finden). Eintönig, starke Figuren/Items ohne Wow, keine begehrenswerten/seltenen Kombinationswege. Ausführliche Analyse (Balatro + andere Roguelites) und Umbau-Vorschläge; lange und weitgehend bearbeiten; Fragen per Auswahlrunde.
 
 ## 15.12. Owner (3) – Gegner wie in Balatro
-- [ ] Keine Gegnerhorden: immer ein Gegner, immer stärker (mehr Leben), Bosse mit Spezialeffekten.
-- [ ] Figuren wirken vor allem auf Summe (Kraft) und Multiplikator (Faktor), wie Joker in Balatro.
-- [ ] Familien bleiben (Brand/Stäbe, Bluten/Schwerter, Münzen, Kelche), Fähigkeiten passend zur Salve: z. B. Stäbe extra Multiplikator je Stab-Figur, Kelche senken das Boss-Leben je Kelch-Figur usw.
+- [x] Keine Gegnerhorden: immer ein Gegner, immer stärker (mehr Leben), Bosse mit Spezialeffekten. (v0.60, Screenshot + Tests)
+- [x] Figuren wirken vor allem auf Summe (Kraft) und Multiplikator (Faktor), wie Joker in Balatro. (v0.60, Tests)
+- [x] Familien bleiben (Brand/Stäbe, Bluten/Schwerter, Münzen, Kelche), Fähigkeiten passend zur Salve: z. B. Stäbe extra Multiplikator je Stab-Figur, Kelche senken das Boss-Leben je Kelch-Figur usw.
+- [ ] Offen nach Runde 3: Helden-Talente noch nicht auf Kraft/Faktor umgestellt; Heldenkarte zeigt in der Planung noch Leben; eigene Figurengrafiken; Salven-Rahmen von PixelLab.
