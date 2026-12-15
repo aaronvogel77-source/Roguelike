@@ -400,7 +400,7 @@ var _guide: Guide
 func _update_guide() -> void:
 	if is_instance_valid(_guide):
 		_guide.queue_free()
-	if _run == null or _url_flag("arena") or not Guide.active():
+	if _run == null or _url_flag("arena") or not Guide.active() or _run.salvo:  # the guide explains the normal game
 		return
 	if not _run.open_pack.is_empty() or not _run.fusion_offer.is_empty() or not _run.treasure.is_empty():
 		if not _run.open_pack.is_empty():
@@ -1491,10 +1491,25 @@ func _rule_text() -> String:
 		parts.append(tr("UI_STAKE_SHORT") % MetaView.ROMAN[_run.stake])
 	if (_run.endless or _run.stake >= 5) and _run.omen != "":
 		parts.append(tr("UI_OMEN") % tr("OMEN_" + _run.omen.to_upper()))
+	if _run.chosen_enemy.get("trial", false):  # Salven-Prototyp: the trial's rules and pressure
+		parts.append_array(_trial_lines(_run.chosen_enemy))
+		return "   ·   ".join(parts)
 	var boss_id: String = _run.chosen_enemy.get("boss_id", "")
 	if boss_id != "":
 		parts.append(tr("UI_BOSS_RULE") % tr("BOSS_" + boss_id.to_upper() + "_RULE"))
 	return "   ·   ".join(parts)
+
+
+## A trial's boss rules and pressure as short lines.
+func _trial_lines(option: Dictionary) -> Array:
+	var lines: Array = []
+	for rule in option.get("rules", []):
+		lines.append(tr("UI_BOSS_RULE") % tr("TRIAL_RULE_" + String(rule).to_upper()))
+	var pressure := String(option.get("pressure", ""))
+	if pressure != "":
+		lines.append("%s: %s" % [tr("PRESSURE_" + pressure.to_upper()) + (" (" + tr("PRESSURE_BIG") + ")" if option.get("big", false) else ""),
+			tr("PRESSURE_" + pressure.to_upper() + "_DESC")])
+	return lines
 
 
 ## Centered one-line text with colored keywords.
@@ -1728,6 +1743,9 @@ func _enemy_option_panel(option: Dictionary, index: int) -> Control:
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", 10)
 	panel.add_child(box)
+	if option.get("trial", false):
+		_trial_option(box, option, index)
+		return panel
 
 	var heading := tr("UI_FIGHT_BOSS") if option["kind"] == "boss" else tr(DIFFICULTY_NAMES[option["difficulty"]])
 	var title := _label("%s · %s" % [heading, tr("UI_BONUS_GOLD") % option["bonus"]], 22, Palette.GOLD)
@@ -1765,6 +1783,35 @@ func _enemy_option_panel(option: Dictionary, index: int) -> Control:
 	choose.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(choose)
 	return panel
+
+
+## Salven-Prototyp: one enemy, its life, its pressure and (boss) rules.
+func _trial_option(box: VBoxContainer, option: Dictionary, index: int) -> void:
+	var heading: String = tr(["UI_TRIAL_SMALL", "UI_TRIAL_BIG", "UI_TRIAL_BOSS"][clampi(int(option.get("difficulty", 0)), 0, 2)])
+	var title := _label("%s · %s" % [heading, tr("UI_BONUS_GOLD") % int(option.get("bonus", 0))], 22, Palette.GOLD)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(title)
+	var face_id := String(option["team"][0]["def_id"]) if not option["team"].is_empty() else ""
+	var name_key := "BOSS_" + String(option.get("boss_id", "")).to_upper() if option.get("boss_id", "") != "" else "ENEMY_" + face_id.to_upper()
+	var name_label := _label(tr(name_key), 24, Palette.HEALTH if option["kind"] == "boss" else Palette.PARCHMENT)
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(name_label)
+	var art := TextureRect.new()
+	art.texture = FigureActor._trial_sprite(face_id)
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	art.custom_minimum_size = Vector2(180, 150)
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(art)
+	var life := _label("%s %d" % [tr("UI_TRIAL_LIFE"), int(option.get("hp", 0))], 30, Palette.HEALTH)
+	life.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(life)
+	for line in _trial_lines(option):
+		box.add_child(_rich_line(line, 17))
+	var choose := _button(tr("UI_TRIAL_TAKE"), Vector2(240, 56), _on_choose_enemy.bind(index))
+	choose.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(choose)
 
 
 func _on_choose_enemy(index: int) -> void:

@@ -99,6 +99,7 @@ func play_battle(player_team: Array, enemy_team: Array, gold: int, info: String,
 	_new_button.text = tr("UI_CONTINUE")
 	_new_button.hide()
 	_show_start_state(_battle["events"][0])
+	_setup_trial(_battle["events"][0])
 	_banner.text = rule_text
 	if boss_name != "":
 		await _announce_boss(boss_name, rule_text)
@@ -474,6 +475,15 @@ func _new_battle() -> void:
 ## Details of a tapped figure; own figures also show equipment, blessings and
 ## what else is affecting them.
 func _on_unit_tapped(unit: FigureActor) -> void:
+	if not _trial.is_empty() and unit.uid == _trial_enemy:  # Salven-Prototyp: life, pressure and rules
+		var lines: Array = ["%s %d / %d" % [tr("UI_TRIAL_LIFE"), maxi(int(unit.snapshot.get("health", 0)), 0), int(unit.snapshot.get("max_health", 0))]]
+		for rule in _trial.get("rules", []):
+			lines.append(tr("UI_BOSS_RULE") % tr("TRIAL_RULE_" + String(rule).to_upper()))
+		var pressure := String(_trial.get("pressure", ""))
+		if pressure != "":
+			lines.append("%s: %s" % [tr("PRESSURE_" + pressure.to_upper()), tr("PRESSURE_" + pressure.to_upper() + "_DESC")])
+		_detail_panel.show_message(ContentDb.display_name(unit.definition), "\n".join(lines))
+		return
 	var extras := {}
 	var index := unit.uid - 1
 	if not unit.is_enemy and index >= 0 and index < _player_entries.size():
@@ -587,7 +597,8 @@ func _play_events(token: int) -> void:
 				_turn_triggers = 0
 				if i > 1:
 					await _wait(0.3)  # breathing room between turns
-				_turn_label.text = tr("UI_TURN") % event["turn"]
+				_turn_label.text = tr("UI_TURN") % event["turn"] if _trial.is_empty() \
+					else tr("UI_SALVO_OF") % [int(event["turn"]), int(event.get("salvos", _trial_salvos))]
 				for side_label in _salvo_labels.values():
 					if is_instance_valid(side_label):
 						create_tween().tween_property(side_label, "modulate:a", 0.0, 0.2)
@@ -610,6 +621,8 @@ func _play_events(token: int) -> void:
 				if unit != null:
 					unit.apply_snapshot(event["unit"])
 					_refresh_status(event["unit"]["uid"])
+				if not _trial.is_empty() and int(event["unit"]["uid"]) == _trial_enemy:
+					_set_trial_life(int(event["unit"]["health"]), int(event["unit"]["max_health"]))
 			"clash":
 				Sound.play("hit" if randf() < 0.6 else "punch", -3.0)
 				await _animate_clash(event)
@@ -620,6 +633,17 @@ func _play_events(token: int) -> void:
 					i += 1
 					_count(events[i])
 				await _animate_salvos(pair)
+			"pressure":  # the trial's enemy presses before the salvo
+				Sound.play("curse", -6.0)
+				_float_on(int(event["uid"]), tr("PRESSURE_" + String(event["kind"]).to_upper()), Palette.DANGER, 26)
+				for muted_uid in event.get("muted", []):
+					var muted_actor := _stage.actor(int(muted_uid))
+					if muted_actor != null:
+						muted_actor.glow(Color(0.4, 0.4, 0.45), 0.6 / _stage_speed())
+				await _wait(0.35)
+			"family":  # family bonus (Kelche: less life, Schwerter: execution)
+				_float_on(int(event["uid"]), tr("FAMILY_" + String(event["suit"]).to_upper()), Emblem.COLORS["suit_" + String(event["suit"])], 28)
+				await _wait(0.3)
 			"class":  # a class tier acts (Ritter 2: the front figure's shield)
 				_float_on(int(event["uid"]), "%s %d" % [tr("CLASS_" + String(event["class"]).to_upper()), int(event["tier"])], Palette.GOLD, 24)
 			"grow":  # Grabräuber: it grows for the run
@@ -669,7 +693,8 @@ func _play_events(token: int) -> void:
 				if rule == "second_lance":
 					_lance_uid = int(event.get("uid", -1))
 				_rule_counts[rule] = int(_rule_counts.get(rule, 0)) + 1
-				var text := ItemText.relic_name(rule) + ("  ×%d" % _rule_counts[rule] if _rule_counts[rule] > 1 else "")
+				var rule_name := ItemText.relic_name(rule) if not rule in ["double_once", "return_pact"] else tr("TRIAL_RULE_" + rule.to_upper())
+				var text := rule_name + ("  ×%d" % _rule_counts[rule] if _rule_counts[rule] > 1 else "")
 				Sound.play("bell" if rule == "echo_bell" else "hit_heavy", -6.0)
 				if event.has("uid"):
 					_float_on(int(event["uid"]), text, Palette.GOLD, 22)
@@ -843,6 +868,9 @@ func _animate_salvos(salvos: Array) -> void:
 	if shooters.size() == 2:
 		Sound.play("hit_heavy", -3.0)
 		await _stage.clash(shooters[0], shooters[1], _stage_speed())
+	elif not _trial.is_empty() and shooters.has(0):  # the trial's enemy never strikes back
+		Sound.play("hit_heavy", -3.0)
+		await _stage.strike(shooters[0], _trial_enemy, _stage_speed())
 
 
 ## "Kraft 12 × Faktor 1,4" (and "× 1,5" when a ×factor joined in).
@@ -873,6 +901,66 @@ func _share_salvo_damage(shares: Dictionary, amount: int, target: int) -> void:
 		given += part
 		if uid != target:
 			_add_stat(uid, "dealt", part)
+
+
+var _trial := {}  # Salven-Prototyp: the trial (life, pressure, rules) of this battle
+var _trial_enemy := -1
+var _trial_salvos := 4
+var _life_bar: Control
+var _life_fill: ColorRect
+var _life_label: Label
+
+
+## A trial: one enemy with a big life bar under the salvo counter.
+func _setup_trial(start: Dictionary) -> void:
+	_trial = start.get("trial", {})
+	if is_instance_valid(_life_bar):
+		_life_bar.queue_free()
+	if _trial.is_empty():
+		return
+	_trial_salvos = int(start.get("salvos", 4))
+	_trial_enemy = int(start["enemy"][0]["uid"]) if not start["enemy"].is_empty() else -1
+	var view := get_viewport_rect().size
+	_life_bar = Control.new()
+	_life_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_life_bar.size = Vector2(minf(view.x * 0.4, 560.0), 30)
+	_life_bar.position = Vector2((view.x - _life_bar.size.x) / 2.0, FLOAT_MIN_TOP + 4.0)
+	var frame := ColorRect.new()  # a thin gold rim, so the bar reads on the dark stage
+	frame.color = Palette.GOLD
+	frame.position = Vector2(-2, -2)
+	frame.size = _life_bar.size + Vector2(4, 4)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_life_bar.add_child(frame)
+	var back := ColorRect.new()
+	back.color = Color(0.16, 0.06, 0.07)
+	back.size = _life_bar.size
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_life_bar.add_child(back)
+	_life_fill = ColorRect.new()
+	_life_fill.color = Palette.HEALTH
+	_life_fill.position = Vector2(3, 3)
+	_life_fill.size = _life_bar.size - Vector2(6, 6)
+	_life_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_life_bar.add_child(_life_fill)
+	_life_label = _make_label("", 22, Color.WHITE)
+	_life_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_life_label.size = _life_bar.size
+	_life_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_life_label.add_theme_constant_override("outline_size", 6)
+	_life_bar.add_child(_life_label)
+	_fx_layer.add_child(_life_bar)
+	var enemy: Dictionary = start["enemy"][0] if not start["enemy"].is_empty() else {}
+	_set_trial_life(int(enemy.get("health", 0)), int(enemy.get("max_health", 1)))
+	_float_rects.append([Rect2(_life_bar.position, _life_bar.size), Time.get_ticks_msec() + 3600000])
+
+
+func _set_trial_life(health: int, max_health: int) -> void:
+	if not is_instance_valid(_life_bar):
+		return
+	var share := clampf(float(maxi(health, 0)) / maxf(max_health, 1.0), 0.0, 1.0)
+	var full := _life_bar.size.x - 6.0
+	create_tween().tween_property(_life_fill, "size:x", full * share, 0.25 / _speed)
+	_life_label.text = "%s  %d / %d" % [tr("UI_TRIAL_LIFE"), maxi(health, 0), max_health]
 
 
 ## The tally over a side's row (made once, reused every turn).
@@ -917,7 +1005,7 @@ func _salvo_anchor(side: int) -> Vector2:
 		x = (float(xs.min()) + float(xs.max())) / 2.0
 	var inset := float(SafeArea.current[0 if side == 0 else 2]) + 8.0
 	x = clampf(x, inset + view.x * 0.21, view.x - inset - view.x * 0.21)
-	return Vector2(x, FLOAT_MIN_TOP + 8.0)
+	return Vector2(x, FLOAT_MIN_TOP + (44.0 if not _trial.is_empty() else 8.0))
 
 
 func _pop(control: Control) -> void:
@@ -1244,8 +1332,10 @@ func _stat_row(uid: int) -> Array:
 		label.add_theme_constant_override("outline_size", 4)
 		row.add_child(label)
 		labels.append(label)
+		if kind == "life":
+			labels.append(icon)
 	_status_layer.add_child(panel)
-	_stat_rows[uid] = [panel, labels[0], labels[1]]
+	_stat_rows[uid] = [panel, labels[0], labels[1], labels[2], row.get_child(2)]
 	return _stat_rows[uid]
 
 
@@ -1264,6 +1354,13 @@ func _process(_delta: float) -> void:
 			var snap: Dictionary = unit.snapshot
 			(entry[1] as Label).text = str(int(snap.get("effective_attack", 0)))
 			(entry[2] as Label).text = str(maxi(int(snap.get("health", 0)), 0))
+			# Trial: figures show their Kraft only, the enemy's life is the bar above.
+			var kraft_only := bool(snap.get("kraft_only", false))
+			for node in entry.slice(2):
+				(node as Control).visible = not kraft_only
+			if not _trial.is_empty() and uid == _trial_enemy:
+				panel.visible = false
+				continue
 			panel.reset_size()
 			var feet := _stage.screen_center(uid) * 2.0 - _stage.screen_top(uid)
 			# Close neighbours: the plate shrinks so plates never overlap.
@@ -1394,12 +1491,13 @@ func _show_summary(event: Dictionary) -> void:
 		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		column.add_child(line)
 	var grid := GridContainer.new()
-	grid.columns = 5
+	var trial := not _trial.is_empty()  # Salven-Prototyp: only the damage matters
+	grid.columns = 2 if trial else 5
 	grid.add_theme_constant_override("h_separation", 22)
 	grid.add_theme_constant_override("v_separation", 6)
 	column.add_child(grid)
 	grid.add_child(_make_label("", 18, Palette.MUTED))
-	for header in [["sword", "UI_SUM_DEALT"], ["heart", "UI_SUM_TAKEN"], ["shield", "UI_SUM_BLOCKED"], ["heart", "UI_SUM_HEALED"]]:
+	for header in ([["sword", "UI_SUM_DEALT"]] if trial else [["sword", "UI_SUM_DEALT"], ["heart", "UI_SUM_TAKEN"], ["shield", "UI_SUM_BLOCKED"], ["heart", "UI_SUM_HEALED"]]):
 		var head := _make_label(tr(header[1]), 18, Palette.MUTED)
 		head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		grid.add_child(head)
@@ -1418,7 +1516,7 @@ func _show_summary(event: Dictionary) -> void:
 		var name_label := _make_label(_names[uid][0], 20,
 			Palette.GOLD if uid == best_uid else Palette.PARCHMENT)
 		grid.add_child(name_label)
-		for entry in [["dealt", Palette.DAMAGE_FLASH], ["taken", Palette.PARCHMENT], ["blocked", Emblem.COLORS["shield"]], ["healed", Palette.SUIT_COLORS["coins"]]]:
+		for entry in ([["dealt", Palette.DAMAGE_FLASH]] if trial else [["dealt", Palette.DAMAGE_FLASH], ["taken", Palette.PARCHMENT], ["blocked", Emblem.COLORS["shield"]], ["healed", Palette.SUIT_COLORS["coins"]]]):
 			var value := int(stats[entry[0]])
 			var cell := _make_label(str(value) if value > 0 else "–", 22, entry[1] if value > 0 else Palette.MUTED)
 			cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

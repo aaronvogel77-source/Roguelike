@@ -78,7 +78,12 @@ static func simulate(player_team: Array, enemy_team: Array, player_gold: int = 0
 
 ## A unit as it would enter battle (for showing run modifiers on cards).
 static func preview_unit(entry: Dictionary, side: int) -> BattleUnit:
-	return BattleSimulator.new()._make_unit(entry, side)
+	var unit := BattleSimulator.new()._make_unit(entry, side)
+	var definition: Dictionary = entry.get("def", entry)
+	if definition.get("salvo", false):  # Salven-Prototyp: the card shows the trial's Kraft
+		unit.attack = TrialSimulator.kraft_of(entry, definition, int(entry.get("level", 1)))
+		unit.multipliers.clear()
+	return unit
 
 
 ## Decay damage on a given turn: 1, 2, 4, 8 ... starting at DECAY_START_TURN.

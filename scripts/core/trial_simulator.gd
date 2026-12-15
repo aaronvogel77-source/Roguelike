@@ -88,7 +88,7 @@ func _run(player_team: Array, enemy_team: Array, player_gold: int, options: Dict
 		var level := int(entry.get("level", 1))
 		var unit := BattleUnit.from_definition(definition, PLAYER, uid, level)
 		uid += 1
-		var kraft := _kraft_of(entry, definition, level)
+		var kraft := kraft_of(entry, definition, level)
 		unit.attack = kraft
 		unit.health = 1
 		unit.max_health = 1
@@ -178,7 +178,7 @@ func _converted(entry: Dictionary) -> Dictionary:
 
 ## A figure's Kraft: its attack with all run bonuses (equipment, tarot,
 ## relics), +2 per level above I instead of +1 (owner design §9.4).
-func _kraft_of(entry: Dictionary, definition: Dictionary, level: int) -> int:
+static func kraft_of(entry: Dictionary, definition: Dictionary, level: int) -> int:
 	var base := int(definition.get("attack", 0)) + 2 * (level - 1)
 	base += int(entry.get("bonus_attack", 0))
 	var pct := clampf(float(entry.get("pct_attack", 0.0)), -0.5, BattleSimulator.PCT_ATTACK_CAP)
@@ -485,6 +485,7 @@ static func hp_for(ante: int, fight: int) -> int:
 ## The single enemy option of a fight: its face, life, pressure and (boss) rules.
 static func option(db: ContentDb, region: String, ante: int, fight: int, rng: RandomNumberGenerator) -> Dictionary:
 	var face := ""
+	var boss_id := ""
 	var rules: Array = []
 	if fight == 2:
 		var boss: Dictionary = {}
@@ -493,6 +494,7 @@ static func option(db: ContentDb, region: String, ante: int, fight: int, rng: Ra
 		if not pool.is_empty():
 			boss = pool[rng.randi_range(0, pool.size() - 1)]
 		face = String(boss.get("unit", {}).get("id", ""))
+		boss_id = String(boss.get("id", ""))
 		var rule_pool := BOSS_RULES.duplicate()
 		for k in (2 if final else 1):
 			var pick: String = rule_pool[rng.randi_range(0, rule_pool.size() - 1)]
@@ -512,4 +514,4 @@ static func option(db: ContentDb, region: String, ante: int, fight: int, rng: Ra
 	return {"kind": "boss" if fight == 2 else kind, "trial": true, "difficulty": fight, "bonus": [0, 2, 4][clampi(fight, 0, 2)],
 		"hp": hp_for(ante, fight), "pressure": PRESSURES[rng.randi_range(0, PRESSURES.size() - 1)],
 		"big": fight == 1, "rule": rules[0] if not rules.is_empty() else "", "rules": rules,
-		"seed": rng.randi(), "team": [{"def_id": face, "level": 1}]}
+		"seed": rng.randi(), "boss_id": boss_id, "team": [{"def_id": face, "level": 1}]}

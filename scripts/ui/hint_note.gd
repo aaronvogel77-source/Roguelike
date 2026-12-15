@@ -48,7 +48,10 @@ func _ready() -> void:
 	column.add_child(title)
 	var text := Label.new()
 	_text = text
-	text.text = tr("HINT_" + hint_id.to_upper())
+	var key := "HINT_" + hint_id.to_upper()
+	if ItemText.salvo and tr(key + "_SALVO") != key + "_SALVO":  # Salven-Prototyp: its own explanation
+		key += "_SALVO"
+	text.text = tr(key)
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.custom_minimum_size = Vector2(WIDTH - 24, 0)
 	text.add_theme_font_size_override("font_size", 18)

@@ -1595,3 +1595,41 @@ TAROT_MOON_SALVO_DESC,Eine Figur: Faktor +{v} %.,A figure: factor +{v} %.
 TAROT_EMPRESS_SALVO_DESC,Eine Figur: Faktor +{v} %.,A figure: factor +{v} %.
 TAROT_CHARIOT_SALVO_DESC,Eine Figur zählt in den ersten {v} Salven doppelt.,A figure counts twice in the first {v} salvos.
 RELIC_SOUL_LANTERN_SALVO_DESC,"Je 2 ausgegebene Seelen: alle Figuren +1 Kraft (bis +5).","Per 2 souls spent: all figures +1 power (up to +5)."
+UI_SALVO_OF,Salve %d / %d,Salvo %d / %d
+UI_TRIAL_LIFE,Leben,Health
+PRESSURE_LAME,Lähmung,Paralysis
+PRESSURE_WEAK,Schwäche,Weakness
+PRESSURE_ARMOR,Panzer,Armor
+PRESSURE_HEAL,Heilung,Healing
+PRESSURE_THIEF,Dieb,Thief
+PRESSURE_LAME_DESC,Jeden Zug trägt eine zufällige Figur nichts bei.,Each turn a random figure adds nothing.
+PRESSURE_WEAK_DESC,"Jede Salve −0,5 Faktor.",Each salvo −0.5 factor.
+PRESSURE_ARMOR_DESC,Blockt je Salve 10 % seines Lebens.,Blocks 10 % of its health per salvo.
+PRESSURE_HEAL_DESC,Heilt jeden Zug 5 % seines Lebens.,Heals 5 % of its health each turn.
+PRESSURE_THIEF_DESC,Stiehlt jeden Zug 1 Gold (höchstens 3).,Steals 1 gold each turn (at most 3).
+PRESSURE_BIG,stark,strong
+FAMILY_CUPS,Kelche: weniger Leben,Cups: less health
+FAMILY_SWORDS,Hinrichtung!,Execution!
+TRIAL_RULE_MUTE_COINS,Münz-Figuren tragen nichts bei.,Coin figures add nothing.
+TRIAL_RULE_MUTE_WANDS,Stab-Figuren tragen nichts bei.,Wand figures add nothing.
+TRIAL_RULE_MUTE_CUPS,Kelch-Figuren tragen nichts bei.,Cup figures add nothing.
+TRIAL_RULE_MUTE_SWORDS,Schwert-Figuren tragen nichts bei.,Sword figures add nothing.
+TRIAL_RULE_HALF_FAKTOR,Faktor halbiert.,Factor halved.
+TRIAL_RULE_FRONT_MUTE,Die vorderste Figur zählt nicht.,The front figure does not count.
+TRIAL_RULE_THREE_SALVOS,Nur 3 Salven.,Only 3 salvos.
+TRIAL_RULE_CAP_QUARTER,Jede Salve höchstens 25 % seines Lebens.,Each salvo at most 25 % of its health.
+TRIAL_RULE_SHUFFLE,Deine Reihe wird vor jeder Salve gemischt.,Your row is shuffled before every salvo.
+TRIAL_RULE_BACK_MUTE,Die hinterste Figur ist stumm.,The rearmost figure is mute.
+TRIAL_RULE_REVERSE,Deine Reihe feuert umgekehrt.,Your row fires in reverse.
+TRIAL_RULE_HEAL_TEN,Heilt nach jeder Salve 10 %.,Heals 10 % after every salvo.
+TRIAL_RULE_DOUBLE_ONCE,"Fällt er unter 50 %, verdoppelt sich sein Leben einmal.",Below 50 % its health doubles once.
+TRIAL_RULE_FIRST_VOID,Die erste Salve zählt nicht.,The first salvo does not count.
+TRIAL_RULE_HALF_MULT,×Faktoren wirken nur halb.,×factors work only half.
+TRIAL_RULE_GOLD_ZERO,Gold zählt für Figuren als 0.,Gold counts as 0 for figures.
+TRIAL_RULE_RETURN_PACT,Rückkehr-Pakt,Return pact
+UI_TRIAL_SMALL,Kleiner Gegner,Small enemy
+UI_TRIAL_BIG,Großer Gegner,Big enemy
+UI_TRIAL_BOSS,Boss,Boss
+UI_TRIAL_TAKE,Kämpfen,Fight
+HINT_CHOICE_SALVO,"Jeder Kampf hat einen Gegner mit Leben. Du hast 4 Salven, um ihn zu besiegen. Achte auf seinen Druck und bei Bossen auf ihre Regel.","Every battle has one enemy with health. You have 4 salvos to defeat it. Mind its pressure and, for bosses, their rule."
+HINT_FIGHT_SALVO,"Jede Salve rechnet deine Reihe von hinten nach vorne: Kraft × Faktor. Stelle Figuren, die vervielfachen, nach vorne.","Each salvo adds up your row from the back to the front: power × factor. Put figures that multiply at the front."

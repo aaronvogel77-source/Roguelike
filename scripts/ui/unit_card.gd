@@ -157,6 +157,8 @@ func setup(initial: Dictionary, unit_definition: Dictionary, enemy: bool) -> voi
 	_attack_label.get_parent().position = Vector2(3, card_size.y - BADGE - 3)
 	_health_label = _add_stat_badge(stats, "life")
 	_health_label.get_parent().position = Vector2(card_size.x - BADGE_WIDTH - 3, card_size.y - BADGE - 3)
+	# Salven-Prototyp: figures have Kraft only (owner 15.12.), no health.
+	_health_label.get_parent().visible = not unit_definition.get("salvo", false)
 
 	apply_snapshot(initial)
 

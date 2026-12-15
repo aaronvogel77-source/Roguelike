@@ -331,6 +331,29 @@ func clash(player_uid: int, enemy_uid: int, speed: float) -> void:
 					attacker.run_to(attacker.home_x, 0.2 / speed))
 
 
+## Salven-Prototyp: only the attacker strikes (the trial's enemy never hits back).
+func strike(attacker_uid: int, target_uid: int, speed: float) -> void:
+	var p := actor(attacker_uid)
+	var e := actor(target_uid)
+	if p == null or e == null:
+		return
+	var approach := 0.22 / speed
+	var strike_time := 0.12 / speed
+	if p.ranged:
+		p.throw_motion(approach + strike_time)
+		_fire_shot(p, e, approach * 0.6, approach + strike_time - approach * 0.6)
+	else:
+		var reach := 8.0 + float(e.definition.get("width", 1)) * 4.0
+		p.run_to(e.home_x - reach, approach)
+		p.wind_up(approach)
+		_after(approach, p.strike.bind(strike_time * 2.0))
+	await get_tree().create_timer(approach + strike_time).timeout
+	if not p.ranged and is_instance_valid(p):
+		_after(0.08 / speed, func() -> void:
+			if is_instance_valid(p) and not p.dead:
+				p.run_to(p.home_x, 0.2 / speed))
+
+
 func _after(seconds: float, callback: Callable) -> void:
 	get_tree().create_timer(seconds).timeout.connect(callback)
 
