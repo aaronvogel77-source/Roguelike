@@ -225,3 +225,7 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] Krypta-Lager-Raum bis an den Rand, Stationen bleiben im sicheren Bereich – Screenshot safe=50
 - [x] Kartentexte (Supervisor): Pakt-Text mit Abstand zum Bild, Relikt-Text innerhalb der Säulen, „+8%“ bricht nicht mehr um, lange Reliktnamen gekürzt (Abgrundkrone, Leerenschleier, Tiefenschlund, Nimmerglut) – Screenshots
 - [x] Kampf volle Reihe + Boss: große Bosse kleiner, Kopf unter der Regelzeile; Regelzeile frei vom Menü-Knopf und der Notch – Arena-Screenshots (Goldene Mauer, Leviathan, Turm)
+
+## 15.12. Owner
+- [x] Offene Punkte beheben: Talentbaum-Knopf mittig, Seelen-Pack-Info nicht über der oberen Leiste (Screenshot docs/preview_v058_info.png)
+- [ ] Supervisor: komplette Prüfung mit Screenshots auf alle bisher gemeldeten Fehler, Spiellogik usw.

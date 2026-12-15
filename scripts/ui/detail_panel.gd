@@ -40,8 +40,19 @@ func _tag(key: String, color: Color) -> String:
 	return "[b][color=#%s]%s:[/color][/b]" % [color.to_html(false), tr(key)]
 
 
+## true: the window keeps its size to its content and sits in the middle of
+## its parent (run screens); false: the owner places it (battle: at the bottom).
+var centered := false
+
+
 func _init() -> void:
 	custom_minimum_size = Vector2(860, 0)
+	visibility_changed.connect(func() -> void:
+		if visible and centered:
+			_center.call_deferred())
+	minimum_size_changed.connect(func() -> void:
+		if visible and centered:
+			_center.call_deferred())
 	z_index = 20  # above every screen element (band frames, glows, the guide frame)
 	add_to_group("guide_blocker")
 	add_to_group("modal")  # hint notes step aside while an info window is open
@@ -68,10 +79,16 @@ func _init() -> void:
 	item_rect_changed.connect(dim.queue_redraw)
 	visibility_changed.connect(dim.queue_redraw)
 
+	# The picture and text side by side; the action button below both, in the
+	# middle of the whole window (layout rule: centred).
+	var root := VBoxContainer.new()
+	root.add_theme_constant_override("separation", 6)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
 	var outer := HBoxContainer.new()
 	outer.add_theme_constant_override("separation", 18)
 	outer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(outer)
+	root.add_child(outer)
 	_visual = CenterContainer.new()
 	_visual.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	outer.add_child(_visual)
@@ -157,7 +174,7 @@ func _init() -> void:
 		if call.is_valid():
 			call.call())
 	_action.hide()
-	column.add_child(_action)
+	root.add_child(_action)
 	# Taps go through the panel (to the cards underneath); only "close" reacts.
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for node: Control in [column, header, _title, _subtitle, _body]:
@@ -536,6 +553,15 @@ func _open() -> void:
 	_pending_suits = []
 	_legend.visible = _legend.get_child_count() > 0
 	show()
+
+
+## Fits the window to its content and puts it in the middle of its parent.
+func _center() -> void:
+	var parent := get_parent() as Control
+	if parent == null:
+		return
+	size = get_combined_minimum_size()
+	position = Vector2((parent.size.x - size.x) / 2.0, maxf(8.0, (parent.size.y - size.y) / 2.0))
 
 
 const SUIT_KEYS := {"coins": "SUIT_BONUS_COINS", "cups": "SUIT_BONUS_CUPS", "swords": "SUIT_BONUS_SWORDS",

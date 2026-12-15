@@ -53,10 +53,9 @@ func _ready() -> void:
 	add_child(info_layer)
 	SafeArea.fit.call_deferred(info_layer)
 	_detail_panel = DetailPanel.new()
-	_detail_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	_detail_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_detail_panel.position.y += 64
 	info_layer.add_child(_detail_panel)
+	# Centred on the screen (layout rule), not pinned under the top bar.
+	_detail_panel.centered = true
 	_meta = MetaState.load_saved()
 	Cosmetics.apply(_meta)  # also in the arena, so worn cosmetics show there
 	# "?arena=1": random test battles with full teams (sandbox battle view).
