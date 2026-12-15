@@ -34,11 +34,11 @@ func test_salvo_adds_up_the_whole_row() -> void:
 
 
 func test_overflow_hits_the_next_enemy() -> void:
-	# Kraft 20 against a front enemy with 5 health (×2,5 → 13): 7 fly on to the next.
+	# Kraft 20 against a front enemy with 5 health (×3,2 → 16): 4 fly on to the next.
 	var result := BattleSimulator.simulate([_plain("a", 20, 50)], [_plain("e1", 0, 5), _plain("e2", 0, 40)], 0, {"salvo": true})
 	var damage: Array = result["events"].filter(func(e: Dictionary) -> bool: return e["type"] == "damage")
 	assert_eq(damage[0]["amount"], 20)
-	assert_eq(damage[1]["amount"], 7, "the rest of the salvo hits the second enemy")
+	assert_eq(damage[1]["amount"], 4, "the rest of the salvo hits the second enemy")
 
 
 func test_enemies_fire_salvos_too() -> void:

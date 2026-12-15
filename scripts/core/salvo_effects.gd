@@ -16,7 +16,7 @@ const USURER_GOLD_CAP := 150
 ## Henker: at most this many stacked kills (×1,5⁴ ≈ ×5).
 const HEADSMAN_STACKS_CAP := 4
 ## Funkenkrämer: gold per battle at most.
-const PEDDLER_GOLD_CAP := 4
+const PEDDLER_GOLD_CAP := 6
 ## Fluchschenkin: an enemy salvo keeps at least this factor.
 const MIN_FAKTOR := 0.25
 

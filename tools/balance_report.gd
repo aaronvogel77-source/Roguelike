@@ -25,6 +25,8 @@ func _init() -> void:
 			EnemyGenerator.DIFFICULTY_BONUS = Array(arg.substr(8).split(",")).map(func(v: String) -> int: return int(v))
 		if arg == "--salvo":  # Salven-Prototyp runs
 			salvo = true
+		if arg.begins_with("--salvo_enemy="):
+			BattleSimulator.SALVO_ENEMY_HEALTH = float(arg.substr(14))
 		if arg == "--endless":
 			endless = true
 		elif arg.begins_with("--stake="):

@@ -69,7 +69,9 @@ var _fallen := [0, 0]
 var _undead_revive_used := false
 const CLASS_IDS := ["warden", "witch", "undead", "merchant"]
 ## Health factor in salvo battles (the whole row hits at once).
-const SALVO_HEALTH := 2.5
+static var SALVO_HEALTH := 2.5
+## Enemies a little tougher (bots 15.12.: at 2.5 the Supertester won 67 %).
+static var SALVO_ENEMY_HEALTH := 3.2
 
 
 func count(key: String, amount: int) -> void:
@@ -243,7 +245,7 @@ func _make_unit(entry: Dictionary, side: int) -> BattleUnit:
 	for factor in entry.get("health_multipliers", []):  # equipment: health × after all plus
 		unit.health = int(floor(unit.health * float(factor)))
 	if salvo:  # a salvo hits with the whole row: everyone lives longer (3–8 turns)
-		unit.health = int(ceil(unit.health * SALVO_HEALTH))
+		unit.health = int(ceil(unit.health * (SALVO_HEALTH if side == PLAYER else SALVO_ENEMY_HEALTH)))
 	unit.health = maxi(unit.health, 1)
 	unit.damage_taken = maxf(float(entry.get("damage_taken", 1.0)), Items.GUARD_FLOOR)
 	unit.ability_mult = float(entry.get("ability_mult", 1.0))

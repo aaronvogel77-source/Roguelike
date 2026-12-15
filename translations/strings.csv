@@ -1500,7 +1500,7 @@ ABIL_SV_EMBER_WEAVER,Salve ×(1 + {v} je Brennen am vordersten Gegner).,Salvo ×
 FIG_SV_ASH_GHOST,Aschengeist,Ash Ghost
 ABIL_SV_ASH_GHOST,"Stirbt er: alle Gegner Brennen {v}, er kehrt einmal zurück.","Dies: all enemies burn {v}, returns once."
 FIG_SV_SPARK_PEDDLER,Funkenkrämer,Spark Peddler
-ABIL_SV_SPARK_PEDDLER,Stirbt ein brennender Gegner: +{v} Gold (höchstens 4 je Kampf).,A burning enemy dies: +{v} gold (at most 4 per battle).
+ABIL_SV_SPARK_PEDDLER,Stirbt ein brennender Gegner: +{v} Gold (höchstens 6 je Kampf).,A burning enemy dies: +{v} gold (at most 6 per battle).
 FIG_SV_CUP_WARDEN,Kelchwächter,Cup Warden
 ABIL_SV_CUP_WARDEN,"Zugbeginn: vorderste Figur heilt {v}, Überheilung wird Schild.","Turn start: front figure heals {v}, overheal becomes shield."
 FIG_SV_CURSE_MAID,Fluchschenkin,Curse Maid
