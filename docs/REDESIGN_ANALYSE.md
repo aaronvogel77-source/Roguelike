@@ -157,3 +157,175 @@ Risiken:
 - Großer Inhaltsumfang, vor allem PixelLab-Grafik für neue Figuren und Verwandlungen.
 - Balance neu messen; die Bots müssen neue Regeln verstehen.
 - Spielstände von heute werden nach dem Umbau ungültig.
+
+---
+
+## 7. Die vier Kombinationswege genau erklärt
+
+Alle Beispiele gehen vom gewählten **Salven-Kampf** aus:
+- Jeder Zug addiert jede Figur von links nach rechts ihren Beitrag zur Salve: **Kraft** (+), **Faktor** (+) oder **×Faktor**.
+- Am Ende gilt: **Schaden = Kraft × Faktor**. Er trifft den vordersten Gegner, und die Gegner schlagen zurück.
+- Die Namen der Beispielfiguren sind Platzhalter.
+
+### 7.1 Zweites Merkmal (Klassen mit Stufen)
+
+**Idee:** Jede Figur trägt zwei Etiketten, ihre **Familie** (Münzen, Stäbe, Kelche, Schwerter) und eine **Klasse**, zum Beispiel:
+
+| Klasse | Thema der Stufen-Boni |
+|---|---|
+| Ritter | stehen vorne, schützen |
+| Hexe | Status-Effekte (Brennen, Fluch …) |
+| Untoter | Tod und Wiederkehr |
+| Händler | Gold, Zins, Verkauf |
+| Bestie | wächst im Kampf |
+| Heiliger | Heilung, Schild |
+| Dieb | Gold stehlen, Gegner schwächen |
+| Gelehrter | Tarot und Fähigkeiten verstärken |
+
+**Wie es wirkt:** Oben im Planungsbildschirm siehst du die Klassen deines Teams mit Zählern. Ab 2, 4 oder 6 Figuren einer Klasse leuchtet eine **neue Regel** auf, keine Prozent-Zahl.
+
+*Beispiel Untote:*
+- **2 Untote:** Die erste gefallene Figur steht mit 1 Leben wieder auf.
+- **4 Untote:** Jede gefallene Figur gibt der Salve dieses Zugs ×1,5.
+- **6 Untote:** Gefallene Figuren kämpfen als Geister weiter (halbe Kraft).
+
+**Warum es fesselt:**
+- Ein „Brennender Untoter“ zählt für Stäbe **und** für Untote. Darum gibt es nicht mehr nur 4 Builds, sondern viele Mischungen (4 Familien × 8 Klassen).
+- Im Shop fragst du dich bei jeder Figur: Passt sie zu meiner Familie, zu meiner Klasse, oder lohnt sich ein Wechsel?
+
+**Aufwand:**
+- Pro Figur nur ein zusätzliches Etikett.
+- 8 Klassen × 3 Stufen = 24 Regeln.
+- Grafik: 8 Klassen-Symbole (PixelLab).
+
+### 7.2 Versteckte Verwandlungen
+
+**Idee:** Eine bestimmte Figur verwandelt sich mit einem bestimmten **Gegenstand** (Relikt oder Ausrüstung) in eine **neue Figur mit neuer Regel und eigener Grafik**. Sie ersetzt die heutige Fusion, die nur Werte erhöht.
+
+*Beispiel:*
+- **Funkenträger** (Stäbe/Hexe): „Nach dem Angriff: Ziel Brennen 2.“
+- \+ Relikt **Ewige Glut**
+- → verwandelt sich nach dem nächsten Kampf in den **Glutpropheten**: „Brennen auf Gegnern zählt in jeder Salve als ×Faktor (1 Brennen = ×1,1).“
+- Die Werte bleiben, und das Relikt bleibt auch erhalten.
+
+**Wie man sie findet:**
+- Am Anfang kennt niemand die Rezepte.
+- Besitzt du eine der beiden Zutaten, glimmt die Figur im Shop leicht, und in der Sammlung erscheint ein **Schatten mit Rätsel-Hinweis** („Eine Flamme, die nie erlischt …“).
+- Nach der ersten Verwandlung steht das Rezept für immer in der Sammlung.
+
+**Warum es fesselt:**
+- Jeder Run kann eine neue Entdeckung bringen.
+- Du baust **gezielt** auf eine Verwandlung hin, weil du weißt, wie stark sie ist.
+- Das ist der seltene, begehrenswerte Weg, der heute fehlt.
+
+**Aufwand:**
+- Je Verwandlung eine neue Figur (Regel + PixelLab-Grafik).
+- Start mit 12–16 Verwandlungen, später mehr.
+
+### 7.3 Duo-Relikte
+
+**Idee:** Es gibt eine eigene, seltene Relikt-Gruppe. Ein Duo-Relikt kann **nur erscheinen, wenn du zwei bestimmte Gruppen im Team hast**, zum Beispiel mindestens 2 Stäbe-Figuren **und** 2 Kelch-Figuren.
+
+*Beispiele:*
+- **Stäbe + Kelche → „Läuterndes Feuer“:** Jede Heilung setzt gleich viel Brennen auf den vordersten Gegner.
+- **Schwerter + Münzen → „Blutzoll“:** Jede Blutung, die ein Gegner erleidet, gibt dir 1 Gold (höchstens 5 je Kampf).
+- **Untote + Heilige → „Zwielicht-Messe“:** Wiederkehrende Figuren kommen mit vollem Leben zurück.
+
+**Wie es wirkt:**
+- Erfüllst du eine Bedingung, leuchtet im Shop ein besonderes **Duo-Pack**, oder in der Schatzkammer liegt ein Duo-Relikt zur Wahl.
+- In der Sammlung siehst du alle Duo-Paare als Raster mit Lücken.
+
+**Warum es fesselt:**
+- Es belohnt **Mischungen** statt reiner Familien-Teams.
+- Man jagt gezielt nach fehlenden Feldern im Raster.
+
+**Aufwand:**
+- 6 Familien-Paare plus ausgewählte Klassen-Paare, also anfangs etwa 12 Duo-Relikte.
+- Je Duo-Relikt ein Symbol (PixelLab).
+
+### 7.4 Boss-Relikte mit Preis
+
+**Idee:** Nach jedem Boss wählst du 1 von 3 **sehr starken** Relikten, die **jedes einen echten Nachteil** haben. Statt eines Relikts kannst du auch Gold oder Seelen nehmen. Das ersetzt die heutige Schatzkammer.
+
+*Beispiele:*
+- **Krone des Tyrannen:** Die Salve ×2, aber du hast einen Teamplatz weniger.
+- **Verfluchter Geldsack:** +50 % Gold aus jeder Quelle, aber kein Neuwürfeln mehr.
+- **Schwarzer Spiegel:** Jede Fähigkeit wirkt doppelt, aber deine Figuren starten mit halbem Leben.
+
+**Warum es fesselt:**
+- Jede Wahl ist eine **Weichenstellung**: Der Run fühlt sich danach anders an.
+- Die Nachteile zwingen dich, umzubauen und neue Kombinationen zu finden.
+
+**Aufwand:**
+- Anfangs 12–15 Boss-Relikte, wenig Grafik.
+- Die Abgrund-Relikte vom Endlos-Modus können in dieses System aufgehen.
+
+### 7.5 Wie die vier zusammenspielen
+
+| Weg | Wann im Run | Gefühl |
+|---|---|---|
+| Zweites Merkmal | jeder Shop | Grundgerüst: Welche Richtung baue ich? |
+| Verwandlung | jederzeit, selten | Entdeckung, Wow-Moment |
+| Duo-Relikt | wenn die Mischung steht | Belohnung für mutige Mischungen |
+| Boss-Relikt | nach jedem Boss (alle 3 Kämpfe) | große Weichenstellung |
+
+Alle vier zusammen ergeben den Kreislauf „Ich baue eine Richtung → finde etwas Seltenes → verändere meine Richtung“. Genau dieser Kreislauf macht Balatro fesselnd. Man kann sie aber auch einzeln oder nacheinander einbauen.
+
+---
+
+## 8. Prototyp-Entwurf: Salven-Kampf mit 4 Klassen und 16 Figuren
+
+Ziel: schnell spielbar testen, ob Kombinieren jetzt Spaß macht. Das heutige Spiel bleibt daneben unverändert spielbar.
+
+### 8.1 Wo man ihn spielt
+- Im Hauptmenü gibt es einen neuen Eintrag **„Salven-Prototyp“**.
+- Run-Ablauf wie heute: Antes, Shop, Packs, Bosse, Helden.
+- Im Shop erscheinen **nur die 16 neuen Figuren**.
+- Relikte, Tarot und Ausrüstung bleiben vorerst wie heute.
+
+### 8.2 Die Salve (ersetzt „vorderste gegen vorderste“)
+Jeder Zug läuft so ab:
+1. Brennen und Blutung ticken, Zugbeginn-Fähigkeiten lösen aus (wie heute).
+2. **Deine Salve:** Sie beginnt bei *Kraft 0 × Faktor 1*. Von **hinten nach vorne** tritt jede lebende Figur hervor:
+   - Sie legt ihren **Angriff als Kraft** dazu.
+   - Ihre Salven-Fähigkeit wirkt: +Kraft, +Faktor oder ×Faktor.
+   - Auf dem Bildschirm zählt die Rechnung sichtbar mit, mit steigendem Ton.
+3. Die vorderste Figur feuert: **Schaden = Kraft × Faktor**. Er trifft den vordersten Gegner, der **Überschuss trifft den nächsten**.
+4. Die Gegner feuern gleichzeitig ihre eigene Salve nach denselben Regeln auf deine vorderste Figur. Schild fängt ab.
+5. Ein Kampf dauert etwa 3–8 Züge statt 15–25. Das Gegnerleben wird dafür neu abgestimmt und mit Bots gemessen.
+
+**Folgen:**
+- **Reihenfolge zählt:** ×Faktor-Figuren gehören nach vorne, damit sie möglichst viel Kraft vervielfachen. +Kraft-Figuren gehören nach hinten.
+- **Vorne steht der Schildträger:** Er wird getroffen und feuert.
+
+### 8.3 Vier Klassen (zweites Merkmal)
+Jede Figur hat eine **Familie** und eine **Klasse**. Ab 2 bzw. 4 verschiedenen Figuren einer Klasse wird die Stufen-Regel aktiv:
+
+| Klasse | 2 Figuren | 4 Figuren |
+|---|---|---|
+| **Ritter** | Die vorderste Figur startet mit Schild = 25 % ihres Lebens. | Jeder Treffer auf einen Ritter gibt der nächsten Salve +0,5 Faktor. |
+| **Hexe** | Alle Status-Effekte deines Teams +1. | Jeder Status-Stapel auf dem vordersten Gegner: Salve +0,1 Faktor. |
+| **Untoter** | Die erste gefallene Figur steht mit 1 Leben wieder auf. | Jede gefallene Figur: alle weiteren Salven ×1,25 (stapelt). |
+| **Händler** | +2 Gold nach jedem Sieg. | Salve +1 Faktor je 10 Gold, das du besitzt (höchstens +5). |
+
+### 8.4 Die 16 Figuren (4 Familien × 4 Klassen)
+Seltenheit: Gewöhnlich = einfache Zahl, Selten = Bedingung, Episch = wächst, Legendär = Regelbruch.
+
+| Familie | Ritter | Hexe | Untoter | Händler |
+|---|---|---|---|---|
+| **Münzen** | **Münzknappe** (gewöhnlich): Kampfbeginn Schild 5. Salve: +1 Kraft je 3 eigene Schildpunkte. | **Goldhexe** (selten): Salve +0,2 Faktor je Münz-Figur im Team. | **Grabräuber** (episch): Stirbt irgendeine Figur: +1 Gold und dauerhaft +1 Angriff (Zähler auf der Karte). | **Wucherer** (legendär): Salve ×(1 + Gold ÷ 50). Dein Gold wird zum ×Faktor. |
+| **Stäbe** | **Fackelritter** (gewöhnlich): Steht er vorne, setzt die Salve Brennen 3 auf das Ziel. | **Glutweberin** (selten): Salve ×(1 + 0,05 je Brennen auf dem vordersten Gegner). | **Aschengeist** (selten): Stirbt er: alle Gegner Brennen 4, er kehrt einmal mit 1 Leben zurück. | **Funkenkrämer** (gewöhnlich): Jeder Gegner, der brennend stirbt: +1 Gold. |
+| **Kelche** | **Kelchwächter** (gewöhnlich): Zugbeginn: Die vorderste Figur heilt 3, Überheilung wird Schild. | **Fluchschenkin** (selten): Nach deiner Salve: Die nächste Gegner-Salve hat −0,5 Faktor (Fluch). | **Ertrunkene Braut** (episch): Stirbt ein Verbündeter, erhält sie dauerhaft die Hälfte seines Angriffs. | **Weinhändler** (gewöhnlich): Nach dem Sieg +1 Gold je Figur mit vollem Leben. |
+| **Schwerter** | **Klingenritter** (gewöhnlich): Salve +1 Kraft je Blutung auf dem vordersten Gegner. | **Blutleserin** (selten): Nach deiner Salve: alle Gegner +2 Blutung. | **Henker** (episch): Tötet deine Salve einen Gegner, ist die nächste Salve ×1,5 (stapelt im Kampf). | **Spiegelhändler** (legendär): Kopiert die Fähigkeit der Figur direkt hinter ihm. |
+
+Verteilung: 6 gewöhnlich, 5 selten, 3 episch, 2 legendär.
+
+### 8.5 Grafik
+- Vorerst werden die vorhandenen PixelLab-Figuren wiederverwendet: je neue Figur die passendste alte.
+- Neu von PixelLab kommen 4 Klassen-Symbole und die Salven-Anzeige (Rahmen, Kraft- und Faktor-Plakette).
+- Eigene Figurengrafiken folgen erst, wenn der Prototyp überzeugt.
+
+### 8.6 Was der Prototyp beantworten soll
+- Macht das Zuschauen der Salve Spaß, und versteht man, warum man gewinnt?
+- Sucht man im Shop gezielt nach Klassen und Kombinationen?
+- Fühlen sich die episch und legendär seltenen Figuren wie ein Fund an?
