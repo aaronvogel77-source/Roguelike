@@ -6,6 +6,8 @@ extends Control
 signal done
 
 const CHEST := Vector2(220, 150)
+## The risen card, big enough to read on a phone (supervisor 15.12.).
+const CARD := Vector2(230, 340)
 
 var _lid_open := 0.0  # 0 closed .. 1 open
 var _glow := 0.0
@@ -21,7 +23,7 @@ static func play(parent: Control, db: ContentDb, relic_id: String, target: Vecto
 	reveal._target = target
 	parent.add_child(reveal)
 	reveal.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	reveal._card = ObjectCard.create(db, {"kind": "relic", "id": relic_id}, Vector2(150, 222))
+	reveal._card = ObjectCard.create(db, {"kind": "relic", "id": relic_id}, CARD)
 	reveal._card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	reveal._card.modulate.a = 0.0
 	reveal.add_child(reveal._card)
@@ -48,12 +50,12 @@ func _gui_input(event: InputEvent) -> void:
 		_finish()
 
 
-## Chest and the risen card (150 x 222 above it) fit the screen together,
+## Chest and the risen card (CARD above it) fit the screen together,
 ## centred vertically on any screen height.
 func _chest_rect() -> Rect2:
-	var total := 222.0 + 10.0 + CHEST.y
+	var total := CARD.y + 10.0 + CHEST.y
 	var top := maxf(8.0, (size.y - total) / 2)
-	return Rect2(Vector2(size.x / 2 - CHEST.x / 2, top + 232.0), CHEST)
+	return Rect2(Vector2(size.x / 2 - CHEST.x / 2, top + CARD.y + 10.0), CHEST)
 
 
 func _run() -> void:
@@ -69,11 +71,11 @@ func _run() -> void:
 	tween.parallel().tween_property(_card, "position:y", chest.position.y - _card.size.y - 10, 0.6) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.parallel().tween_property(_card, "scale", Vector2.ONE, 0.6)
-	tween.tween_interval(0.7)
+	tween.tween_interval(1.3)  # time to read it
 	# Off to the relic row.
-	tween.tween_property(_card, "global_position", _target - _card.size * 0.15, 0.45) \
+	tween.tween_property(_card, "global_position", _target - _card.size * 0.4, 0.45) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tween.parallel().tween_property(_card, "scale", Vector2(0.3, 0.3), 0.45)
+	tween.parallel().tween_property(_card, "scale", Vector2(0.2, 0.2), 0.45)
 	tween.parallel().tween_method(_set_glow, 1.0, 0.0, 0.45)
 	tween.parallel().tween_property(self, "modulate:a", 0.0, 0.45).set_delay(0.2)
 	tween.tween_callback(_finish)

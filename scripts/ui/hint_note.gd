@@ -47,6 +47,7 @@ func _ready() -> void:
 	title.add_theme_constant_override("outline_size", 0)  # dark ink on parchment: no black edge
 	column.add_child(title)
 	var text := Label.new()
+	_text = text
 	text.text = tr("HINT_" + hint_id.to_upper())
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.custom_minimum_size = Vector2(WIDTH - 24, 0)
@@ -81,6 +82,7 @@ func _dismiss() -> void:
 ## Below the target if there is room, otherwise above; kept on screen.
 var _side := 0  # 0 above/below, 1 right of the target, -1 left of it
 var _spotlight := false
+var _text: Label
 
 
 func _place() -> void:
@@ -93,6 +95,19 @@ func _place() -> void:
 	# Layout rule: the note sits where it covers no button, card or text.
 	var avoid := FreeSpot.obstacles(get_tree().root, [self, _target])
 	var at := FreeSpot.find(note_size, rect, avoid, view, ARROW)
+	# No free place at full width: a narrower (taller) note may fit beside the
+	# target instead of half covering its neighbour (owner rule: no overlap).
+	if FreeSpot.cover(at, note_size, rect, avoid) > 1.0:
+		for width in [WIDTH * 0.8, WIDTH * 0.66, WIDTH * 0.56]:
+			var narrow := _size_at(width, note_size)
+			var spot := FreeSpot.find(narrow, rect, avoid, view, ARROW)
+			if FreeSpot.cover(spot, narrow, rect, avoid) <= 1.0:
+				_panel.custom_minimum_size.x = width
+				_text.custom_minimum_size.x = width - 24.0
+				_panel.size = narrow
+				note_size = narrow
+				at = spot
+				break
 	# No free place on a full screen: the note becomes a small dialog - the
 	# screen is dimmed except the explained element, so nothing is half covered.
 	# (It keeps the place that covers the least: cards like the hero stay visible.)
@@ -108,6 +123,15 @@ func _place() -> void:
 	elif box.end.y <= rect.position.y:
 		_below = false
 	queue_redraw()
+
+
+## The note's size at another width: the text wraps into more lines.
+func _size_at(width: float, full: Vector2) -> Vector2:
+	var font := _text.get_theme_font("font")
+	var lines := func(w: float) -> float:
+		return font.get_multiline_string_size(_text.text, HORIZONTAL_ALIGNMENT_LEFT, w, 18).y
+	var extra: float = float(lines.call(width - 24.0)) - float(lines.call(WIDTH - 24.0))
+	return Vector2(width, full.y + maxf(0.0, extra))
 
 
 func _process(_delta: float) -> void:

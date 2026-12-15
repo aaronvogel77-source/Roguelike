@@ -52,7 +52,7 @@ static func create(cards: Array, title: String, loot := false, suit := "", chest
 	view._backdrop_kind = backdrop
 	if FigureActor._trial_sprite("chest_%s_closed" % chest) != null:
 		view._chest = chest
-	if CardBackArt.GEMS.has(suit):
+	if CardBackArt.GEMS.has(suit) or suit == "abyss":  # abyss: its own PixelLab back
 		view._suit = suit
 	view._cards = cards
 	view._title = title

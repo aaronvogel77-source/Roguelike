@@ -7,8 +7,9 @@ signal tapped(card: ObjectCard)
 
 const SIZE := Vector2(150, 222)
 ## Major arcana numbers (Rider-Waite) shown on tarot cards.
-const TAROT_NUMERALS := {"magician": "I", "strength": "VIII", "wheel_of_fortune": "X", "hanged_man": "XII",
-	"star": "XVII", "sun": "XIX"}
+const TAROT_NUMERALS := {"magician": "I", "empress": "III", "chariot": "VII", "strength": "VIII",
+	"wheel_of_fortune": "X", "hanged_man": "XII", "tower": "XVI", "star": "XVII", "moon": "XVIII", "sun": "XIX",
+	"judgement": "XX", "world": "XXI"}
 
 ## PixelLab fronts: where the window (symbol + text) and the name plate sit,
 ## as parts of the card height (measured on the pictures).
@@ -58,7 +59,7 @@ func _build(db: ContentDb, card_size: Vector2, compact: bool) -> void:
 			# The value it really gives (shares grow in endless, audit 07.12.).
 			lines = [ItemText.tarot_text_value(entry["id"], float(entry["value"])) if entry.has("value")
 				else ItemText.tarot_text(entry["id"], rank)]
-			if rank > 0:  # rarer cards: rarity in its colour above the effect (owner 30.11.)
+			if entry.has("rarity"):  # rarity in its colour above the effect (owner 30.11.), common too, like equipment
 				var scale_rarity: int = ItemText.TAROT_RARITY[clampi(rank, 0, 3)]
 				lines.push_front("[color=#%s]%s[/color]" % [ItemText.RARITY_COLORS[scale_rarity].to_html(false),
 					ItemText.rarity_name(scale_rarity)])
@@ -180,7 +181,7 @@ func _build(db: ContentDb, card_size: Vector2, compact: bool) -> void:
 		text.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 		text.add_theme_constant_override("outline_size", 3)
 	text.add_theme_color_override("default_color", Palette.PARCHMENT)
-	text.text = "[center]" + "\n".join(lines.map(func(l: String) -> String: return _highlight_label(Keywords.colorize(_keep_units(l), true, 15)).replace(" [", "\u00a0[").replace("[/img] ", "[/img]\u00a0"))) + "[/center]"
+	text.text = "[center]" + "\n".join(lines.map(func(l: String) -> String: return _highlight_label(Keywords.colorize(_keep_units(l), true, 15)).replace(" [", "\u00a0[").replace("[/img] ", "[/img]\u00a0").replace("\u00a0[img", "[img"))) + "[/center]"
 	column.add_child(text)
 	if unique:
 		_add_unique_shine(card_size)
@@ -364,7 +365,7 @@ func _build_framed(card_size: Vector2, margin: int, emblem_kind: String, subtitl
 	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	text.add_theme_font_size_override("normal_font_size", 13 if h < 240 else 14)
 	text.add_theme_color_override("default_color", Color("f6f0e2"))
-	text.text = "[center]" + "\n".join(lines.map(func(l: String) -> String: return _highlight_label(Keywords.colorize(_keep_units(l), true, 15)).replace(" [", "\u00a0[").replace("[/img] ", "[/img]\u00a0"))) + "[/center]"
+	text.text = "[center]" + "\n".join(lines.map(func(l: String) -> String: return _highlight_label(Keywords.colorize(_keep_units(l), true, 15)).replace(" [", "\u00a0[").replace("[/img] ", "[/img]\u00a0").replace("\u00a0[img", "[img"))) + "[/center]"
 	column.add_child(text)
 	# A little air under the picture and to the frame (icons in the text never touch either).
 	var text_top := split + 0.02
@@ -416,11 +417,19 @@ static func _keep_units(line: String) -> String:
 
 
 ## Long texts (pacts) shrink until they fit in the window, never over the plate.
+## The text stays hidden until it fits, so it never flashes over the plate.
 func _fit_text(text: RichTextLabel, room: float) -> void:
+	if not is_inside_tree():
+		return
 	var font_size := text.get_theme_font_size("normal_font_size")
+	text.self_modulate.a = 0.0
 	for i in 6:
-		if not is_instance_valid(text) or text.get_content_height() <= room or font_size <= 10:
+		if not is_instance_valid(text):
 			return
+		if text.get_content_height() <= room or font_size <= 10:
+			break
 		font_size -= 1
 		text.add_theme_font_size_override("normal_font_size", font_size)
 		await get_tree().process_frame
+	if is_instance_valid(text):
+		text.self_modulate.a = 1.0

@@ -2897,6 +2897,8 @@ func _play_pack_opening(open: Dictionary) -> void:
 			"relic":
 				face = ObjectCard.create(_db, entry)
 				rarity = 2
+				if open["pack"].get("type", "") == "endless_relic":
+					suit = "abyss"  # the abyss pack's own back, as in the shop
 			"pact":
 				face = ObjectCard.create(_db, entry)
 				rarity = 3

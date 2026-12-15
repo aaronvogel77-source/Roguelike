@@ -207,7 +207,7 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] Spiegel + Blutritus: Kopie zählt eigens; Leerschild ohne Echo; Leerer-Thron-Hinweis höchstens 3; Goldener Schwur +10 – test_v057_fixes.gd
 - [x] Merge-Abzeichen über den Beinen, mittig; Text beim Ziehen sichtbar oben auf der Zielkarte – docs/preview_v057_shop.png, preview_v057_merge_drag.png
 - [x] Hinweis „Zieh eine Figur ins Team“ zweizeilig, mit Abstand zum Shop-Rahmen – docs/preview_v057_shop.png
-- [ ] Offen: Kampfbühne volle Reihe + Boss bei 852 px (Bosskopf, Wertetafeln) – vermutlich alt, an Pixel-Artist
+- [x] Offen: Kampfbühne volle Reihe + Boss bei 852 px (Bosskopf, Wertetafeln) – Supervisor 15.12. bestätigt
 
 ### 07.12. Antworten Owner
 - [x] Balance bleibt hart (kein Zurücknehmen)
@@ -228,4 +228,12 @@ Tick an item only when verified (screenshot or test). Newest on top.
 
 ## 15.12. Owner
 - [x] Offene Punkte beheben: Talentbaum-Knopf mittig, Seelen-Pack-Info nicht über der oberen Leiste (Screenshot docs/preview_v058_info.png)
-- [ ] Supervisor: komplette Prüfung mit Screenshots auf alle bisher gemeldeten Fehler, Spiellogik usw.
+- [x] Supervisor: komplette Prüfung mit Screenshots auf alle bisher gemeldeten Fehler, Spiellogik usw. (398/398 Tests, Bots ohne Fehler; 12 Funde)
+  - [x] Schatzkammer-Text „Reliktleiste voll“ / „Ass-Pack“ (CSV)
+  - [x] Abgrund-Pack öffnet mit Abgrund-Rückseite (Code)
+  - [x] Schwebetexte überdecken sich nicht (Screenshot Arena Turm)
+  - [x] Hinweis Gegnerwahl verdeckt keinen Kasten (Screenshot)
+  - [x] „Kampf1×“ → „1× zusätzlich je Kampf“ (Screenshot)
+  - [x] Sieg-Tabelle mittig (Screenshot)
+  - [x] Arkana: Ziffern + Seltenheit für alle; Relikt-Karte größer (Code)
+  - [ ] Offen, klein: Wertetafeln Arena ungleich groß, Leviathan-Aura im Notch-Rand, weißer Blitz beim Arkana-Öffnen

@@ -870,6 +870,7 @@ func _float_count(value: int, at: Vector2, color: Color, font_size: int) -> void
 	label.position = at - Vector2(label.size.x / 2, label.size.y)
 	label.position.y = maxf(label.position.y, FLOAT_MIN_TOP + 56.0)
 	label.position.x = clampf(label.position.x, 8.0 + float(SafeArea.current[0]), view.x - label.size.x - 8.0 - float(SafeArea.current[2]))  # clear of the notch
+	_place_float(label)
 	label.text = "-0"
 	var count := create_tween()
 	count.tween_method(func(v: float) -> void: label.text = "-%d" % int(v), 0.0, float(value), 0.35 / _speed)
@@ -933,11 +934,54 @@ func _float_on(uid: int, text: String, color: Color, font_size := 28) -> void:
 
 
 var _float_times := {}  # uid -> msec of its recent floating numbers
-var _float_rects: Array = []
+var _float_rects: Array = []  # [Rect2, msec]: reserved bands floating texts avoid
 var _arena_rule := ""
 var _options: Dictionary = {}  # the run's battle options (stake VI note)
 var _lance_uid := -1  # the second lance's striker until its hit shows
 var _rule_counts := {}  # rule-breaker relic -> how often it fired this battle  # arena "?boss=": a long rule line for the layout check  # [Rect2, msec] of the recent floating numbers
+
+
+## Moves a new floating text clear of every text still on screen (numbers and
+## status words like "Brennen 2→1" alike): up above the one it hits, else
+## sideways. All of them rise at the same pace, so clear now stays clear.
+func _place_float(label: Label) -> void:
+	var view := get_viewport_rect().size
+	var low := FLOAT_MIN_TOP + 56.0
+	var left := 8.0 + float(SafeArea.current[0])
+	var right := view.x - label.size.x - 8.0 - float(SafeArea.current[2])
+	_float_labels = _float_labels.filter(func(l: Variant) -> bool: return is_instance_valid(l) and not (l as Label).is_queued_for_deletion())
+	var home := label.position
+	var tries: Array = [0.0, 1.0, -1.0, 2.0, -2.0]
+	for side in tries:
+		label.position = Vector2(clampf(home.x + float(side) * (label.size.x + 12.0), left, right), home.y)
+		for attempt in 8:
+			var hit: Variant = _float_hit(Rect2(label.position, label.size).grow(10.0))
+			if hit == null:
+				_float_labels.append(label)
+				return
+			label.position.y = hit.position.y - label.size.y - 22.0
+			if label.position.y < low:
+				break
+	label.position = home  # crowded everywhere: the newest wins its own place
+	_float_labels.append(label)
+
+
+## The floating text whose (popped) area meets rect, or null.
+func _float_hit(rect: Rect2) -> Variant:
+	for other in _float_labels:
+		var o := other as Label
+		var area := Rect2(o.position, o.size).grow(10.0)
+		if area.intersects(rect):
+			return area
+	var now := Time.get_ticks_msec()
+	_float_rects = _float_rects.filter(func(r: Array) -> bool: return now - int(r[1]) < 450)
+	for r in _float_rects:  # reserved bands (a special's name while it shows)
+		if (r[0] as Rect2).intersects(rect):
+			return r[0]
+	return null
+
+
+var _float_labels: Array = []  # the floating texts still on screen
 
 
 ## Lowest top edge a floating number may reach (below the turn plate).
@@ -958,20 +1002,7 @@ func _float_number(text: String, at: Vector2, color: Color, font_size := 28) -> 
 	var view := get_viewport_rect().size
 	label.position.y = maxf(label.position.y, FLOAT_MIN_TOP + 56.0)
 	label.position.x = clampf(label.position.x, 8.0 + float(SafeArea.current[0]), view.x - label.size.x - 8.0 - float(SafeArea.current[2]))  # clear of the notch
-	# Numbers on neighbouring figures at the same moment must not overlap either:
-	# the newer one moves up above the older one.
-	var now := Time.get_ticks_msec()
-	_float_rects = _float_rects.filter(func(r: Array) -> bool: return now - int(r[1]) < 450)
-	for attempt in 4:
-		var rect := Rect2(label.position, label.size).grow(10.0)  # room for the pop (×1.2)
-		var hit: Array = _float_rects.filter(func(r: Array) -> bool: return (r[0] as Rect2).intersects(rect))
-		if hit.is_empty():
-			break
-		label.position.y = (hit[0][0] as Rect2).position.y - label.size.y - 2.0
-	if label.position.y < FLOAT_MIN_TOP + 56.0:  # no room above: step aside instead
-		label.position.y = FLOAT_MIN_TOP + 56.0
-		label.position.x = clampf(label.position.x + label.size.x * 0.7, 8.0, view.x - label.size.x - 8.0)
-	_float_rects.append([Rect2(label.position, label.size), now])
+	_place_float(label)
 	label.scale = Vector2(0.4, 0.4)
 	var pop := create_tween()
 	pop.tween_property(label, "scale", Vector2(1.2, 1.2), 0.12 / _speed)
@@ -1226,7 +1257,7 @@ func _show_summary(event: Dictionary) -> void:
 	grid.add_child(_make_label("", 18, Palette.MUTED))
 	for header in [["sword", "UI_SUM_DEALT"], ["heart", "UI_SUM_TAKEN"], ["shield", "UI_SUM_BLOCKED"], ["heart", "UI_SUM_HEALED"]]:
 		var head := _make_label(tr(header[1]), 18, Palette.MUTED)
-		head.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		grid.add_child(head)
 	var best_uid := -1
 	var uids := _stats.keys()
@@ -1246,7 +1277,7 @@ func _show_summary(event: Dictionary) -> void:
 		for entry in [["dealt", Palette.DAMAGE_FLASH], ["taken", Palette.PARCHMENT], ["blocked", Emblem.COLORS["shield"]], ["healed", Palette.SUIT_COLORS["coins"]]]:
 			var value := int(stats[entry[0]])
 			var cell := _make_label(str(value) if value > 0 else "–", 22, entry[1] if value > 0 else Palette.MUTED)
-			cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			grid.add_child(cell)
 	var button := _make_button(tr("UI_CONTINUE") if not sandbox else tr("UI_NEW_BATTLE"), Vector2(260, 64))
 	button.pressed.connect(_on_new_button)
