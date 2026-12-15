@@ -55,6 +55,22 @@ var stats := {"burn": 0, "bleed": 0, "heal": 0, "kills": 0, "overkill": 0, "chai
 const MAX_CHAIN := 4
 var _chain_depth := 0
 
+# --- Salven-Prototyp (owner 15.12., docs/REDESIGN_ANALYSE.md §8) ---------------
+## Salvo mode: every turn each side fires one salvo (Kraft × Faktor) instead
+## of the front units clashing.
+var salvo := false
+## Player classes: distinct figures per class ("warden", "witch", "undead", "merchant").
+var classes := {}
+## Faktor a side's next salvo gains (+, Ritter 4) or loses (−, Fluchschenkin).
+var salvo_penalty := [0.0, 0.0]
+var _salvo_bonus := [0.0, 0.0]
+## Fallen figures per side (Untote 4: every one ×1,25 on later salvos).
+var _fallen := [0, 0]
+var _undead_revive_used := false
+const CLASS_IDS := ["warden", "witch", "undead", "merchant"]
+## Health factor in salvo battles (the whole row hits at once).
+const SALVO_HEALTH := 2.5
+
 
 func count(key: String, amount: int) -> void:
 	stats[key] = int(stats.get(key, 0)) + amount
@@ -112,10 +128,13 @@ func _run(player_team: Array, enemy_team: Array, player_gold: int, options: Dict
 	player_heal_factor = float(options.get("player_heal_factor", 1.0))
 	team_revives_left = int(options.get("team_revives", 0))
 	gold = _seen_gold()
+	salvo = bool(options.get("salvo", false))
 	for entry in player_team:
 		rows[PLAYER].append(_make_unit(entry, PLAYER))
 	for entry in enemy_team:
 		rows[ENEMY].append(_make_unit(entry, ENEMY))
+	if salvo:
+		classes = count_classes(rows[PLAYER])
 	if options.get("depths", false):
 		# Leviathan: every fallen enemy comes back once with a third of its health
 		# (half was a run killer in act 2: 31 % wins, balance 29.11.).
@@ -144,6 +163,8 @@ func _run(player_team: Array, enemy_team: Array, player_gold: int, options: Dict
 					_fire_unit_abilities(unit, "battle_start", {"echo": true,
 						"skip_effects": AbilityEffects.FACTOR_EFFECTS + ["gather_shields"]})
 		_fire_trigger("battle_start", true)
+		if salvo:
+			_salvo_battle_start()
 		_process_deaths()
 
 	while not _battle_over() and turn < MAX_TURNS:
@@ -161,14 +182,22 @@ func _run(player_team: Array, enemy_team: Array, player_gold: int, options: Dict
 		_process_deaths()
 		if _battle_over():
 			break
-		_clash()
+		if salvo:
+			_salvo_turn()
+		else:
+			_clash()
 		_process_deaths()
+		if salvo and not _battle_over():
+			_fire_trigger("after_salvo", false)
+			_process_deaths()
 		_tick_curses()
 		if turn >= _decay_start and not _battle_over():
 			_apply_decay()
 			_process_deaths()
 
 	var outcome := _outcome()
+	if salvo and outcome != Outcome.LOSS:
+		_fire_trigger("battle_won", false)  # Weinhändler
 	# "Goldene Festung" (master): remaining player shields turn into gold after a win.
 	var fortress_gold := 0
 	if outcome != Outcome.LOSS:
@@ -213,6 +242,8 @@ func _make_unit(entry: Dictionary, side: int) -> BattleUnit:
 	unit.health = int(floor(unit.health * (1.0 + pct_health)))
 	for factor in entry.get("health_multipliers", []):  # equipment: health × after all plus
 		unit.health = int(floor(unit.health * float(factor)))
+	if salvo:  # a salvo hits with the whole row: everyone lives longer (3–8 turns)
+		unit.health = int(ceil(unit.health * SALVO_HEALTH))
 	unit.health = maxi(unit.health, 1)
 	unit.damage_taken = maxf(float(entry.get("damage_taken", 1.0)), Items.GUARD_FLOOR)
 	unit.ability_mult = float(entry.get("ability_mult", 1.0))
@@ -229,6 +260,10 @@ func _make_unit(entry: Dictionary, side: int) -> BattleUnit:
 		else:
 			unit.suits[0] = unit.suit
 	unit.pierce = bool(definition.get("pierce", false)) or bool(entry.get("pierce", false))
+	if definition.has("class"):
+		unit.flags["class"] = definition["class"]
+	if entry.has("figure"):  # the run figure (Grabräuber grows it for the run)
+		unit.flags["run_uid"] = int(entry["figure"].get("uid", -1))
 	return unit
 
 
@@ -521,6 +556,7 @@ func _process_deaths() -> void:
 				unit.flags.erase("killed_by")  # its next death has its own killer
 			else:
 				rows[unit.side].erase(unit)
+				_fallen[unit.side] += 1
 				if unit.side == ENEMY:
 					count("kills", 1)
 				else:
@@ -549,6 +585,13 @@ func _enter_phase_two(unit: BattleUnit) -> void:
 func _pact_death_hooks(unit: BattleUnit) -> void:
 	if burn_spread and unit.side == ENEMY and not unit.is_alive():
 		spread_burn(unit)
+	if salvo and unit.side == PLAYER and not unit.is_alive() and not _undead_revive_used \
+			and int(classes.get("undead", 0)) >= 2:
+		_undead_revive_used = true  # Untote 2: the first fallen figure stands up again
+		unit.health = 1
+		unit.statuses.clear()
+		events.append({"type": "revive", "uid": unit.uid, "health": unit.health, "class": "undead"})
+		_emit_update(unit)
 	if unit.side == PLAYER and not unit.is_alive() and team_revives_left > 0:
 		team_revives_left -= 1
 		unit.health = maxi(unit.max_health / 2, 1)
@@ -624,6 +667,8 @@ func _fire_unit_abilities(unit: BattleUnit, trigger: String, context: Dictionary
 			context["once"][ability["once_per_event"]] = true
 		if trigger == "battle_start" and bool(ability.get("late", false)) != late_only:
 			continue
+		if ability.get("front_only", false) and _first_living(unit.side, null) != unit:
+			continue  # e.g. Fackelritter: only while it stands in front
 		# "every": N fires on turn 1, 1+N, 1+2N ... only.
 		if trigger == "turn_start" and int(ability.get("every", 1)) > 1 and (turn - 1) % int(ability["every"]) != 0:
 			continue
@@ -770,13 +815,15 @@ func _resolve_targets(owner: BattleUnit, target: String, context: Dictionary) ->
 
 ## Extra stacks when a player unit applies a status (relics like Eternal Ember).
 func bonus_stacks(owner: BattleUnit, status: String) -> int:
+	var witch := 1 if salvo and owner.side == PLAYER and int(classes.get("witch", 0)) >= 2 \
+		and status in [BattleUnit.STATUS_BURN, BattleUnit.STATUS_BLEED, BattleUnit.STATUS_CURSE] else 0
 	if owner.side != PLAYER or not status_bonus.has(status):
-		return 0
+		return witch
 	var rule: Dictionary = status_bonus[status]
 	var extra := 0
 	for suit in owner.suits if not owner.suits.is_empty() else [owner.suit]:
 		extra = maxi(extra, int(rule.get(suit, 0)))
-	return int(rule.get("all", 0)) + extra
+	return int(rule.get("all", 0)) + extra + witch
 
 
 ## Share added to a status a player unit applies (Eternal Ember, Whetstone).
@@ -863,3 +910,129 @@ func _outcome() -> Outcome:
 func _seen_gold() -> int:
 	var seen := float(mini(real_gold, GOLD_SEEN_CAP)) * gold_factor
 	return int(seen / 2.0) if _gold_hidden else int(seen)
+
+
+## Runs one ability for an owner (SalvoEffects: copied battle-start abilities).
+func execute(owner: BattleUnit, ability: Dictionary, context: Dictionary) -> bool:
+	return _execute(owner, ability, context)
+
+
+# --- Salven-Prototyp ----------------------------------------------------------------
+
+## Distinct figures per class in a row (a level-up copy counts once).
+static func count_classes(units: Array) -> Dictionary:
+	var seen := {}
+	var result := {}
+	for unit in units:
+		var klass := String(unit.flags.get("class", "")) if unit is BattleUnit else String(unit.get("class", ""))
+		var id := String(unit.def_id) if unit is BattleUnit else String(unit.get("id", ""))
+		if klass == "" or seen.has(id):
+			continue
+		seen[id] = true
+		result[klass] = int(result.get(klass, 0)) + 1
+	return result
+
+
+## Ritter 2: the front figure starts with a shield of a quarter of its health.
+func _salvo_battle_start() -> void:
+	if int(classes.get("warden", 0)) >= 2:
+		var front := _first_living(PLAYER, null)
+		if front != null:
+			var shield := maxi(int(ceil(front.max_health * 0.25)), 1)
+			front.add_status(BattleUnit.STATUS_SHIELD, shield)
+			events.append({"type": "class", "class": "warden", "tier": 2, "uid": front.uid, "amount": shield})
+			_emit_update(front)
+
+
+## Both sides add up their salvo (back to front), then both fire at once.
+func _salvo_turn() -> void:
+	var tallies := [_salvo_tally(PLAYER), _salvo_tally(ENEMY)]
+	for side in [PLAYER, ENEMY]:
+		var t: Dictionary = tallies[side]
+		if t.is_empty():
+			continue
+		events.append({"type": "salvo", "side": side, "steps": t["steps"], "kraft": int(t["kraft"]),
+			"faktor": snappedf(float(t["faktor"]), 0.01), "mult": snappedf(float(t["mult"]), 0.01),
+			"damage": int(t["damage"]), "shooter": (t["shooter"] as BattleUnit).uid})
+	var hits := [[], []]
+	var kills := [0, 0]
+	for side in [PLAYER, ENEMY]:
+		if not tallies[side].is_empty():
+			var result := _salvo_fire(side, tallies[side])
+			hits[side] = result[0]
+			kills[side] = result[1]
+	# Reactions: hit units first, then each shooter's "after attacking".
+	for side in [PLAYER, ENEMY]:
+		if tallies[side].is_empty():
+			continue
+		var shooter: BattleUnit = tallies[side]["shooter"]
+		for hit: BattleUnit in hits[side]:
+			_fire_unit_abilities(hit, "on_hit", {"attacker": shooter})
+			# Ritter 4: every hit on a warden gives the next player salvo +0,5 Faktor.
+			if hit.side == PLAYER and String(hit.flags.get("class", "")) == "warden" and int(classes.get("warden", 0)) >= 4:
+				_salvo_bonus[PLAYER] += 0.5
+		if not hits[side].is_empty():
+			_fire_unit_abilities(shooter, "on_attack", {"attack_target": hits[side][0], "damage_dealt": int(tallies[side]["damage"])})
+	# Henker: every salvo kill this battle grows its later salvos.
+	if kills[PLAYER] > 0:
+		for unit: BattleUnit in rows[PLAYER]:
+			for ability in unit.abilities:
+				if String(ability.get("effect", "")) == "salvo_headsman" and unit.is_alive():
+					unit.flags["headsman_stacks"] = mini(int(unit.flags.get("headsman_stacks", 0)) + kills[PLAYER],
+						SalvoEffects.HEADSMAN_STACKS_CAP)
+
+
+## A side's salvo: Kraft adds up from the back to the front, the abilities
+## change it on the way. Empty when the side has nobody left.
+func _salvo_tally(side: int) -> Dictionary:
+	var living_units := living(side)
+	if living_units.is_empty():
+		return {}
+	var t := {"kraft": 0.0, "faktor": 1.0 + _salvo_bonus[side], "mult": 1.0, "steps": []}
+	_salvo_bonus[side] = 0.0
+	for i in range(living_units.size() - 1, -1, -1):
+		var unit: BattleUnit = living_units[i]
+		t["kraft"] = float(t["kraft"]) + unit.effective_attack()
+		_fire_unit_abilities(unit, "salvo", {"salvo": t})
+		t["steps"].append({"uid": unit.uid, "kraft": int(t["kraft"]), "faktor": snappedf(float(t["faktor"]), 0.01),
+			"mult": snappedf(float(t["mult"]), 0.01)})
+	if side == PLAYER:
+		var enemies := living(ENEMY)
+		if int(classes.get("witch", 0)) >= 4 and not enemies.is_empty():  # Hexe 4: status stacks → Faktor
+			var front: BattleUnit = enemies[0]
+			var stacks := front.status(BattleUnit.STATUS_BURN) + front.status(BattleUnit.STATUS_BLEED) + front.status(BattleUnit.STATUS_CURSE)
+			t["faktor"] = float(t["faktor"]) + 0.1 * stacks
+		if int(classes.get("merchant", 0)) >= 4:  # Händler 4: +1 Faktor per 10 gold (at most +5)
+			t["faktor"] = float(t["faktor"]) + minf(floorf(gold / 10.0), 5.0)
+		if int(classes.get("undead", 0)) >= 4 and _fallen[PLAYER] > 0:  # Untote 4: ×1,25 per fallen figure
+			t["mult"] = float(t["mult"]) * pow(1.25, _fallen[PLAYER])
+	t["faktor"] = maxf(float(t["faktor"]) - salvo_penalty[side], SalvoEffects.MIN_FAKTOR)
+	salvo_penalty[side] = 0.0
+	t["damage"] = int(floor(float(t["kraft"]) * float(t["faktor"]) * float(t["mult"])))
+	t["shooter"] = living_units[0]
+	return t
+
+
+## Fires a salvo at the other side: the front enemy takes it, what is left
+## after its last health point flies on to the next. Returns [hit units, kills].
+func _salvo_fire(side: int, t: Dictionary) -> Array:
+	var shooter: BattleUnit = t["shooter"]
+	var remaining := int(t["damage"])
+	var hits: Array = []
+	var kills := 0
+	for target: BattleUnit in living(1 - side):
+		if remaining <= 0:
+			break
+		hits.append(target)
+		_deal_damage(target, remaining, "pierce" if shooter.pierce else "attack")
+		if target.is_alive():
+			remaining = 0
+			break
+		target.flags["killed_by"] = shooter.uid
+		kills += 1
+		remaining = -target.health  # what went beyond its last health point
+		var next := _first_living(1 - side, target)
+		if next != null and remaining > 0 and target.side == ENEMY:
+			count("overkill", -remaining)  # flies on: no overkill gold for it as well
+	return [hits, kills]
+

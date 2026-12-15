@@ -50,7 +50,13 @@ static func load_default() -> ContentDb:
 
 ## Figures that can appear in the shop (no legendary aces, no recipe figures).
 func regular_figures() -> Array:
-	return figures.values().filter(func(f: Dictionary) -> bool: return f["rank"] != LEGEND_RANK and not f["id"] in banned_figures)
+	return figures.values().filter(func(f: Dictionary) -> bool:
+		return f["rank"] != LEGEND_RANK and not f["id"] in banned_figures and not f.get("salvo", false))
+
+
+## Salven-Prototyp: the 16 salvo figures (owner 15.12.), the only shop figures of a salvo run.
+func salvo_figures() -> Array:
+	return figures.values().filter(func(f: Dictionary) -> bool: return f.get("salvo", false))
 
 
 ## Legendary aces from arcana packs (secret recipe figures never appear there).

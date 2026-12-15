@@ -57,7 +57,7 @@ func test_every_figure_has_fusion_name_parts() -> void:
 		keys[line.get_slice(",", 0).trim_prefix("\"").trim_suffix("\"")] = true
 	for id in ContentDb.load_default().figures.keys():
 		var def: Dictionary = ContentDb.load_default().figures[id]
-		if def.has("fusion") or def.get("recipe", false) or String(def.get("rank", "")) == "legend":
+		if def.has("fusion") or def.get("recipe", false) or String(def.get("rank", "")) == "legend" or def.get("salvo", false):
 			continue
 		assert_true(keys.has("NAME_STEM_" + String(id).to_upper()), "stem for " + id)
 		assert_true(keys.has("NAME_CORE_" + String(id).to_upper()), "core for " + id)

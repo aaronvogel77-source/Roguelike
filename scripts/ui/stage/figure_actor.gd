@@ -95,8 +95,9 @@ func setup(unit_definition: Dictionary, unit_snapshot: Dictionary, enemy: bool) 
 	if trial != null:
 		trial_id = worn_skin if worn_skin.begins_with("skin_") else "skin_" + worn_skin
 	if trial == null:
-		trial = _trial_sprite(id)
-		trial_id = id
+		# Salven-Prototyp: a new figure may borrow an existing sprite ("art").
+		trial_id = String(unit_definition.get("art", id))
+		trial = _trial_sprite(trial_id)
 	_trial = trial != null
 	if _trial:
 		_load_anims(trial_id)

@@ -155,6 +155,8 @@ const WHEEL_BETS := [3, 6, 10]
 const WHEEL_EVENT_CHANCE := 0.25
 ## Endless mode (after the final boss): antes beyond 8, each with an omen.
 var endless := false
+## Salven-Prototyp (owner 15.12.): salvo battles, only the 16 salvo figures in the shop.
+var salvo := false
 var omen := ""
 ## Omens of the endless antes: known boss rules that hold for a whole ante.
 const OMENS := ["gold_zero", "burning_floor", "melting_shields"]  # equipment items waiting for a figure, max MAX_STASH
@@ -206,6 +208,7 @@ static func new_run(content: ContentDb, seed_value: int, options: Dictionary = {
 	var run := RunState.new()
 	run._apply_meta(content, options)
 	run.rng = RngStreams.new(seed_value)
+	run.salvo = bool(options.get("salvo", false))
 	var upgrades: Dictionary = options.get("upgrades", {})
 	run.gold = int(run.occultist.get("start_gold", START_GOLD)) + int(upgrades.get("start_gold", 0))
 	run.souls = int(upgrades.get("start_soul", 0))
@@ -216,7 +219,7 @@ static func new_run(content: ContentDb, seed_value: int, options: Dictionary = {
 	var start_id := String(run.occultist.get("start", ""))
 	var pages := run._figure_ids_of_rank("page")
 	var random_id: String = pages[run.rng.stream("start").randi_range(0, pages.size() - 1)]
-	run.row[0] = run._new_figure(random_id if start_id == "" else start_id)
+	run.row[0] = run._new_figure(random_id if start_id == "" or run.salvo else start_id)
 	if int(upgrades.get("start_level", 0)) > 0:  # crypt upgrade: the first figure starts on level II
 		run.row[0]["xp"] = mini(XP_FOR_LEVEL[1], run.xp_cap())
 	var tarot_ids: Array = run.db.items.get("tarot", [])
@@ -1547,6 +1550,8 @@ func battle_options() -> Dictionary:
 		options[omen] = true
 	if act > ACTS:  # endless: the darkness comes earlier
 		options["decay_start"] = maxi(8, BattleSimulator.DECAY_START_TURN - (act - ACTS))
+	if salvo:
+		options["salvo"] = true
 	options["interest_cap"] = interest_cap()
 	var status_bonus := TeamBuilder.status_bonus(self)
 	if not status_bonus.is_empty():
@@ -1581,6 +1586,7 @@ func apply_battle_result(result: Dictionary) -> Stage:
 		return stage
 	battles_won += 1
 	flags.erase("curse_fog")  # the fog lifts after one battle
+	_apply_growth(result)
 	_collect_souls(result)
 	for figure in row:
 		if figure != null:
@@ -1646,6 +1652,16 @@ func apply_battle_result(result: Dictionary) -> Stage:
 	if loot:
 		open_loot_pack()
 	return stage
+
+
+## Grabräuber: what a figure grew in battle stays for the run.
+func _apply_growth(result: Dictionary) -> void:
+	for event in result.get("events", []):
+		if event.get("type", "") != "grow":
+			continue
+		for figure in row:
+			if figure != null and int(figure["uid"]) == int(event.get("run_uid", -1)):
+				figure["grown_attack"] = int(figure.get("grown_attack", 0)) + int(event.get("attack", 0))
 
 
 ## The hard band's loot: a free pack (equipment or arcana) that opens at once.
@@ -2033,7 +2049,7 @@ func _random_figure_id(stream: RandomNumberGenerator) -> String:
 
 func _figure_ids_of_rank(rank: String) -> Array:
 	var ids: Array = []
-	for figure in db.regular_figures():
+	for figure in db.salvo_figures() if salvo else db.regular_figures():
 		if figure["rank"] == rank:
 			ids.append(figure["id"])
 	ids.sort()
@@ -2046,7 +2062,7 @@ func to_dict() -> Dictionary:
 	return {
 		"rng": rng.to_dict(), "stage": stage, "region": region, "region_order": region_order.duplicate(), "act": act, "fight": fight, "gold": gold,
 		"row": row.duplicate(true), "shop": shop.duplicate(), "packs": packs.duplicate(true),
-		"open_pack": open_pack.duplicate(true), "relics": relics.duplicate(), "relic_growth": relic_growth.duplicate(), "hero": hero.duplicate(true), "talent_offer": talent_offer.duplicate(), "run_stats": run_stats.duplicate(), "relic_slots": relic_slots, "crown_offer": crown_offer, "blessing_offer": blessing_offer.duplicate(), "ante_blessings": ante_blessings.duplicate(), "wheel_offer": wheel_offer, "endless": endless, "omen": omen, "stash": stash.duplicate(true), "tarots": tarots.duplicate(), "stake": stake, "tarot_ranks": tarot_ranks.duplicate(), "relic_meta": relic_meta.duplicate(true),
+		"open_pack": open_pack.duplicate(true), "relics": relics.duplicate(), "relic_growth": relic_growth.duplicate(), "hero": hero.duplicate(true), "talent_offer": talent_offer.duplicate(), "run_stats": run_stats.duplicate(), "relic_slots": relic_slots, "crown_offer": crown_offer, "blessing_offer": blessing_offer.duplicate(), "ante_blessings": ante_blessings.duplicate(), "wheel_offer": wheel_offer, "endless": endless, "salvo": salvo, "omen": omen, "stash": stash.duplicate(true), "tarots": tarots.duplicate(), "stake": stake, "tarot_ranks": tarot_ranks.duplicate(), "relic_meta": relic_meta.duplicate(true),
 		"pacts": pacts.duplicate(), "souls": souls, "next_shop": next_shop.duplicate(), "flags": flags.duplicate(),
 		"event": event.duplicate(true), "fights_since_event": fights_since_event,
 		"reroll_count": reroll_count, "free_rerolls": free_rerolls, "enemy_options": enemy_options.duplicate(true), "choice_step": choice_step,
@@ -2060,6 +2076,7 @@ static func from_dict(content: ContentDb, data: Dictionary) -> RunState:
 	var run := RunState.new()
 	run._apply_meta(content, data.get("meta_options", {}))
 	run.rng = RngStreams.from_dict(data["rng"])
+	run.salvo = bool(data.get("salvo", false))
 	run.stage = int(data["stage"]) as Stage
 	run.region = data.get("region", "coins")
 	run.region_order = data.get("region_order", [run.region]).duplicate()

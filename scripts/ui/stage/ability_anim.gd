@@ -41,6 +41,11 @@ const META := {
 
 ## Which animation an ability effect plays.
 const EFFECT_FX := {
+	# Salven-Prototyp (owner 15.12.)
+	"salvo_kraft_per_shield": "shield", "salvo_faktor_per_suit": "buff", "salvo_gold_mult": "gold",
+	"salvo_mult_per_burn": "burn", "salvo_kraft_per_bleed": "bleed", "salvo_headsman": "execute",
+	"grave_robber": "soul", "gold_if_burning": "gold", "heal_overflow_shield": "heal", "curse_salvo": "curse",
+	"absorb_attack": "buff", "copy_behind": "magic", "gold_per_full_health": "gold",
 	"gain_shield": "shield", "gain_shield_pct": "shield", "warden_shield": "shield", "eat_shield": "shield",
 	"shield_per_gold": "shield", "shield_per_five_gold": "shield", "shield_per_suit": "shield",
 	"shield_from_interest": "shield", "shield_once_per_turn": "shield", "gather_shields": "shield",

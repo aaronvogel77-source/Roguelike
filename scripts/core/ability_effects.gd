@@ -35,6 +35,8 @@ const ECHO_AURAS := ["burn_mult", "glow_strike", "ember_heal", "bloodletting", "
 
 static func apply(battle: BattleSimulator, owner: BattleUnit, effect: String, value: float,
 		targets: Array, context: Dictionary) -> bool:
+	if effect in SalvoEffects.EFFECTS:
+		return SalvoEffects.apply(battle, owner, effect, value, targets, context)
 	match effect:
 		"gain_shield":
 			return _add_status(battle, owner, targets, BattleUnit.STATUS_SHIELD, int(value))

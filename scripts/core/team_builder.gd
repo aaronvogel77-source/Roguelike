@@ -258,7 +258,7 @@ static func _figure_entry(run: RunState, figure: Dictionary) -> Dictionary:
 	var entry := {
 		"def": Fusion.definition(run.db, figure) if fused else run.db.figures[figure["def_id"]],
 		"level": run.figure_level(figure),
-		"bonus_attack": int(figure.get("bonus_attack", 0)),
+		"bonus_attack": int(figure.get("bonus_attack", 0)) + int(figure.get("grown_attack", 0)),
 		"bonus_health": int(figure.get("bonus_health", 0)),
 		"multipliers": [],
 		"abilities": [],
@@ -578,6 +578,8 @@ static func status_bonus(run: RunState) -> Dictionary:
 ## Extra gold after a won battle: relics, pacts and equipment drawbacks.
 static func gold_after_win(run: RunState) -> int:
 	var extra := 2 if "beggars_bowl" in run.effective_relics() else 0
+	if run.salvo and int(salvo_classes(run).get("merchant", 0)) >= 2:  # Händler 2
+		extra += 2
 	if "abyss_hoard" in run.effective_relics():  # +1 gold per endless ante (at most 8)
 		extra += mini(roundi(maxi(run.act - RunState.ACTS, 0) * run.relic_power("abyss_hoard")), 8)
 	extra += int(run.hero_talent_sum("win_gold", "amount"))
@@ -614,3 +616,13 @@ static func _apply_region_blessing(run: RunState, team: Array) -> void:
 static func _ability(trigger: String, target: String, effect: String, value: Variant) -> Dictionary:
 	# Object abilities keep their value on every level and ignore "ability ×".
 	return {"trigger": trigger, "target": target, "effect": effect, "values": [value, value, value], "gear": true}
+
+
+## Salven-Prototyp: distinct row figures per class.
+static func salvo_classes(run: RunState) -> Dictionary:
+	var defs: Array = []
+	for figure in run.row:
+		if figure != null and run.db.figures.has(figure["def_id"]):
+			defs.append(run.db.figures[figure["def_id"]])
+	return BattleSimulator.count_classes(defs)
+

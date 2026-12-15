@@ -995,3 +995,7 @@ Analyse: `docs/REDESIGN_ANALYSE.md`.
 - **Synergien:** zweites Merkmal (Familie + Klasse, Stufen-Regeln bei 2/4/6). Verwandlungen, Duo-Relikte und Boss-Relikte mit Preis wurden erklärt (Analyse Abschnitt 7), aber vorerst nicht gewählt.
 - **Vorgehen:** Prototyp zuerst. Salven-Kampf mit 12–16 neuen Regel-Figuren, spielbar testen, dann weiter umbauen.
 - **Freischalten:** durch Aufgaben. Sammlung mit Silhouetten.
+
+### Umbau „Balatro-Effekt“, Runde 2 (beantwortet 2026-12-15)
+- **Prototyp freigegeben** wie in `docs/REDESIGN_ANALYSE.md` Abschnitt 8: eigener Menüpunkt „Salven-Prototyp“, Salve von hinten nach vorne (Kraft × Faktor, Überschuss trifft den nächsten), 4 Klassen mit Stufen 2/4, 16 Figuren (6 gewöhnlich, 5 selten, 3 episch, 2 legendär).
+- **Gegner feuern ebenfalls Salven** nach denselben Regeln.

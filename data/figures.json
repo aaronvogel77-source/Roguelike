@@ -1527,6 +1527,365 @@
       ],
       "final": true,
       "ascended": true
+    },
+    {
+      "id": "sv_coin_squire",
+      "suit": "coins",
+      "rank": "page",
+      "attack": 1,
+      "health": 6,
+      "salvo": true,
+      "class": "warden",
+      "art": "coin_squire",
+      "ability": {
+        "trigger": "battle_start",
+        "target": "self",
+        "effect": "gain_shield",
+        "values": [
+          5,
+          7,
+          9
+        ]
+      },
+      "extra_abilities": [
+        {
+          "trigger": "salvo",
+          "target": "self",
+          "effect": "salvo_kraft_per_shield",
+          "values": [
+            3,
+            3,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sv_gold_witch",
+      "suit": "coins",
+      "rank": "knight",
+      "attack": 2,
+      "health": 4,
+      "salvo": true,
+      "class": "witch",
+      "art": "golden_scales",
+      "ability": {
+        "trigger": "salvo",
+        "target": "self",
+        "effect": "salvo_faktor_per_suit",
+        "suit": "coins",
+        "values": [
+          0.2,
+          0.3,
+          0.4
+        ]
+      }
+    },
+    {
+      "id": "sv_grave_robber",
+      "suit": "coins",
+      "rank": "queen",
+      "attack": 2,
+      "health": 6,
+      "salvo": true,
+      "class": "undead",
+      "art": "corpse_pawner",
+      "ability": {
+        "trigger": "on_ally_death",
+        "target": "self",
+        "effect": "grave_robber",
+        "values": [
+          1,
+          1,
+          2
+        ]
+      },
+      "extra_abilities": [
+        {
+          "trigger": "on_enemy_death",
+          "target": "self",
+          "effect": "grave_robber",
+          "values": [
+            1,
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sv_usurer",
+      "suit": "coins",
+      "rank": "king",
+      "attack": 3,
+      "health": 6,
+      "salvo": true,
+      "class": "merchant",
+      "art": "king_midas",
+      "ability": {
+        "trigger": "salvo",
+        "target": "self",
+        "effect": "salvo_gold_mult",
+        "values": [
+          50,
+          40,
+          30
+        ]
+      }
+    },
+    {
+      "id": "sv_torch_knight",
+      "suit": "wands",
+      "rank": "page",
+      "attack": 2,
+      "health": 5,
+      "salvo": true,
+      "class": "warden",
+      "art": "enraged_one",
+      "ability": {
+        "trigger": "after_salvo",
+        "target": "front_enemy",
+        "effect": "apply_burn",
+        "front_only": true,
+        "values": [
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "id": "sv_ember_weaver",
+      "suit": "wands",
+      "rank": "knight",
+      "attack": 2,
+      "health": 4,
+      "salvo": true,
+      "class": "witch",
+      "art": "mistress_of_embers",
+      "ability": {
+        "trigger": "salvo",
+        "target": "self",
+        "effect": "salvo_mult_per_burn",
+        "values": [
+          0.05,
+          0.07,
+          0.1
+        ]
+      }
+    },
+    {
+      "id": "sv_ash_ghost",
+      "suit": "wands",
+      "rank": "knight",
+      "attack": 2,
+      "health": 4,
+      "salvo": true,
+      "class": "undead",
+      "art": "ash_king",
+      "ability": {
+        "trigger": "on_death",
+        "target": "all_enemies",
+        "effect": "apply_burn",
+        "values": [
+          4,
+          5,
+          6
+        ]
+      },
+      "extra_abilities": [
+        {
+          "trigger": "on_death",
+          "target": "dying_unit",
+          "effect": "revive",
+          "values": [
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sv_spark_peddler",
+      "suit": "wands",
+      "rank": "page",
+      "attack": 2,
+      "health": 4,
+      "salvo": true,
+      "class": "merchant",
+      "art": "spark_bearer",
+      "ability": {
+        "trigger": "on_enemy_death",
+        "target": "self",
+        "effect": "gold_if_burning",
+        "values": [
+          1,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "sv_cup_warden",
+      "suit": "cups",
+      "rank": "page",
+      "attack": 1,
+      "health": 7,
+      "salvo": true,
+      "class": "warden",
+      "art": "altar_server",
+      "ability": {
+        "trigger": "turn_start",
+        "target": "front_ally",
+        "effect": "heal_overflow_shield",
+        "values": [
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "id": "sv_curse_maid",
+      "suit": "cups",
+      "rank": "knight",
+      "attack": 2,
+      "health": 5,
+      "salvo": true,
+      "class": "witch",
+      "art": "well_witch",
+      "ability": {
+        "trigger": "after_salvo",
+        "target": "self",
+        "effect": "curse_salvo",
+        "values": [
+          0.5,
+          0.75,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "sv_drowned_bride",
+      "suit": "cups",
+      "rank": "queen",
+      "attack": 2,
+      "health": 7,
+      "salvo": true,
+      "class": "undead",
+      "art": "chalice_of_return",
+      "ability": {
+        "trigger": "on_ally_death",
+        "target": "self",
+        "effect": "absorb_attack",
+        "values": [
+          0.5,
+          0.75,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "sv_wine_merchant",
+      "suit": "cups",
+      "rank": "page",
+      "attack": 2,
+      "health": 5,
+      "salvo": true,
+      "class": "merchant",
+      "art": "blood_drinker",
+      "ability": {
+        "trigger": "battle_won",
+        "target": "self",
+        "effect": "gold_per_full_health",
+        "values": [
+          1,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "sv_blade_knight",
+      "suit": "swords",
+      "rank": "page",
+      "attack": 2,
+      "health": 5,
+      "salvo": true,
+      "class": "warden",
+      "art": "blade_apprentice",
+      "ability": {
+        "trigger": "salvo",
+        "target": "self",
+        "effect": "salvo_kraft_per_bleed",
+        "values": [
+          1,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "sv_blood_reader",
+      "suit": "swords",
+      "rank": "knight",
+      "attack": 2,
+      "health": 4,
+      "salvo": true,
+      "class": "witch",
+      "art": "clear_blade",
+      "ability": {
+        "trigger": "after_salvo",
+        "target": "all_enemies",
+        "effect": "apply_bleed",
+        "values": [
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "id": "sv_headsman",
+      "suit": "swords",
+      "rank": "queen",
+      "attack": 3,
+      "health": 5,
+      "salvo": true,
+      "class": "undead",
+      "art": "executioner",
+      "ability": {
+        "trigger": "salvo",
+        "target": "self",
+        "effect": "salvo_headsman",
+        "values": [
+          1.5,
+          1.6,
+          1.75
+        ]
+      }
+    },
+    {
+      "id": "sv_mirror_merchant",
+      "suit": "swords",
+      "rank": "king",
+      "attack": 2,
+      "health": 6,
+      "salvo": true,
+      "class": "merchant",
+      "art": "the_judge",
+      "ability": {
+        "trigger": "battle_start",
+        "target": "self",
+        "effect": "copy_behind",
+        "late": true,
+        "values": [
+          1,
+          1,
+          1
+        ]
+      }
     }
   ]
 }
