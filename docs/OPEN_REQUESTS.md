@@ -240,3 +240,7 @@ Tick an item only when verified (screenshot or test). Newest on top.
 
 ## 15.12. Owner (2) – Spielgefühl
 - [ ] Spiel fesselt nicht, kein Balatro-Effekt (Joker ausprobieren, kombinieren, finden). Eintönig, starke Figuren/Items ohne Wow, keine begehrenswerten/seltenen Kombinationswege. Ausführliche Analyse (Balatro + andere Roguelites) und Umbau-Vorschläge; lange und weitgehend bearbeiten; Fragen per Auswahlrunde.
+
+## 15.12. Owner (3) – Gegner wie in Balatro
+- [ ] Keine Gegnerhorden: immer ein Gegner, immer stärker (mehr Leben), Bosse mit Spezialeffekten.
+- [ ] Figuren wirken vor allem auf Summe (Kraft) und Multiplikator (Faktor), wie Joker in Balatro.

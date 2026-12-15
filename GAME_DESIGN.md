@@ -1000,3 +1000,9 @@ Analyse: `docs/REDESIGN_ANALYSE.md`.
 ### Umbau „Balatro-Effekt“, Runde 2 (beantwortet 2026-12-15)
 - **Prototyp freigegeben** wie in `docs/REDESIGN_ANALYSE.md` Abschnitt 8: eigener Menüpunkt „Salven-Prototyp“, Salve von hinten nach vorne (Kraft × Faktor, Überschuss trifft den nächsten), 4 Klassen mit Stufen 2/4, 16 Figuren (6 gewöhnlich, 5 selten, 3 episch, 2 legendär).
 - **Gegner feuern ebenfalls Salven** nach denselben Regeln.
+
+### Umbau „Balatro-Effekt“, Runde 3 (beantwortet 2026-12-15)
+- **Keine Gegnerhorden:** ein Gegner pro Kampf, Leben steigt stark wie in Balatro (pro Ante etwa ×2,5; Klein / Groß / Boss).
+- **Verlieren:** begrenzte Salven pro Kampf, dazu Gegner-Druck (jeder Gegner wirkt jeden Zug einen Effekt); Figuren sterben nicht.
+- **Figuren:** nur noch ein Kraft-Wert (kein Leben) plus eine Regel auf Kraft / Faktor / ×Faktor.
+- **Bosse:** alle Arten von Spezialeffekten und mehr: Familie gesperrt, Rechnung gestört, Reihenfolge-Tricks, wachsender Boss.

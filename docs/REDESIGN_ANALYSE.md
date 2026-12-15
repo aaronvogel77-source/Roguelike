@@ -329,3 +329,63 @@ Verteilung: 6 gewöhnlich, 5 selten, 3 episch, 2 legendär.
 - Macht das Zuschauen der Salve Spaß, und versteht man, warum man gewinnt?
 - Sucht man im Shop gezielt nach Klassen und Kombinationen?
 - Fühlen sich die episch und legendär seltenen Figuren wie ein Fund an?
+
+---
+
+## 9. Entwurf Runde 3: Ein Gegner, steigendes Leben, Salven wie Hände
+
+### 9.1 Der Kampf („Prüfung“)
+- **Ein Gegner pro Kampf** mit einer Lebenszahl. Pro Ante gibt es drei Kämpfe: Klein, Groß und Boss.
+- Du hast **4 Salven**. Jede Salve rechnet von hinten nach vorne Kraft × Faktor (× weitere Faktoren) und zieht den Schaden vom Gegnerleben ab.
+- Ist das Leben nach der letzten Salve nicht auf 0, ist der Run verloren. Deine Figuren sterben nie.
+- **Jede ungenutzte Salve bringt +1 Gold.**
+- **Brennen und Blutung** bleiben als Dauerschaden am Gegner: Sie ticken jeden Zug.
+- **Gegnerleben** (Richtwert, wird mit Bots geprüft):
+
+| Ante | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| Klein | 30 | 75 | 190 | 470 | 1 200 | 2 900 | 7 300 | 18 000 |
+| Groß | ×1,5 | | | | | | | |
+| Boss | ×2 | | | | | | | |
+
+### 9.2 Gegner-Druck (jeder Zug, vor deiner Salve)
+Jeder normale Gegner hat einen Druck-Effekt, große Gegner einen stärkeren:
+
+| Druck | Wirkung |
+|---|---|
+| Lähmung | Eine zufällige Figur trägt diese Salve nichts bei. |
+| Schwäche | Faktor −0,5 in dieser Salve. |
+| Panzer | Die ersten 10 % des Lebens je Salve werden geblockt. |
+| Heilung | Der Gegner heilt 5 % seines Lebens. |
+| Dieb | −1 Gold je Zug (höchstens 3 je Kampf). |
+
+### 9.3 Bosse (Regel für den ganzen Kampf, dazu Druck)
+- **Familie gesperrt:** Münz- / Stab- / Kelch- / Schwert-Figuren tragen nichts bei (je ein Boss).
+- **Rechnung gestört:** Faktor halbiert · vorderste Figur zählt nicht · nur 3 Salven · jede Salve höchstens 25 % des Bosslebens.
+- **Reihenfolge-Tricks:** Reihe wird vor jeder Salve gemischt · hinterste Figur ist stumm · Reihe wird umgedreht.
+- **Wachsender Boss:** heilt 10 % pro Salve · fällt er unter 50 %, verdoppelt sich sein Restleben einmal.
+- **Weitere:** die erste Salve zählt nicht · ×Faktoren wirken nur halb · Gold zählt für Figuren als 0.
+- Der Finalboss hat zwei Regeln.
+
+### 9.4 Die 16 Figuren neu: nur Kraft + Regel
+| Familie | Ritter (Position, Kraft) | Hexe (Status) | Untoter (Wachstum) | Händler (Gold) |
+|---|---|---|---|---|
+| **Münzen** | **Münzknappe** (gew.) Kraft 3: +1 Kraft je 5 Gold (bis +10) | **Goldhexe** (selten) Kraft 1: +0,3 Faktor je Münz-Figur | **Grabräuber** (episch) Kraft 2: nach jedem Sieg dauerhaft +2 Kraft (Zähler) | **Wucherer** (legendär) Kraft 0: Salve ×(1 + Gold ÷ 40) |
+| **Stäbe** | **Fackelritter** (gew.) Kraft 3: Steht er vorne: Gegner Brennen +3 | **Glutweberin** (selten) Kraft 1: ×(1 + 0,05 je Brennen am Gegner) | **Aschengeist** (selten) Kraft 2: jede Salve dieses Kampfes +3 Kraft mehr | **Funkenkrämer** (gew.) Kraft 2: Brennt der Gegner: +1 Gold je Salve (bis 3) |
+| **Kelche** | **Kelchwächter** (gew.) Kraft 2: +Kraft der Figur hinter ihm (halb) | **Fluchschenkin** (selten) Kraft 1: Gegner nimmt je Salve ×0,1 mehr Schaden (bis ×2) | **Ertrunkene Braut** (episch) Kraft 2: je verkaufte Figur dauerhaft ×0,1 mehr (Zähler) | **Weinhändler** (gew.) Kraft 2: nach dem Sieg +1 Gold je ungenutzte Salve |
+| **Schwerter** | **Klingenritter** (gew.) Kraft 4: ganz hinten +5 Kraft | **Blutleserin** (selten) Kraft 1: nach der Salve Gegner Blutung +3 | **Henker** (episch) Kraft 3: jede Salve dieses Kampfes ×0,25 mehr (×1 → ×1,75) | **Spiegelhändler** (legendär) Kraft 0: kopiert die Regel der Figur hinter ihm |
+
+Stufe II und III: Kraft +2 je Stufe, die Werte der Regel steigen.
+
+### 9.5 Klassen neu
+| Klasse | 2 Figuren | 4 Figuren |
+|---|---|---|
+| **Ritter** | vorderste Figur +5 Kraft | Kraft aller Ritter ×2 |
+| **Hexe** | alle Status-Effekte +1 | je Status-Stapel am Gegner +0,1 Faktor |
+| **Untoter** | ab der 2. Salve +1 Faktor | jede Salve ×1,25 mehr als die vorige |
+| **Händler** | +2 Gold nach jedem Sieg | +1 Faktor je 10 Gold (bis +5) |
+
+### 9.6 Anzeige
+- Oben: Gegner mit **großem Lebensbalken** und Zahl, darunter „Salve 2 / 4“ und der Druck-Effekt.
+- Die Rechnung zählt wie bisher hoch, dann sinkt der Balken.
+- Gegnerwahl: kein Risiko-Weg mehr. Jeder Kampf zeigt den Gegner, sein Leben und seinen Druck bzw. seine Boss-Regel.
