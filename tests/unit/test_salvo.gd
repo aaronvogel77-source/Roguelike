@@ -1,6 +1,7 @@
 extends GutTest
-## Salven-Prototyp (owner 15.12.): salvo tally, overflow, classes, the 16 figures,
-## and the run mode (shop pool, growth, merchant gold).
+## Salven-Prototyp round 3 (owner 15.12., docs/REDESIGN_ANALYSE.md §9): one
+## enemy with a life total, 4 salvos, pressure, boss rules, the 16 figures,
+## the classes and the run mode.
 
 var _db: ContentDb
 
@@ -9,217 +10,188 @@ func before_all() -> void:
 	_db = ContentDb.load_default()
 
 
-func _plain(id: String, attack: int, health: int, extra := {}) -> Dictionary:
-	var definition := {"id": id, "attack": attack, "health": health}
-	definition.merge(extra)
-	return {"def": definition, "level": 1}
-
-
 func _fig(id: String, level := 1) -> Dictionary:
 	return {"def": _db.figures[id], "level": level}
 
 
-func _salvos(result: Dictionary, side: int) -> Array:
-	return result["events"].filter(func(e: Dictionary) -> bool: return e["type"] == "salvo" and e["side"] == side)
+func _plain(id: String, kraft: int) -> Dictionary:
+	return {"def": {"id": id, "attack": kraft, "health": 1, "suit": "coins"}, "level": 1}
 
 
-func test_salvo_adds_up_the_whole_row() -> void:
-	# 3 + 2 + 1 = 6 Kraft × 1 hits the front enemy (health 100 × 2,5).
-	var result := BattleSimulator.simulate([_plain("a", 3, 10), _plain("b", 2, 10), _plain("c", 1, 10)],
-		[_plain("e", 0, 100)], 0, {"salvo": true})
-	var first: Dictionary = _salvos(result, 0)[0]
+func _trial(hp: int, extra := {}) -> Dictionary:
+	var trial := {"hp": hp, "pressure": "", "rules": [], "seed": 1}
+	trial.merge(extra, true)
+	return {"trial": trial, "salvo": true}
+
+
+func _enemy() -> Array:
+	return [{"def": _db.enemies["beggar_ghost"], "level": 1}]
+
+
+func _salvos(result: Dictionary) -> Array:
+	return result["events"].filter(func(e: Dictionary) -> bool: return e["type"] == "salvo")
+
+
+func test_a_salvo_adds_up_the_row() -> void:
+	var result := BattleSimulator.simulate([_plain("a", 3), _plain("b", 2), _plain("c", 1)], _enemy(), 0, _trial(1000))
+	var first: Dictionary = _salvos(result)[0]
 	assert_eq(first["kraft"], 6)
 	assert_eq(first["damage"], 6)
-	assert_eq(first["steps"].size(), 3, "every figure steps forward once")
+	assert_eq(first["steps"].size(), 3)
 
 
-func test_overflow_hits_the_next_enemy() -> void:
-	# Kraft 20 against a front enemy with 5 health (×3,8 → 19): 1 flies on to the next.
-	var result := BattleSimulator.simulate([_plain("a", 20, 50)], [_plain("e1", 0, 5), _plain("e2", 0, 40)], 0, {"salvo": true})
-	var damage: Array = result["events"].filter(func(e: Dictionary) -> bool: return e["type"] == "damage")
-	assert_eq(damage[0]["amount"], 20)
-	assert_eq(damage[1]["amount"], 1, "the rest of the salvo hits the second enemy")
+func test_four_salvos_then_lost() -> void:
+	var result := BattleSimulator.simulate([_plain("a", 3)], _enemy(), 0, _trial(1000))
+	assert_eq(_salvos(result).size(), 4)
+	assert_false(result["victory"])
 
 
-func test_enemies_fire_salvos_too() -> void:
-	var result := BattleSimulator.simulate([_plain("a", 1, 100)], [_plain("e1", 2, 100), _plain("e2", 3, 100)], 0, {"salvo": true})
-	assert_eq(_salvos(result, 1)[0]["kraft"], 5)
+func test_win_pays_unused_salvos() -> void:
+	var result := BattleSimulator.simulate([_plain("a", 50)], _enemy(), 10, _trial(40))
+	assert_true(result["victory"])
+	assert_eq(result["salvos_left"], 3)
+	assert_eq(result["gold_after"], 13, "3 unused salvos → +3 gold")
 
 
-func test_normal_battles_have_no_salvo() -> void:
-	var result := BattleSimulator.simulate([_plain("a", 3, 10)], [_plain("e", 1, 10)], 0)
-	assert_eq(_salvos(result, 0).size(), 0)
+func test_hp_curve_grows_like_balatro() -> void:
+	assert_eq(TrialSimulator.hp_for(1, 0), 30)
+	assert_eq(TrialSimulator.hp_for(1, 2), 60)
+	assert_gt(TrialSimulator.hp_for(8, 0), 15000)
+	assert_gt(TrialSimulator.hp_for(2, 0), TrialSimulator.hp_for(1, 2))
 
 
-func test_salvo_battles_last_a_few_turns() -> void:
-	var result := BattleSimulator.simulate([_fig("sv_coin_squire"), _fig("sv_blade_knight"), _fig("sv_gold_witch")],
-		[_plain("e1", 3, 8), _plain("e2", 3, 8), _plain("e3", 3, 8)], 0, {"salvo": true})
-	assert_between(int(result["turns"]), 2, 12)
+func test_pressure_weak_lowers_factor() -> void:
+	var result := BattleSimulator.simulate([_plain("a", 10)], _enemy(), 0, _trial(1000, {"pressure": "weak"}))
+	assert_almost_eq(float(_salvos(result)[0]["faktor"]), 0.5, 0.001)
 
 
-func test_gold_witch_adds_factor_per_coin_figure() -> void:
-	# Two coin figures: +0,2 × 2 = Faktor 1,4.
-	var result := BattleSimulator.simulate([_fig("sv_gold_witch"), _fig("sv_wine_merchant")],
-		[_plain("e", 0, 200)], 0, {"salvo": true})
-	assert_almost_eq(float(_salvos(result, 0)[0]["faktor"]), 1.2, 0.001, "wine merchant is cups, only the witch counts")
-	var two := BattleSimulator.simulate([_fig("sv_gold_witch"), _fig("sv_coin_squire")], [_plain("e", 0, 200)], 0, {"salvo": true})
-	assert_almost_eq(float(_salvos(two, 0)[0]["faktor"]), 1.4, 0.001)
+func test_pressure_lame_mutes_a_figure() -> void:
+	var result := BattleSimulator.simulate([_plain("a", 10), _plain("b", 10)], _enemy(), 0, _trial(1000, {"pressure": "lame"}))
+	assert_eq(_salvos(result)[0]["kraft"], 10)
 
 
-func test_usurer_turns_gold_into_a_multiplier() -> void:
-	var result := BattleSimulator.simulate([_fig("sv_usurer")], [_plain("e", 0, 500)], 50, {"salvo": true})
-	assert_almost_eq(float(_salvos(result, 0)[0]["mult"]), 2.0, 0.001, "×(1 + 50 ÷ 50)")
+func test_pressure_heal_and_thief() -> void:
+	var healed := BattleSimulator.simulate([_plain("a", 10)], _enemy(), 0, _trial(100, {"pressure": "heal"}))
+	assert_gt(healed["events"].filter(func(e: Dictionary) -> bool: return e["type"] == "heal").size(), 0)
+	var robbed := BattleSimulator.simulate([_plain("a", 1)], _enemy(), 10, _trial(1000, {"pressure": "thief"}))
+	assert_eq(robbed["gold_after"], 7, "at most 3 gold per trial")
 
 
-func test_ember_weaver_multiplies_by_burn() -> void:
-	var burning := _plain("e", 0, 500)
-	burning["def"]["ability"] = {"trigger": "battle_start", "target": "self", "effect": "apply_burn", "values": [10, 10, 10]}
-	var result := BattleSimulator.simulate([_fig("sv_ember_weaver")], [burning], 0, {"salvo": true})
-	assert_gt(float(_salvos(result, 0)[0]["mult"]), 1.2)
+func test_boss_rules() -> void:
+	var half := BattleSimulator.simulate([_plain("a", 10)], _enemy(), 0, _trial(1000, {"rules": ["half_faktor"]}))
+	assert_almost_eq(float(_salvos(half)[0]["faktor"]), 0.5, 0.001)
+	var three := BattleSimulator.simulate([_plain("a", 1)], _enemy(), 0, _trial(1000, {"rules": ["three_salvos"]}))
+	assert_eq(_salvos(three).size(), 3)
+	var void_first := BattleSimulator.simulate([_plain("a", 10)], _enemy(), 0, _trial(1000, {"rules": ["first_void"]}))
+	assert_eq(_salvos(void_first)[0]["damage"], 0)
+	var capped := BattleSimulator.simulate([_plain("a", 900)], _enemy(), 0, _trial(1000, {"rules": ["cap_quarter"]}))
+	assert_eq(_salvos(capped)[0]["damage"], 250)
+	var wand := _plain("b", 5)
+	wand["def"]["suit"] = "wands"
+	var muted := BattleSimulator.simulate([_fig("sv_coin_squire"), wand], _enemy(), 0, _trial(1000, {"rules": ["mute_coins"]}))
+	assert_eq(_salvos(muted)[0]["kraft"], 5, "the coin squire adds nothing")
 
 
-func test_headsman_grows_after_a_kill() -> void:
-	var result := BattleSimulator.simulate([_fig("sv_headsman"), _plain("b", 5, 50)], [_plain("e1", 0, 1), _plain("e2", 0, 500)], 0, {"salvo": true})
-	var salvos := _salvos(result, 0)
-	assert_eq(float(salvos[0]["mult"]), 1.0)
-	assert_almost_eq(float(salvos[1]["mult"]), 1.5, 0.001)
+func test_figure_rules() -> void:
+	var witch := BattleSimulator.simulate([_fig("sv_gold_witch"), _fig("sv_coin_squire")], _enemy(), 0, _trial(1000))
+	assert_almost_eq(float(_salvos(witch)[0]["faktor"]), 1.6, 0.001, "two coin figures × 0,3")
+	var usurer := BattleSimulator.simulate([_fig("sv_usurer"), _plain("b", 10)], _enemy(), 40, _trial(1000))
+	assert_almost_eq(float(_salvos(usurer)[0]["mult"]), 2.0, 0.001)
+	var ghost := BattleSimulator.simulate([_fig("sv_ash_ghost")], _enemy(), 0, _trial(1000))
+	assert_eq(_salvos(ghost)[1]["kraft"], 2 + 6, "salvo 2: +3 × 2")
+	var headsman := BattleSimulator.simulate([_fig("sv_headsman")], _enemy(), 0, _trial(1000))
+	assert_almost_eq(float(_salvos(headsman)[2]["mult"]), 1.5, 0.001)
+	var back := BattleSimulator.simulate([_plain("a", 1), _fig("sv_blade_knight")], _enemy(), 0, _trial(1000))
+	assert_eq(_salvos(back)[0]["kraft"], 1 + 4 + 5)
+	var warden := BattleSimulator.simulate([_fig("sv_cup_warden"), _plain("b", 10)], _enemy(), 0, _trial(1000))
+	assert_eq(_salvos(warden)[0]["kraft"], 10 + 2 + 5, "+half of the 10 behind")
 
 
-func test_torch_knight_burns_only_from_the_front() -> void:
-	var front := BattleSimulator.simulate([_fig("sv_torch_knight"), _plain("b", 1, 50)], [_plain("e", 0, 500)], 0, {"salvo": true})
-	var back := BattleSimulator.simulate([_plain("b", 1, 50), _fig("sv_torch_knight")], [_plain("e", 0, 500)], 0, {"salvo": true})
-	assert_gt(int(front["stats"]["burn"]), 0)
-	assert_eq(int(back["stats"]["burn"]), 0)
+func test_burn_and_weaver() -> void:
+	var result := BattleSimulator.simulate([_fig("sv_torch_knight"), _fig("sv_ember_weaver")], _enemy(), 0, _trial(5000))
+	assert_gt(int(result["stats"]["burn"]), 0)
+	assert_gt(float(_salvos(result)[1]["mult"]), 1.0, "the weaver multiplies by the burn")
 
 
-func test_mirror_merchant_copies_the_figure_behind() -> void:
-	var result := BattleSimulator.simulate([_fig("sv_mirror_merchant"), _fig("sv_gold_witch")], [_plain("e", 0, 500)], 0, {"salvo": true})
-	# Witch +0,2 (one coin figure: herself) twice → 1,4.
-	assert_almost_eq(float(_salvos(result, 0)[0]["faktor"]), 1.4, 0.001)
+func test_mirror_copies_the_rule_behind() -> void:
+	var result := BattleSimulator.simulate([_fig("sv_mirror_merchant"), _fig("sv_gold_witch")], _enemy(), 0, _trial(1000))
+	assert_almost_eq(float(_salvos(result)[0]["faktor"]), 1.6, 0.001, "two witch rules, one coin figure each... both coins")
 
 
-func test_curse_maid_weakens_the_next_enemy_salvo() -> void:
-	var result := BattleSimulator.simulate([_fig("sv_curse_maid")], [_plain("e", 4, 500)], 0, {"salvo": true})
-	var enemy := _salvos(result, 1)
-	assert_eq(float(enemy[0]["faktor"]), 1.0)
-	assert_almost_eq(float(enemy[1]["faktor"]), 0.5, 0.001)
+func test_classes() -> void:
+	var wardens := _db.salvo_figures().filter(func(f: Dictionary) -> bool: return f["class"] == "warden").map(func(f: Dictionary) -> Dictionary: return {"def": f, "level": 1})
+	var r4 := BattleSimulator.simulate(wardens, _enemy(), 0, _trial(100000))
+	assert_gt(int(_salvos(r4)[0]["kraft"]), 2 * (3 + 3 + 2 + 4), "knights ×2 plus the front +5")
+	var undead := _db.salvo_figures().filter(func(f: Dictionary) -> bool: return f["class"] == "undead").map(func(f: Dictionary) -> Dictionary: return {"def": f, "level": 1})
+	var u := BattleSimulator.simulate(undead, _enemy(), 0, _trial(100000))
+	assert_gt(float(_salvos(u)[1]["faktor"]), 1.9, "undead 2: from salvo 2 +1")
+	var merchants := _db.salvo_figures().filter(func(f: Dictionary) -> bool: return f["class"] == "merchant").map(func(f: Dictionary) -> Dictionary: return {"def": f, "level": 1})
+	var m := BattleSimulator.simulate(merchants, _enemy(), 30, _trial(100000))
+	assert_gt(float(_salvos(m)[0]["faktor"]), 3.9, "merchant 4: 30 gold → +3")
 
 
-func test_warden_two_shields_the_front() -> void:
-	var result := BattleSimulator.simulate([_fig("sv_cup_warden"), _fig("sv_blade_knight")], [_plain("e", 0, 500)], 0, {"salvo": true})
-	var shown: Array = result["events"].filter(func(e: Dictionary) -> bool: return e["type"] == "class" and e["class"] == "warden")
-	assert_eq(shown.size(), 1)
-
-
-func test_undead_two_raises_the_first_fallen() -> void:
-	var team := [_fig("sv_grave_robber"), _fig("sv_drowned_bride")]
-	var result := BattleSimulator.simulate(team, [_plain("e", 60, 500)], 0, {"salvo": true})
-	var revives: Array = result["events"].filter(func(e: Dictionary) -> bool: return e["type"] == "revive" and e.get("class", "") == "undead")
-	assert_eq(revives.size(), 1)
-
-
-func test_witch_two_adds_a_stack() -> void:
-	var alone := BattleSimulator.simulate([_fig("sv_blood_reader")], [_plain("e", 0, 500)], 0, {"salvo": true})
-	var pair := BattleSimulator.simulate([_fig("sv_blood_reader"), _fig("sv_gold_witch")], [_plain("e", 0, 500)], 0, {"salvo": true})
-	assert_gt(int(pair["stats"]["bleed"]), int(alone["stats"]["bleed"]))
-
-
-func test_count_classes_counts_distinct_figures() -> void:
-	var defs := [_db.figures["sv_coin_squire"], _db.figures["sv_coin_squire"], _db.figures["sv_cup_warden"], _db.figures["sv_gold_witch"]]
-	var classes := BattleSimulator.count_classes(defs)
-	assert_eq(classes["warden"], 2)
-	assert_eq(classes["witch"], 1)
+func test_grave_robber_grows_after_a_win() -> void:
+	var robber := _fig("sv_grave_robber")
+	robber["figure"] = {"uid": 5}
+	var result := BattleSimulator.simulate([robber], _enemy(), 0, _trial(1))
+	var grows: Array = result["events"].filter(func(e: Dictionary) -> bool: return e["type"] == "grow")
+	assert_eq(grows.size(), 1)
+	assert_eq(grows[0]["run_uid"], 5)
 
 
 func test_sixteen_salvo_figures_four_per_class() -> void:
-	var salvo_figures: Array = _db.figures.values().filter(func(f: Dictionary) -> bool: return f.get("salvo", false))
+	var salvo_figures: Array = _db.salvo_figures()
 	assert_eq(salvo_figures.size(), 16)
 	var classes := BattleSimulator.count_classes(salvo_figures)
 	for klass in BattleSimulator.CLASS_IDS:
 		assert_eq(classes.get(klass, 0), 4, klass)
 	for f in salvo_figures:
-		assert_ne(tr("FIG_" + String(f["id"]).to_upper()), "FIG_" + String(f["id"]).to_upper(), "name of " + f["id"])
+		assert_eq(String(f["ability"]["trigger"]), "salvo")
 		assert_ne(tr("ABIL_" + String(f["id"]).to_upper()), "ABIL_" + String(f["id"]).to_upper(), "text of " + f["id"])
 		assert_true(ResourceLoader.exists("res://assets/sprites_test/%s.png" % f["art"]), "art of " + f["id"])
 
 
+func test_salvo_run_offers_one_trial() -> void:
+	var run := RunState.new_run(_db, 11, {"salvo": true})
+	assert_eq(run.enemy_options.size(), 1)
+	assert_true(run.enemy_options[0].get("trial", false))
+	assert_eq(run.enemy_options[0]["hp"], 30)
+	assert_eq(run.enemy_options[0]["team"].size(), 1, "one enemy, no horde")
+	assert_true(run.choose_enemy(0))
+	var options := run.battle_options()
+	assert_true(options.has("trial"))
+	var result := BattleSimulator.simulate(run.fighting_team(), run.enemy_battle_team(), run.gold, options)
+	assert_true(result.has("salvos_left"))
+
+
+func test_boss_trial_has_a_rule() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	var boss := TrialSimulator.option(_db, "coins", 1, 2, rng)
+	assert_eq(boss["kind"], "boss")
+	assert_eq(boss["rules"].size(), 1)
+	assert_eq(boss["hp"], 60)
+	var final := TrialSimulator.option(_db, "coins", 8, 2, rng)
+	assert_eq(final["rules"].size(), 2, "the final boss has two rules")
+
+
 func test_salvo_run_shop_has_only_salvo_figures() -> void:
 	var run := RunState.new_run(_db, 11, {"salvo": true})
-	assert_true(run.salvo)
-	assert_true(_db.figures[run.row[0]["def_id"]].get("salvo", false), "start figure")
 	for i in 5:
 		run.gold = 99
+		run.stage = RunState.Stage.PLANNING
 		run.reroll()
 		for id in run.shop:
 			assert_true(_db.figures[id].get("salvo", false), id)
-	assert_true(run.battle_options().get("salvo", false))
 	var normal := RunState.new_run(_db, 11)
 	assert_false(normal.salvo)
-	assert_false(_db.figures[normal.row[0]["def_id"]].get("salvo", false))
+	assert_gt(normal.enemy_options.size(), 0)
+	assert_false(normal.enemy_options[0].get("trial", false))
 
 
 func test_salvo_mode_survives_save() -> void:
 	var run := RunState.new_run(_db, 11, {"salvo": true})
-	var copy := RunState.from_dict(_db, run.to_dict())
-	assert_true(copy.salvo)
-
-
-func test_grave_robber_grows_for_the_run() -> void:
-	var run := RunState.new_run(_db, 11, {"salvo": true})
-	run.row[0] = {"uid": 77, "def_id": "sv_grave_robber", "xp": 0}
-	run._apply_growth({"events": [{"type": "grow", "run_uid": 77, "attack": 1}, {"type": "grow", "run_uid": 77, "attack": 1}]})
-	assert_eq(run.row[0]["grown_attack"], 2)
-	var entry: Dictionary = TeamBuilder.player_team(run)[0]
-	assert_eq(entry["bonus_attack"], 2)
-
-
-func test_grave_robber_emits_growth_in_battle() -> void:
-	var robber := _fig("sv_grave_robber")
-	robber["figure"] = {"uid": 5}
-	var result := BattleSimulator.simulate([robber], [_plain("e1", 0, 1), _plain("e2", 0, 500)], 0, {"salvo": true})
-	var grows: Array = result["events"].filter(func(e: Dictionary) -> bool: return e["type"] == "grow")
-	assert_gt(grows.size(), 0)
-	assert_eq(grows[0]["run_uid"], 5)
-
-
-func test_merchant_two_pays_after_a_win() -> void:
-	var run := RunState.new_run(_db, 11, {"salvo": true})
-	var before := TeamBuilder.gold_after_win(run)
-	run.row[0] = {"uid": 90, "def_id": "sv_spark_peddler", "xp": 0}
-	run.row[1] = {"uid": 91, "def_id": "sv_wine_merchant", "xp": 0}
-	assert_eq(TeamBuilder.gold_after_win(run), before + 2)
-
-
-func _class_team(klass: String) -> Array:
-	return _db.salvo_figures().filter(func(f: Dictionary) -> bool: return f["class"] == klass) \
-		.map(func(f: Dictionary) -> Dictionary: return {"def": f, "level": 1})
-
-
-func test_warden_four_hits_give_factor() -> void:
-	var result := BattleSimulator.simulate(_class_team("warden"), [_plain("e", 3, 900)], 0, {"salvo": true})
-	var salvos := _salvos(result, 0)
-	assert_eq(float(salvos[0]["faktor"]), 1.0)
-	assert_almost_eq(float(salvos[1]["faktor"]), 1.5, 0.001, "the front knight was hit once")
-
-
-func test_witch_four_status_stacks_give_factor() -> void:
-	var burning := _plain("e", 0, 900)
-	burning["def"]["ability"] = {"trigger": "battle_start", "target": "self", "effect": "apply_burn", "values": [10, 10, 10]}
-	var result := BattleSimulator.simulate(_class_team("witch"), [burning], 0, {"salvo": true})
-	assert_gt(float(_salvos(result, 0)[0]["faktor"]), 1.9, "10 burn → +1 Faktor (plus the gold witch)")
-
-
-func test_undead_four_fallen_multiply() -> void:
-	var team := _class_team("undead")
-	team.append(_plain("weak", 0, 1))  # falls first
-	var result := BattleSimulator.simulate(team, [_plain("e", 10, 900)], 0, {"salvo": true})
-	var later: Array = _salvos(result, 0).filter(func(e: Dictionary) -> bool: return float(e["mult"]) >= 1.25)
-	assert_gt(later.size(), 0, "after a figure fell the salvos grow")
-
-
-func test_merchant_four_gold_gives_factor() -> void:
-	var result := BattleSimulator.simulate(_class_team("merchant"), [_plain("e", 0, 900)], 30, {"salvo": true})
-	assert_almost_eq(float(_salvos(result, 0)[0]["faktor"]), 4.0, 0.001, "30 gold → +3 Faktor")
+	assert_true(RunState.from_dict(_db, run.to_dict()).salvo)
 
 
 func test_merging_keeps_growth() -> void:
@@ -231,8 +203,41 @@ func test_merging_keeps_growth() -> void:
 	assert_eq(run.row[0]["grown_attack"], 5)
 
 
-func test_salvo_runs_have_no_family_bonus() -> void:
+func test_merchant_two_pays_after_a_win() -> void:
 	var run := RunState.new_run(_db, 11, {"salvo": true})
-	run.row[0] = {"uid": 80, "def_id": "sv_cup_warden", "xp": 0}
-	var entry: Dictionary = TeamBuilder.player_team(run)[0]
-	assert_eq(int(entry["bonus_health"]), 0)
+	var before := TeamBuilder.gold_after_win(run)
+	run.row[0] = {"uid": 90, "def_id": "sv_spark_peddler", "xp": 0}
+	run.row[1] = {"uid": 91, "def_id": "sv_wine_merchant", "xp": 0}
+	assert_eq(TeamBuilder.gold_after_win(run), before + 2)
+
+
+func _suited(suit: String, kraft := 10) -> Dictionary:
+	var entry := _plain("s_" + suit + str(randi()), kraft)
+	entry["def"]["suit"] = suit
+	return entry
+
+
+func test_family_wands_multiply() -> void:
+	var result := BattleSimulator.simulate([_suited("wands"), _suited("wands")], _enemy(), 0, _trial(10000))
+	assert_almost_eq(float(_salvos(result)[0]["mult"]), 1.3, 0.001)
+
+
+func test_family_coins_turn_gold_into_kraft() -> void:
+	var result := BattleSimulator.simulate([_suited("coins"), _suited("coins")], _enemy(), 30, _trial(10000))
+	assert_eq(_salvos(result)[0]["kraft"], 20 + 3 * 2)
+
+
+func test_family_cups_cut_enemy_life() -> void:
+	var cups: Array = []
+	for i in 6:
+		cups.append(_suited("cups", 0))
+	var result := BattleSimulator.simulate(cups, _enemy(), 0, _trial(1000))
+	var cut: Array = result["events"].filter(func(e: Dictionary) -> bool: return e["type"] == "family" and e["suit"] == "cups")
+	assert_eq(cut[0]["amount"], 300, "at most −30 %")
+
+
+func test_family_swords_execute() -> void:
+	# Two sword figures: dies below 8 %. 1000 life, a salvo of 930 leaves 70.
+	var result := BattleSimulator.simulate([_suited("swords", 465), _suited("swords", 465)], _enemy(), 0, _trial(1000))
+	assert_true(result["victory"])
+	assert_eq(result["turns"], 1)

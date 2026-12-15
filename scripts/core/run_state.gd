@@ -542,6 +542,7 @@ func sell(row_index: int) -> bool:
 	gold += sell_value(figure)
 	row[row_index] = null
 	_grow("sold", 1)
+	run_stats["sold"] = int(run_stats.get("sold", 0)) + 1  # Ertrunkene Braut
 	return true
 
 
@@ -1554,6 +1555,8 @@ func battle_options() -> Dictionary:
 		options["decay_start"] = maxi(8, BattleSimulator.DECAY_START_TURN - (act - ACTS))
 	if salvo:
 		options["salvo"] = true
+		options["trial"] = chosen_enemy.duplicate(true)
+		options["salvo_mods"] = TeamBuilder.salvo_mods(self)
 	options["interest_cap"] = interest_cap()
 	var status_bonus := TeamBuilder.status_bonus(self)
 	if not status_bonus.is_empty():
@@ -1969,7 +1972,10 @@ func _new_figure(def_id: String) -> Dictionary:
 
 
 func _roll_enemy_options() -> void:
-	enemy_options = EnemyGenerator.options(db, region, act, fight, rng.stream("enemy_gen"))
+	if salvo:  # Salven-Prototyp: one enemy with a life total (owner 15.12.)
+		enemy_options = [TrialSimulator.option(db, region, act, fight, rng.stream("enemy_gen"))]
+	else:
+		enemy_options = EnemyGenerator.options(db, region, act, fight, rng.stream("enemy_gen"))
 	choice_step = 0
 	if not is_boss_fight():
 		var marks: Array = db.items["marks"]

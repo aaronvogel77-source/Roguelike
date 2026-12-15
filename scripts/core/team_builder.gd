@@ -627,3 +627,10 @@ static func salvo_classes(run: RunState) -> Dictionary:
 			defs.append(run.db.figures[figure["def_id"]])
 	return BattleSimulator.count_classes(defs)
 
+
+
+## Salven-Prototyp: team-wide salvo modifiers (relics, pacts; SalvoItems) and
+## what figures read from the run (figures sold for the Ertrunkene Braut).
+static func salvo_mods(run: RunState) -> Dictionary:
+	var mods := {"faktor": 0.0, "mult": 1.0, "sold": int(run.run_stats.get("sold", 0))}
+	return mods

@@ -1486,51 +1486,51 @@ SPECIAL_SKIN_BLOOD_LORD,Blutregen,Blood Rain
 SPECIAL_SKIN_SAKURA_BLADE,Blütensturm,Petal Storm
 SPECIAL_SKIN_SHADOW_PALADIN,Schattenschwur,Shadow Oath
 FIG_SV_COIN_SQUIRE,Münzknappe,Coin Squire
-ABIL_SV_COIN_SQUIRE,Kampfbeginn: Schild {v}. Salve: +1 Kraft je 3 Schild.,Battle start: {v} shield. Salvo: +1 power per 3 shield.
+ABIL_SV_COIN_SQUIRE,Salve: +1 Kraft je 5 Gold (bis +{v}).,Salvo: +1 power per 5 gold (up to +{v}).
 FIG_SV_GOLD_WITCH,Goldhexe,Gold Witch
 ABIL_SV_GOLD_WITCH,Salve: +{v} Faktor je Münz-Figur.,Salvo: +{v} factor per coin figure.
 FIG_SV_GRAVE_ROBBER,Grabräuber,Grave Robber
-ABIL_SV_GRAVE_ROBBER,"Stirbt eine Figur: +1 Gold, dauerhaft +{v} Angriff.","A figure dies: +1 gold, permanently +{v} attack."
+ABIL_SV_GRAVE_ROBBER,Nach jedem Sieg: dauerhaft +{v} Kraft.,After every win: permanently +{v} power.
 FIG_SV_USURER,Wucherer,Usurer
 ABIL_SV_USURER,Salve ×(1 + Gold ÷ {v}).,Salvo ×(1 + gold ÷ {v}).
 FIG_SV_TORCH_KNIGHT,Fackelritter,Torch Knight
-ABIL_SV_TORCH_KNIGHT,Steht er vorne: Nach der Salve Ziel Brennen {v}.,"In front: after the salvo, target burn {v}."
+ABIL_SV_TORCH_KNIGHT,Steht er vorne: Gegner Brennen {v}.,In front: enemy burn {v}.
 FIG_SV_EMBER_WEAVER,Glutweberin,Ember Weaver
-ABIL_SV_EMBER_WEAVER,Salve ×(1 + {v} je Brennen am vordersten Gegner).,Salvo ×(1 + {v} per burn on the front enemy).
+ABIL_SV_EMBER_WEAVER,Salve ×(1 + {v} je Brennen am Gegner).,Salvo ×(1 + {v} per burn on the enemy).
 FIG_SV_ASH_GHOST,Aschengeist,Ash Ghost
-ABIL_SV_ASH_GHOST,"Stirbt er: alle Gegner Brennen {v}, er kehrt einmal zurück.","Dies: all enemies burn {v}, returns once."
+ABIL_SV_ASH_GHOST,Jede Salve dieses Kampfes +{v} Kraft mehr.,Each salvo of this battle +{v} power more.
 FIG_SV_SPARK_PEDDLER,Funkenkrämer,Spark Peddler
-ABIL_SV_SPARK_PEDDLER,Stirbt ein brennender Gegner: +{v} Gold (höchstens 6 je Kampf).,A burning enemy dies: +{v} gold (at most 6 per battle).
+ABIL_SV_SPARK_PEDDLER,Brennt der Gegner: +{v} Gold je Salve (bis 3 je Kampf).,Enemy burning: +{v} gold per salvo (up to 3 per battle).
 FIG_SV_CUP_WARDEN,Kelchwächter,Cup Warden
-ABIL_SV_CUP_WARDEN,"Zugbeginn: vorderste Figur heilt {v}, Überheilung wird Schild.","Turn start: front figure heals {v}, overheal becomes shield."
+ABIL_SV_CUP_WARDEN,Salve: +{v}× die Kraft der Figur hinter ihm.,Salvo: +{v}× the power of the figure behind him.
 FIG_SV_CURSE_MAID,Fluchschenkin,Curse Maid
-ABIL_SV_CURSE_MAID,Nach deiner Salve: nächste Gegner-Salve −{v} Faktor.,After your salvo: next enemy salvo −{v} factor.
+ABIL_SV_CURSE_MAID,Fluch: Der Gegner nimmt je Salve {v}× mehr Schaden (bis ×2).,Curse: the enemy takes {v}× more damage per salvo (up to ×2).
 FIG_SV_DROWNED_BRIDE,Ertrunkene Braut,Drowned Bride
-ABIL_SV_DROWNED_BRIDE,Stirbt ein Verbündeter: Sie erhält {v}× seinen Angriff (dieser Kampf).,An ally dies: she gains {v}× its attack (this battle).
+ABIL_SV_DROWNED_BRIDE,Salve ×(1 + {v} je verkaufte Figur in diesem Run).,Salvo ×(1 + {v} per figure sold this run).
 FIG_SV_WINE_MERCHANT,Weinhändler,Wine Merchant
-ABIL_SV_WINE_MERCHANT,Nach dem Sieg: +{v} Gold je Figur mit vollem Leben.,After a win: +{v} gold per figure at full health.
+ABIL_SV_WINE_MERCHANT,Nach dem Sieg: +{v} Gold je ungenutzte Salve.,After a win: +{v} gold per unused salvo.
 FIG_SV_BLADE_KNIGHT,Klingenritter,Blade Knight
-ABIL_SV_BLADE_KNIGHT,Salve: +{v} Kraft je Blutung am vordersten Gegner.,Salvo: +{v} power per bleed on the front enemy.
+ABIL_SV_BLADE_KNIGHT,Ganz hinten: +{v} Kraft.,At the very back: +{v} power.
 FIG_SV_BLOOD_READER,Blutleserin,Blood Reader
-ABIL_SV_BLOOD_READER,Nach deiner Salve: alle Gegner Blutung {v}.,After your salvo: all enemies bleed {v}.
+ABIL_SV_BLOOD_READER,Nach der Salve: Gegner Blutung {v}.,After the salvo: enemy bleed {v}.
 FIG_SV_HEADSMAN,Henker,Headsman
-ABIL_SV_HEADSMAN,"Tötet deine Salve: spätere Salven ×{v} (stapelt, höchstens 4).","Your salvo kills: later salvos ×{v} (stacks, at most 4)."
+ABIL_SV_HEADSMAN,Salve ×(1 + {v} je frühere Salve dieses Kampfes).,Salvo ×(1 + {v} per earlier salvo of this battle).
 FIG_SV_MIRROR_MERCHANT,Spiegelhändler,Mirror Merchant
-ABIL_SV_MIRROR_MERCHANT,Kopiert die Fähigkeit der Figur direkt hinter ihm.,Copies the ability of the figure right behind him.
+ABIL_SV_MIRROR_MERCHANT,Hat die Regel der Figur direkt hinter ihm.,Has the rule of the figure right behind him.
 CLASS_WARDEN,Ritter,Knight
 CLASS_WITCH,Hexe,Witch
 CLASS_UNDEAD,Untoter,Undead
 CLASS_MERCHANT,Händler,Merchant
-CLASS_WARDEN_2,Vorderste Figur: Kampfbeginn Schild = 25 % Leben.,Front figure: battle start shield = 25 % health.
-CLASS_WARDEN_4,"Treffer auf einen Ritter: nächste Salve +0,5 Faktor.",A knight is hit: next salvo +0.5 factor.
+CLASS_WARDEN_2,Vorderste Figur +5 Kraft.,Front figure +5 power.
+CLASS_WARDEN_4,Kraft aller Ritter ×2.,Power of all knights ×2.
 CLASS_WITCH_2,Alle Status-Effekte deines Teams +1.,All your team's status effects +1.
-CLASS_WITCH_4,"Je Status am vordersten Gegner: Salve +0,1 Faktor.",Per status on the front enemy: salvo +0.1 factor.
-CLASS_UNDEAD_2,Die erste gefallene Figur steht mit 1 Leben auf.,The first fallen figure rises with 1 health.
-CLASS_UNDEAD_4,"Je gefallene Figur: weitere Salven ×1,25.",Per fallen figure: later salvos ×1.25.
+CLASS_WITCH_4,"Je Status am Gegner: Salve +0,1 Faktor.",Per status on the enemy: salvo +0.1 factor.
+CLASS_UNDEAD_2,Ab der 2. Salve: +1 Faktor.,From the 2nd salvo: +1 factor.
+CLASS_UNDEAD_4,"Jede Salve ×1,25 mehr als die vorige.",Each salvo ×1.25 more than the one before.
 CLASS_MERCHANT_2,+2 Gold nach jedem Sieg.,+2 gold after every win.
 CLASS_MERCHANT_4,Salve +1 Faktor je 10 Gold (höchstens +5).,Salvo +1 factor per 10 gold (at most +5).
 UI_SALVO_MODE,Salven-Prototyp,Salvo prototype
-UI_SALVO_MODE_DESC,Neuer Kampf: Deine Reihe feuert jeden Zug eine Salve (Kraft × Faktor).,New battle: your row fires a salvo each turn (power × factor).
+UI_SALVO_MODE_DESC,"Ein Gegner, 4 Salven: Deine Reihe rechnet Kraft × Faktor.","One enemy, 4 salvos: your row adds up power × factor."
 UI_SALVO_KRAFT,Kraft,Power
 UI_SALVO_FAKTOR,Faktor,Factor
 UI_SALVO_COPY,Kopie,Copy

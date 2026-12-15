@@ -1006,3 +1006,11 @@ Analyse: `docs/REDESIGN_ANALYSE.md`.
 - **Verlieren:** begrenzte Salven pro Kampf, dazu Gegner-Druck (jeder Gegner wirkt jeden Zug einen Effekt); Figuren sterben nicht.
 - **Figuren:** nur noch ein Kraft-Wert (kein Leben) plus eine Regel auf Kraft / Faktor / ×Faktor.
 - **Bosse:** alle Arten von Spezialeffekten und mehr: Familie gesperrt, Rechnung gestört, Reihenfolge-Tricks, wachsender Boss.
+- **Freigegeben 2026-12-15:** Entwurf `docs/REDESIGN_ANALYSE.md` §9 wie vorgelegt (4 Salven). Relikte, Tarot und Pakte werden im Salven-Modus gleich mit auf Kraft / Faktor / ×Faktor umgestellt.
+
+### Umbau „Balatro-Effekt“, Runde 4: Familien-Boni in der Salve (beantwortet 2026-12-15)
+Die vier Familien bleiben; ihr Bonus wächst mit der Zahl ihrer Figuren im Team:
+- **Münzen:** je Münz-Figur +1 Kraft je 10 Gold.
+- **Stäbe (Brand):** Salve ×(1 + 0,15 je Stab-Figur).
+- **Kelche:** Der Gegner startet mit 6 % weniger Leben je Kelch-Figur (höchstens −30 %).
+- **Schwerter (Bluten):** Hinrichtung: Fällt der Gegner unter 4 % je Schwert-Figur (höchstens 20 %) seines Lebens, stirbt er sofort.

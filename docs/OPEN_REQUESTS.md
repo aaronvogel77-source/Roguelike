@@ -244,3 +244,4 @@ Tick an item only when verified (screenshot or test). Newest on top.
 ## 15.12. Owner (3) – Gegner wie in Balatro
 - [ ] Keine Gegnerhorden: immer ein Gegner, immer stärker (mehr Leben), Bosse mit Spezialeffekten.
 - [ ] Figuren wirken vor allem auf Summe (Kraft) und Multiplikator (Faktor), wie Joker in Balatro.
+- [ ] Familien bleiben (Brand/Stäbe, Bluten/Schwerter, Münzen, Kelche), Fähigkeiten passend zur Salve: z. B. Stäbe extra Multiplikator je Stab-Figur, Kelche senken das Boss-Leben je Kelch-Figur usw.
