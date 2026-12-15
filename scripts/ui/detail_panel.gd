@@ -213,6 +213,13 @@ func show_unit(definition: Dictionary, snapshot: Dictionary, is_enemy: bool, ext
 		_subtitle.add_child(_subtitle_text(texts[i]))
 	if definition.has("class"):  # Salven-Prototyp: the figure's class
 		_subtitle.add_child(_subtitle_text("·"))
+		var icon := TextureRect.new()
+		icon.texture = load("res://assets/icons/keywords/class_%s.png" % definition["class"])
+		icon.custom_minimum_size = Vector2(26, 26)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_subtitle.add_child(icon)
 		_subtitle.add_child(_subtitle_text(tr("CLASS_" + String(definition["class"]).to_upper())))
 
 	# Short and to the point: what it does first, then the numbers, then where bonuses come from.
