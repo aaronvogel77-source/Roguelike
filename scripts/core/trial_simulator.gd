@@ -80,8 +80,8 @@ func _run(player_team: Array, enemy_team: Array, player_gold: int, options: Dict
 	big = bool(trial.get("big", false))
 	mods = options.get("salvo_mods", {})
 	_rng.seed = int(trial.get("seed", 1)) + player_gold * 31
-	_salvos = SALVOS - (1 if "three_salvos" in rules else 0)
-	gold = 0 if "gold_zero" in rules else mini(real_gold, GOLD_SEEN_CAP)
+	_salvos = SALVOS - (1 if "three_salvos" in rules else 0) + int(mods.get("extra_salvos", 0))
+	gold = _seen()
 	var uid := 1
 	for entry in player_team:
 		var definition: Dictionary = entry.get("def", entry)
@@ -97,7 +97,10 @@ func _run(player_team: Array, enemy_team: Array, player_gold: int, options: Dict
 			unit.flags["run_uid"] = int(entry["figure"].get("uid", -1))
 		_row.append({"unit": unit, "def": definition, "level": level, "kraft": kraft,
 			"rule": definition.get("ability", {}) if definition.get("salvo", false) else {},
-			"extra": entry.get("salvo_extra", {})})
+			"extra": _converted(entry), "echo": int(entry.get("echo", 0)),
+			"rule_mult": float(entry.get("ability_mult", 1.0)) * float(mods.get("rule_mult", 1.0)),
+			"gear": entry.get("abilities", []).filter(func(a: Dictionary) -> bool:
+				return a.get("gear", false) and String(a.get("effect", "")) in ["apply_burn", "apply_bleed"])})
 	classes = BattleSimulator.count_classes(_row.map(func(r: Dictionary) -> Dictionary: return r["def"]))
 	var face: Dictionary = enemy_team[0].get("def", enemy_team[0]) if not enemy_team.is_empty() else {"id": "beggar_ghost", "attack": 0, "health": 1}
 	_enemy = BattleUnit.from_definition(face, ENEMY, 100, 1)
@@ -105,11 +108,19 @@ func _run(player_team: Array, enemy_team: Array, player_gold: int, options: Dict
 	_enemy.max_health = _enemy.health
 	_enemy.attack = 0
 	_families = family_counts(_row.map(func(r: Dictionary) -> BattleUnit: return r["unit"]))
+	if mods.get("twilight", false):  # Zwielichtsiegel: twin families count together
+		var merged := _families.duplicate()
+		for suit in SalvoItems.TWINS:
+			merged[suit] = int(_families.get(suit, 0)) + int(_families.get(SalvoItems.TWINS[suit], 0))
+		_families = merged
 	events.append({"type": "start", "gold": real_gold, "trial": trial.duplicate(true), "salvos": _salvos,
 		"player": _row.map(func(r: Dictionary) -> Dictionary: return _snap(r["unit"])),
 		"enemy": [_snap(_enemy)]})
+	if float(mods.get("enemy_life", 0.0)) > 0.0:  # Narrenmaske: the enemy is tougher
+		_enemy.max_health = int(ceil(_enemy.max_health * (1.0 + float(mods["enemy_life"]))))
+		_enemy.health = _enemy.max_health
 	# Kelche: the enemy starts with less life (6 % per cup figure, at most 30 %).
-	var cut := minf(CUP_CUT * int(_families.get("cups", 0)), CUP_CUT_MAX)
+	var cut := minf(CUP_CUT * int(_families.get("cups", 0)), CUP_CUT_MAX) + float(mods.get("enemy_cut", 0.0))
 	if cut > 0.0:
 		var lost := int(floor(_enemy.max_health * cut))
 		_enemy.health -= lost
@@ -131,6 +142,10 @@ func _run(player_team: Array, enemy_team: Array, player_gold: int, options: Dict
 		var muted := _press()
 		_salvo(muted)
 		_after_salvo()
+	var rescue := float(mods.get("rescue", 0.0))  # Rückkehr-Pakt: almost is enough
+	if _enemy.health > 0 and rescue > 0.0 and _enemy.health <= int(floor(_enemy.max_health * rescue)):
+		events.append({"type": "rule", "rule": "return_pact", "uid": _enemy.uid})
+		_hit(_enemy.health, "execute")
 	var won := _enemy.health <= 0
 	if won:
 		events.append({"type": "dying", "uid": _enemy.uid})
@@ -142,6 +157,23 @@ func _run(player_team: Array, enemy_team: Array, player_gold: int, options: Dict
 	events.append({"type": "end", "outcome": outcome, "turn": turn})
 	return {"outcome": outcome, "victory": won, "turns": turn, "gold_after": real_gold, "fortress_gold": 0,
 		"stats": stats.duplicate(), "events": events, "salvos_left": _salvos - turn if won else 0}
+
+
+## What a figure brings beyond its Kraft (owner: everything on Kraft / Faktor):
+## health shares (tarot, equipment) become Faktor, damage reduction too,
+## the relics' and pacts' share comes from SalvoItems.
+func _converted(entry: Dictionary) -> Dictionary:
+	var extra: Dictionary = entry.get("salvo_extra", {}).duplicate()
+	var faktor := float(extra.get("faktor", 0.0))
+	faktor += float(entry.get("pct_health", 0.0))  # +30 % Leben → +0,3 Faktor
+	for factor in entry.get("health_multipliers", []):
+		faktor += float(factor) - 1.0
+	faktor += 1.0 - float(entry.get("damage_taken", 1.0))  # −20 % Schaden → +0,2 Faktor
+	for ability in entry.get("abilities", []):  # the Star's shield blessing
+		if String(ability.get("effect", "")) == "gain_shield_pct" and ability.has("values"):
+			faktor += float(ability["values"][0]) / 100.0
+	extra["faktor"] = faktor
+	return extra
 
 
 ## A figure's Kraft: its attack with all run bonuses (equipment, tarot,
@@ -156,6 +188,11 @@ func _kraft_of(entry: Dictionary, definition: Dictionary, level: int) -> int:
 	return maxi(int(floor(kraft)), 0)
 
 
+## Gold as figures see it (Goldener Eid ×1,5, Steuereintreiber-Regel 0).
+func _seen() -> int:
+	return 0 if "gold_zero" in rules else int(mini(real_gold, GOLD_SEEN_CAP) * float(mods.get("gold_factor", 1.0)))
+
+
 func _snap(unit: BattleUnit) -> Dictionary:
 	var s := unit.snapshot()
 	s["kraft_only"] = unit.side == PLAYER
@@ -168,7 +205,11 @@ func _emit(unit: BattleUnit) -> void:
 
 func _value(r: Dictionary) -> float:
 	var values: Array = r["rule"].get("values", [0])
-	return float(values[clampi(int(r["level"]) - 1, 0, values.size() - 1)])
+	var v := float(values[clampi(int(r["level"]) - 1, 0, values.size() - 1)])
+	var effect := String(r["rule"].get("effect", ""))
+	if effect in ["mult_gold"]:  # a divisor: a stronger rule divides by less
+		return v / float(r.get("rule_mult", 1.0))
+	return v * float(r.get("rule_mult", 1.0))
 
 
 # --- Turn steps -------------------------------------------------------------------
@@ -179,8 +220,9 @@ func _tick_statuses() -> void:
 		var stacks := _enemy.status(status)
 		if stacks <= 0:
 			continue
-		_hit(stacks, status)
-		if status == BattleUnit.STATUS_BURN:
+		var factor := float(mods.get("burn_factor" if status == BattleUnit.STATUS_BURN else "bleed_factor", 1.0))
+		_hit(int(floor(stacks * factor)), status)
+		if status == BattleUnit.STATUS_BURN and not mods.get("no_burn_decay", false):
 			events.append({"type": "burn_tick", "uid": _enemy.uid, "from": stacks, "to": stacks - 1})
 			_enemy.add_status(status, -1)
 			_emit(_enemy)
@@ -249,18 +291,27 @@ func _salvo(muted: Array) -> void:
 			t["steps"].append({"uid": unit.uid, "kraft": int(t["kraft"]), "faktor": snappedf(t["faktor"], 0.01),
 				"mult": snappedf(t["mult"], 0.01), "muted": true})
 			continue
-		var kraft := float(r["kraft"])
-		if int(classes.get("warden", 0)) >= 4 and String(r["def"].get("class", "")) == "warden":
-			kraft *= 2.0  # Ritter 4: the knights' own Kraft doubles
-		if i == 0 and int(classes.get("warden", 0)) >= 2:
-			kraft += 5.0  # Ritter 2: the front figure
-		kraft += float(r["extra"].get("kraft", 0))
-		t["kraft"] = float(t["kraft"]) + kraft
-		t["faktor"] = float(t["faktor"]) + float(r["extra"].get("faktor", 0.0))
-		t["mult"] = float(t["mult"]) * float(r["extra"].get("mult", 1.0))
-		_rule(r, i, t)
+		var times := 1
+		if float(r["extra"].get("double", 0.0)) > 0.0 or (int(r["echo"]) >= turn):
+			times = 2  # Zweite Lanze, Wagen: this figure counts twice
+		for repeat in times:
+			var kraft := float(r["kraft"]) + float(r["extra"].get("kraft", 0))
+			kraft *= float(r["extra"].get("kraft_mult", 1.0))
+			if int(classes.get("warden", 0)) >= 4 and String(r["def"].get("class", "")) == "warden":
+				kraft *= 2.0  # Ritter 4: the knights' own Kraft doubles
+			if i == 0 and int(classes.get("warden", 0)) >= 2:
+				kraft += 5.0  # Ritter 2: the front figure
+			t["kraft"] = float(t["kraft"]) + kraft
+			t["faktor"] = float(t["faktor"]) + float(r["extra"].get("faktor", 0.0))
+			t["mult"] = float(t["mult"]) * float(r["extra"].get("mult", 1.0))
+			_rule(r, i, t)
 		t["steps"].append({"uid": unit.uid, "kraft": int(t["kraft"]), "faktor": snappedf(t["faktor"], 0.01),
 			"mult": snappedf(t["mult"], 0.01)})
+	t["kraft"] = float(t["kraft"]) + int(mods.get("kraft_per_burn", 0)) * _enemy.status(BattleUnit.STATUS_BURN) \
+		+ int(mods.get("kraft_per_bleed", 0)) * _enemy.status(BattleUnit.STATUS_BLEED)
+	t["faktor"] = float(t["faktor"]) + float(mods.get("faktor_ramp", 0.0)) * (turn - 1)
+	if mods.get("first_double", false) and turn == 1:
+		t["mult"] = float(t["mult"]) * 2.0
 	# Family bonuses: coins turn gold into Kraft, wands multiply.
 	t["kraft"] = float(t["kraft"]) + floorf(gold / COIN_GOLD_PER_KRAFT) * int(_families.get("coins", 0))
 	t["mult"] = float(t["mult"]) * (1.0 + WAND_MULT * int(_families.get("wands", 0)))
@@ -351,6 +402,9 @@ func _rule(r: Dictionary, i: int, t: Dictionary) -> void:
 ## After the salvo: curses grow, bleeding is set.
 func _after_salvo() -> void:
 	for r in _row:
+		for gear in r["gear"]:  # equipment: torch and dagger hit the enemy after the salvo
+			var amount := int(gear.get("values", [1])[0])
+			_status(BattleUnit.STATUS_BURN if String(gear["effect"]) == "apply_burn" else BattleUnit.STATUS_BLEED, amount, r["unit"])
 		if r.has("vuln_step"):
 			_vuln = minf(_vuln + float(r["vuln_step"]), VULN_CAP)
 			r.erase("vuln_step")
@@ -381,7 +435,7 @@ func _hit(amount: int, source: String) -> void:
 	events.append(event)
 	_emit(_enemy)
 	# Schwerter: below the execute line the enemy falls at once.
-	var line := minf(SWORD_EXECUTE * int(_families.get("swords", 0)), SWORD_EXECUTE_MAX)
+	var line := minf(SWORD_EXECUTE * int(_families.get("swords", 0)), SWORD_EXECUTE_MAX) + float(mods.get("execute", 0.0))
 	if _enemy.health > 0 and line > 0.0 and _enemy.health <= int(floor(_enemy.max_health * line)):
 		var rest := _enemy.health
 		_enemy.health = 0
@@ -393,7 +447,7 @@ func _hit(amount: int, source: String) -> void:
 func _change_gold(delta: int) -> void:
 	var before := real_gold
 	real_gold = maxi(real_gold + delta, 0)
-	gold = 0 if "gold_zero" in rules else mini(real_gold, GOLD_SEEN_CAP)
+	gold = _seen()
 	if real_gold != before:
 		events.append({"type": "gold", "gold": real_gold, "delta": real_gold - before})
 
@@ -403,6 +457,8 @@ func _win_effects() -> void:
 	var left := _salvos - turn
 	if left > 0:
 		_change_gold(left)  # every unused salvo: +1 gold
+	if mods.get("overkill_gold", false) and _enemy.health < 0:  # Schnittersense: overkill pays
+		_change_gold(mini(-_enemy.health * 5 / maxi(_enemy.max_health, 1), 5))
 	for r in _row:
 		var effect := String(r["rule"].get("effect", ""))
 		if effect == "gold_per_unused" and left > 0:

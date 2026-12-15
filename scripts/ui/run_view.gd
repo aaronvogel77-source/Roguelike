@@ -71,6 +71,7 @@ func _ready() -> void:
 
 func _show_menu() -> void:
 	_run = null
+	ItemText.salvo = false
 	_backdrop.texture = null
 	if is_instance_valid(_debug_panel):
 		_debug_panel.queue_free()
@@ -93,6 +94,7 @@ func _new_run(occultist: String = "novice") -> void:
 	options["coins_first"] = Guide.active()  # the guided first run starts in the coins
 	options["salvo"] = MetaView.salvo_mode or _url_flag("salvo")  # Salven-Prototyp
 	_run = RunState.new_run(_db, seed_value, options)
+	ItemText.salvo = _run.salvo
 	if _url_flag("rich"):  # testing: "?rich=1" starts with 200 gold
 		_run.gold = 200
 	_run_summary = {}
@@ -109,6 +111,7 @@ func _continue_run() -> void:
 		_show_menu()
 		return
 	_run = RunState.from_dict(_db, data)
+	ItemText.salvo = _run.salvo
 	_run_summary = {}
 	_undo.clear()
 	_show_stage()

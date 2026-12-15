@@ -241,3 +241,39 @@ func test_family_swords_execute() -> void:
 	var result := BattleSimulator.simulate([_suited("swords", 465), _suited("swords", 465)], _enemy(), 0, _trial(1000))
 	assert_true(result["victory"])
 	assert_eq(result["turns"], 1)
+
+
+func test_relics_and_pacts_act_on_the_salvo() -> void:
+	var run := RunState.new_run(_db, 11, {"salvo": true})
+	run.row[0] = {"uid": 60, "def_id": "sv_coin_squire", "xp": 0}
+	run.relics = ["war_chest", "dusk_clock", "echo_bell"]
+	run.pacts = ["blood_pact"]
+	var team := TeamBuilder.player_team(run)
+	assert_gte(int(team[0]["salvo_extra"]["kraft"]), 3, "war chest: coin figures +3 Kraft (×relic power)")
+	var mods := TeamBuilder.salvo_mods(run)
+	assert_eq(int(mods["extra_salvos"]), 1)
+	assert_true(mods["first_double"])
+	assert_almost_eq(float(mods["mult"]), 1.5, 0.001)
+	var result := BattleSimulator.simulate(team, _enemy(), 0, {"trial": {"hp": 100000, "pressure": "", "rules": [], "seed": 1}, "salvo_mods": mods})
+	assert_eq(_salvos(result).size(), 5, "the dusk clock gives a fifth salvo")
+	assert_almost_eq(float(_salvos(result)[0]["mult"]), 3.0, 0.001, "first salvo ×2 × blood pact ×1,5")
+
+
+func test_health_shares_become_faktor() -> void:
+	var entry := _plain("a", 10)
+	entry["pct_health"] = 0.3
+	entry["damage_taken"] = 0.8
+	var result := BattleSimulator.simulate([entry], _enemy(), 0, _trial(10000))
+	assert_almost_eq(float(_salvos(result)[0]["faktor"]), 1.5, 0.001, "+0,3 health share +0,2 guard")
+
+
+func test_salvo_texts_exist_for_every_relic_pact_and_tarot() -> void:
+	ItemText.salvo = true
+	for relic in _db.items["relics"] + _db.items["endless_relics"]:
+		var id: String = relic["id"] if relic is Dictionary else relic
+		if id in ["halo", "mirror_relic"]:
+			continue
+		assert_true(ItemText.desc_key("RELIC_" + id.to_upper()).ends_with("_SALVO_DESC"), id)
+	for pact in _db.items["pacts"]:
+		assert_true(ItemText.desc_key("PACT_" + String(pact).to_upper()).ends_with("_SALVO_DESC"), pact)
+	ItemText.salvo = false

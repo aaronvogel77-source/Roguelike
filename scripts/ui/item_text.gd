@@ -91,8 +91,19 @@ static func relic_name(relic_id: String) -> String:
 	return TranslationServer.translate("RELIC_" + relic_id.to_upper())
 
 
+## Salven-Prototyp: relics, pacts and tarot read their salvo texts (set by the run view).
+static var salvo := false
+
+
+## The description key: the salvo text in a salvo run where one exists.
+static func desc_key(base: String) -> String:
+	if salvo and TranslationServer.translate(base + "_SALVO_DESC") != base + "_SALVO_DESC":
+		return base + "_SALVO_DESC"
+	return base + "_DESC"
+
+
 static func relic_text(relic_id: String) -> String:
-	return TranslationServer.translate("RELIC_" + relic_id.to_upper() + "_DESC")
+	return TranslationServer.translate(desc_key("RELIC_" + relic_id.to_upper()))
 
 
 static func tarot_name(tarot_id: String) -> String:
@@ -101,7 +112,7 @@ static func tarot_name(tarot_id: String) -> String:
 
 ## rank: the card's rarity (values grow with it); shares show as whole percent.
 static func tarot_text(tarot_id: String, rank: int = 0) -> String:
-	var text := TranslationServer.translate("TAROT_" + tarot_id.to_upper() + "_DESC")
+	var text := TranslationServer.translate(desc_key("TAROT_" + tarot_id.to_upper()))
 	var values: Array = RunState.TAROT_VALUES.get(tarot_id, [0])
 	var value := float(values[clampi(rank, 0, values.size() - 1)])
 	return text.replace("{v}", _tarot_shown(tarot_id, value))
@@ -109,7 +120,7 @@ static func tarot_text(tarot_id: String, rank: int = 0) -> String:
 
 ## A tarot text with the exact value a figure got (blessing power).
 static func tarot_text_value(tarot_id: String, value: float) -> String:
-	var text := TranslationServer.translate("TAROT_" + tarot_id.to_upper() + "_DESC")
+	var text := TranslationServer.translate(desc_key("TAROT_" + tarot_id.to_upper()))
 	return text.replace("{v}", _tarot_shown(tarot_id, value))
 
 

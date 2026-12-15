@@ -84,8 +84,9 @@ func _build(db: ContentDb, card_size: Vector2, compact: bool) -> void:
 			var key := "PACT_" + String(entry["id"]).to_upper()
 			title = TranslationServer.translate(key)
 			border = Emblem.COLORS["pact"]
-			lines = [TranslationServer.translate(key + "_DESC"),
-				TranslationServer.translate("PACT_COST_PREFIX") % TranslationServer.translate(key + "_COST")]
+			lines = [TranslationServer.translate(ItemText.desc_key(key))]
+			if not ItemText.desc_key(key).ends_with("_SALVO_DESC"):  # a salvo pact names its own price
+				lines.append(TranslationServer.translate("PACT_COST_PREFIX") % TranslationServer.translate(key + "_COST"))
 	_style = StyleBoxFlat.new()
 	_style.bg_color = Color(0, 0, 0, 0)
 	_style.border_color = border

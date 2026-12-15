@@ -21,6 +21,9 @@ static func player_team(run: RunState, with_hero := false) -> Array:
 		var hero := hero_entry(run)
 		if not hero.is_empty():
 			team.push_front(hero)
+	if run.salvo:  # Salven-Prototyp: relics and pacts act on Kraft and Faktor (SalvoItems)
+		SalvoItems.apply(run, team)
+		return team
 	_apply_region_blessing(run, team)
 	_apply_relics(run, team)
 	_apply_pacts(run, team)
@@ -632,5 +635,4 @@ static func salvo_classes(run: RunState) -> Dictionary:
 ## Salven-Prototyp: team-wide salvo modifiers (relics, pacts; SalvoItems) and
 ## what figures read from the run (figures sold for the Ertrunkene Braut).
 static func salvo_mods(run: RunState) -> Dictionary:
-	var mods := {"faktor": 0.0, "mult": 1.0, "sold": int(run.run_stats.get("sold", 0))}
-	return mods
+	return SalvoItems.mods(run)

@@ -1539,3 +1539,59 @@ SALVO_RANK_KNIGHT,Selten,Rare
 SALVO_RANK_QUEEN,Episch,Epic
 SALVO_RANK_KING,Legendär,Legendary
 UI_SALVO_GROWN,Gewachsen: +%d Angriff (dieser Run),Grown: +%d attack (this run)
+RELIC_WAR_CHEST_SALVO_DESC,Münz-Figuren +3 Kraft.,Coin figures +3 power.
+RELIC_ETERNAL_EMBER_SALVO_DESC,"Stab-Figuren +2 Kraft, Brennen +1.","Wand figures +2 power, burn +1."
+RELIC_BLOOD_CHALICE_SALVO_DESC,"Kelch-Figuren +0,2 Faktor.",Cup figures +0.2 factor.
+RELIC_WHETSTONE_SALVO_DESC,"Schwert-Figuren +2 Kraft, Blutung +2.","Sword figures +2 power, bleed +2."
+RELIC_VANGUARD_BANNER_SALVO_DESC,"Vorderste Figur: Kraft ×1,5.",Front figure: power ×1.5.
+RELIC_DEATH_BELL_SALVO_DESC,"Hinterste Figur +0,5 Faktor.",Rearmost figure +0.5 factor.
+RELIC_BEGGARS_BOWL_SALVO_DESC,Nach jedem Sieg +2 Gold.,After every win +2 gold.
+RELIC_ROYAL_COURT_SALVO_DESC,"Je epische oder legendäre Figur: +0,2 Faktor.",Per epic or legendary figure: +0.2 factor.
+RELIC_EMBER_COLLECTOR_SALVO_DESC,Je 12 Brennen deines Teams: Stab-Figuren +1 Kraft.,Per 12 burn of your team: wand figures +1 power.
+RELIC_BONE_COUNTER_SALVO_DESC,Je 4 besiegte Gegner: vorderste Figur +1 Kraft.,Per 4 defeated enemies: front figure +1 power.
+RELIC_BOOK_OF_DEAD_SALVO_DESC,"Je verkaufte Figur: +0,1 Faktor.",Per figure sold: +0.1 factor.
+RELIC_BLOOD_SEAL_SALVO_DESC,Je 15 Blutung deines Teams: Blutung +1.,Per 15 bleed of your team: bleed +1.
+RELIC_WELLSPRING_SALVO_DESC,Kelch-Figuren +2 Kraft.,Cup figures +2 power.
+RELIC_MISERS_PURSE_SALVO_DESC,Je 4 Zinsgold: alle Figuren +1 Kraft.,Per 4 interest gold: all figures +1 power.
+RELIC_FOOLS_MASK_SALVO_DESC,Vorderste Figur: Kraft ×2. Gegner +10 % Leben.,Front figure: power ×2. Enemy +10 % health.
+RELIC_CROWN_JEWEL_SALVO_DESC,"Je Relikt +0,15 Faktor.",Per relic +0.15 factor.
+RELIC_FUSE_CORD_SALVO_DESC,Je Brennen am Gegner: Salve +1 Kraft.,Per burn on the enemy: salvo +1 power.
+RELIC_BLOOD_RITE_SALVO_DESC,Je Blutung am Gegner: Salve +1 Kraft.,Per bleed on the enemy: salvo +1 power.
+RELIC_SPRING_CHOIR_SALVO_DESC,Kelch-Figuren: +1 Kraft je Kelch-Figur.,Cup figures: +1 power per cup figure.
+RELIC_PAGES_BANNER_SALVO_DESC,Gewöhnliche Figuren: +1 Kraft je gewöhnliche Figur.,Common figures: +1 power per common figure.
+RELIC_SECOND_LANCE_SALVO_DESC,Die 2. Figur zählt in jeder Salve doppelt.,The 2nd figure counts twice in every salvo.
+RELIC_REAPER_SCYTHE_SALVO_DESC,Überschuss-Schaden bringt bis zu 5 Gold.,Overkill damage brings up to 5 gold.
+RELIC_EMPTY_THRONE_SALVO_DESC,"Je leerer Platz +0,5 Faktor (höchstens 3).",Per empty place +0.5 factor (at most 3).
+RELIC_ECHO_BELL_SALVO_DESC,Die erste Salve jedes Kampfes ×2.,The first salvo of every battle ×2.
+RELIC_TWILIGHT_SEAL_SALVO_DESC,"Stab und Schwert sind eine Familie, Münze und Kelch auch.","Wands and swords are one family, coins and cups too."
+RELIC_UNDYING_FLAME_SALVO_DESC,Brennen am Gegner wird nicht weniger.,Burn on the enemy never fades.
+RELIC_DUSK_CLOCK_SALVO_DESC,+1 Salve in jedem Kampf.,+1 salvo in every battle.
+RELIC_ABYSS_CROWN_SALVO_DESC,Alle Figuren +6 % Kraft je Endlos-Ante (höchstens +60 %).,All figures +6 % power per endless ante (at most +60 %).
+RELIC_ETERNAL_ENGINE_SALVO_DESC,"Salve ×1,08 je Endlos-Ante, mit Zinseszins.","Salvo ×1.08 per endless ante, compounding."
+RELIC_VOID_WARD_SALVO_DESC,"+0,05 Faktor je Endlos-Ante (höchstens +0,5).",+0.05 factor per endless ante (at most +0.5).
+RELIC_ABYSS_MAW_SALVO_DESC,Gegner −3 % Leben je Endlos-Ante (höchstens −30 %).,Enemy −3 % health per endless ante (at most −30 %).
+RELIC_ABYSS_VEIL_SALVO_DESC,"+0,03 Faktor je Endlos-Ante (höchstens +0,5).",+0.03 factor per endless ante (at most +0.5).
+RELIC_ABYSS_CHOIR_SALVO_DESC,Regeln der Figuren +5 % je Endlos-Ante (höchstens +50 %).,Figure rules +5 % per endless ante (at most +50 %).
+RELIC_ABYSS_PYRE_SALVO_DESC,Brennen +1 je Endlos-Ante (höchstens +8).,Burn +1 per endless ante (at most +8).
+RELIC_ABYSS_MOON_SALVO_DESC,Blutung +1 je Endlos-Ante (höchstens +8).,Bleed +1 per endless ante (at most +8).
+RELIC_ABYSS_SPRING_SALVO_DESC,Kelch-Figuren +1 Kraft je Endlos-Ante (höchstens +8).,Cup figures +1 power per endless ante (at most +8).
+RELIC_ABYSS_HOARD_SALVO_DESC,Nach jedem Sieg 1 Gold mehr je Endlos-Ante (höchstens 8).,After every win 1 more gold per endless ante (at most 8).
+RELIC_ABYSS_REAPER_SALVO_DESC,Gegner stirbt unter 2 % Leben je Endlos-Ante (höchstens 20 %).,Enemy dies below 2 % health per endless ante (at most 20 %).
+PACT_BLOOD_PACT_SALVO_DESC,"Salve ×1,5.",Salvo ×1.5.
+PACT_GOLDEN_OATH_SALVO_DESC,"Gold zählt für Figuren ×1,5.",Gold counts ×1.5 for figures.
+PACT_ASH_PACT_SALVO_DESC,"Brennen trifft ×1,75.",Burn hits ×1.75.
+PACT_BLADE_OATH_SALVO_DESC,Blutung trifft doppelt.,Bleed hits twice as hard.
+PACT_DEATH_PACT_SALVO_DESC,"Jede Salve +0,25 Faktor mehr als die vorige.",Each salvo +0.25 factor more than the one before.
+PACT_RETURN_PACT_SALVO_DESC,"Hat der Gegner nach der letzten Salve höchstens 10 % Leben, fällt er.","If the enemy has at most 10 % health after the last salvo, it falls."
+PACT_VANGUARD_PACT_SALVO_DESC,Vorderste Figur: Kraft ×2.,Front figure: power ×2.
+PACT_SOUL_HUNGER_SALVO_DESC,Alle Figuren +1 Kraft je gewonnenen Kampf (höchstens +10).,All figures +1 power per battle won (at most +10).
+TAROT_STRENGTH_SALVO_DESC,"Eine Figur: +2 Kraft, dazu +{v} % Kraft und Faktor +{v} %.","A figure: +2 power, plus +{v} % power and factor +{v} %."
+TAROT_STAR_SALVO_DESC,Segen: Faktor +{v} %.,Blessing: factor +{v} %.
+TAROT_SUN_SALVO_DESC,Segen: +{v} % Kraft.,Blessing: +{v} % power.
+TAROT_WHEEL_OF_FORTUNE_SALVO_DESC,"Eine Figur: zufällige andere Familie, +{v} % Kraft und Faktor +{v} %.","A figure: a random other family, +{v} % power and factor +{v} %."
+TAROT_JUDGEMENT_SALVO_DESC,Eine Figur: Werte ihrer Regel +{v} %.,A figure: values of its rule +{v} %.
+TAROT_TOWER_SALVO_DESC,"Eine Figur: +{v} % Kraft, Faktor −20 %.","A figure: +{v} % power, factor −20 %."
+TAROT_MOON_SALVO_DESC,Eine Figur: Faktor +{v} %.,A figure: factor +{v} %.
+TAROT_EMPRESS_SALVO_DESC,Eine Figur: Faktor +{v} %.,A figure: factor +{v} %.
+TAROT_CHARIOT_SALVO_DESC,Eine Figur zählt in den ersten {v} Salven doppelt.,A figure counts twice in the first {v} salvos.
+RELIC_SOUL_LANTERN_SALVO_DESC,"Je 2 ausgegebene Seelen: alle Figuren +1 Kraft (bis +5).","Per 2 souls spent: all figures +1 power (up to +5)."
