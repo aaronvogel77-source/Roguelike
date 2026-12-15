@@ -70,8 +70,8 @@ var _undead_revive_used := false
 const CLASS_IDS := ["warden", "witch", "undead", "merchant"]
 ## Health factor in salvo battles (the whole row hits at once).
 static var SALVO_HEALTH := 2.5
-## Enemies a little tougher (bots 15.12.: at 2.5 the Supertester won 67 %).
-static var SALVO_ENEMY_HEALTH := 3.2
+## Enemies tougher (bots 15.12.: Supertester 67 % at 2.5, 50 % at 3.2, 27 % at 3.8).
+static var SALVO_ENEMY_HEALTH := 3.8
 
 
 func count(key: String, amount: int) -> void:
