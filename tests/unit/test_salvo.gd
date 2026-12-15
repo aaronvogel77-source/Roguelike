@@ -54,10 +54,10 @@ func test_win_pays_unused_salvos() -> void:
 
 
 func test_hp_curve_grows_like_balatro() -> void:
-	assert_eq(TrialSimulator.hp_for(1, 0), 30)
-	assert_eq(TrialSimulator.hp_for(1, 2), 60)
-	assert_gt(TrialSimulator.hp_for(8, 0), 15000)
-	assert_gt(TrialSimulator.hp_for(2, 0), TrialSimulator.hp_for(1, 2))
+	assert_eq(TrialSimulator.hp_for(1, 0), 10)
+	assert_eq(TrialSimulator.hp_for(1, 2), 25)
+	assert_gt(TrialSimulator.hp_for(8, 0), 3000)
+	assert_gte(TrialSimulator.hp_for(2, 0), TrialSimulator.hp_for(1, 2))
 
 
 func test_pressure_weak_lowers_factor() -> void:
@@ -155,7 +155,7 @@ func test_salvo_run_offers_one_trial() -> void:
 	var run := RunState.new_run(_db, 11, {"salvo": true})
 	assert_eq(run.enemy_options.size(), 1)
 	assert_true(run.enemy_options[0].get("trial", false))
-	assert_eq(run.enemy_options[0]["hp"], 30)
+	assert_eq(run.enemy_options[0]["hp"], TrialSimulator.hp_for(1, 0))
 	assert_eq(run.enemy_options[0]["team"].size(), 1, "one enemy, no horde")
 	assert_true(run.choose_enemy(0))
 	var options := run.battle_options()
@@ -170,7 +170,7 @@ func test_boss_trial_has_a_rule() -> void:
 	var boss := TrialSimulator.option(_db, "coins", 1, 2, rng)
 	assert_eq(boss["kind"], "boss")
 	assert_eq(boss["rules"].size(), 1)
-	assert_eq(boss["hp"], 60)
+	assert_eq(boss["hp"], TrialSimulator.hp_for(1, 2))
 	var final := TrialSimulator.option(_db, "coins", 8, 2, rng)
 	assert_eq(final["rules"].size(), 2, "the final boss has two rules")
 

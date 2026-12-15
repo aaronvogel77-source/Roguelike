@@ -470,9 +470,9 @@ func _win_effects() -> void:
 
 # --- The trial an ante offers -----------------------------------------------------
 
-## Life of the trial: 30 × 2,5^(ante − 1), big ×1,5, boss ×2 (owner: strong like Balatro).
-static var HP_BASE := 30.0
-static var HP_GROWTH := 2.5
+## Life of the trial: 12 × 2,25^(ante − 1), big ×1,5, boss ×2 (owner: strong like Balatro; bots 15.12.: 30 × 2,5 nobody won).
+static var HP_BASE := 12.0
+static var HP_GROWTH := 2.25
 const SIZE_FACTOR := [1.0, 1.5, 2.0]
 
 

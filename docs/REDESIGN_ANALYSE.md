@@ -389,3 +389,8 @@ Stufe II und III: Kraft +2 je Stufe, die Werte der Regel steigen.
 - Oben: Gegner mit **großem Lebensbalken** und Zahl, darunter „Salve 2 / 4“ und der Druck-Effekt.
 - Die Rechnung zählt wie bisher hoch, dann sinkt der Balken.
 - Gegnerwahl: kein Risiko-Weg mehr. Jeder Kampf zeigt den Gegner, sein Leben und seinen Druck bzw. seine Boss-Regel.
+
+### 9.7 Stand nach dem Bau (15.12.)
+- **Familien-Boni** (Runde 4): Münzen +1 Kraft je 10 Gold je Münz-Figur · Stäbe Salve ×(1 + 0,15 je Stab-Figur) · Kelche Gegner −6 % Leben je Kelch-Figur (höchstens −30 %) · Schwerter Hinrichtung unter 4 % je Schwert-Figur (höchstens 20 %).
+- **Lebenskurve:** 12 × 2,25 je Ante (Klein ×1, Groß ×1,5, Boss ×2). Mit 30 × 2,5 gewann kein Bot. Mit 15 × 2,2 gewann der beste Bot 20 %, scheiterte aber erst spät, während schwächere Bots oft schon in Ante 1 fielen.
+- **Relikte, Pakte, Tarot** haben im Salven-Modus eigene Texte und Wirkungen auf Kraft / Faktor / ×Faktor. Lebens- und Schutzwerte von Tarot und Ausrüstung werden zu Faktor (z. B. +30 % Leben → +0,3 Faktor).
