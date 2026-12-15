@@ -579,6 +579,8 @@ func move(from_index: int, to_index: int) -> bool:
 	if target != null and moving_plain and can_merge_into(target, row[from_index]["def_id"]):
 		var combined := int(target["xp"]) + int(row[from_index]["xp"]) + XP_PER_DUPLICATE
 		target["xp"] = mini(combined, xp_cap())
+		if int(row[from_index].get("grown_attack", 0)) > 0:  # Grabräuber: the growth stays
+			target["grown_attack"] = int(target.get("grown_attack", 0)) + int(row[from_index]["grown_attack"])
 		if row[from_index].has("equipment") and stash.size() < MAX_STASH:  # not lost in the merge
 			stash.append(row[from_index]["equipment"])
 		row[from_index] = null

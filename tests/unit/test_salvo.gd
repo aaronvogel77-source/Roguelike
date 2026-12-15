@@ -188,3 +188,51 @@ func test_merchant_two_pays_after_a_win() -> void:
 	run.row[0] = {"uid": 90, "def_id": "sv_spark_peddler", "xp": 0}
 	run.row[1] = {"uid": 91, "def_id": "sv_wine_merchant", "xp": 0}
 	assert_eq(TeamBuilder.gold_after_win(run), before + 2)
+
+
+func _class_team(klass: String) -> Array:
+	return _db.salvo_figures().filter(func(f: Dictionary) -> bool: return f["class"] == klass) \
+		.map(func(f: Dictionary) -> Dictionary: return {"def": f, "level": 1})
+
+
+func test_warden_four_hits_give_factor() -> void:
+	var result := BattleSimulator.simulate(_class_team("warden"), [_plain("e", 3, 900)], 0, {"salvo": true})
+	var salvos := _salvos(result, 0)
+	assert_eq(float(salvos[0]["faktor"]), 1.0)
+	assert_almost_eq(float(salvos[1]["faktor"]), 1.5, 0.001, "the front knight was hit once")
+
+
+func test_witch_four_status_stacks_give_factor() -> void:
+	var burning := _plain("e", 0, 900)
+	burning["def"]["ability"] = {"trigger": "battle_start", "target": "self", "effect": "apply_burn", "values": [10, 10, 10]}
+	var result := BattleSimulator.simulate(_class_team("witch"), [burning], 0, {"salvo": true})
+	assert_gt(float(_salvos(result, 0)[0]["faktor"]), 1.9, "10 burn → +1 Faktor (plus the gold witch)")
+
+
+func test_undead_four_fallen_multiply() -> void:
+	var team := _class_team("undead")
+	team.append(_plain("weak", 0, 1))  # falls first
+	var result := BattleSimulator.simulate(team, [_plain("e", 10, 900)], 0, {"salvo": true})
+	var later: Array = _salvos(result, 0).filter(func(e: Dictionary) -> bool: return float(e["mult"]) >= 1.25)
+	assert_gt(later.size(), 0, "after a figure fell the salvos grow")
+
+
+func test_merchant_four_gold_gives_factor() -> void:
+	var result := BattleSimulator.simulate(_class_team("merchant"), [_plain("e", 0, 900)], 30, {"salvo": true})
+	assert_almost_eq(float(_salvos(result, 0)[0]["faktor"]), 4.0, 0.001, "30 gold → +3 Faktor")
+
+
+func test_merging_keeps_growth() -> void:
+	var run := RunState.new_run(_db, 11, {"salvo": true})
+	run.row[0] = {"uid": 70, "def_id": "sv_grave_robber", "xp": 0, "grown_attack": 2}
+	run.row[1] = {"uid": 71, "def_id": "sv_grave_robber", "xp": 0, "grown_attack": 3}
+	run.stage = RunState.Stage.PLANNING
+	assert_true(run.move(1, 0))
+	assert_eq(run.row[0]["grown_attack"], 5)
+
+
+func test_salvo_runs_have_no_family_bonus() -> void:
+	var run := RunState.new_run(_db, 11, {"salvo": true})
+	run.row[0] = {"uid": 80, "def_id": "sv_cup_warden", "xp": 0}
+	var entry: Dictionary = TeamBuilder.player_team(run)[0]
+	assert_eq(int(entry["bonus_health"]), 0)

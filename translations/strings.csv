@@ -1538,3 +1538,4 @@ SALVO_RANK_PAGE,Gewöhnlich,Common
 SALVO_RANK_KNIGHT,Selten,Rare
 SALVO_RANK_QUEEN,Episch,Epic
 SALVO_RANK_KING,Legendär,Legendary
+UI_SALVO_GROWN,Gewachsen: +%d Angriff (dieser Run),Grown: +%d attack (this run)

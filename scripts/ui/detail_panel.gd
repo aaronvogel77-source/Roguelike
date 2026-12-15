@@ -224,6 +224,15 @@ func show_unit(definition: Dictionary, snapshot: Dictionary, is_enemy: bool, ext
 
 	# Short and to the point: what it does first, then the numbers, then where bonuses come from.
 	var lines: Array[String] = []
+	var class_lines: Array[String] = []
+	if definition.has("class") and not is_enemy:  # Salven-Prototyp: what its class does at 2 and 4
+		var klass := String(definition["class"]).to_upper()
+		for tier in [2, 4]:
+			class_lines.append("[color=#%s]%s %d:[/color] %s" % [Palette.GOLD.to_html(false), tr("CLASS_" + klass), tier,
+				Keywords.colorize(tr("CLASS_%s_%d" % [klass, tier]))])
+		var figure_data: Dictionary = extras.get("figure", {}) if extras.get("figure") is Dictionary else {}
+		if int(figure_data.get("grown_attack", 0)) > 0:  # Grabräuber: its growth this run
+			class_lines.append(Keywords.colorize(tr("UI_SALVO_GROWN") % int(figure_data["grown_attack"])))
 	if definition.has("fusion"):
 		lines.append_array(_fusion_lines(definition["fusion"], level))
 	elif definition.has("ability"):
@@ -234,6 +243,7 @@ func show_unit(definition: Dictionary, snapshot: Dictionary, is_enemy: bool, ext
 		var value: float = probe.level_value(ability)
 		var text := tr("ABIL_" + String(definition["id"]).to_upper())
 		lines.append("[b]" + Keywords.colorize(text.replace("{v}", NumberFormat.ability_value(ability["effect"], value))) + "[/b]")
+	lines.append_array(class_lines)
 	var stats := tr("UI_STATS") % [snapshot["effective_attack"], maxi(snapshot["health"], 0), snapshot["max_health"]]
 	var multiplier: float = snapshot.get("multiplier", 1.0)
 	if absf(multiplier - 1.0) > 0.001:
@@ -328,7 +338,7 @@ func show_unit(definition: Dictionary, snapshot: Dictionary, is_enemy: bool, ext
 			level_card.extras = extras
 			level_card.apply_snapshot(snapshot)
 		_set_visual(level_card, 1.15)
-	_pending_suits = [] if is_enemy else snapshot.get("suits", [snapshot.get("suit", definition.get("suit", ""))])
+	_pending_suits = [] if is_enemy or definition.get("salvo", false) else snapshot.get("suits", [snapshot.get("suit", definition.get("suit", ""))])
 	_open()
 
 

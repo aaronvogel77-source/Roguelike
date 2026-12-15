@@ -4064,7 +4064,7 @@ func _class_text(extra_def := "") -> String:
 			continue
 		var goal := 2 if count < 2 else 4
 		var color := Palette.GOLD if count >= 2 else Palette.MUTED
-		parts.append("%s [color=#%s]%s %d/%d[/color]" % [Keywords.icon("class_" + klass, 22), color.to_html(false),
+		parts.append("%s [color=#%s]%s  %d/%d[/color]" % [Keywords.icon("class_" + klass, 22), color.to_html(false),
 			tr("CLASS_" + klass.to_upper()), count, goal])
 	return "  ·  ".join(parts)
 

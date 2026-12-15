@@ -847,7 +847,7 @@ func _animate_salvos(salvos: Array) -> void:
 
 ## "Kraft 12 × Faktor 1,4" (and "× 1,5" when a ×factor joined in).
 func _salvo_text(step: Dictionary) -> String:
-	var text := "%d %s  ×  %s" % [int(step["kraft"]), tr("UI_SALVO_KRAFT"), NumberFormat.decimal(float(step["faktor"]))]
+	var text := "%d %s  ×  %s %s" % [int(step["kraft"]), tr("UI_SALVO_KRAFT"), NumberFormat.decimal(float(step["faktor"])), tr("UI_SALVO_FAKTOR")]
 	if float(step.get("mult", 1.0)) > 1.001:
 		text += "  ×  %s" % NumberFormat.decimal(float(step["mult"]))
 	return text

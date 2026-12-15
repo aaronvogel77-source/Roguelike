@@ -14,7 +14,8 @@ static func player_team(run: RunState, with_hero := false) -> Array:
 	_apply_ritual_circle(run, team)
 	if "twilight_seal" in run.effective_relics():
 		_apply_twilight(team)
-	_apply_suit_bonus(team)
+	if not run.salvo:  # Salven-Prototyp: the classes take the place of the family bonuses
+		_apply_suit_bonus(team)
 	# The hero fights like a figure: region blessing, relics and pacts act on it too.
 	if with_hero:
 		var hero := hero_entry(run)
