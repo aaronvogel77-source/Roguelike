@@ -6,6 +6,8 @@ extends Control
 
 signal continue_run
 signal start_run(occultist: String)
+## Salven-Prototyp chosen in the main menu (read by RunView when the run starts).
+static var salvo_mode := false
 
 const PAGES_IN_VAULT := ["chests", "altar", "portraits", "mirror"]
 const GRIMOIRE_TABS := ["figures", "relics", "tarot", "pacts", "masters", "recipes", "enemies"]
@@ -113,7 +115,13 @@ func _build_menu(column: VBoxContainer) -> void:
 	buttons.add_theme_constant_override("separation", 10)
 	if _has_save:
 		buttons.add_child(_button(tr("UI_MENU_CONTINUE"), Vector2(360, 66), func() -> void: continue_run.emit()))
-	buttons.add_child(_button(tr("UI_MENU_NEW_RUN"), Vector2(360, 66), _show.bind("occultists")))
+	buttons.add_child(_button(tr("UI_MENU_NEW_RUN"), Vector2(360, 66), func() -> void:
+		salvo_mode = false
+		_show("occultists")))
+	# Salven-Prototyp (owner 15.12.): the same run with salvo battles and the 16 new figures.
+	buttons.add_child(_button(tr("UI_SALVO_MODE"), Vector2(360, 66), func() -> void:
+		salvo_mode = true
+		_show("occultists")))
 	buttons.add_child(_button(tr("UI_MENU_VAULT"), Vector2(360, 66), _show.bind("vault")))
 	buttons.add_child(_button(tr("UI_MENU_GRIMOIRE"), Vector2(360, 66), _show.bind("grimoire")))
 	buttons.add_child(_button(tr("UI_MENU_SETTINGS"), Vector2(360, 66), _show.bind("settings")))
@@ -201,6 +209,10 @@ func _slider(value: float) -> HSlider:
 
 func _build_occultists(column: VBoxContainer) -> void:
 	column.add_child(_header(tr("UI_CHOOSE_OCCULTIST")))
+	if salvo_mode:
+		var note := _label(tr("UI_SALVO_MODE") + ": " + tr("UI_SALVO_MODE_DESC"), 20, Palette.GOLD)
+		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		column.add_child(note)
 	if _has_save:
 		var warn := _label(tr("UI_NEW_RUN_WARNING"), 18, Palette.HEALTH)
 		warn.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

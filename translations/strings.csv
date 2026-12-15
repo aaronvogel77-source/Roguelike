@@ -1533,3 +1533,8 @@ UI_SALVO_MODE,Salven-Prototyp,Salvo prototype
 UI_SALVO_MODE_DESC,Neuer Kampf: Deine Reihe feuert jeden Zug eine Salve (Kraft × Faktor).,New battle: your row fires a salvo each turn (power × factor).
 UI_SALVO_KRAFT,Kraft,Power
 UI_SALVO_FAKTOR,Faktor,Factor
+UI_SALVO_COPY,Kopie,Copy
+SALVO_RANK_PAGE,Gewöhnlich,Common
+SALVO_RANK_KNIGHT,Selten,Rare
+SALVO_RANK_QUEEN,Episch,Epic
+SALVO_RANK_KING,Legendär,Legendary

@@ -13,6 +13,7 @@ func _init() -> void:
 	var runs := 120
 	var out_path := ""
 	var endless := false
+	var salvo := false
 	var stake := 0
 	var only: Array = []  # --bots=Supertester,Stratege
 	for arg in args:
@@ -22,6 +23,8 @@ func _init() -> void:
 			EnemyGenerator.EARLY_STRENGTH = Array(arg.substr(8).split(",")).map(func(v: String) -> float: return float(v))
 		if arg.begins_with("--bonus="):  # --bonus=0,3,5: test the gold bonus per difficulty
 			EnemyGenerator.DIFFICULTY_BONUS = Array(arg.substr(8).split(",")).map(func(v: String) -> int: return int(v))
+		if arg == "--salvo":  # Salven-Prototyp runs
+			salvo = true
 		if arg == "--endless":
 			endless = true
 		elif arg.begins_with("--stake="):
@@ -44,7 +47,7 @@ func _init() -> void:
 			"tarots": 0, "gold_end": 0, "power_end": 0.0}
 		for seed_value in range(1, runs + 1):
 			var bot := BalanceBot.create(strategy, seed_value)
-			var run := bot.play(db, seed_value, {"endless": endless, "stake": stake})
+			var run := bot.play(db, seed_value, {"endless": endless, "stake": stake, "salvo": salvo})
 			var won := run.stage == RunState.Stage.WON or run.endless
 			if run.endless:  # the ante where the endless run ended
 				var ends: Array = report["endless_end"].get(strategy, [])

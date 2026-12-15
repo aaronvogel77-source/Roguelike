@@ -91,6 +91,7 @@ func _new_run(occultist: String = "novice") -> void:
 		seed_value = randi() % 1000000
 	var options := _meta.run_options(_db, occultist)
 	options["coins_first"] = Guide.active()  # the guided first run starts in the coins
+	options["salvo"] = MetaView.salvo_mode or _url_flag("salvo")  # Salven-Prototyp
 	_run = RunState.new_run(_db, seed_value, options)
 	if _url_flag("rich"):  # testing: "?rich=1" starts with 200 gold
 		_run.gold = 200
@@ -1841,6 +1842,11 @@ func _build_planning() -> void:
 	team.add_child(stage)
 	if _rule_text() != "":  # a boss rule matters for planning: it stays in sight
 		team.add_child(_rich_line(_rule_text(), 16))
+	if _run.salvo:  # Salven-Prototyp: the classes of the row and their tiers
+		var classes := _rich_line(_class_text(), 18)
+		classes.custom_minimum_size.y = 26
+		_suit_label = classes
+		team.add_child(classes)
 	upper.add_child(_fitted(team, 1.6))
 	upper.add_child(_with_margin(_side_column_right(), 12, 8))
 	column.add_child(upper)
@@ -2418,7 +2424,7 @@ func _notification(what: int) -> void:
 				"shop": def_id = _run.shop[data["index"]] if int(data["index"]) < _run.shop.size() else ""
 				"reward": def_id = _run.rewards[data["index"]] if int(data["index"]) < _run.rewards.size() else ""
 		if def_id != "" and _run.reward_target(def_id) >= 0 and _run.row[_run.reward_target(def_id)] == null:
-			var preview := _suit_bonus_text(String(_db.figures[def_id]["suit"]))
+			var preview := _suit_bonus_text(String(_db.figures[def_id]["suit"]), def_id)
 			_suit_label.text = "[center]" + tr("UI_SUIT_PREVIEW") + " " + preview + "[/center]"
 	elif what == NOTIFICATION_DRAG_END:
 		var line := _suit_bonus_text()
@@ -4019,7 +4025,9 @@ func _stage_name_at_end(won: bool) -> String:
 
 
 ## Active suit bonuses of the row, e.g. "Münzen: Zins-Grenze +2 · Stäbe: 3 Brennen".
-func _suit_bonus_text(extra_suit: String = "") -> String:
+func _suit_bonus_text(extra_suit: String = "", extra_def := "") -> String:
+	if _run.salvo:
+		return _class_text(extra_def)
 	var parts: Array = []
 	for suit in ["coins", "cups", "swords", "wands"]:
 		var count := _run.suit_count(suit) + (1 if suit == extra_suit else 0)
@@ -4035,6 +4043,29 @@ func _suit_bonus_text(extra_suit: String = "") -> String:
 	if parts.is_empty():
 		return ""
 	return tr("UI_SUIT_BONUS_LINE") % " · ".join(parts)
+
+
+## Salven-Prototyp: the row's classes, "Ritter 2/4 · Hexe 1/2"; reached tiers
+## shine gold (with a dragged figure counted in as a preview).
+func _class_text(extra_def := "") -> String:
+	var counts := TeamBuilder.salvo_classes(_run)
+	if extra_def != "" and _db.figures.has(extra_def):
+		var already := false
+		for figure in _run.row:
+			if figure != null and figure["def_id"] == extra_def:
+				already = true
+		var klass := String(_db.figures[extra_def].get("class", ""))
+		if klass != "" and not already:
+			counts[klass] = int(counts.get(klass, 0)) + 1
+	var parts: Array = []
+	for klass in BattleSimulator.CLASS_IDS:
+		var count := int(counts.get(klass, 0))
+		if count <= 0:
+			continue
+		var goal := 2 if count < 2 else 4
+		var color := Palette.GOLD if count >= 2 else Palette.MUTED
+		parts.append("[color=#%s]%s %d/%d[/color]" % [color.to_html(false), tr("CLASS_" + klass.to_upper()), count, goal])
+	return "  ·  ".join(parts)
 
 
 func _footer_text() -> String:

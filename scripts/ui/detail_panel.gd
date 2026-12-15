@@ -199,6 +199,8 @@ func show_unit(definition: Dictionary, snapshot: Dictionary, is_enemy: bool, ext
 		tr("RANK_" + String(definition["rank"]).to_upper()),
 		tr("SUIT_" + String(snapshot.get("suit", definition["suit"])).to_upper()),
 	]
+	if definition.get("salvo", false) and not is_enemy:  # Salven-Prototyp: rarity instead of the court rank
+		texts[0] = tr("SALVO_RANK_" + String(definition["rank"]).to_upper())
 	kinds.append("level")
 	texts.append(tr("UI_LEVEL_ROMAN") % ["", "I", "II", "III", "IV", "V"][clampi(level, 1, 5)])
 	for i in kinds.size():
@@ -209,6 +211,9 @@ func show_unit(definition: Dictionary, snapshot: Dictionary, is_enemy: bool, ext
 			emblem.count = level
 		_subtitle.add_child(emblem)
 		_subtitle.add_child(_subtitle_text(texts[i]))
+	if definition.has("class"):  # Salven-Prototyp: the figure's class
+		_subtitle.add_child(_subtitle_text("·"))
+		_subtitle.add_child(_subtitle_text(tr("CLASS_" + String(definition["class"]).to_upper())))
 
 	# Short and to the point: what it does first, then the numbers, then where bonuses come from.
 	var lines: Array[String] = []

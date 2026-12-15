@@ -588,6 +588,9 @@ func _play_events(token: int) -> void:
 				if i > 1:
 					await _wait(0.3)  # breathing room between turns
 				_turn_label.text = tr("UI_TURN") % event["turn"]
+				for side_label in _salvo_labels.values():
+					if is_instance_valid(side_label):
+						create_tween().tween_property(side_label, "modulate:a", 0.0, 0.2)
 				if _turn_plate != null:
 					_turn_plate.visible = true
 				_banner.text = ""
@@ -610,6 +613,22 @@ func _play_events(token: int) -> void:
 			"clash":
 				Sound.play("hit" if randf() < 0.6 else "punch", -3.0)
 				await _animate_clash(event)
+			"salvo":  # Salven-Prototyp: the row adds up, then the front figure fires
+				var pair := [event]
+				if next_type == "salvo":
+					pair.append(events[i + 1])
+					i += 1
+					_count(events[i])
+				await _animate_salvos(pair)
+			"class":  # a class tier acts (Ritter 2: the front figure's shield)
+				_float_on(int(event["uid"]), "%s %d" % [tr("CLASS_" + String(event["class"]).to_upper()), int(event["tier"])], Palette.GOLD, 24)
+			"grow":  # Grabräuber: it grows for the run
+				_float_on(int(event["uid"]), "+%d %s" % [int(event["attack"]), tr("KW_ATTACK")], Palette.ATTACK, 26)
+			"copy":  # Spiegelhändler
+				_float_on(int(event["uid"]), tr("UI_SALVO_COPY"), Palette.GOLD, 24)
+			"salvo_curse":  # Fluchschenkin: the next enemy salvo loses factor
+				_float_number("−%s %s" % [NumberFormat.decimal(float(event["amount"])), tr("UI_SALVO_FAKTOR")],
+					_salvo_anchor(int(event["side"])), Emblem.COLORS["curse"], 28)
 			"shielded":
 				Sound.play("shield", -6.0)
 				_float_on(event["uid"], "-%d %s" % [event["amount"], tr("STATUS_SHIELD")], Emblem.COLORS["shield"], 32)
@@ -791,6 +810,119 @@ func _fly_emblem(kind: String, from: Vector2, target_uid: int, flight := 0.3, ar
 	tween.tween_property(emblem, "scale", Vector2(1.6, 1.6), 0.12 / _speed)
 	tween.parallel().tween_property(emblem, "modulate:a", 0.0, 0.12 / _speed)
 	tween.tween_callback(emblem.queue_free)
+
+
+## Salven-Prototyp: each side's figures step forward from the back to the
+## front, the tally (Kraft × Faktor) counts up over the row with a rising
+## tone, then both front figures fire at once and the damage follows.
+func _animate_salvos(salvos: Array) -> void:
+	for salvo in salvos:
+		var side := int(salvo["side"])
+		var label := _salvo_label(side)
+		var enemy := side == 1
+		var tone := 1.0
+		for step in salvo["steps"]:
+			var actor := _stage.actor(int(step["uid"]))
+			if actor != null and not _skipping:
+				actor.glow(Palette.GOLD if not enemy else Palette.DANGER, 0.3 / _stage_speed())
+				actor.hit(0.12 / _stage_speed())  # a small nod: it steps forward
+			label.text = _salvo_text(step)
+			if not _skipping:
+				Sound.play("coins" if not enemy else "hit", -10.0, tone)
+				tone = minf(tone + 0.07, 1.8)
+				_pop(label)
+				await _wait(0.16 if not enemy else 0.08)
+		label.text = "%s  =  %d" % [_salvo_text(salvo), int(salvo["damage"])]
+		label.add_theme_font_size_override("font_size", 40 if int(salvo["damage"]) < BIG_HIT * 2 else 52)
+		if not _skipping:
+			_pop(label)
+			await _wait(0.25)
+	var shooters := {}
+	for salvo in salvos:
+		shooters[int(salvo["side"])] = int(salvo["shooter"])
+	if shooters.size() == 2:
+		Sound.play("hit_heavy", -3.0)
+		await _stage.clash(shooters[0], shooters[1], _stage_speed())
+
+
+## "Kraft 12 × Faktor 1,4" (and "× 1,5" when a ×factor joined in).
+func _salvo_text(step: Dictionary) -> String:
+	var text := "%d %s  ×  %s" % [int(step["kraft"]), tr("UI_SALVO_KRAFT"), NumberFormat.decimal(float(step["faktor"]))]
+	if float(step.get("mult", 1.0)) > 1.001:
+		text += "  ×  %s" % NumberFormat.decimal(float(step["mult"]))
+	return text
+
+
+var _salvo_labels := {}
+var _salvo_shooters := {}  # side -> uid of the figure that fires this turn's salvo
+var _salvo_shares := {}  # side -> {uid: Kraft it added}
+
+
+## A salvo's damage counts for every figure by the Kraft it put in.
+func _share_salvo_damage(shares: Dictionary, amount: int, target: int) -> void:
+	var total := 0
+	for uid in shares:
+		total += int(shares[uid])
+	if total <= 0:
+		return
+	var given := 0
+	var uids := shares.keys()
+	for k in uids.size():
+		var uid: int = uids[k]
+		var part := amount - given if k == uids.size() - 1 else int(floor(amount * float(shares[uid]) / total))
+		given += part
+		if uid != target:
+			_add_stat(uid, "dealt", part)
+
+
+## The tally over a side's row (made once, reused every turn).
+func _salvo_label(side: int) -> Label:
+	if _salvo_labels.has(side) and is_instance_valid(_salvo_labels[side]):
+		var old: Label = _salvo_labels[side]
+		old.add_theme_font_size_override("font_size", 34)
+		old.modulate.a = 1.0
+		_place_salvo_label(old, side)
+		return old
+	var label := _make_label("", 34, Palette.GOLD if side == 0 else Palette.DANGER)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 8)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fx_layer.add_child(label)
+	_salvo_labels[side] = label
+	_place_salvo_label(label, side)
+	return label
+
+
+func _place_salvo_label(label: Label, side: int) -> void:
+	var view := get_viewport_rect().size
+	label.size = Vector2(view.x * 0.42, 56)
+	label.pivot_offset = label.size / 2
+	var at := _salvo_anchor(side)
+	label.position = Vector2(at.x - label.size.x / 2, at.y)
+	# Floating numbers keep clear of the tally while it shows.
+	_float_rects.append([Rect2(label.position, label.size), Time.get_ticks_msec() + 4000])
+
+
+## Where a side's tally sits: over the middle of its row, under the turn plate.
+func _salvo_anchor(side: int) -> Vector2:
+	var view := get_viewport_rect().size
+	var xs: Array = []
+	for uid in _stage.uids():
+		var actor := _stage.actor(uid)
+		if actor != null and actor.is_enemy == (side == 1) and not actor.dead:
+			xs.append(_stage.screen_center(uid).x)
+	var x := view.x * (0.3 if side == 0 else 0.7)
+	if not xs.is_empty():
+		x = (float(xs.min()) + float(xs.max())) / 2.0
+	var inset := float(SafeArea.current[0 if side == 0 else 2]) + 8.0
+	x = clampf(x, inset + view.x * 0.21, view.x - inset - view.x * 0.21)
+	return Vector2(x, FLOAT_MIN_TOP + 8.0)
+
+
+func _pop(control: Control) -> void:
+	control.scale = Vector2(1.18, 1.18)
+	create_tween().tween_property(control, "scale", Vector2.ONE, 0.12 / _speed)
 
 
 func _animate_clash(event: Dictionary) -> void:
@@ -1165,16 +1297,28 @@ func _count(event: Dictionary) -> void:
 	match String(event["type"]):
 		"turn":
 			_clash_pair = []
+			_salvo_shooters = {}
 			_last_trigger = -1
 		"clash":
 			_clash_pair = [event["player_uid"], event["enemy_uid"]]
+		"salvo":
+			_salvo_shooters[int(event["side"])] = int(event["shooter"])
+			# Who put how much Kraft in: the salvo's damage is shared out by it.
+			var shares := {}
+			var before := 0
+			for step in event["steps"]:
+				shares[int(step["uid"])] = maxi(int(step["kraft"]) - before, 0)
+				before = int(step["kraft"])
+			_salvo_shares[int(event["side"])] = shares
 		"trigger":
 			_last_trigger = int(event["uid"])
 		"damage":
 			var uid := int(event["uid"])
 			_add_stat(uid, "taken", int(event["amount"]))
 			var dealer := -1
-			if event["source"] in ["attack", "pierce"] and _clash_pair.size() == 2:
+			if event["source"] in ["attack", "pierce"] and not _salvo_shooters.is_empty():
+				_share_salvo_damage(_salvo_shares.get(1 if uid in _player_uids() else 0, {}), int(event["amount"]), uid)
+			elif event["source"] in ["attack", "pierce"] and _clash_pair.size() == 2:
 				dealer = _clash_pair[1] if uid == _clash_pair[0] else _clash_pair[0]
 			elif not event["source"] in ["burn", "bleed", "decay"]:
 				dealer = _last_trigger
