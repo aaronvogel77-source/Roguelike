@@ -237,3 +237,6 @@ Tick an item only when verified (screenshot or test). Newest on top.
   - [x] Sieg-Tabelle mittig (Screenshot)
   - [x] Arkana: Ziffern + Seltenheit für alle; Relikt-Karte größer (Code)
   - [ ] Offen, klein: Wertetafeln Arena ungleich groß, Leviathan-Aura im Notch-Rand, weißer Blitz beim Arkana-Öffnen
+
+## 15.12. Owner (2) – Spielgefühl
+- [ ] Spiel fesselt nicht, kein Balatro-Effekt (Joker ausprobieren, kombinieren, finden). Eintönig, starke Figuren/Items ohne Wow, keine begehrenswerten/seltenen Kombinationswege. Ausführliche Analyse (Balatro + andere Roguelites) und Umbau-Vorschläge; lange und weitgehend bearbeiten; Fragen per Auswahlrunde.
