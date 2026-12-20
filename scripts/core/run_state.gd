@@ -226,8 +226,6 @@ static func new_run(content: ContentDb, seed_value: int, options: Dictionary = {
 	var pages := run._figure_ids_of_rank("page")
 	var random_id: String = pages[run.rng.stream("start").randi_range(0, pages.size() - 1)]
 	run.row[0] = run._new_figure(random_id if start_id == "" or run.salvo else start_id)
-	if run.salvo:
-		run._core_start()
 	if int(upgrades.get("start_level", 0)) > 0:  # crypt upgrade: the first figure starts on level II
 		run.row[0]["xp"] = mini(XP_FOR_LEVEL[1], run.xp_cap())
 	var tarot_ids: Array = run.db.items.get("tarot", [])
@@ -238,6 +236,8 @@ static func new_run(content: ContentDb, seed_value: int, options: Dictionary = {
 		run.hero = {"id": run.occultist["id"], "xp": 0, "talents": []}
 	run.region_order = run._roll_region_order(options.get("coins_first", false))
 	run.region = run.region_order[0]
+	if run.salvo:
+		run._core_start()
 	run._roll_enemy_options()
 	return run
 

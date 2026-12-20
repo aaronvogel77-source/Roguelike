@@ -345,6 +345,14 @@ func _weakest() -> int:
 
 
 func _buy_pack() -> bool:
+	if run.salvo:  # the core: relics first, then Arkana
+		for kind in ["relic", "tarot"]:
+			for i in run.offers.size():
+				var offer: Dictionary = run.offers[i]
+				if not offer.is_empty() and offer["kind"] == kind and int(offer["price"]) <= _spendable() and run.buy_offer(i):
+					log["packs"] += 1
+					return true
+		return false
 	var has_free := run.packs.any(func(p: Dictionary) -> bool: return p.get("free", false))
 	if not has_free and rng.randf() > float(knobs["packs"]):
 		return false
@@ -375,6 +383,24 @@ func _buy_pack() -> bool:
 
 
 func _use_tarots() -> void:
+	if run.salvo:  # the core's Arkana: family cards and the Magician on the first figure, keep the rest simple
+		for guard in 4:
+			var used := false
+			for t in run.tarots.size():
+				var card: String = run.tarots[t]
+				if card in ["hanged_man", "tower"]:
+					continue
+				var target := 0
+				for i in run.row.size():
+					if run.row[i] != null:
+						target = i
+						break
+				if run.use_tarot(t, target):
+					used = true
+					break
+			if not used:
+				return
+		return
 	for guard in 4:
 		if run.tarots.is_empty():
 			return

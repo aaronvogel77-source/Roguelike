@@ -949,7 +949,8 @@ func _resource_boxes(columns: int = 3) -> Control:
 		tr("UI_RES_SOULS") % _run.souls)
 	if _run.souls == 0:
 		souls_box.modulate = Color(1, 1, 1, 0.55)  # nothing to spend: quiet
-	grid.add_child(souls_box)
+	if not _run.salvo:  # the core has no souls
+		grid.add_child(souls_box)
 	grid.add_child(_resource_box("slots", "%d/%d" % [_filled_slots(), _run.slot_count()], tr("UI_BOX_SLOTS"), Palette.PARCHMENT, "",
 		tr("UI_RES_SLOTS") % [_filled_slots(), _run.slot_count()]))
 	return grid
@@ -1071,6 +1072,16 @@ func _shop_counter() -> Control:
 		_shop_slots.append(slot)
 	figures.get_child(0).add_child(figure_row)
 	row.add_child(figures)
+	if _run.salvo:  # the core: relics and Arkana on offer instead of packs
+		var offer_shelf := _shelf(tr("UI_SHOP_OFFERS"))
+		var offer_row := HBoxContainer.new()
+		offer_row.add_theme_constant_override("separation", 14)
+		for i in _run.offers.size():
+			offer_row.add_child(_offer_view(i))
+		offer_shelf.get_child(0).add_child(offer_row)
+		row.add_child(offer_shelf)
+		row.add_child(_shop_actions())
+		return panel
 	# Packs shelf
 	var packs := _shelf(tr("UI_SHOP_PACKS"))
 	var pack_row := HBoxContainer.new()
@@ -1086,6 +1097,12 @@ func _shop_counter() -> Control:
 		_hint_targets["souls"] = soul_view
 	packs.get_child(0).add_child(pack_row)
 	row.add_child(packs)
+	row.add_child(_shop_actions())
+	return panel
+
+
+## Fight, enemy look, reroll and undo at the right end of the counter.
+func _shop_actions() -> Control:
 	# Actions: fight first, then the enemy look, reroll and undo.
 	var actions := VBoxContainer.new()
 	actions.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -1116,8 +1133,7 @@ func _shop_counter() -> Control:
 		skip_boss.add_theme_font_size_override("font_size", 14)
 		small.add_child(skip_boss)
 	actions.add_child(small)
-	row.add_child(actions)
-	return panel
+	return actions
 
 
 ## A framed shelf inside the shop counter with a small heading.
@@ -2918,6 +2934,32 @@ func _pack_view(index: int) -> Control:
 					tr("UI_PACK_CONTENT") % [Items.pack_choice_count(_db, pack), Items.pack_picks(_db, pack)])
 				_detail_panel.show_action(tr("UI_BUY_OPEN") % cost, _on_buy_pack.bind(index), _run.gold >= cost))
 	return box
+
+
+## A core offer: the relic or Arkana card itself; tap = info with "Kaufen".
+func _offer_view(index: int) -> Control:
+	var offer: Dictionary = _run.offers[index]
+	if offer.is_empty():
+		var empty := PanelContainer.new()
+		empty.custom_minimum_size = UnitCard.CARD_SIZE
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(1, 1, 1, 0.03)
+		style.border_color = Color(1, 1, 1, 0.15)
+		style.set_border_width_all(2)
+		style.set_corner_radius_all(10)
+		empty.add_theme_stylebox_override("panel", style)
+		return _with_price(empty, -1, false)
+	var card := ObjectCard.create(_db, {"kind": offer["kind"], "id": offer["id"]}, UnitCard.CARD_SIZE, true)
+	if int(offer["price"]) > _run.gold:
+		card.modulate = Color(0.78, 0.78, 0.78)
+	card.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+			_detail_panel.show_object(card)
+			_detail_panel.show_action(tr("UI_BUY_OFFER") % int(offer["price"]), func() -> void:
+				if _run.buy_offer(index):
+					_detail_panel.hide()
+					_show_stage(), _run.gold >= int(offer["price"])))
+	return _with_price(card, int(offer["price"]), false)
 
 
 func _on_buy_pack(index: int) -> void:

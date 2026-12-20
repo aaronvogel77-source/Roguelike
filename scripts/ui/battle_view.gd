@@ -603,6 +603,8 @@ func _play_events(token: int) -> void:
 				for side_label in _salvo_labels.values():
 					if is_instance_valid(side_label):
 						create_tween().tween_property(side_label, "modulate:a", 0.0, 0.2)
+				if is_instance_valid(_count_box):
+					create_tween().tween_property(_count_box, "modulate:a", 0.35, 0.2)
 				if _turn_plate != null:
 					_turn_plate.visible = true
 				_banner.text = ""
@@ -842,6 +844,12 @@ func _fly_emblem(kind: String, from: Vector2, target_uid: int, flight := 0.3, ar
 ## front, the tally (Kraft × Faktor) counts up over the row with a rising
 ## tone, then both front figures fire at once and the damage follows.
 func _animate_salvos(salvos: Array) -> void:
+	if not _trial.is_empty():  # the core "Summe × Mult": count every step
+		for salvo in salvos:
+			await _animate_core_salvo(salvo)
+		Sound.play("hit_heavy", -3.0)
+		await _stage.strike(int(salvos[0]["shooter"]), _trial_enemy, _stage_speed())
+		return
 	for salvo in salvos:
 		var side := int(salvo["side"])
 		var label := _salvo_label(side)
@@ -872,6 +880,138 @@ func _animate_salvos(salvos: Array) -> void:
 	elif not _trial.is_empty() and shooters.has(0):  # the trial's enemy never strikes back
 		Sound.play("hit_heavy", -3.0)
 		await _stage.strike(shooters[0], _trial_enemy, _stage_speed())
+
+
+## The core count: a blue Summe box and a red Mult box; every figure, family,
+## relic and the hero's rule adds its part with a rising tone, then = damage.
+func _animate_core_salvo(salvo: Dictionary) -> void:
+	_ensure_count_box()
+	_count_box.modulate.a = 1.0
+	_set_count(0, 1.0)
+	_count_result.text = ""
+	var tone := 1.0
+	var relics: Array = _options.get("salvo_mods", {}).get("relics", [])
+	for step in salvo["steps"]:
+		var source := String(step["source"])
+		var summe := float(step["summe"])
+		var mult := float(step["mult"])
+		var xmult := float(step["xmult"])
+		var parts: Array = []
+		if summe != 0.0:
+			parts.append(["%+d" % int(summe), COUNT_BLUE])
+		if mult != 0.0:
+			parts.append(["%s%s %s" % ["+" if mult > 0 else "", NumberFormat.decimal(mult), tr("UI_SALVO_FAKTOR")], COUNT_RED])
+		if xmult != 1.0:
+			parts.append(["×" + NumberFormat.decimal(xmult), COUNT_RED])
+		var actor := _stage.actor(int(step["uid"])) if int(step["uid"]) >= 0 else null
+		if source == "muted":
+			if actor != null and not _skipping:
+				actor.glow(Color(0.4, 0.4, 0.45), 0.3 / _stage_speed())
+			continue
+		var label := ""
+		if source.begins_with("family_"):
+			label = tr("FAMILY_" + source.trim_prefix("family_").to_upper())
+		elif source.begins_with("relic_"):
+			var index := int(source.trim_prefix("relic_"))
+			label = ItemText.relic_name(String(relics[index])) if index < relics.size() else ""
+		elif source == "hero":
+			label = tr("UI_SUM_SOURCE_HERO")
+		elif source.begins_with("rule_"):
+			label = tr("TRIAL_RULE_" + source.trim_prefix("rule_").to_upper())
+		_set_count(int(step["total_summe"]), float(step["total_mult"]))
+		if _skipping:
+			continue
+		if actor != null:
+			actor.glow(Palette.GOLD, 0.3 / _stage_speed())
+			actor.hit(0.1 / _stage_speed())
+		for k in parts.size():
+			var text: String = parts[k][0]
+			if actor == null and label != "":
+				text = label + "  " + text
+			var at := _stage.screen_top(actor.uid) - Vector2(0, 10 + 34 * k) if actor != null else _count_anchor(k)
+			_float_number(text, at, parts[k][1], 40)
+		if parts.is_empty() and label != "":
+			_float_number(label, _count_anchor(0), Palette.GOLD, 26)
+		Sound.play("coins" if summe != 0.0 else "magic", -9.0, tone)
+		tone = minf(tone + 0.06, 1.9)
+		if summe != 0.0:
+			_pop(_count_summe)
+		if mult != 0.0 or xmult != 1.0:
+			_pop(_count_mult)
+		await _wait(0.22)
+	_count_result.text = "= %d" % int(salvo["damage"])
+	_count_result.add_theme_font_size_override("font_size", 44 if int(salvo["damage"]) < 1000 else 56)
+	if not _skipping:
+		Sound.play("bell", -6.0)
+		_pop(_count_result)
+		await _wait(0.4)
+
+
+const COUNT_BLUE := Color("4fa3ff")
+const COUNT_RED := Color("ff5a4a")
+var _count_box: Control
+var _count_summe: Label
+var _count_mult: Label
+var _count_result: Label
+
+
+func _set_count(summe: int, mult: float) -> void:
+	_count_summe.text = str(summe)
+	_count_mult.text = NumberFormat.decimal(snappedf(mult, 0.01))
+
+
+## Where step texts without a figure (family, relic, hero) appear: beside the count.
+func _count_anchor(row_index: int) -> Vector2:
+	var box_rect := _count_box.get_global_rect()
+	return Vector2(box_rect.get_center().x, box_rect.end.y + 70 + 36 * row_index)
+
+
+func _ensure_count_box() -> void:
+	if is_instance_valid(_count_box):
+		return
+	var view := get_viewport_rect().size
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_count_summe = _count_cell(row, COUNT_BLUE)
+	var times := _make_label("×", 34, Color.WHITE)
+	times.add_theme_color_override("font_outline_color", Color.BLACK)
+	times.add_theme_constant_override("outline_size", 6)
+	row.add_child(times)
+	_count_mult = _count_cell(row, COUNT_RED)
+	_count_result = _make_label("", 44, Palette.GOLD)
+	_count_result.add_theme_color_override("font_outline_color", Color.BLACK)
+	_count_result.add_theme_constant_override("outline_size", 8)
+	_count_result.custom_minimum_size = Vector2(150, 0)
+	row.add_child(_count_result)
+	_count_box = row
+	_fx_layer.add_child(row)
+	row.reset_size()
+	row.position = Vector2(view.x / 2.0 - 220.0, FLOAT_MIN_TOP + 46.0)
+	_count_summe.pivot_offset = _count_summe.size / 2
+	_float_rects.append([Rect2(row.position - Vector2(10, 4), Vector2(470, 70)), Time.get_ticks_msec() + 3600000])
+
+
+## A coloured box with a number (Summe blue, Mult red).
+func _count_cell(parent: HBoxContainer, color: Color) -> Label:
+	var panel := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = color.darkened(0.55)
+	style.border_color = color
+	style.set_border_width_all(3)
+	style.set_corner_radius_all(6)
+	style.content_margin_left = 14
+	style.content_margin_right = 14
+	panel.add_theme_stylebox_override("panel", style)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.custom_minimum_size = Vector2(120, 56)
+	var label := _make_label("0", 34, Color.WHITE)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 6)
+	panel.add_child(label)
+	parent.add_child(panel)
+	return label
 
 
 ## "Kraft 12 × Faktor 1,4" (and "× 1,5" when a ×factor joined in).
@@ -1212,7 +1352,7 @@ var _float_labels: Array = []  # the floating texts still on screen
 ## Where floating texts start at the highest: so high that, rising, they
 ## never reach the turn plate (nor the trial's life bar).
 func _float_low() -> float:
-	return FLOAT_MIN_TOP + 56.0 + (44.0 if not _trial.is_empty() else 0.0)
+	return FLOAT_MIN_TOP + 56.0 + (112.0 if not _trial.is_empty() else 0.0)  # trial: under the life bar and the count
 
 
 ## Lowest top edge a floating number may reach (below the turn plate).
@@ -1415,6 +1555,10 @@ func _count(event: Dictionary) -> void:
 			var shares := {}
 			var before := 0
 			for step in event["steps"]:
+				if step.has("source"):  # the core: what a figure put into the Summe
+					if String(step["source"]) == "figure":
+						shares[int(step["uid"])] = int(shares.get(int(step["uid"]), 0)) + maxi(int(step["summe"]), 0)
+					continue
 				shares[int(step["uid"])] = maxi(int(step["kraft"]) - before, 0)
 				before = int(step["kraft"])
 			_salvo_shares[int(event["side"])] = shares

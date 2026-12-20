@@ -370,7 +370,7 @@ func _win_effects() -> void:
 # --- The trial an ante offers -----------------------------------------------------
 
 ## Life of the trial: HP_BASE × HP_GROWTH^(ante − 1), big ×1,5, boss ×2.
-static var HP_BASE := 30.0
+static var HP_BASE := 20.0  # bots 20.12.: Supertester 15 %, most runs end in ante 7–8
 static var HP_GROWTH := 2.5
 const SIZE_FACTOR := [1.0, 1.5, 2.0]
 
