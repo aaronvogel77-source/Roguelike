@@ -246,3 +246,6 @@ Tick an item only when verified (screenshot or test). Newest on top.
 - [x] Figuren wirken vor allem auf Summe (Kraft) und Multiplikator (Faktor), wie Joker in Balatro. (v0.60, Tests)
 - [x] Familien bleiben (Brand/Stäbe, Bluten/Schwerter, Münzen, Kelche), Fähigkeiten passend zur Salve: z. B. Stäbe extra Multiplikator je Stab-Figur, Kelche senken das Boss-Leben je Kelch-Figur usw.
 - [ ] Offen nach Runde 3: Helden-Talente noch nicht auf Kraft/Faktor umgestellt; Heldenkarte zeigt in der Planung noch Leben; eigene Figurengrafiken; Salven-Rahmen von PixelLab.
+
+## 20.12. Owner – Kern wie Balatro
+- [ ] Spiel macht keinen Spaß, zu viel Content, der nicht zusammenspielt. Alles soll sich auf Summe × Multiplikator konzentrieren und sichtbar hochzählen wie bei Balatro. Helden, Fähigkeiten usw. nur auf dieser Grundbasis; keine 100 Fähigkeiten, die nicht zum Kern gehören.
