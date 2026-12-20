@@ -1679,7 +1679,7 @@ FIG_K_HEADSMAN,Henker,Headsman
 ABIL_K_HEADSMAN,×(1 + {v} je frühere Salve) Mult.,×(1 + {v} per earlier salvo) Mult.
 FIG_K_JUDGE,Richter,Judge
 ABIL_K_JUDGE,× Zahl der Familien in der Reihe.,× the number of families in the row.
-RELIC_MIRROR_RELIC_SALVO_DESC,Wirkt wie das Relikt links daneben.,Works like the relic to its left.
+RELIC_MIRROR_RELIC_SALVO_DESC,In der Salve wie das Relikt links daneben.,In the salvo like the relic to its left.
 RELIC_HALO_SALVO_DESC,+1 Platz in der Reihe.,+1 place in the row.
 TAROT_MAGICIAN_SALVO_DESC,Eine Figur steigt eine Stufe auf.,A figure rises one level.
 TAROT_HANGED_MAN_SALVO_DESC,Verkaufe eine Figur für den doppelten Preis.,Sell a figure for twice its price.

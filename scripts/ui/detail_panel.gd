@@ -376,6 +376,9 @@ func _fill_stat_row(snapshot: Dictionary) -> void:
 func _fill_items_row(figure: Dictionary, sources: Array) -> void:
 	for child in _items_row.get_children():
 		child.queue_free()
+	_items_row.visible = not ItemText.salvo  # the core has no equipment or blessing places
+	if ItemText.salvo:
+		return
 	# Fixed places like the hero: weapon, blessing, then the extra places
 	# (level III, fusion stages) for Strength cards. Empty places stay empty boxes.
 	var objects: Array = [[], []]  # [emblem kind, colour] or [] for an empty place

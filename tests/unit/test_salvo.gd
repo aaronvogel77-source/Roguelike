@@ -212,3 +212,28 @@ func test_heroes_start_rules() -> void:
 	var normal := RunState.new_run(_db, 11)
 	assert_false(normal.salvo)
 	assert_false(normal.enemy_options[0].get("trial", false))
+
+
+func test_muted_family_gives_no_bonus() -> void:
+	var s := _first([_plain("a", 1, "wands"), _plain("b", 1, "wands")], 0, {}, {"rules": ["mute_wands"]})
+	assert_almost_eq(float(s["mult"]), 1.0, 0.001)
+
+
+func test_extra_places_stay_after_bosses() -> void:
+	var run := RunState.new_run(_db, 11, {"salvo": true})
+	run._gain_core_relic("halo")
+	var places := run.row.size()
+	for boss in 3:
+		run.fight = 2
+		run.chosen_enemy = {"kind": "boss", "bonus": 2}
+		run.stage = RunState.Stage.PLANNING
+		run.apply_battle_result({"victory": true, "outcome": BattleSimulator.Outcome.WIN, "gold_after": run.gold, "events": []})
+		run.open_pack = {}
+	assert_eq(run.row.size(), mini(places + 3, run.core_max_slots() + 1))
+
+
+func test_core_ignores_old_hero_values() -> void:
+	var lucky := RunState.new_run(_db, 11, {"salvo": true, "occultist": "fortune_knight"})
+	assert_eq(lucky.gold, RunState.START_GOLD)
+	assert_eq(lucky.row.size(), RunState.START_SLOTS)
+	assert_false(lucky.can_skip_boss())

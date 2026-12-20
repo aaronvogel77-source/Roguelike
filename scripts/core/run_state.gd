@@ -248,6 +248,12 @@ func _core_start() -> void:
 	hero = {}  # the hero is a rule, not a figure
 	tarots.clear()
 	tarot_ranks.clear()
+	# The old hero values and crypt upgrades do not act in the core (supervisor 20.12.).
+	gold = START_GOLD
+	row.resize(START_SLOTS)
+	for i in range(1, row.size()):
+		row[i] = null
+	row[0]["xp"] = 0
 	var id := String(occultist.get("id", ""))
 	match id:
 		"usurer":
@@ -626,6 +632,8 @@ func move(from_index: int, to_index: int) -> bool:
 		target["xp"] = mini(combined, xp_cap())
 		if int(row[from_index].get("grown_attack", 0)) > 0:  # Grabräuber: the growth stays
 			target["grown_attack"] = int(target.get("grown_attack", 0)) + int(row[from_index]["grown_attack"])
+		if float(row[from_index].get("grown_mult", 0.0)) > 0.0:
+			target["grown_mult"] = float(target.get("grown_mult", 0.0)) + float(row[from_index]["grown_mult"])
 		if row[from_index].has("equipment") and stash.size() < MAX_STASH:  # not lost in the merge
 			stash.append(row[from_index]["equipment"])
 		row[from_index] = null
@@ -752,6 +760,8 @@ func skip_fight() -> bool:
 ## Skips an act boss by sacrificing a figure (no slot, no souls).
 ## The last boss of the run cannot be skipped.
 func can_skip_boss() -> bool:
+	if salvo:
+		return false  # the core: a boss and its rule cannot be skipped
 	return stage == Stage.PLANNING and is_boss_fight() and act < ACTS
 
 
@@ -1498,9 +1508,10 @@ func _use_arkana(tarot_index: int, row_index: int, card: String) -> bool:
 				gold += sell_value(figure) * 2
 				row[row_index] = null
 				run_stats["sold"] = int(run_stats.get("sold", 0)) + 1
-			"world":  # one more place
-				if row.size() >= core_max_slots() + 1:
+			"world":  # one more place, on top of the bosses' places
+				if int(flags.get("extra_slots", 0)) >= 2:
 					return false
+				flags["extra_slots"] = int(flags.get("extra_slots", 0)) + 1
 				row.append(null)
 			"tower":  # a figure gone, a random relic
 				var free_relics := TrialSimulator.RELICS.filter(func(r: String) -> bool: return not r in relics)
@@ -1781,7 +1792,7 @@ func _core_after_win() -> Stage:
 	var boss := is_boss_fight()
 	if boss:
 		flags["bosses"] = int(flags.get("bosses", 0)) + 1
-		if row.size() < core_max_slots():
+		if row.size() < core_max_slots() + int(flags.get("extra_slots", 0)):
 			row.append(null)
 			last_income["slot"] = true
 	fight += 1
@@ -2224,7 +2235,8 @@ func buy_offer(index: int) -> bool:
 ## A relic of the core; the Heiligenschein (core: "+1 place") opens a place at once.
 func _gain_core_relic(id: String) -> void:
 	relics.append(id)
-	if id == "halo" and row.size() < core_max_slots() + 1:
+	if id == "halo":  # one more place, on top of the bosses' places
+		flags["extra_slots"] = int(flags.get("extra_slots", 0)) + 1
 		row.append(null)
 
 

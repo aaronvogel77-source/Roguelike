@@ -93,6 +93,9 @@ func _new_run(occultist: String = "novice") -> void:
 	var options := _meta.run_options(_db, occultist)
 	options["coins_first"] = Guide.active()  # the guided first run starts in the coins
 	options["salvo"] = MetaView.salvo_mode or _url_flag("salvo")  # Salven-Prototyp
+	if options["salvo"]:  # the core: every hero is a start rule, no stakes
+		options["occultist"] = occultist
+		options["stake"] = 0
 	_run = RunState.new_run(_db, seed_value, options)
 	ItemText.salvo = _run.salvo
 	if _url_flag("rich"):  # testing: "?rich=1" starts with 200 gold
@@ -263,8 +266,8 @@ func _show_region_intro() -> void:
 	var lines := VBoxContainer.new()
 	lines.add_theme_constant_override("separation", 6)
 	info.add_child(lines)
-	# Only the region blessing (the rest shows itself in the fights).
-	var line := _rich_line(tr("BLESSING_" + _run.region.to_upper()), 24)
+	# Only the region blessing (the rest shows itself in the fights); the core has none.
+	var line := _rich_line(tr("UI_SALVO_MODE_DESC") if _run.salvo else tr("BLESSING_" + _run.region.to_upper()), 24)
 	line.custom_minimum_size = Vector2(760, 0)
 	lines.add_child(line)
 	column.add_child(info)
@@ -930,7 +933,8 @@ var _debug_open := false
 func _add_resource_chips(bar: Control) -> void:
 	bar.add_child(_resource_chip("coin", str(_run.gold), Palette.GOLD, _gold_explanation(),
 		"+%d" % _run.interest() if _run.interest() > 0 else ""))
-	bar.add_child(_resource_chip("soul", str(_run.souls), Emblem.COLORS["soul"], tr("UI_RES_SOULS") % _run.souls))
+	if not _run.salvo:  # the core has no souls
+		bar.add_child(_resource_chip("soul", str(_run.souls), Emblem.COLORS["soul"], tr("UI_RES_SOULS") % _run.souls))
 	bar.add_child(_resource_chip("slots", "%d/%d" % [_filled_slots(), _run.slot_count()], Palette.PARCHMENT,
 		tr("UI_RES_SLOTS") % [_filled_slots(), _run.slot_count()]))
 
@@ -1206,8 +1210,10 @@ func _item_shelf() -> Control:
 	var side := 48.0 if two_lines else 60.0
 	if two_lines:
 		column.add_theme_constant_override("separation", 6)
-	for group in [["relic", _run.relic_slots, _run.relics], ["tarot", RunState.MAX_TAROTS, _run.tarots],
-			["pact", RunState.MAX_PACTS, _run.pacts], ["equipment", RunState.MAX_STASH, _run.stash]]:
+	var shelf_groups: Array = [["relic", _run.relic_slots, _run.relics], ["tarot", RunState.MAX_TAROTS, _run.tarots]]
+	if not _run.salvo:  # the core has no pacts and no equipment
+		shelf_groups.append_array([["pact", RunState.MAX_PACTS, _run.pacts], ["equipment", RunState.MAX_STASH, _run.stash]])
+	for group in shelf_groups:
 		# At most three places per line: more relic places (crown) add a second
 		# line instead of widening the shelf and shrinking the figure row.
 		var row: HBoxContainer = null
@@ -1256,6 +1262,14 @@ func _stash_slot(index: int, item: Dictionary, side: float) -> Control:
 
 ## The chosen enemy band as a window (the planning screen shows only your team).
 func _show_enemy_popup() -> void:
+	if _run.salvo:  # the core: the trial's life and rule
+		var option: Dictionary = _run.chosen_enemy
+		var lines: Array = ["%s %d" % [tr("UI_TRIAL_LIFE"), int(option.get("hp", 0))]]
+		lines.append_array(_trial_lines(option))
+		var face := String(option.get("team", [{}])[0].get("def_id", "")) if not option.get("team", []).is_empty() else ""
+		var name_key := "BOSS_" + String(option.get("boss_id", "")).to_upper() if option.get("boss_id", "") != "" else "ENEMY_" + face.to_upper()
+		_detail_panel.show_message(tr(name_key), "\n".join(lines))
+		return
 	var overlay := ColorRect.new()
 	overlay.color = Color(0, 0, 0, 0.8)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -4159,6 +4173,16 @@ func _class_text(extra_def := "") -> String:
 		var text := "%s %d" % [tr("FAMILY_" + suit.to_upper()), count]
 		if level > 0:
 			text += " · " + tr("UI_LEVEL_ROMAN") % ["", "I", "II", "III", "IV", "V", "VI", "VII"][clampi(level + 1, 1, 7)]
+		var seen := mini(_run.gold, TrialSimulator.GOLD_SEEN_CAP)
+		match suit:  # what the family adds right now (the same as in the salvo)
+			"coins":
+				text += " · +%d %s" % [(seen / 10) * count + level * (seen / 5), tr("UI_SALVO_KRAFT")]
+			"wands":
+				text += " · +%d %s" % [count * (1 + level), tr("UI_SALVO_FAKTOR")]
+			"cups":
+				text += " · +%d %s" % [count * (4 + 3 * level), tr("UI_SALVO_KRAFT")]
+			"swords":
+				text += " · ×%s" % NumberFormat.decimal(snappedf(1.0 + 0.05 * count * (1 + level), 0.01))
 		parts.append("[color=#%s]%s[/color]" % [(Emblem.COLORS["suit_" + suit] as Color).lightened(0.25).to_html(false), text])
 	return "   ".join(parts)
 

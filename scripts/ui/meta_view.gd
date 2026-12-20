@@ -210,7 +210,7 @@ func _slider(value: float) -> HSlider:
 func _build_occultists(column: VBoxContainer) -> void:
 	column.add_child(_header(tr("UI_CHOOSE_OCCULTIST")))
 	if salvo_mode:
-		var note := _label(tr("UI_SALVO_MODE") + ": " + tr("UI_SALVO_MODE_DESC"), 20, Palette.GOLD)
+		var note := _label(tr("UI_SALVO_MODE_DESC"), 20, Palette.GOLD)
 		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		column.add_child(note)
 	if _has_save:
@@ -588,7 +588,7 @@ const ROMAN := ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII"]
 
 func _hero_card(entry: Dictionary) -> Control:
 	var id: String = entry["id"]
-	var owned := id in _meta.occultists
+	var owned := id in _meta.occultists or salvo_mode  # the core: every hero is a start rule to try
 	var card := _panel(Vector2(260, 250), Palette.GOLD if owned else Color(1, 1, 1, 0.2))
 	var box := _box(card)
 	var picture := _hero_picture(id, owned)

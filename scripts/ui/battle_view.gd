@@ -902,7 +902,7 @@ func _animate_core_salvo(salvo: Dictionary) -> void:
 		if mult != 0.0:
 			parts.append(["%s%s %s" % ["+" if mult > 0 else "", NumberFormat.decimal(mult), tr("UI_SALVO_FAKTOR")], COUNT_RED])
 		if xmult != 1.0:
-			parts.append(["×" + NumberFormat.decimal(xmult), COUNT_RED])
+			parts.append(["×" + NumberFormat.decimal(xmult), COUNT_XMULT])
 		var actor := _stage.actor(int(step["uid"])) if int(step["uid"]) >= 0 else null
 		if source == "muted":
 			if actor != null and not _skipping:
@@ -929,7 +929,7 @@ func _animate_core_salvo(salvo: Dictionary) -> void:
 			if actor == null and label != "":
 				text = label + "  " + text
 			var at := _stage.screen_top(actor.uid) - Vector2(0, 10 + 34 * k) if actor != null else _count_anchor(k)
-			_float_number(text, at, parts[k][1], 40)
+			_float_number(text, at, parts[k][1], 52 if parts[k][1] == COUNT_XMULT else 40)
 		if parts.is_empty() and label != "":
 			_float_number(label, _count_anchor(0), Palette.GOLD, 26)
 		Sound.play("coins" if summe != 0.0 else "magic", -9.0, tone)
@@ -948,7 +948,8 @@ func _animate_core_salvo(salvo: Dictionary) -> void:
 
 
 const COUNT_BLUE := Color("4fa3ff")
-const COUNT_RED := Color("ff5a4a")
+const COUNT_RED := Color("ff6a5a")
+const COUNT_XMULT := Color("ffb0a0")  # ×Mult: brighter and bigger than +Mult
 var _count_box: Control
 var _count_summe: Label
 var _count_mult: Label

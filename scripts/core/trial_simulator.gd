@@ -16,7 +16,7 @@ const PLAYER := BattleSimulator.PLAYER
 const ENEMY := BattleSimulator.ENEMY
 const SALVOS := 4
 ## Gold counts for figures at most this much.
-const GOLD_SEEN_CAP := 200
+const GOLD_SEEN_CAP := 150  # the same as the gold box says
 const SUITS := ["coins", "wands", "cups", "swords"]
 ## Boss rules (§10.6).
 const BOSS_RULES := ["mute_coins", "mute_wands", "mute_cups", "mute_swords", "half_mult", "front_mute",
@@ -42,6 +42,7 @@ var _rng := RandomNumberGenerator.new()
 var _row: Array = []  # [{unit, def, level, summe, rule, grown}] index 0 = front
 var _enemy: BattleUnit
 var _families := {}
+var _real_families := {}  # without the Zwielicht merging (Reinheit, Richter)
 var _salvos := SALVOS
 
 
@@ -79,11 +80,18 @@ func _run(player_team: Array, enemy_team: Array, player_gold: int, options: Dict
 		_row.append({"unit": unit, "def": definition, "level": level, "summe": summe,
 			"rule": definition.get("ability", {}) if definition.get("salvo", false) else {},
 			"grown": float(entry.get("figure", {}).get("grown_mult", 0.0))})
-	_families = family_counts(_row.map(func(r: Dictionary) -> BattleUnit: return r["unit"]))
-	if "twilight_seal" in relics:  # Zwielicht: twin families count together
+	# Families of the figures that take part (a muted family does not count, boss 15.12.).
+	var muted_now := _muted()
+	var active: Array = []
+	for i in _row.size():
+		if not i in muted_now:
+			active.append(_row[i]["unit"])
+	_real_families = family_counts(active)
+	_families = _real_families.duplicate()
+	if "twilight_seal" in relics:  # Zwielicht: twin families count together for the family bonus
 		var merged := {}
 		for suit in SUITS:
-			merged[suit] = int(_families.get(suit, 0)) + int(_families.get(TWINS[suit], 0))
+			merged[suit] = int(_real_families.get(suit, 0)) + int(_real_families.get(TWINS[suit], 0))
 		_families = merged
 	var face: Dictionary = enemy_team[0].get("def", enemy_team[0]) if not enemy_team.is_empty() else {"id": "beggar_ghost", "attack": 0, "health": 1}
 	_enemy = BattleUnit.from_definition(face, ENEMY, 100, 1)
@@ -260,7 +268,7 @@ func _figure(r: Dictionary, i: int) -> void:
 		"ramp_xmult":  # Henker: ×(1 + v per earlier salvo)
 			xmult *= 1.0 + v * (turn - 1)
 		"xmult_families":  # Richter: × the number of families in the row
-			xmult *= maxf(float(_families.keys().filter(func(s: String) -> bool: return int(_families[s]) > 0).size()), 1.0)
+			xmult *= maxf(float(_real_families.keys().filter(func(s: String) -> bool: return int(_real_families[s]) > 0).size()), 1.0)
 	_step("figure", unit.uid, summe, mult, xmult)
 
 
@@ -302,7 +310,7 @@ func _relic(id: String, index: int) -> void:
 		"crown_jewel":
 			_step(source, -1, 0.0, 2.0 * relics.size(), 1.0)
 		"royal_court":  # Reinheit: all figures one family
-			var used := _families.keys().filter(func(s: String) -> bool: return int(_families[s]) > 0).size()
+			var used := _real_families.keys().filter(func(s: String) -> bool: return int(_real_families[s]) > 0).size()
 			if used == 1:
 				_step(source, -1, 0.0, 6.0, 1.0)
 		"fools_mask":
