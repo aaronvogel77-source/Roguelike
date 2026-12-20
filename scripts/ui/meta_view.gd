@@ -598,7 +598,7 @@ func _hero_card(entry: Dictionary) -> Control:
 	var hero_name: String = tr("OCC_" + id.to_upper()) + (("  · " + ROMAN[won_stake]) if won_stake > 0 else "")
 	box.add_child(_text_label(hero_name, 18, Palette.GOLD if owned else Palette.MUTED))
 	# One short line instead of the full rule (the rule is in the portrait gallery).
-	box.add_child(_text_label(tr("OCC_" + id.to_upper() + "_TAG"), 16, Palette.PARCHMENT if owned else Palette.MUTED))
+	box.add_child(_text_label(tr("OCC_" + id.to_upper() + ("_CORE" if salvo_mode else "_TAG")), 16, Palette.PARCHMENT if owned else Palette.MUTED))
 	if owned:
 		box.add_child(_button(tr("UI_CHOOSE"), Vector2(170, 48), func() -> void: start_run.emit(id)))
 	else:

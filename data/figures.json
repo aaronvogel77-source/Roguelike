@@ -1529,324 +1529,386 @@
       "ascended": true
     },
     {
-      "id": "sv_coin_squire",
+      "id": "k_coin_squire",
       "suit": "coins",
       "rank": "page",
-      "attack": 3,
+      "attack": 4,
       "health": 1,
       "salvo": true,
-      "class": "warden",
       "art": "coin_squire",
       "ability": {
-        "effect": "kraft_per_gold",
-        "values": [
-          10,
-          12,
-          15
-        ],
         "trigger": "salvo",
-        "target": "self"
+        "target": "self",
+        "effect": "summe_per_gold",
+        "values": [
+          1,
+          1.5,
+          2
+        ]
       }
     },
     {
-      "id": "sv_gold_witch",
+      "id": "k_gold_scales",
+      "suit": "coins",
+      "rank": "page",
+      "attack": 2,
+      "health": 1,
+      "salvo": true,
+      "art": "golden_scales",
+      "ability": {
+        "trigger": "salvo",
+        "target": "self",
+        "effect": "mult",
+        "values": [
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "id": "k_interest_witch",
       "suit": "coins",
       "rank": "knight",
       "attack": 1,
       "health": 1,
       "salvo": true,
-      "class": "witch",
-      "art": "golden_scales",
+      "art": "gold_armored",
       "ability": {
-        "effect": "faktor_per_suit",
-        "suit": "coins",
-        "values": [
-          0.3,
-          0.4,
-          0.5
-        ],
         "trigger": "salvo",
-        "target": "self"
+        "target": "self",
+        "effect": "mult_per_gold",
+        "values": [
+          1,
+          1.5,
+          2
+        ]
       }
     },
     {
-      "id": "sv_grave_robber",
+      "id": "k_grave_robber",
       "suit": "coins",
       "rank": "queen",
       "attack": 2,
       "health": 1,
       "salvo": true,
-      "class": "undead",
       "art": "corpse_pawner",
       "ability": {
-        "effect": "grow_on_win",
-        "values": [
-          2,
-          3,
-          4
-        ],
         "trigger": "salvo",
-        "target": "self"
+        "target": "self",
+        "effect": "grow_mult",
+        "values": [
+          1,
+          1.5,
+          2
+        ]
       }
     },
     {
-      "id": "sv_usurer",
+      "id": "k_usurer",
       "suit": "coins",
       "rank": "king",
       "attack": 0,
       "health": 1,
       "salvo": true,
-      "class": "merchant",
       "art": "king_midas",
       "ability": {
-        "effect": "mult_gold",
-        "values": [
-          40,
-          35,
-          30
-        ],
         "trigger": "salvo",
-        "target": "self"
+        "target": "self",
+        "effect": "xmult_gold",
+        "values": [
+          50,
+          40,
+          30
+        ]
       }
     },
     {
-      "id": "sv_torch_knight",
+      "id": "k_spark_bearer",
       "suit": "wands",
       "rank": "page",
       "attack": 3,
       "health": 1,
       "salvo": true,
-      "class": "warden",
-      "art": "enraged_one",
-      "ability": {
-        "effect": "front_burn",
-        "values": [
-          3,
-          4,
-          5
-        ],
-        "trigger": "salvo",
-        "target": "self"
-      }
-    },
-    {
-      "id": "sv_ember_weaver",
-      "suit": "wands",
-      "rank": "knight",
-      "attack": 1,
-      "health": 1,
-      "salvo": true,
-      "class": "witch",
-      "art": "mistress_of_embers",
-      "ability": {
-        "effect": "mult_per_burn",
-        "values": [
-          0.05,
-          0.07,
-          0.1
-        ],
-        "trigger": "salvo",
-        "target": "self"
-      }
-    },
-    {
-      "id": "sv_ash_ghost",
-      "suit": "wands",
-      "rank": "knight",
-      "attack": 2,
-      "health": 1,
-      "salvo": true,
-      "class": "undead",
-      "art": "ash_king",
-      "ability": {
-        "effect": "ramp_kraft",
-        "values": [
-          3,
-          4,
-          5
-        ],
-        "trigger": "salvo",
-        "target": "self"
-      }
-    },
-    {
-      "id": "sv_spark_peddler",
-      "suit": "wands",
-      "rank": "page",
-      "attack": 2,
-      "health": 1,
-      "salvo": true,
-      "class": "merchant",
       "art": "spark_bearer",
       "ability": {
-        "effect": "gold_if_burning",
-        "values": [
-          1,
-          1,
-          2
-        ],
         "trigger": "salvo",
-        "target": "self"
+        "target": "self",
+        "effect": "mult",
+        "values": [
+          3,
+          4,
+          5
+        ]
       }
     },
     {
-      "id": "sv_cup_warden",
-      "suit": "cups",
+      "id": "k_torch_knight",
+      "suit": "wands",
       "rank": "page",
+      "attack": 5,
+      "health": 1,
+      "salvo": true,
+      "art": "enraged_one",
+      "ability": {
+        "trigger": "salvo",
+        "target": "self",
+        "effect": "front_mult",
+        "values": [
+          4,
+          6,
+          8
+        ]
+      }
+    },
+    {
+      "id": "k_ember_weaver",
+      "suit": "wands",
+      "rank": "knight",
+      "attack": 1,
+      "health": 1,
+      "salvo": true,
+      "art": "mistress_of_embers",
+      "ability": {
+        "trigger": "salvo",
+        "target": "self",
+        "effect": "mult_per_suit",
+        "values": [
+          1,
+          1.5,
+          2
+        ],
+        "suit": "wands"
+      }
+    },
+    {
+      "id": "k_ash_ghost",
+      "suit": "wands",
+      "rank": "queen",
       "attack": 2,
       "health": 1,
       "salvo": true,
-      "class": "warden",
-      "art": "altar_server",
+      "art": "ash_king",
       "ability": {
-        "effect": "half_behind",
-        "values": [
-          0.5,
-          0.75,
-          1.0
-        ],
         "trigger": "salvo",
-        "target": "self"
+        "target": "self",
+        "effect": "ramp_mult",
+        "values": [
+          2,
+          3,
+          4
+        ]
       }
     },
     {
-      "id": "sv_curse_maid",
+      "id": "k_phoenix",
+      "suit": "wands",
+      "rank": "king",
+      "attack": 0,
+      "health": 1,
+      "salvo": true,
+      "art": "ember_smith",
+      "ability": {
+        "trigger": "salvo",
+        "target": "self",
+        "effect": "phoenix",
+        "values": [
+          1.5,
+          1.75,
+          2
+        ]
+      }
+    },
+    {
+      "id": "k_altar_server",
+      "suit": "cups",
+      "rank": "page",
+      "attack": 8,
+      "health": 1,
+      "salvo": true,
+      "art": "altar_server",
+      "ability": {
+        "trigger": "salvo",
+        "target": "self",
+        "effect": "none",
+        "values": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "k_cup_warden",
+      "suit": "cups",
+      "rank": "page",
+      "attack": 3,
+      "health": 1,
+      "salvo": true,
+      "art": "chalice_of_return",
+      "ability": {
+        "trigger": "salvo",
+        "target": "self",
+        "effect": "summe_behind",
+        "values": [
+          1,
+          1.5,
+          2
+        ]
+      }
+    },
+    {
+      "id": "k_spring_nymph",
       "suit": "cups",
       "rank": "knight",
       "attack": 1,
       "health": 1,
       "salvo": true,
-      "class": "witch",
       "art": "well_witch",
       "ability": {
-        "effect": "vuln",
-        "values": [
-          0.1,
-          0.15,
-          0.2
-        ],
         "trigger": "salvo",
-        "target": "self"
+        "target": "self",
+        "effect": "summe_per_suit",
+        "values": [
+          3,
+          4,
+          5
+        ],
+        "suit": "cups"
       }
     },
     {
-      "id": "sv_drowned_bride",
+      "id": "k_drowned_bride",
       "suit": "cups",
       "rank": "queen",
       "attack": 2,
       "health": 1,
       "salvo": true,
-      "class": "undead",
-      "art": "chalice_of_return",
+      "art": "drowned_king",
       "ability": {
-        "effect": "mult_per_sold",
-        "values": [
-          0.1,
-          0.15,
-          0.2
-        ],
         "trigger": "salvo",
-        "target": "self"
+        "target": "self",
+        "effect": "grow_summe_sold",
+        "values": [
+          5,
+          7,
+          10
+        ]
       }
     },
     {
-      "id": "sv_wine_merchant",
+      "id": "k_grail",
       "suit": "cups",
-      "rank": "page",
-      "attack": 2,
+      "rank": "king",
+      "attack": 0,
       "health": 1,
       "salvo": true,
-      "class": "merchant",
       "art": "blood_drinker",
       "ability": {
-        "effect": "gold_per_unused",
-        "values": [
-          1,
-          1,
-          2
-        ],
         "trigger": "salvo",
-        "target": "self"
+        "target": "self",
+        "effect": "summe_double",
+        "values": [
+          2,
+          2.5,
+          3
+        ]
       }
     },
     {
-      "id": "sv_blade_knight",
+      "id": "k_blade_apprentice",
       "suit": "swords",
       "rank": "page",
       "attack": 4,
       "health": 1,
       "salvo": true,
-      "class": "warden",
       "art": "blade_apprentice",
       "ability": {
-        "effect": "back_kraft",
-        "values": [
-          5,
-          7,
-          10
-        ],
         "trigger": "salvo",
-        "target": "self"
+        "target": "self",
+        "effect": "xmult",
+        "values": [
+          1.1,
+          1.15,
+          1.2
+        ]
       }
     },
     {
-      "id": "sv_blood_reader",
+      "id": "k_blade_knight",
+      "suit": "swords",
+      "rank": "page",
+      "attack": 6,
+      "health": 1,
+      "salvo": true,
+      "art": "cutthroat",
+      "ability": {
+        "trigger": "salvo",
+        "target": "self",
+        "effect": "back_summe",
+        "values": [
+          6,
+          9,
+          12
+        ]
+      }
+    },
+    {
+      "id": "k_blood_reader",
       "suit": "swords",
       "rank": "knight",
       "attack": 1,
       "health": 1,
       "salvo": true,
-      "class": "witch",
       "art": "clear_blade",
       "ability": {
-        "effect": "after_bleed",
-        "values": [
-          3,
-          4,
-          5
-        ],
         "trigger": "salvo",
-        "target": "self"
+        "target": "self",
+        "effect": "xmult_per_suit",
+        "values": [
+          0.1,
+          0.15,
+          0.2
+        ],
+        "suit": "swords"
       }
     },
     {
-      "id": "sv_headsman",
+      "id": "k_headsman",
       "suit": "swords",
       "rank": "queen",
       "attack": 3,
       "health": 1,
       "salvo": true,
-      "class": "undead",
       "art": "executioner",
       "ability": {
-        "effect": "ramp_mult",
+        "trigger": "salvo",
+        "target": "self",
+        "effect": "ramp_xmult",
         "values": [
           0.25,
           0.35,
           0.5
-        ],
-        "trigger": "salvo",
-        "target": "self"
+        ]
       }
     },
     {
-      "id": "sv_mirror_merchant",
+      "id": "k_judge",
       "suit": "swords",
       "rank": "king",
       "attack": 0,
       "health": 1,
       "salvo": true,
-      "class": "merchant",
       "art": "the_judge",
       "ability": {
-        "effect": "copy_behind",
+        "trigger": "salvo",
+        "target": "self",
+        "effect": "xmult_families",
         "values": [
           1,
           1,
           1
-        ],
-        "trigger": "salvo",
-        "target": "self"
+        ]
       }
     }
   ]

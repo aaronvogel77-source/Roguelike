@@ -11,19 +11,17 @@ static func player_team(run: RunState, with_hero := false) -> Array:
 	for figure in run.row:
 		if figure != null:
 			team.append(_figure_entry(run, figure))
+	if run.salvo:  # the core "Summe × Mult": figures only, relics act in the trial
+		return team
 	_apply_ritual_circle(run, team)
 	if "twilight_seal" in run.effective_relics():
 		_apply_twilight(team)
-	if not run.salvo:  # Salven-Prototyp: the classes take the place of the family bonuses
-		_apply_suit_bonus(team)
+	_apply_suit_bonus(team)
 	# The hero fights like a figure: region blessing, relics and pacts act on it too.
 	if with_hero:
 		var hero := hero_entry(run)
 		if not hero.is_empty():
 			team.push_front(hero)
-	if run.salvo:  # Salven-Prototyp: relics and pacts act on Kraft and Faktor (SalvoItems)
-		SalvoItems.apply(run, team)
-		return team
 	_apply_region_blessing(run, team)
 	_apply_relics(run, team)
 	_apply_pacts(run, team)
@@ -582,8 +580,8 @@ static func status_bonus(run: RunState) -> Dictionary:
 ## Extra gold after a won battle: relics, pacts and equipment drawbacks.
 static func gold_after_win(run: RunState) -> int:
 	var extra := 2 if "beggars_bowl" in run.effective_relics() else 0
-	if run.salvo and int(salvo_classes(run).get("merchant", 0)) >= 2:  # Händler 2
-		extra += 2
+	if run.salvo and "beggars_bowl" in run.relics:  # core: the Bettlerschale pays 3
+		extra += 1
 	if "abyss_hoard" in run.effective_relics():  # +1 gold per endless ante (at most 8)
 		extra += mini(roundi(maxi(run.act - RunState.ACTS, 0) * run.relic_power("abyss_hoard")), 8)
 	extra += int(run.hero_talent_sum("win_gold", "amount"))
@@ -620,16 +618,6 @@ static func _apply_region_blessing(run: RunState, team: Array) -> void:
 static func _ability(trigger: String, target: String, effect: String, value: Variant) -> Dictionary:
 	# Object abilities keep their value on every level and ignore "ability ×".
 	return {"trigger": trigger, "target": target, "effect": effect, "values": [value, value, value], "gear": true}
-
-
-## Salven-Prototyp: distinct row figures per class.
-static func salvo_classes(run: RunState) -> Dictionary:
-	var defs: Array = []
-	for figure in run.row:
-		if figure != null and run.db.figures.has(figure["def_id"]):
-			defs.append(run.db.figures[figure["def_id"]])
-	return BattleSimulator.count_classes(defs)
-
 
 
 ## Salven-Prototyp: team-wide salvo modifiers (relics, pacts; SalvoItems) and

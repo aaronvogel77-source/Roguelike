@@ -2663,7 +2663,7 @@ func _velvet() -> Control:
 func _merge_gain_text(figure: Dictionary, extra_xp := 0) -> String:
 	var level := _run.figure_level(figure)
 	var xp := int(figure["xp"])
-	var after := mini(xp + extra_xp + RunState.XP_PER_DUPLICATE, _run.xp_cap())
+	var after := mini(xp + extra_xp + _run.dup_xp(), _run.xp_cap())
 	var probe := figure.duplicate()
 	probe["xp"] = after
 	var new_level := _run.figure_level(probe)
@@ -4097,28 +4097,28 @@ func _suit_bonus_text(extra_suit: String = "", extra_def := "") -> String:
 	return tr("UI_SUIT_BONUS_LINE") % " · ".join(parts)
 
 
-## Salven-Prototyp: the row's classes, "Ritter 2/4 · Hexe 1/2"; reached tiers
-## shine gold (with a dragged figure counted in as a preview).
+## The core: the row's families, their count and level ("Stäbe 2 · Stufe 1").
 func _class_text(extra_def := "") -> String:
-	var counts := TeamBuilder.salvo_classes(_run)
+	var counts := {}
+	for figure in _run.row:
+		if figure != null:
+			for suit in _run.figure_suits(figure):
+				counts[suit] = int(counts.get(suit, 0)) + 1
 	if extra_def != "" and _db.figures.has(extra_def):
-		var already := false
-		for figure in _run.row:
-			if figure != null and figure["def_id"] == extra_def:
-				already = true
-		var klass := String(_db.figures[extra_def].get("class", ""))
-		if klass != "" and not already:
-			counts[klass] = int(counts.get(klass, 0)) + 1
+		var suit := String(_db.figures[extra_def].get("suit", ""))
+		counts[suit] = int(counts.get(suit, 0)) + 1
+	var levels: Dictionary = _run.flags.get("family_levels", {})
 	var parts: Array = []
-	for klass in BattleSimulator.CLASS_IDS:
-		var count := int(counts.get(klass, 0))
-		if count <= 0:
+	for suit in TrialSimulator.SUITS:
+		var count := int(counts.get(suit, 0))
+		var level := int(levels.get(suit, 0))
+		if count <= 0 and level <= 0:
 			continue
-		var goal := 2 if count < 2 else 4
-		var color := Palette.GOLD if count >= 2 else Palette.MUTED
-		parts.append("%s [color=#%s]%s  %d/%d[/color]" % [Keywords.icon("class_" + klass, 22), color.to_html(false),
-			tr("CLASS_" + klass.to_upper()), count, goal])
-	return "  ·  ".join(parts)
+		var text := "%s %d" % [tr("FAMILY_" + suit.to_upper()), count]
+		if level > 0:
+			text += " · " + tr("UI_LEVEL_ROMAN") % ["", "I", "II", "III", "IV", "V", "VI", "VII"][clampi(level + 1, 1, 7)]
+		parts.append("[color=#%s]%s[/color]" % [(Emblem.COLORS["suit_" + suit] as Color).lightened(0.25).to_html(false), text])
+	return "   ".join(parts)
 
 
 func _footer_text() -> String:

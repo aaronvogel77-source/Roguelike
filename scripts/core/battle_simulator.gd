@@ -81,7 +81,7 @@ static func preview_unit(entry: Dictionary, side: int) -> BattleUnit:
 	var unit := BattleSimulator.new()._make_unit(entry, side)
 	var definition: Dictionary = entry.get("def", entry)
 	if definition.get("salvo", false):  # Salven-Prototyp: the card shows the trial's Kraft
-		unit.attack = TrialSimulator.kraft_of(entry, definition, int(entry.get("level", 1)))
+		unit.attack = TrialSimulator.summe_of(entry, definition, int(entry.get("level", 1)))
 		unit.multipliers.clear()
 	return unit
 

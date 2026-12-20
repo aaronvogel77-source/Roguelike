@@ -41,11 +41,11 @@ const META := {
 
 ## Which animation an ability effect plays.
 const EFFECT_FX := {
-	# Salven-Prototyp (owner 15.12.)
-	"kraft_per_gold": "gold", "faktor_per_suit": "buff", "grow_on_win": "soul", "mult_gold": "gold",
-	"front_burn": "burn", "mult_per_burn": "burn", "ramp_kraft": "buff", "gold_if_burning": "gold",
-	"half_behind": "buff", "vuln": "curse", "mult_per_sold": "soul", "gold_per_unused": "gold",
-	"back_kraft": "buff", "after_bleed": "bleed", "ramp_mult": "execute", "copy_behind": "magic",
+	# The core "Summe × Mult" (owner 20.12.)
+	"summe_per_gold": "gold", "mult": "buff", "mult_per_gold": "gold", "grow_mult": "soul", "xmult_gold": "gold",
+	"front_mult": "burn", "mult_per_suit": "burn", "ramp_mult": "burn", "phoenix": "burn", "none": "buff",
+	"summe_behind": "heal", "summe_per_suit": "heal", "grow_summe_sold": "soul", "summe_double": "heal",
+	"xmult": "bleed", "back_summe": "bleed", "xmult_per_suit": "bleed", "ramp_xmult": "execute", "xmult_families": "magic",
 	"gain_shield": "shield", "gain_shield_pct": "shield", "warden_shield": "shield", "eat_shield": "shield",
 	"shield_per_gold": "shield", "shield_per_five_gold": "shield", "shield_per_suit": "shield",
 	"shield_from_interest": "shield", "shield_once_per_turn": "shield", "gather_shields": "shield",

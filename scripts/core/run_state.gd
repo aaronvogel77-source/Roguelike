@@ -155,8 +155,14 @@ const WHEEL_BETS := [3, 6, 10]
 const WHEEL_EVENT_CHANCE := 0.25
 ## Endless mode (after the final boss): antes beyond 8, each with an omen.
 var endless := false
-## Salven-Prototyp (owner 15.12.): salvo battles, only the 16 salvo figures in the shop.
+## The core "Summe × Mult" (owner 20.12.): trials, only the core figures in the shop.
 var salvo := false
+## Core shop: relics and Arkana on offer ({"kind": "relic"/"tarot", "id", "price"}).
+var offers: Array = []
+const OFFER_SLOTS := 2
+const CORE_RELIC_SLOTS := 5
+const CORE_RELIC_PRICE := 6
+const CORE_ARKANA_PRICE := 3
 var omen := ""
 ## Omens of the endless antes: known boss rules that hold for a whole ante.
 const OMENS := ["gold_zero", "burning_floor", "melting_shields"]  # equipment items waiting for a figure, max MAX_STASH
@@ -220,6 +226,8 @@ static func new_run(content: ContentDb, seed_value: int, options: Dictionary = {
 	var pages := run._figure_ids_of_rank("page")
 	var random_id: String = pages[run.rng.stream("start").randi_range(0, pages.size() - 1)]
 	run.row[0] = run._new_figure(random_id if start_id == "" or run.salvo else start_id)
+	if run.salvo:
+		run._core_start()
 	if int(upgrades.get("start_level", 0)) > 0:  # crypt upgrade: the first figure starts on level II
 		run.row[0]["xp"] = mini(XP_FOR_LEVEL[1], run.xp_cap())
 	var tarot_ids: Array = run.db.items.get("tarot", [])
@@ -232,6 +240,34 @@ static func new_run(content: ContentDb, seed_value: int, options: Dictionary = {
 	run.region = run.region_order[0]
 	run._roll_enemy_options()
 	return run
+
+
+## The core: relic places, and the hero's start rule (§10.5).
+func _core_start() -> void:
+	relic_slots = CORE_RELIC_SLOTS
+	hero = {}  # the hero is a rule, not a figure
+	tarots.clear()
+	tarot_ranks.clear()
+	var id := String(occultist.get("id", ""))
+	match id:
+		"usurer":
+			gold = 10
+		"ember_mother":
+			flags["family_levels"] = {"wands": 1}
+		"tide_priestess":
+			add_tarot(SalvoItems.ARKANA[rng.stream("start_tarot").randi_range(0, SalvoItems.ARKANA.size() - 1)])
+	row.resize(mini(row.size(), core_max_slots()))
+	_roll_shop()
+
+
+## Places in the row: 6, the Ritterin 5, the Asket 3 (§10.5).
+func core_max_slots() -> int:
+	match String(occultist.get("id", "")):
+		"forgemaster":
+			return 5
+		"gravedigger":
+			return 3
+	return MAX_SLOTS
 
 
 ## One region per block of two antes; the regions take turns in a shuffled
@@ -304,6 +340,11 @@ func max_level() -> int:
 ## Experience at the highest level (merges stop there).
 func xp_cap() -> int:
 	return XP_FOR_LEVEL[max_level() - 1]
+
+
+## Experience a copy brings: in the core a second copy is level II, a third III.
+func dup_xp() -> int:
+	return XP_FOR_LEVEL[1] if salvo else XP_PER_DUPLICATE
 
 
 func figure_level(figure: Dictionary) -> int:
@@ -404,6 +445,8 @@ func sell_value(figure: Dictionary) -> int:
 
 
 func interest_cap() -> int:
+	if salvo:  # the core: 5, +5 with the Geizbeutel or the Sammlerin
+		return MAX_INTEREST + (5 if "misers_purse" in relics else 0) + (5 if String(occultist.get("id", "")) == "usurer" else 0)
 	var cap := int(occultist.get("interest_cap", MAX_INTEREST))
 	if cap > 0:
 		cap += hero_talent_sum("interest_cap", "amount")  # coin suit bonus: +1 per coin figure in the row
@@ -579,7 +622,7 @@ func move(from_index: int, to_index: int) -> bool:
 	var target: Variant = row[to_index]
 	var moving_plain: bool = not row[from_index].has("fusion") and not row[from_index].has("recipe_parts")
 	if target != null and moving_plain and can_merge_into(target, row[from_index]["def_id"]):
-		var combined := int(target["xp"]) + int(row[from_index]["xp"]) + XP_PER_DUPLICATE
+		var combined := int(target["xp"]) + int(row[from_index]["xp"]) + dup_xp()
 		target["xp"] = mini(combined, xp_cap())
 		if int(row[from_index].get("grown_attack", 0)) > 0:  # Grabräuber: the growth stays
 			target["grown_attack"] = int(target.get("grown_attack", 0)) + int(row[from_index]["grown_attack"])
@@ -625,6 +668,9 @@ func reroll() -> bool:
 	shop.clear()
 	for i in SHOP_FIGURE_SLOTS:
 		shop.append(_random_figure_id(rng.stream("shop")))
+	if salvo:  # the core rerolls the relics and Arkana too
+		_roll_offers()
+		return true
 	_offer_path_partner()  # Wegweiser: rerolls can bring a fusion partner too
 	return true
 
@@ -1145,7 +1191,10 @@ func take_pack_item(item_index: int, target_index: int = -1) -> bool:
 		"tarot":
 			add_tarot(entry["id"], int(entry.get("rarity", 0)))
 		"relic":
-			relics.append(entry["id"])
+			if salvo:
+				_gain_core_relic(String(entry["id"]))
+			else:
+				relics.append(entry["id"])
 		"pact":
 			pacts.append(entry["id"])
 		"figure":
@@ -1154,7 +1203,14 @@ func take_pack_item(item_index: int, target_index: int = -1) -> bool:
 	open_pack["picks_left"] = int(open_pack["picks_left"]) - 1
 	if open_pack["picks_left"] <= 0:
 		open_pack = {}
+		_core_reward_done()
 	return true
+
+
+## The core's boss relic is taken (or left): on to the next trial.
+func _core_reward_done() -> void:
+	if salvo and stage == Stage.REWARD and rewards.is_empty() and open_pack.is_empty():
+		_finish_reward()
 
 
 ## What carries the objects at an index: a row figure, or (HERO_SLOT) the
@@ -1228,6 +1284,7 @@ func sell_stash(stash_index: int) -> bool:
 
 func close_pack() -> void:
 	open_pack = {}
+	_core_reward_done()
 
 
 func sell_relic(index: int) -> bool:
@@ -1357,6 +1414,8 @@ func use_tarot(tarot_index: int, row_index: int) -> bool:
 		return false
 	var figure: Dictionary = holder
 	var card: String = tarots[tarot_index]
+	if salvo:
+		return _use_arkana(tarot_index, row_index, card)
 	var value := tarot_value(card, tarot_rank(tarot_index))
 	if row_index == HERO_SLOT and not card in HERO_CARDS:
 		return false  # the hero takes stat cards and the blessings only
@@ -1413,6 +1472,44 @@ func use_tarot(tarot_index: int, row_index: int) -> bool:
 		figure["strength"] = int(figure.get("strength", 0)) + 1  # takes an object place
 	if not mods.is_empty():
 		figure["tarot_mods"] = mods
+	remove_tarot(tarot_index)
+	return true
+
+
+## The core's Arkana (§10.4): family cards raise a family; the others act on
+## the figure they are dropped on (or the row).
+func _use_arkana(tarot_index: int, row_index: int, card: String) -> bool:
+	var figure: Variant = row[row_index] if row_index >= 0 and row_index < row.size() else null
+	if card in SalvoItems.FAMILY_CARDS:
+		var levels: Dictionary = flags.get("family_levels", {})
+		var suit: String = SalvoItems.FAMILY_CARDS[card]
+		levels[suit] = int(levels.get(suit, 0)) + 1
+		flags["family_levels"] = levels
+	else:
+		match card:
+			"magician":  # a figure one level up
+				if figure == null or figure_level(figure) >= max_level():
+					return false
+				var level := figure_level(figure)
+				figure["xp"] = mini(int(XP_FOR_LEVEL[mini(level, XP_FOR_LEVEL.size() - 1)]), xp_cap())
+			"hanged_man":  # a figure sold for twice its price
+				if figure == null:
+					return false
+				gold += sell_value(figure) * 2
+				row[row_index] = null
+				run_stats["sold"] = int(run_stats.get("sold", 0)) + 1
+			"world":  # one more place
+				if row.size() >= core_max_slots() + 1:
+					return false
+				row.append(null)
+			"tower":  # a figure gone, a random relic
+				var free_relics := TrialSimulator.RELICS.filter(func(r: String) -> bool: return not r in relics)
+				if figure == null or relics.size() >= relic_slots or free_relics.is_empty():
+					return false
+				row[row_index] = null
+				_gain_core_relic(free_relics[rng.stream("tarot").randi_range(0, free_relics.size() - 1)])
+			_:
+				return false
 	remove_tarot(tarot_index)
 	return true
 
@@ -1593,6 +1690,8 @@ func apply_battle_result(result: Dictionary) -> Stage:
 	battles_won += 1
 	flags.erase("curse_fog")  # the fog lifts after one battle
 	_apply_growth(result)
+	if salvo:
+		return _core_after_win()
 	_collect_souls(result)
 	for figure in row:
 		if figure != null:
@@ -1668,6 +1767,46 @@ func _apply_growth(result: Dictionary) -> void:
 		for figure in row:
 			if figure != null and int(figure["uid"]) == int(event.get("run_uid", -1)):
 				figure["grown_attack"] = int(figure.get("grown_attack", 0)) + int(event.get("attack", 0))
+				figure["grown_mult"] = float(figure.get("grown_mult", 0.0)) + float(event.get("mult", 0.0))
+
+
+## The core after a won trial: gold (base, difficulty bonus, interest, relics),
+## a boss gives a place and a relic choice; then the next trial.
+func _core_after_win() -> Stage:
+	var paid_interest := interest()
+	var bonus := int(chosen_enemy.get("bonus", 0))
+	var extra := TeamBuilder.gold_after_win(self)
+	gold = maxi(gold + BASE_INCOME + bonus + paid_interest + extra, 0)
+	last_income = {"base": BASE_INCOME, "bonus": bonus, "interest": paid_interest, "extra": extra}
+	var boss := is_boss_fight()
+	if boss:
+		flags["bosses"] = int(flags.get("bosses", 0)) + 1
+		if row.size() < core_max_slots():
+			row.append(null)
+			last_income["slot"] = true
+	fight += 1
+	if fight >= FIGHTS_PER_ACT:
+		fight = 0
+		act += 1
+		_enter_act_region()
+	if act > ACTS and not endless:
+		stage = Stage.WON
+		return stage
+	stage = Stage.REWARD
+	rewards.clear()
+	if boss:  # a boss: one of three relics
+		var free_relics := TrialSimulator.RELICS.filter(func(r: String) -> bool: return not r in relics)
+		var stream := rng.stream("treasure")
+		var items: Array = []
+		for i in mini(3, free_relics.size()):
+			var pick: String = free_relics[stream.randi_range(0, free_relics.size() - 1)]
+			free_relics.erase(pick)
+			items.append({"kind": "relic", "id": pick})
+		if not items.is_empty() and relics.size() < relic_slots:
+			open_pack = {"pack": {"type": "relic", "size": "normal", "free": true}, "items": items, "picks_left": 1}
+			return stage
+	_finish_reward()
+	return stage
 
 
 ## The hard band's loot: a free pack (equipment or arcana) that opens at once.
@@ -1760,6 +1899,9 @@ func reward_target(def_id: String) -> int:
 
 func _finish_reward() -> void:
 	rewards.clear()
+	if salvo:  # the core has no events
+		_next_enemy_choice()
+		return
 	if _roll_event():
 		return
 	# A boss is not chosen: the run goes straight to its shop.
@@ -1772,7 +1914,7 @@ func _place(def_id: String, row_index: int) -> void:
 	elif figure_level(row[row_index]) >= max_level():
 		_imprint(row[row_index])
 	else:
-		row[row_index]["xp"] = mini(int(row[row_index]["xp"]) + XP_PER_DUPLICATE, xp_cap())
+		row[row_index]["xp"] = mini(int(row[row_index]["xp"]) + dup_xp(), xp_cap())
 
 
 ## After the won final: play on into the endless antes (the win already counts).
@@ -1990,6 +2132,12 @@ func _roll_shop() -> void:
 	shop.clear()
 	for i in SHOP_FIGURE_SLOTS:
 		shop.append(_random_figure_id(rng.stream("shop")))
+	if salvo:  # the core: relics and Arkana instead of packs
+		packs.clear()
+		_roll_offers()
+		next_shop.clear()
+		free_rerolls = 0
+		return
 	packs.clear()
 	for i in SHOP_PACK_SLOTS:
 		packs.append(Items.roll_pack(db, rng.stream("packs")))
@@ -2039,6 +2187,47 @@ func _offer_path_partner() -> void:
 	shop[stream.randi_range(0, shop.size() - 1)] = partners[stream.randi_range(0, partners.size() - 1)]
 
 
+## Core offers: each place a relic (one you do not own) or an Arkana card.
+func _roll_offers() -> void:
+	offers.clear()
+	var stream := rng.stream("offers")
+	for i in OFFER_SLOTS:
+		var free_relics := TrialSimulator.RELICS.filter(func(r: String) -> bool:
+			return not r in relics and not offers.any(func(o: Dictionary) -> bool: return o["id"] == r))
+		if stream.randf() < 0.5 and not free_relics.is_empty():
+			offers.append({"kind": "relic", "id": free_relics[stream.randi_range(0, free_relics.size() - 1)], "price": CORE_RELIC_PRICE})
+		else:
+			var price := CORE_ARKANA_PRICE - (1 if String(occultist.get("id", "")) == "tide_priestess" else 0)
+			offers.append({"kind": "tarot", "id": SalvoItems.ARKANA[stream.randi_range(0, SalvoItems.ARKANA.size() - 1)], "price": price})
+
+
+## Buys a core offer: a relic onto the relic bar, an Arkana card into the hand.
+func buy_offer(index: int) -> bool:
+	if stage != Stage.PLANNING or index < 0 or index >= offers.size() or offers[index].is_empty():
+		return false
+	var offer: Dictionary = offers[index]
+	if gold < int(offer["price"]):
+		return false
+	if offer["kind"] == "relic":
+		if relics.size() >= relic_slots:
+			return false
+		_gain_core_relic(String(offer["id"]))
+	else:
+		if tarots.size() >= MAX_TAROTS:
+			return false
+		add_tarot(String(offer["id"]))
+	gold -= int(offer["price"])
+	offers[index] = {}
+	return true
+
+
+## A relic of the core; the Heiligenschein (core: "+1 place") opens a place at once.
+func _gain_core_relic(id: String) -> void:
+	relics.append(id)
+	if id == "halo" and row.size() < core_max_slots() + 1:
+		row.append(null)
+
+
 func _random_figure_id(stream: RandomNumberGenerator) -> String:
 	var odds: Array = RANK_ODDS[0][1]
 	for entry in RANK_ODDS:
@@ -2071,7 +2260,7 @@ func to_dict() -> Dictionary:
 	return {
 		"rng": rng.to_dict(), "stage": stage, "region": region, "region_order": region_order.duplicate(), "act": act, "fight": fight, "gold": gold,
 		"row": row.duplicate(true), "shop": shop.duplicate(), "packs": packs.duplicate(true),
-		"open_pack": open_pack.duplicate(true), "relics": relics.duplicate(), "relic_growth": relic_growth.duplicate(), "hero": hero.duplicate(true), "talent_offer": talent_offer.duplicate(), "run_stats": run_stats.duplicate(), "relic_slots": relic_slots, "crown_offer": crown_offer, "blessing_offer": blessing_offer.duplicate(), "ante_blessings": ante_blessings.duplicate(), "wheel_offer": wheel_offer, "endless": endless, "salvo": salvo, "omen": omen, "stash": stash.duplicate(true), "tarots": tarots.duplicate(), "stake": stake, "tarot_ranks": tarot_ranks.duplicate(), "relic_meta": relic_meta.duplicate(true),
+		"open_pack": open_pack.duplicate(true), "relics": relics.duplicate(), "relic_growth": relic_growth.duplicate(), "hero": hero.duplicate(true), "talent_offer": talent_offer.duplicate(), "run_stats": run_stats.duplicate(), "relic_slots": relic_slots, "crown_offer": crown_offer, "blessing_offer": blessing_offer.duplicate(), "ante_blessings": ante_blessings.duplicate(), "wheel_offer": wheel_offer, "endless": endless, "salvo": salvo, "offers": offers.duplicate(true), "omen": omen, "stash": stash.duplicate(true), "tarots": tarots.duplicate(), "stake": stake, "tarot_ranks": tarot_ranks.duplicate(), "relic_meta": relic_meta.duplicate(true),
 		"pacts": pacts.duplicate(), "souls": souls, "next_shop": next_shop.duplicate(), "flags": flags.duplicate(),
 		"event": event.duplicate(true), "fights_since_event": fights_since_event,
 		"reroll_count": reroll_count, "free_rerolls": free_rerolls, "enemy_options": enemy_options.duplicate(true), "choice_step": choice_step,
@@ -2086,6 +2275,7 @@ static func from_dict(content: ContentDb, data: Dictionary) -> RunState:
 	run._apply_meta(content, data.get("meta_options", {}))
 	run.rng = RngStreams.from_dict(data["rng"])
 	run.salvo = bool(data.get("salvo", false))
+	run.offers = data.get("offers", []).duplicate(true)
 	run.stage = int(data["stage"]) as Stage
 	run.region = data.get("region", "coins")
 	run.region_order = data.get("region_order", [run.region]).duplicate()

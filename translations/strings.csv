@@ -1529,40 +1529,40 @@ CLASS_UNDEAD_2,Ab der 2. Salve: +1 Faktor.,From the 2nd salvo: +1 factor.
 CLASS_UNDEAD_4,"Jede Salve ×1,25 mehr als die vorige.",Each salvo ×1.25 more than the one before.
 CLASS_MERCHANT_2,+2 Gold nach jedem Sieg.,+2 gold after every win.
 CLASS_MERCHANT_4,Salve +1 Faktor je 10 Gold (höchstens +5).,Salvo +1 factor per 10 gold (at most +5).
-UI_SALVO_MODE,Salven-Prototyp,Salvo prototype
-UI_SALVO_MODE_DESC,"Ein Gegner, 4 Salven: Deine Reihe rechnet Kraft × Faktor.","One enemy, 4 salvos: your row adds up power × factor."
-UI_SALVO_KRAFT,Kraft,Power
-UI_SALVO_FAKTOR,Faktor,Factor
+UI_SALVO_MODE,Summe × Mult,Sum × Mult
+UI_SALVO_MODE_DESC,Der neue Kern: Jede Salve rechnet deine Reihe Summe × Mult.,The new core: each salvo adds up your row as sum × mult.
+UI_SALVO_KRAFT,Summe,Sum
+UI_SALVO_FAKTOR,Mult,Mult
 UI_SALVO_COPY,Kopie,Copy
 SALVO_RANK_PAGE,Gewöhnlich,Common
 SALVO_RANK_KNIGHT,Selten,Rare
 SALVO_RANK_QUEEN,Episch,Epic
 SALVO_RANK_KING,Legendär,Legendary
 UI_SALVO_GROWN,Gewachsen: +%d Angriff (dieser Run),Grown: +%d attack (this run)
-RELIC_WAR_CHEST_SALVO_DESC,Münz-Figuren +3 Kraft.,Coin figures +3 power.
-RELIC_ETERNAL_EMBER_SALVO_DESC,"Stab-Figuren +2 Kraft, Brennen +1.","Wand figures +2 power, burn +1."
+RELIC_WAR_CHEST_SALVO_DESC,+20 Summe.,+20 Sum.
+RELIC_ETERNAL_EMBER_SALVO_DESC,+4 Mult.,+4 Mult.
 RELIC_BLOOD_CHALICE_SALVO_DESC,"Kelch-Figuren +0,2 Faktor.",Cup figures +0.2 factor.
 RELIC_WHETSTONE_SALVO_DESC,"Schwert-Figuren +2 Kraft, Blutung +2.","Sword figures +2 power, bleed +2."
-RELIC_VANGUARD_BANNER_SALVO_DESC,"Vorderste Figur: Kraft ×1,5.",Front figure: power ×1.5.
+RELIC_VANGUARD_BANNER_SALVO_DESC,Die vorderste Figur zählt doppelt.,The front figure counts twice.
 RELIC_DEATH_BELL_SALVO_DESC,"Hinterste Figur +0,5 Faktor.",Rearmost figure +0.5 factor.
-RELIC_BEGGARS_BOWL_SALVO_DESC,Nach jedem Sieg +2 Gold.,After every win +2 gold.
-RELIC_ROYAL_COURT_SALVO_DESC,"Je epische oder legendäre Figur: +0,2 Faktor.",Per epic or legendary figure: +0.2 factor.
+RELIC_BEGGARS_BOWL_SALVO_DESC,+3 Gold nach jedem Sieg.,+3 gold after every win.
+RELIC_ROYAL_COURT_SALVO_DESC,"+6 Mult, wenn alle Figuren eine Familie sind.",+6 Mult if all figures are one family.
 RELIC_EMBER_COLLECTOR_SALVO_DESC,Je 12 Brennen deines Teams: Stab-Figuren +1 Kraft.,Per 12 burn of your team: wand figures +1 power.
-RELIC_BONE_COUNTER_SALVO_DESC,Je 4 besiegte Gegner: vorderste Figur +1 Kraft.,Per 4 defeated enemies: front figure +1 power.
-RELIC_BOOK_OF_DEAD_SALVO_DESC,"Je verkaufte Figur: +0,1 Faktor.",Per figure sold: +0.1 factor.
-RELIC_BLOOD_SEAL_SALVO_DESC,Je 15 Blutung deines Teams: Blutung +1.,Per 15 bleed of your team: bleed +1.
+RELIC_BONE_COUNTER_SALVO_DESC,+1 Mult je besiegtem Boss.,+1 Mult per boss defeated.
+RELIC_BOOK_OF_DEAD_SALVO_DESC,+3 Summe je Figur.,+3 Sum per figure.
+RELIC_BLOOD_SEAL_SALVO_DESC,"×1,5 Mult ab 3 Schwert-Figuren.",×1.5 Mult from 3 sword figures.
 RELIC_WELLSPRING_SALVO_DESC,Kelch-Figuren +2 Kraft.,Cup figures +2 power.
-RELIC_MISERS_PURSE_SALVO_DESC,Je 4 Zinsgold: alle Figuren +1 Kraft.,Per 4 interest gold: all figures +1 power.
-RELIC_FOOLS_MASK_SALVO_DESC,Vorderste Figur: Kraft ×2. Gegner +10 % Leben.,Front figure: power ×2. Enemy +10 % health.
-RELIC_CROWN_JEWEL_SALVO_DESC,"Je Relikt +0,15 Faktor.",Per relic +0.15 factor.
+RELIC_MISERS_PURSE_SALVO_DESC,Zinsgrenze +5.,Interest cap +5.
+RELIC_FOOLS_MASK_SALVO_DESC,"×2 Mult, aber eine Salve weniger.","×2 Mult, but one salvo less."
+RELIC_CROWN_JEWEL_SALVO_DESC,+2 Mult je Relikt.,+2 Mult per relic.
 RELIC_FUSE_CORD_SALVO_DESC,Je Brennen am Gegner: Salve +1 Kraft.,Per burn on the enemy: salvo +1 power.
 RELIC_BLOOD_RITE_SALVO_DESC,Je Blutung am Gegner: Salve +1 Kraft.,Per bleed on the enemy: salvo +1 power.
 RELIC_SPRING_CHOIR_SALVO_DESC,Kelch-Figuren: +1 Kraft je Kelch-Figur.,Cup figures: +1 power per cup figure.
-RELIC_PAGES_BANNER_SALVO_DESC,Gewöhnliche Figuren: +1 Kraft je gewöhnliche Figur.,Common figures: +1 power per common figure.
-RELIC_SECOND_LANCE_SALVO_DESC,Die 2. Figur zählt in jeder Salve doppelt.,The 2nd figure counts twice in every salvo.
+RELIC_PAGES_BANNER_SALVO_DESC,+4 Summe je gewöhnliche Figur.,+4 Sum per common figure.
+RELIC_SECOND_LANCE_SALVO_DESC,Die 2. Figur zählt doppelt.,The 2nd figure counts twice.
 RELIC_REAPER_SCYTHE_SALVO_DESC,Überschuss-Schaden bringt bis zu 5 Gold.,Overkill damage brings up to 5 gold.
-RELIC_EMPTY_THRONE_SALVO_DESC,"Je leerer Platz +0,5 Faktor (höchstens 3).",Per empty place +0.5 factor (at most 3).
-RELIC_ECHO_BELL_SALVO_DESC,Die erste Salve jedes Kampfes ×2.,The first salvo of every battle ×2.
+RELIC_EMPTY_THRONE_SALVO_DESC,+15 Summe je freiem Platz.,+15 Sum per free place.
+RELIC_ECHO_BELL_SALVO_DESC,Erste Salve jedes Kampfes ×3 Mult.,First salvo of every battle ×3 Mult.
 RELIC_TWILIGHT_SEAL_SALVO_DESC,"Stab und Schwert sind eine Familie, Münze und Kelch auch.","Wands and swords are one family, coins and cups too."
 RELIC_UNDYING_FLAME_SALVO_DESC,Brennen am Gegner wird nicht weniger.,Burn on the enemy never fades.
 RELIC_DUSK_CLOCK_SALVO_DESC,+1 Salve in jedem Kampf.,+1 salvo in every battle.
@@ -1586,15 +1586,15 @@ PACT_RETURN_PACT_SALVO_DESC,"Hat der Gegner nach der letzten Salve höchstens 10
 PACT_VANGUARD_PACT_SALVO_DESC,Vorderste Figur: Kraft ×2. Preis: Die hinterste Figur zählt nicht.,Front figure: power ×2. Price: the rearmost figure does not count.
 PACT_SOUL_HUNGER_SALVO_DESC,Alle Figuren +1 Kraft je gewonnenen Kampf (höchstens +10).,All figures +1 power per battle won (at most +10).
 TAROT_STRENGTH_SALVO_DESC,"Eine Figur: +2 Kraft, +{v} % Kraft, dazu +{v} % als Faktor (30 % = +0,3).","A figure: +2 power, +{v} % power, plus +{v} % as factor (30 % = +0.3)."
-TAROT_STAR_SALVO_DESC,"Segen: +{v} % als Faktor (30 % = +0,3).",Blessing: +{v} % as factor (30 % = +0.3).
-TAROT_SUN_SALVO_DESC,Segen: +{v} % Kraft.,Blessing: +{v} % power.
-TAROT_WHEEL_OF_FORTUNE_SALVO_DESC,"Eine Figur: zufällige andere Familie, +{v} % Kraft und +{v} % als Faktor.","A figure: a random other family, +{v} % power and +{v} % as factor."
+TAROT_STAR_SALVO_DESC,Kelche +1 Stufe: je Kelch-Figur +3 Summe mehr.,Cups +1 level: +3 more Sum per cup figure.
+TAROT_SUN_SALVO_DESC,Stäbe +1 Stufe: je Stab-Figur +1 Mult mehr.,Wands +1 level: +1 more Mult per wand figure.
+TAROT_WHEEL_OF_FORTUNE_SALVO_DESC,Münzen +1 Stufe: +1 Summe je 5 Gold.,Coins +1 level: +1 Sum per 5 gold.
 TAROT_JUDGEMENT_SALVO_DESC,Eine Figur: Werte ihrer Regel +{v} %.,A figure: values of its rule +{v} %.
-TAROT_TOWER_SALVO_DESC,"Eine Figur: +{v} % Kraft, Faktor −0,2.","A figure: +{v} % power, factor −0.2."
-TAROT_MOON_SALVO_DESC,"Eine Figur: +{v} % als Faktor (30 % = +0,3).",A figure: +{v} % as factor (30 % = +0.3).
+TAROT_TOWER_SALVO_DESC,"Zerstöre eine Figur, erhalte ein zufälliges Relikt.","Destroy a figure, get a random relic."
+TAROT_MOON_SALVO_DESC,"Schwerter +1 Stufe: je Schwert-Figur ×0,05 mehr.",Swords +1 level: ×0.05 more per sword figure.
 TAROT_EMPRESS_SALVO_DESC,"Eine Figur: +{v} % als Faktor (30 % = +0,3).",A figure: +{v} % as factor (30 % = +0.3).
 TAROT_CHARIOT_SALVO_DESC,Eine Figur zählt in den ersten {v} Salven doppelt.,A figure counts twice in the first {v} salvos.
-RELIC_SOUL_LANTERN_SALVO_DESC,"Je 2 ausgegebene Seelen: alle Figuren +1 Kraft (bis +5).","Per 2 souls spent: all figures +1 power (up to +5)."
+RELIC_SOUL_LANTERN_SALVO_DESC,"×(1 + 0,1 je Sieg in diesem Run) Mult.",×(1 + 0.1 per win this run) Mult.
 UI_SALVO_OF,Salve %d / %d,Salvo %d / %d
 UI_TRIAL_LIFE,Leben,Health
 PRESSURE_LAME,Lähmung,Paralysis
@@ -1608,8 +1608,8 @@ PRESSURE_ARMOR_DESC,Blockt je Salve 10 % seines Lebens.,Blocks 10 % of its healt
 PRESSURE_HEAL_DESC,Heilt jeden Zug 5 % seines Lebens.,Heals 5 % of its health each turn.
 PRESSURE_THIEF_DESC,Stiehlt jeden Zug 1 Gold (höchstens 3).,Steals 1 gold each turn (at most 3).
 PRESSURE_BIG,stark,strong
-FAMILY_CUPS,Kelche: weniger Leben,Cups: less health
-FAMILY_SWORDS,Hinrichtung!,Execution!
+FAMILY_CUPS,Kelche,Cups
+FAMILY_SWORDS,Schwerter,Swords
 TRIAL_RULE_MUTE_COINS,Münz-Figuren tragen nichts bei.,Coin figures add nothing.
 TRIAL_RULE_MUTE_WANDS,Stab-Figuren tragen nichts bei.,Wand figures add nothing.
 TRIAL_RULE_MUTE_CUPS,Kelch-Figuren tragen nichts bei.,Cup figures add nothing.
@@ -1622,15 +1622,15 @@ TRIAL_RULE_BACK_MUTE,Die hinterste Figur ist stumm.,The rearmost figure is mute.
 TRIAL_RULE_HEAL_TEN,Heilt nach jeder Salve 10 %.,Heals 10 % after every salvo.
 TRIAL_RULE_DOUBLE_ONCE,"Fällt er unter 50 %, verdoppelt sich sein Leben einmal.",Below 50 % its health doubles once.
 TRIAL_RULE_FIRST_VOID,Die erste Salve zählt nicht.,The first salvo does not count.
-TRIAL_RULE_HALF_MULT,×Faktoren wirken nur halb.,×factors work only half.
+TRIAL_RULE_HALF_MULT,Mult halbiert.,Mult halved.
 TRIAL_RULE_GOLD_ZERO,Gold zählt für Figuren als 0.,Gold counts as 0 for figures.
 TRIAL_RULE_RETURN_PACT,Rückkehr-Pakt,Return pact
 UI_TRIAL_SMALL,Kleiner Gegner,Small enemy
 UI_TRIAL_BIG,Großer Gegner,Big enemy
 UI_TRIAL_BOSS,Boss,Boss
 UI_TRIAL_TAKE,Kämpfen,Fight
-HINT_CHOICE_SALVO,"Jeder Kampf hat einen Gegner mit Leben. Du hast 4 Salven, um ihn zu besiegen. Achte auf seinen Druck und bei Bossen auf ihre Regel.","Every battle has one enemy with health. You have 4 salvos to defeat it. Mind its pressure and, for bosses, their rule."
-HINT_FIGHT_SALVO,Jede Salve rechnet deine Reihe von hinten nach vorne: Kraft × Faktor. Manche Figuren wirken nur vorne oder ganz hinten – stelle sie passend.,Each salvo adds up your row from the back to the front: power × factor. Some figures only work at the front or the very back – place them well.
+HINT_CHOICE_SALVO,"Jeder Kampf hat einen Gegner mit Leben. Du hast 4 Salven, um ihn zu besiegen. Bosse haben eine Regel.",Every battle has one enemy with health. You have 4 salvos to defeat it. Bosses have a rule.
+HINT_FIGHT_SALVO,Jede Salve zählt deine Reihe von hinten nach vorne: Summe (blau) × Mult (rot). Danach wirken die Relikte von links nach rechts.,Each salvo counts your row from the back to the front: sum (blue) × mult (red). Then the relics act from left to right.
 TRIAL_RULE_NO_PLACE,"Plätze zählen nicht: Wirkungen für vorne, hinten und Nachbarn fallen weg.","Places do not count: effects for front, back and neighbours are lost."
 TRIAL_RULE_KRAFT_HALF,Die Kraft jeder Figur ist halbiert.,Every figure's power is halved.
 PRESSURE_LAME_BIG_DESC,Jeden Zug tragen zwei zufällige Figuren nichts bei.,Each turn two random figures add nothing.
@@ -1638,4 +1638,63 @@ PRESSURE_WEAK_BIG_DESC,"Jede Salve −0,75 Faktor.",Each salvo −0.75 factor.
 PRESSURE_ARMOR_BIG_DESC,Blockt je Salve 15 % seines Lebens.,Blocks 15 % of its health per salvo.
 PRESSURE_HEAL_BIG_DESC,Heilt jeden Zug 8 % seines Lebens.,Heals 8 % of its health each turn.
 PRESSURE_THIEF_BIG_DESC,Stiehlt jeden Zug 2 Gold (höchstens 3).,Steals 2 gold each turn (at most 3).
-UI_TRIAL_KRAFT,Kraft %d,Power %d
+UI_TRIAL_KRAFT,Summe %d,Sum %d
+FIG_K_COIN_SQUIRE,Münzknecht,Coin Squire
+ABIL_K_COIN_SQUIRE,+{v} Summe je 5 Gold.,+{v} Sum per 5 gold.
+FIG_K_GOLD_SCALES,Goldwaage,Gold Scales
+ABIL_K_GOLD_SCALES,+{v} Mult.,+{v} Mult.
+FIG_K_INTEREST_WITCH,Zinshexe,Interest Witch
+ABIL_K_INTEREST_WITCH,+{v} Mult je 10 Gold.,+{v} Mult per 10 gold.
+FIG_K_GRAVE_ROBBER,Grabräuber,Grave Robber
+ABIL_K_GRAVE_ROBBER,Nach jedem Sieg dauerhaft +{v} Mult.,After every win permanently +{v} Mult.
+FIG_K_USURER,Wucherer,Usurer
+ABIL_K_USURER,×(1 + Gold ÷ {v}) Mult.,×(1 + gold ÷ {v}) Mult.
+FIG_K_SPARK_BEARER,Funkenträger,Spark Bearer
+ABIL_K_SPARK_BEARER,+{v} Mult.,+{v} Mult.
+FIG_K_TORCH_KNIGHT,Fackelritter,Torch Knight
+ABIL_K_TORCH_KNIGHT,Ganz vorne: +{v} Mult.,At the front: +{v} Mult.
+FIG_K_EMBER_WEAVER,Glutweberin,Ember Weaver
+ABIL_K_EMBER_WEAVER,+{v} Mult je Stab-Figur.,+{v} Mult per wand figure.
+FIG_K_ASH_GHOST,Aschengeist,Ash Ghost
+ABIL_K_ASH_GHOST,+{v} Mult je Salve dieses Kampfes.,+{v} Mult per salvo of this battle.
+FIG_K_PHOENIX,Phönix,Phoenix
+ABIL_K_PHOENIX,"×{v} Mult, in der letzten Salve doppelt.","×{v} Mult, double in the last salvo."
+FIG_K_ALTAR_SERVER,Altardiener,Altar Server
+ABIL_K_ALTAR_SERVER,"Hohe Summe, keine Regel.","High sum, no rule."
+FIG_K_CUP_WARDEN,Kelchwächter,Cup Warden
+ABIL_K_CUP_WARDEN,+{v}× die Summe der Figur hinter ihm.,+{v}× the sum of the figure behind him.
+FIG_K_SPRING_NYMPH,Quellnymphe,Spring Nymph
+ABIL_K_SPRING_NYMPH,+{v} Summe je Kelch-Figur.,+{v} Sum per cup figure.
+FIG_K_DROWNED_BRIDE,Ertrunkene Braut,Drowned Bride
+ABIL_K_DROWNED_BRIDE,+{v} Summe je verkaufte Figur in diesem Run.,+{v} Sum per figure sold this run.
+FIG_K_GRAIL,Gral,Grail
+ABIL_K_GRAIL,Summe bis hier ×{v}.,Sum so far ×{v}.
+FIG_K_BLADE_APPRENTICE,Klingenlehrling,Blade Apprentice
+ABIL_K_BLADE_APPRENTICE,×{v} Mult.,×{v} Mult.
+FIG_K_BLADE_KNIGHT,Klingenritter,Blade Knight
+ABIL_K_BLADE_KNIGHT,Ganz hinten: +{v} Summe.,At the very back: +{v} Sum.
+FIG_K_BLOOD_READER,Blutleserin,Blood Reader
+ABIL_K_BLOOD_READER,×(1 + {v} je Schwert-Figur) Mult.,×(1 + {v} per sword figure) Mult.
+FIG_K_HEADSMAN,Henker,Headsman
+ABIL_K_HEADSMAN,×(1 + {v} je frühere Salve) Mult.,×(1 + {v} per earlier salvo) Mult.
+FIG_K_JUDGE,Richter,Judge
+ABIL_K_JUDGE,× Zahl der Familien in der Reihe.,× the number of families in the row.
+RELIC_MIRROR_RELIC_SALVO_DESC,Wirkt wie das Relikt links daneben.,Works like the relic to its left.
+RELIC_HALO_SALVO_DESC,+1 Platz in der Reihe.,+1 place in the row.
+TAROT_MAGICIAN_SALVO_DESC,Eine Figur steigt eine Stufe auf.,A figure rises one level.
+TAROT_HANGED_MAN_SALVO_DESC,Verkaufe eine Figur für den doppelten Preis.,Sell a figure for twice its price.
+TAROT_WORLD_SALVO_DESC,+1 Platz in der Reihe.,+1 place in the row.
+TRIAL_RULE_SUMME_HALF,Summe halbiert.,Sum halved.
+OCC_NOVICE_CORE,+1 Mult in jeder Salve.,+1 Mult in every salvo.
+OCC_USURER_CORE,"Start mit 10 Gold, Zinsgrenze +5.","Start with 10 gold, interest cap +5."
+OCC_EMBER_MOTHER_CORE,Stäbe starten auf Stufe 2. Gegner +10 % Leben.,Wands start at level 2. Enemies +10 % health.
+OCC_FORGEMASTER_CORE,"Die vorderste Figur zählt doppelt, aber nur 5 Plätze.","The front figure counts twice, but only 5 places."
+OCC_FORTUNE_KNIGHT_CORE,Jede Salve zufällig ×1 bis ×2 Mult.,Each salvo randomly ×1 to ×2 Mult.
+OCC_TIDE_PRIESTESS_CORE,"Arkana kosten 1 Gold weniger, Start mit 1 Arkana.","Arkana cost 1 gold less, start with 1 Arkana."
+OCC_GRAVEDIGGER_CORE,"×1,5 Mult, aber höchstens 3 Figuren.","×1.5 Mult, but at most 3 figures."
+OCC_FENCER_CORE,"Nur 3 Salven, dafür ×2 Mult.","Only 3 salvos, but ×2 Mult."
+UI_SHOP_OFFERS,Angebote,Offers
+UI_BUY_OFFER,Kaufen (%d Gold),Buy (%d gold)
+FAMILY_COINS,Münzen,Coins
+FAMILY_WANDS,Stäbe,Wands
+UI_SUM_SOURCE_HERO,Held,Hero
