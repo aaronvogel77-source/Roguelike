@@ -12,7 +12,7 @@ Godot 4.6 web roguelike. The player (owner) tests in the browser and speaks Germ
 7. **Weapons never cover faces.**
 8. **Texts short and clear**, no duplicated words like "Zusatz".
 9. **Font: Alegreya Sans Bold** (owner choice for readability; white or coloured letters with a thin black outline). **No shadow behind any text or number** (it blurs them).
-10. **Every figure has equipment + blessing slots like the hero**, including extra slots unlocked by fusion or level-up; show them in the info panel.
+10. **Every figure has equipment + blessing slots like the hero** (not in the core mode "Summe × Mult": owner 20.12., no equipment there), including extra slots unlocked by fusion or level-up; show them in the info panel.
 11. `GAME_DESIGN.md` is the source of truth: one log row per round/deploy.
 12. Send a push notification when a larger piece of work is done.
 

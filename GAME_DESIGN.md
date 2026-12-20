@@ -1028,3 +1028,4 @@ Anlass: Das Spiel macht keinen Spaß, zu viel Content, der nicht zusammenspielt;
 - Jede Karte zeigt nur zwei Zahlen: **Summe** (blau) und **Mult** (rot). Keine Leben, kein Angriff, keine versteckten Werte.
 - **Vorerst keine Sonder-Fähigkeiten** auf Karten; sie kommen später gemeinsam darauf (Karten, die andere Karten oder den Mult beeinflussen).
 - **Mult wird addiert:** Salve = Summe aller Karten × Mult aller Karten (Spieler-Korrektur: 4/+1 und 6/+2 → 10 × 3 = 30, ohne Grund-Mult 1). ×Mult kommt später über Sonderkarten.
+- **Entschieden 2026-12-20:** Familien im Kern bleiben Kelche +Summe, Schwerter ×Mult. Ausrüstungs-/Segensplätze entfallen im Kern.
