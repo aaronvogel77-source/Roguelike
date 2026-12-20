@@ -72,12 +72,12 @@ func _run(player_team: Array, enemy_team: Array, player_gold: int, options: Dict
 		uid += 1
 		var summe := summe_of(entry, definition, level)
 		unit.attack = summe
-		unit.health = 1
-		unit.max_health = 1
+		unit.health = mult_of(definition, level)  # shown as the Mult under the figure
+		unit.max_health = unit.health
 		unit.multipliers.clear()
 		if entry.has("figure"):
 			unit.flags["run_uid"] = int(entry["figure"].get("uid", -1))
-		_row.append({"unit": unit, "def": definition, "level": level, "summe": summe,
+		_row.append({"unit": unit, "def": definition, "level": level, "summe": summe, "mult": mult_of(definition, level),
 			"rule": definition.get("ability", {}) if definition.get("salvo", false) else {},
 			"grown": float(entry.get("figure", {}).get("grown_mult", 0.0))})
 	# Families of the figures that take part (a muted family does not count, boss 15.12.).
@@ -124,6 +124,11 @@ static func summe_of(entry: Dictionary, definition: Dictionary, level: int) -> i
 	return int(floor(base)) + int(entry.get("bonus_attack", 0))
 
 
+## A figure's Mult: its base value, +1 per level above I.
+static func mult_of(definition: Dictionary, level: int) -> int:
+	return int(definition.get("mult", 0)) + (level - 1) if definition.has("mult") else 0
+
+
 ## Figures per family in a row.
 static func family_counts(units: Array) -> Dictionary:
 	var counts := {}
@@ -164,7 +169,7 @@ func _step(source: String, uid: int, summe: float, mult: float, xmult: float) ->
 
 
 func _salvo() -> void:
-	_t = {"summe": 0.0, "mult": 1.0, "steps": []}
+	_t = {"summe": 0.0, "mult": 0.0, "steps": []}  # owner 20.12.: Summe × the sum of the Mults
 	var relics: Array = mods.get("relics", [])
 	var muted := _muted()
 	# The figures, from the back to the front.
@@ -227,7 +232,7 @@ func _figure(r: Dictionary, i: int) -> void:
 	var unit: BattleUnit = r["unit"]
 	var v := _value(r)
 	var summe := float(r["summe"])
-	var mult := 0.0
+	var mult := float(r["mult"])  # every card: its Summe and its Mult
 	var xmult := 1.0
 	match String(r["rule"].get("effect", "")):
 		"summe_per_gold":  # Münzknecht: +v Summe per 5 gold
@@ -379,7 +384,7 @@ func _win_effects() -> void:
 
 ## Life of the trial: HP_BASE × HP_GROWTH^(ante − 1), big ×1,5, boss ×2.
 static var HP_BASE := 20.0  # bots 20.12.: Supertester 15 %, most runs end in ante 7–8
-static var HP_GROWTH := 2.5
+static var HP_GROWTH := 2.7
 const SIZE_FACTOR := [1.0, 1.5, 2.0]
 
 

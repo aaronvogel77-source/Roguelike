@@ -235,7 +235,7 @@ func show_unit(definition: Dictionary, snapshot: Dictionary, is_enemy: bool, ext
 			class_lines.append(Keywords.colorize(tr("UI_SALVO_GROWN") % int(figure_data["grown_attack"])))
 	if definition.has("fusion"):
 		lines.append_array(_fusion_lines(definition["fusion"], level))
-	elif definition.has("ability"):
+	elif definition.has("ability") and not (definition.get("salvo", false) and String(definition["ability"].get("effect", "")) == "none"):
 		var ability: Dictionary = definition["ability"]
 		# The battle's own value (levels IV and V keep growing, like in the fight).
 		var probe := BattleUnit.new()
@@ -245,15 +245,17 @@ func show_unit(definition: Dictionary, snapshot: Dictionary, is_enemy: bool, ext
 		lines.append("[b]" + Keywords.colorize(text.replace("{v}", NumberFormat.ability_value(ability["effect"], value))) + "[/b]")
 	lines.append_array(class_lines)
 	var stats := tr("UI_STATS") % [snapshot["effective_attack"], maxi(snapshot["health"], 0), snapshot["max_health"]]
-	if definition.get("salvo", false) and not is_enemy:  # Salven-Prototyp: Kraft only
-		stats = tr("UI_TRIAL_KRAFT") % int(snapshot["effective_attack"])
+	var core_card: bool = definition.get("salvo", false) and not is_enemy
+	if core_card:  # the core (owner 20.12.): Summe and Mult, nothing else
+		stats = "[color=#6fb8ff]%s %d[/color]   [color=#ff6a5a]%s +%d[/color]" % [tr("UI_SALVO_KRAFT"), int(snapshot["effective_attack"]),
+			tr("UI_SALVO_FAKTOR"), maxi(int(snapshot["health"]), 0)]
 	var multiplier: float = snapshot.get("multiplier", 1.0)
-	if absf(multiplier - 1.0) > 0.001:
+	if absf(multiplier - 1.0) > 0.001 and not core_card:
 		stats += " · ×" + NumberFormat.decimal(multiplier)
 	if extras.has("base_attack") and not definition.get("salvo", false) and (int(extras["base_attack"]) != int(snapshot["effective_attack"])
 			or int(extras["base_health"]) != int(snapshot["max_health"])):
 		stats += "  [color=#%s]%s[/color]" % [Palette.MUTED.to_html(false), tr("UI_STATS_BASE") % [extras["base_attack"], extras["base_health"]]]
-	var details: Array[String] = [Keywords.colorize(stats)]
+	var details: Array[String] = [stats if core_card else Keywords.colorize(stats)]
 	var statuses: Dictionary = snapshot.get("statuses", {})
 	var status_parts: Array = []
 	for status in UnitCard.STATUS_ORDER:
@@ -323,7 +325,7 @@ func show_unit(definition: Dictionary, snapshot: Dictionary, is_enemy: bool, ext
 	_details.visible = false
 	_details_button.text = tr("UI_DETAILS_MORE")
 	_details_button.visible = true
-	_fill_stat_row(snapshot)
+	_fill_stat_row(snapshot, definition.get("salvo", false) and not is_enemy)
 	_fill_items_row(extras.get("figure", {}), extras.get("sources", []))
 	var portrait := FigureActor._trial_sprite("portrait_" + String(definition.get("id", ""))) if definition.get("hero", false) else null
 	if portrait != null:  # the hero: its big portrait instead of a card
@@ -345,9 +347,18 @@ func show_unit(definition: Dictionary, snapshot: Dictionary, is_enemy: bool, ext
 
 
 ## Big attack / health (/ multiplier) numbers with their emblems.
-func _fill_stat_row(snapshot: Dictionary) -> void:
+func _fill_stat_row(snapshot: Dictionary, core_card := false) -> void:
 	for child in _stat_row.get_children():
 		child.queue_free()
+	if core_card:  # the core: blue Summe, red Mult, no attack/life emblems
+		for part in [[tr("UI_SALVO_KRAFT") + " " + str(snapshot["effective_attack"]), Color("6fb8ff")],
+				[tr("UI_SALVO_FAKTOR") + " +" + str(maxi(int(snapshot["health"]), 0)), Color("ff6a5a")]]:
+			var value := Label.new()
+			value.text = part[0]
+			value.add_theme_font_size_override("font_size", 30)
+			value.add_theme_color_override("font_color", part[1])
+			_stat_row.add_child(value)
+		return
 	var parts := [["attack", str(snapshot["effective_attack"])],
 		["life", "%d/%d" % [maxi(snapshot["health"], 0), snapshot["max_health"]]]]
 	var multiplier: float = snapshot.get("multiplier", 1.0)

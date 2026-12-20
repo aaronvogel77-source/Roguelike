@@ -1506,10 +1506,15 @@ func _process(_delta: float) -> void:
 			var snap: Dictionary = unit.snapshot
 			(entry[1] as Label).text = str(int(snap.get("effective_attack", 0)))
 			(entry[2] as Label).text = str(maxi(int(snap.get("health", 0)), 0))
-			# Trial: figures show their Kraft only, the enemy's life is the bar above.
+			# The core: figures show Summe (blue) and Mult (red), the enemy's life is the bar above.
 			var kraft_only := bool(snap.get("kraft_only", false))
-			for node in entry.slice(2):
-				(node as Control).visible = not kraft_only
+			if kraft_only:
+				(entry[1] as Label).add_theme_color_override("font_color", COUNT_BLUE)
+				(entry[2] as Label).add_theme_color_override("font_color", COUNT_RED)
+				(entry[2] as Label).text = "+%d" % maxi(int(snap.get("health", 0)), 0)
+				(entry[3] as Control).visible = false
+				var stat_row := (entry[1] as Label).get_parent()
+				stat_row.get_child(0).visible = false
 			if not _trial.is_empty() and uid == _trial_enemy:
 				panel.visible = false
 				continue

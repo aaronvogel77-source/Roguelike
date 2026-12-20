@@ -30,6 +30,9 @@ var _identity: HBoxContainer
 var _chips: HFlowContainer
 var _attack_label: Label
 var _health_label: Label
+var _salvo_card := false
+const SUMME_BLUE := Color("6fb8ff")
+const MULT_RED := Color("ff6a5a")
 
 
 ## Card for a row figure: stats include equipment, boons, blessing and relics.
@@ -47,6 +50,8 @@ static func for_entry(entry: Dictionary, figure: Dictionary, db: ContentDb) -> U
 static func for_definition(unit_definition: Dictionary, level: int, enemy: bool) -> UnitCard:
 	var side := BattleSimulator.ENEMY if enemy else BattleSimulator.PLAYER
 	var unit := BattleUnit.from_definition(unit_definition, side, 0, level)
+	if unit_definition.get("salvo", false) and not enemy:  # core card: its Summe and Mult
+		unit = BattleSimulator.preview_unit({"def": unit_definition, "level": level}, side)
 	var card := UnitCard.new()
 	card.setup(unit.snapshot(), unit_definition, enemy)
 	return card
@@ -157,8 +162,16 @@ func setup(initial: Dictionary, unit_definition: Dictionary, enemy: bool) -> voi
 	_attack_label.get_parent().position = Vector2(3, card_size.y - BADGE - 3)
 	_health_label = _add_stat_badge(stats, "life")
 	_health_label.get_parent().position = Vector2(card_size.x - BADGE_WIDTH - 3, card_size.y - BADGE - 3)
-	# Salven-Prototyp: figures have Kraft only (owner 15.12.), no health.
-	_health_label.get_parent().visible = not unit_definition.get("salvo", false)
+	# The core (owner 20.12.): a card shows its Summe (blue) and its Mult (red), nothing else.
+	if unit_definition.get("salvo", false):
+		for label in [_attack_label, _health_label]:
+			var holder: Control = label.get_parent()
+			holder.get_child(0).visible = false  # no sword / heart symbol
+			label.position = Vector2(2, 0)
+			label.size = Vector2(BADGE_WIDTH - 4, BADGE)
+		_attack_label.add_theme_color_override("font_color", SUMME_BLUE)
+		_health_label.add_theme_color_override("font_color", MULT_RED)
+		_salvo_card = true
 
 	apply_snapshot(initial)
 
@@ -199,11 +212,13 @@ func apply_snapshot(new_snapshot: Dictionary) -> void:
 	_style.border_color = base_border_color()
 	_attack_label.text = str(snapshot["effective_attack"])
 	_health_label.text = str(maxi(snapshot["health"], 0))
+	if _salvo_card:
+		_health_label.text = "+%d" % maxi(int(snapshot["health"]), 0)
 	for label in [_attack_label, _health_label]:  # three digits (bosses) still fit the plate
 		label.add_theme_font_size_override("font_size", 18 if label.text.length() < 3 else 14)
 	# Values raised by equipment, tarot, relics or suit bonuses glow green with
 	# a "+", lowered ones (plague, curse) red with a "-"; the info panel names the sources.
-	if extras.has("base_attack"):
+	if extras.has("base_attack") and not _salvo_card:
 		_mark_change(_attack_label, int(snapshot["effective_attack"]) - int(extras["base_attack"]))
 		_mark_change(_health_label, int(snapshot["max_health"]) - int(extras["base_health"]))
 	_rebuild_identity(snapshot.get("level", 1))

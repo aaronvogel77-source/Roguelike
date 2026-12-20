@@ -649,7 +649,7 @@ func _portrait_card(entry: Dictionary) -> Control:
 	var card := _panel(Vector2(320, 280), Palette.GOLD if owned else Color(1, 1, 1, 0.25))
 	var box := _box(card)
 	box.add_child(_text_label(tr("OCC_" + id.to_upper()), 26, Palette.GOLD))
-	box.add_child(_rich(tr("OCC_" + id.to_upper() + "_RULE"), 15))
+	box.add_child(_rich(tr("OCC_" + id.to_upper() + ("_CORE" if salvo_mode else "_RULE")), 15))
 	box.add_child(_centered(_hero_picture(id, owned)))
 	if owned:
 		box.add_child(_text_label(tr("UI_OWNED"), 20, Palette.LIFE))

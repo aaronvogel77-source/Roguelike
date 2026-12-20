@@ -80,8 +80,11 @@ static func simulate(player_team: Array, enemy_team: Array, player_gold: int = 0
 static func preview_unit(entry: Dictionary, side: int) -> BattleUnit:
 	var unit := BattleSimulator.new()._make_unit(entry, side)
 	var definition: Dictionary = entry.get("def", entry)
-	if definition.get("salvo", false):  # Salven-Prototyp: the card shows the trial's Kraft
-		unit.attack = TrialSimulator.summe_of(entry, definition, int(entry.get("level", 1)))
+	if definition.get("salvo", false):  # the core: the card shows Summe (attack) and Mult (health)
+		var level := int(entry.get("level", 1))
+		unit.attack = TrialSimulator.summe_of(entry, definition, level)
+		unit.health = TrialSimulator.mult_of(definition, level)
+		unit.max_health = unit.health
 		unit.multipliers.clear()
 	return unit
 

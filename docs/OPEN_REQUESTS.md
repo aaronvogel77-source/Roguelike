@@ -249,3 +249,9 @@ Tick an item only when verified (screenshot or test). Newest on top.
 
 ## 20.12. Owner – Kern wie Balatro
 - [x] (v0.61 Kern gebaut, Test durch den Spieler offen) Spiel macht keinen Spaß, zu viel Content, der nicht zusammenspielt. Alles soll sich auf Summe × Multiplikator konzentrieren und sichtbar hochzählen wie bei Balatro. Helden, Fähigkeiten usw. nur auf dieser Grundbasis; keine 100 Fähigkeiten, die nicht zum Kern gehören.
+
+## 20.12. Owner (2) – Karten nur Summe und Mult
+- [x] Auf allen Karten stehen noch Leben/Angriff. Jede Karte zeigt genau: Summe, Mult, kurze klare Fähigkeit, nichts Verstecktes (z. B. Altardiener „Hohe Summe“ ohne Mult ist sinnlos).
+- [x] Helden zeigen/haben noch alte Fähigkeiten → nur Kern-Regel.
+- [x] Tarot-Texte im Kern prüfen. (Shop-Info Magier/Turm gesehen; die übrigen 6 Texte nur in der Datei geprüft)
+- [x] Grundprinzip: jede Karte hat Summe und Mult; Sonderfähigkeiten und Karten, die andere beeinflussen, kommen später darauf.

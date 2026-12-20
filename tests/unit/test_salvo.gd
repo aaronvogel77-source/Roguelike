@@ -13,8 +13,8 @@ func _fig(id: String, level := 1) -> Dictionary:
 	return {"def": _db.figures[id], "level": level}
 
 
-func _plain(id: String, summe: int, suit := "none") -> Dictionary:
-	return {"def": {"id": id, "attack": summe, "health": 1, "suit": suit}, "level": 1}
+func _plain(id: String, summe: int, suit := "none", mult := 1) -> Dictionary:
+	return {"def": {"id": id, "attack": summe, "mult": mult, "health": 1, "suit": suit, "salvo": true}, "level": 1}
 
 
 func _opts(hp: int, extra := {}, mods := {}) -> Dictionary:
@@ -36,17 +36,19 @@ func _first(team: Array, gold := 0, mods := {}, extra := {}) -> Dictionary:
 
 
 func test_summe_times_mult() -> void:
-	var s := _first([_plain("a", 3), _plain("b", 2)])
-	assert_eq(s["summe"], 5)
-	assert_eq(float(s["mult"]), 1.0)
-	assert_eq(s["damage"], 5)
+	# The owner's example: 4/+1 and 6/+2 → 10 × 3 = 30.
+	var s := _first([_plain("a", 4, "none", 1), _plain("b", 6, "none", 2)])
+	assert_eq(s["summe"], 10)
+	assert_eq(float(s["mult"]), 3.0)
+	assert_eq(s["damage"], 30)
 
 
 func test_steps_count_every_figure() -> void:
 	var s := _first([_fig("k_spark_bearer"), _fig("k_altar_server")])
 	var figures: Array = s["steps"].filter(func(st: Dictionary) -> bool: return st["source"] == "figure")
 	assert_eq(figures.size(), 2)
-	assert_eq(figures[0]["summe"], 8.0, "the altar server (back) first")
+	assert_eq(figures[0]["summe"], 7.0, "the altar server (back) first")
+	assert_eq(figures[0]["mult"], 1.0)
 
 
 func test_four_salvos_then_lost_and_unused_salvos_pay() -> void:
@@ -58,37 +60,30 @@ func test_four_salvos_then_lost_and_unused_salvos_pay() -> void:
 	assert_eq(won["gold_after"], 13, "3 unused salvos: +3 gold")
 
 
-func test_figure_rules() -> void:
-	assert_almost_eq(float(_first([_fig("k_gold_scales")])["mult"]), 3.0, 0.001, "+2 Mult")
-	assert_eq(_first([_fig("k_coin_squire")], 20)["summe"], 4 + 4 + 2, "+1 per 5 gold, family +1 per 10 gold")
-	assert_almost_eq(float(_first([_fig("k_usurer"), _plain("b", 10)], 50)["mult"]), 2.0, 0.001)
-	assert_almost_eq(float(_first([_fig("k_torch_knight"), _plain("b", 1)])["mult"]), 1.0 + 4 + 1, 0.001, "front +4, wand family +1")
-	assert_almost_eq(float(_first([_fig("k_blade_apprentice")])["mult"]), 1.1 * 1.05, 0.01, "×1,1 and sword family ×1,05")
-	assert_eq(_first([_plain("a", 1), _fig("k_blade_knight")])["summe"], 1 + 6 + 6)
-	assert_eq(_first([_fig("k_cup_warden"), _plain("b", 10)])["summe"], 10 + 3 + 10 + 4, "+1× the 10 behind, cup family +4")
-	assert_eq(_first([_fig("k_grail"), _plain("a", 5)])["summe"], 5 * 2 + 4, "grail doubles the sum so far, family +4")
+func test_every_card_is_summe_and_mult() -> void:
+	for f in _db.salvo_figures():
+		assert_gt(int(f["attack"]), 0, f["id"])
+		assert_gt(int(f.get("mult", 0)), 0, f["id"])
+		assert_eq(String(f["ability"]["effect"]), "none", f["id"] + ": no special ability yet")
+	var squire := _first([_fig("k_coin_squire")])
+	assert_eq(squire["summe"], 5)
+	assert_almost_eq(float(squire["mult"]), 1.0, 0.001)
 
 
-func test_ramping_figures() -> void:
-	var ghost := _salvos(BattleSimulator.simulate([_fig("k_ash_ghost")], _enemy(), 0, _opts(1000000)))
-	assert_almost_eq(float(ghost[1]["mult"]), 1.0 + 4.0 + 1.0, 0.001, "salvo 2: +2 × 2, family +1")
-	var headsman := _salvos(BattleSimulator.simulate([_fig("k_headsman")], _enemy(), 0, _opts(1000000)))
-	assert_almost_eq(float(headsman[2]["mult"]), 1.5 * 1.05, 0.01)
-	var phoenix := _salvos(BattleSimulator.simulate([_fig("k_phoenix")], _enemy(), 0, _opts(1000000)))
-	assert_almost_eq(float(phoenix[0]["mult"]), 1.5 + 1.0, 0.001, "×1,5, wand family +1")
-	assert_almost_eq(float(phoenix[3]["mult"]), 3.0 + 1.0, 0.001, "double in the last salvo")
+func test_levels_raise_summe_and_mult() -> void:
+	var two := _first([_fig("k_coin_squire", 2)])
+	assert_eq(two["summe"], 7, "+50 % Summe")
+	assert_almost_eq(float(two["mult"]), 2.0, 0.001, "+1 Mult")
 
 
-func test_judge_counts_families() -> void:
-	var s := _first([_fig("k_judge"), _fig("k_spark_bearer"), _fig("k_altar_server"), _fig("k_coin_squire")])
-	assert_gt(float(s["mult"]), 4.0)
+func test_family_line_matches_salvo() -> void:
+	var s := _first([_plain("a", 2, "wands"), _plain("b", 2, "wands")])
+	assert_almost_eq(float(s["mult"]), 2.0 + 2.0, 0.001, "two wand cards +1 each, family +2")
 
 
 func test_families_and_levels() -> void:
-	var wands := _first([_plain("a", 1, "wands"), _plain("b", 1, "wands")])
-	assert_almost_eq(float(wands["mult"]), 3.0, 0.001, "+1 Mult per wand figure")
 	var leveled := _first([_plain("a", 1, "wands"), _plain("b", 1, "wands")], 0, {"family_levels": {"wands": 1}})
-	assert_almost_eq(float(leveled["mult"]), 5.0, 0.001, "level 1: +2 per figure")
+	assert_almost_eq(float(leveled["mult"]), 2.0 + 4.0, 0.001, "level 1: +2 per wand figure")
 	assert_eq(_first([_plain("a", 0, "cups")])["summe"], 4)
 
 
@@ -112,7 +107,7 @@ func test_heroes() -> void:
 
 
 func test_boss_rules() -> void:
-	assert_almost_eq(float(_first([_plain("a", 10)], 0, {}, {"rules": ["half_mult"]})["mult"]), 0.5, 0.001)
+	assert_almost_eq(float(_first([_plain("a", 10, "none", 2)], 0, {}, {"rules": ["half_mult"]})["mult"]), 1.0, 0.001)
 	assert_eq(_first([_plain("a", 10)], 0, {}, {"rules": ["summe_half"]})["summe"], 5)
 	assert_eq(_first([_plain("a", 10), _plain("b", 3)], 0, {}, {"rules": ["front_mute"]})["summe"], 3)
 	var three := BattleSimulator.simulate([_plain("a", 1)], _enemy(), 0, _opts(1000000, {"rules": ["three_salvos"]}))
@@ -131,11 +126,9 @@ func test_twenty_core_figures() -> void:
 	var figures := _db.salvo_figures()
 	assert_eq(figures.size(), 20)
 	for f in figures:
-		assert_eq(String(f["ability"]["trigger"]), "salvo")
-		assert_ne(tr("ABIL_" + String(f["id"]).to_upper()), "ABIL_" + String(f["id"]).to_upper(), f["id"])
 		assert_true(ResourceLoader.exists("res://assets/sprites_test/%s.png" % f["art"]), f["id"])
+	ItemText.salvo = true
 	for relic in TrialSimulator.RELICS:
-		ItemText.salvo = true
 		assert_true(ItemText.desc_key("RELIC_" + relic.to_upper()).ends_with("_SALVO_DESC"), relic)
 	for card in SalvoItems.ARKANA:
 		assert_true(ItemText.desc_key("TAROT_" + card.to_upper()).ends_with("_SALVO_DESC"), card)
@@ -192,16 +185,10 @@ func test_merging_two_copies_is_level_two() -> void:
 	assert_eq(RunState.level_for_xp(run.dup_xp()), 2)
 
 
-func test_grave_robber_grows() -> void:
-	var robber := _fig("k_grave_robber")
-	robber["figure"] = {"uid": 5}
-	var result := BattleSimulator.simulate([robber], _enemy(), 0, _opts(1))
-	var grows: Array = result["events"].filter(func(e: Dictionary) -> bool: return e["type"] == "grow")
-	assert_eq(grows[0]["run_uid"], 5)
-	var run := RunState.new_run(_db, 11, {"salvo": true})
-	run.row[0] = {"uid": 5, "def_id": "k_grave_robber", "xp": 0}
-	run._apply_growth(result)
-	assert_eq(float(run.row[0]["grown_mult"]), 1.0)
+func test_card_preview_shows_summe_and_mult() -> void:
+	var unit := BattleSimulator.preview_unit(_fig("k_spark_bearer", 2), BattleSimulator.PLAYER)
+	assert_eq(unit.attack, 4, "Summe 3 +50 %")
+	assert_eq(unit.health, 3, "Mult 2 +1 (shown as the Mult)")
 
 
 func test_heroes_start_rules() -> void:
@@ -215,8 +202,8 @@ func test_heroes_start_rules() -> void:
 
 
 func test_muted_family_gives_no_bonus() -> void:
-	var s := _first([_plain("a", 1, "wands"), _plain("b", 1, "wands")], 0, {}, {"rules": ["mute_wands"]})
-	assert_almost_eq(float(s["mult"]), 1.0, 0.001)
+	var s := _first([_plain("a", 1, "wands"), _plain("b", 1, "wands"), _plain("c", 1, "none")], 0, {}, {"rules": ["mute_wands"]})
+	assert_almost_eq(float(s["mult"]), 1.0, 0.001, "only the third card counts")
 
 
 func test_extra_places_stay_after_bosses() -> void:
