@@ -1015,3 +1015,9 @@ Die vier Familien bleiben; ihr Bonus wächst mit der Zahl ihrer Figuren im Team:
 - **Stäbe (Brand):** Salve ×(1 + 0,15 je Stab-Figur).
 - **Kelche:** Der Gegner startet mit 6 % weniger Leben je Kelch-Figur (höchstens −30 %).
 - **Schwerter (Bluten):** Hinrichtung: Fällt der Gegner unter 4 % je Schwert-Figur (höchstens 20 %) seines Lebens, stirbt er sofort.
+
+### Neuer Kern „Summe × Mult“, Runde 1 (beantwortet 2026-12-20)
+Anlass: Das Spiel macht keinen Spaß, zu viel Content, der nicht zusammenspielt; alles soll auf Summe × Multiplikator laufen und hochzählen wie bei Balatro.
+- **Kampf:** Die Reihe bleibt und feuert automatisch; alles wird auf Summe / +Mult / ×Mult reduziert und Figur für Figur hochgezählt. Entscheidungen im Shop und in der Reihenfolge.
+- **Aufräumen:** neuer schlanker Kern als eigener Modus (Figuren, ~20 Relikte nur mit Summe/Mult, Arkana zum Aufwerten, Shop, Bosse). Ausrüstung, Pakte, Fusion, Ereignisse, Glücksrad usw. fallen dort weg. Das alte Spiel bleibt im Menü.
+- **Helden:** Start-Regeln wie die Decks in Balatro; keine Talente, keine Lebenswerte.

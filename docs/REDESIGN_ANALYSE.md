@@ -394,3 +394,101 @@ Stufe II und III: Kraft +2 je Stufe, die Werte der Regel steigen.
 - **Familien-Boni** (Runde 4): Münzen +1 Kraft je 10 Gold je Münz-Figur · Stäbe Salve ×(1 + 0,15 je Stab-Figur) · Kelche Gegner −6 % Leben je Kelch-Figur (höchstens −30 %) · Schwerter Hinrichtung unter 4 % je Schwert-Figur (höchstens 20 %).
 - **Lebenskurve:** 12 × 2,25 je Ante (Klein ×1, Groß ×1,5, Boss ×2). Mit 30 × 2,5 gewann kein Bot. Mit 15 × 2,2 gewann der beste Bot 20 %, scheiterte aber erst spät, während schwächere Bots oft schon in Ante 1 fielen.
 - **Relikte, Pakte, Tarot** haben im Salven-Modus eigene Texte und Wirkungen auf Kraft / Faktor / ×Faktor. Lebens- und Schutzwerte von Tarot und Ausrüstung werden zu Faktor (z. B. +30 % Leben → +0,3 Faktor).
+
+---
+
+## 10. Neuer Kern „Summe × Mult“ (Entwurf 20.12.)
+
+**Grundsatz:** Alles im Spiel tut genau eines von fünf Dingen:
+- **+Summe**
+- **+Mult**
+- **×Mult**
+- **wachsen** (eines davon wird mit der Zeit größer)
+- **Gold**
+
+Was nicht in diese Rechnung passt, fliegt raus.
+
+### 10.1 Ablauf
+- **Run:** 8 Antes zu je drei Kämpfen: Klein, Groß, Boss. Jeder Kampf hat einen Gegner mit einer Lebenszahl. Die Lebenszahl steigt stark.
+- **Kampf:** 4 Salven. Jede Salve rechnet die Reihe von hinten nach vorne:
+  - Die Salve startet bei **Summe 0 × Mult 1**.
+  - Jede Figur legt ihre Summe dazu, dann wirkt ihre Regel.
+  - Danach wirken die Relikte, links nach rechts.
+  - Das Ergebnis Summe × Mult ist der Schaden.
+  - Ist der Gegner nach 4 Salven nicht besiegt, ist der Run vorbei.
+- **Zählen wie Balatro:**
+  - Links stehen zwei große Kästen: blau **Summe**, rot **Mult**.
+  - Jede Figur leuchtet auf, über ihr erscheint „+4“ (blau), „+3 Mult“ (rot) oder „×1,5“ (rot, größer). Die Kästen zählen mit, und der Ton steigt.
+  - Am Ende fliegt das Ergebnis in den Lebensbalken.
+- **Gegner:**
+  - Kleine und große Gegner haben nur Leben, keinen Druck mehr.
+  - Bosse haben genau eine Regel (siehe 10.6).
+- **Gold:**
+  - Nach jedem Sieg: Grundgold, dazu +1 je ungenutzte Salve.
+  - Zinsen wie bisher.
+- **Shop:**
+  - 3 Figuren, 2 Angebote (Relikt oder Arkana-Karte), Neuwürfeln.
+  - Figuren lassen sich verkaufen.
+  - Gleiche Figuren verschmelzen zu Stufe II und III: Summe und Regelwerte ×1,5 je Stufe.
+- **Nach jedem Boss:** 1 von 3 Relikten wählen.
+
+### 10.2 Figuren (20 = 4 Familien × 5)
+| | Gewöhnlich | Gewöhnlich | Selten | Episch (wächst) | Legendär |
+|---|---|---|---|---|---|
+| **Münzen** (Gold) | Münzknecht: Summe 4, +1 Summe je 5 Gold | Goldwaage: Summe 2, +2 Mult | Zinshexe: +1 Mult je 10 Gold | Grabräuber: nach jedem Sieg dauerhaft +1 Mult | Wucherer: ×(1 + Gold ÷ 50) |
+| **Stäbe** (Mult) | Funkenträger: Summe 3, +3 Mult | Fackelritter: Summe 5, vorne +4 Mult | Glutweberin: +1 Mult je Stab-Figur | Aschengeist: +2 Mult je Salve dieses Kampfes | Phönix: ×1,5, in der letzten Salve ×3 |
+| **Kelche** (Summe) | Altardiener: Summe 8 | Kelchwächter: Summe 3, + Summe der Figur hinter ihm | Quellnymphe: +3 Summe je Kelch-Figur | Ertrunkene Braut: je verkaufte Figur dauerhaft +5 Summe | Gral: Summe ×2 |
+| **Schwerter** (×Mult) | Klingenlehrling: Summe 4, ×1,1 | Klingenritter: Summe 6, ganz hinten +6 Summe | Blutleserin: ×(1 + 0,1 je Schwert-Figur) | Henker: ×(1 + 0,25 je frühere Salve) | Richter: × Zahl der Familien in der Reihe |
+
+**Familien-Bonus** (wächst mit der Zahl der Figuren einer Familie):
+- Münzen: +1 Summe je 10 Gold je Münz-Figur.
+- Stäbe: +1 Mult je Stab-Figur.
+- Kelche: +4 Summe je Kelch-Figur.
+- Schwerter: ×(1 + 0,05 je Schwert-Figur).
+
+### 10.3 Relikte (20, wie Joker)
+| Art | Relikte |
+|---|---|
+| +Summe | **Kriegskasse** +20 Summe · **Ahnenbuch** +3 Summe je Figur · **Leerer Thron** +15 Summe je freiem Platz |
+| +Mult | **Glutkern** +4 Mult · **Kronjuwel** +2 Mult je Relikt · **Reinheit** +6 Mult, wenn alle Figuren eine Familie sind |
+| ×Mult | **Narrenmaske** ×2, aber eine Salve weniger · **Echoglocke** erste Salve ×3 · **Blutsiegel** ×1,5 ab 3 Schwert-Figuren · **Spiegel** kopiert das Relikt links daneben |
+| Wachsen | **Knochenzähler** +1 Mult je besiegtem Boss · **Geizbeutel** +2 Summe je Zinsgold · **Seelenlaterne** ×0,1 mehr je Sieg |
+| Gold | **Bettlerschale** +3 Gold nach jedem Sieg · **Zinsuhr** Zinsgrenze +5 |
+| Regel | **Zweite Lanze** die 2. Figur zählt doppelt · **Vorhut** die vorderste Figur zählt doppelt · **Zwielicht** Stab+Schwert und Münze+Kelch zählen als eine Familie · **Dämmeruhr** +1 Salve · **Leere** +1 Platz in der Reihe |
+
+### 10.4 Arkana-Karten (8, einmalig)
+- **Vier Familien-Karten** heben die Stufe einer Familie um 1 (wie Planeten in Balatro):
+  - Stern: Kelche +3 Summe je Figur
+  - Sonne: Stäbe +1 Mult je Figur
+  - Mond: Schwerter ×+0,05 je Figur
+  - Rad: Münzen +1 Summe je 5 Gold
+- **Magier:** eine Figur +1 Stufe.
+- **Gehängter:** Verkaufe eine Figur für den doppelten Preis.
+- **Welt:** +1 Platz in der Reihe.
+- **Turm:** Zerstöre eine Figur und erhalte ein zufälliges Relikt.
+
+### 10.5 Helden = Start-Regel (8)
+| Held | Regel |
+|---|---|
+| Novize | +1 Mult in jeder Salve |
+| Sammlerin | Start mit 10 Gold, Zinsgrenze +5 |
+| Feuerprophet | Stab-Familie startet auf Stufe 2; Gegner +10 % Leben |
+| Ritterin | vorderste Figur zählt doppelt, aber nur 5 Plätze |
+| Spieler | jede Salve zufällig ×1 bis ×2 |
+| Alchemist | Arkana-Karten kosten 1 Gold weniger, Start mit 1 Arkana |
+| Asket | ×1,5 Mult, aber höchstens 3 Figuren |
+| Henkerin | 3 Salven, dafür ×2 Mult |
+
+### 10.6 Boss-Regeln (10)
+- Eine Familie trägt nichts bei (vier Bosse, je eine Familie).
+- Mult halbiert.
+- Die vorderste Figur zählt nicht.
+- Nur 3 Salven.
+- Jede Salve höchstens 25 % seines Lebens.
+- Heilt 10 % nach jeder Salve.
+- Summe halbiert.
+
+### 10.7 Was wegfällt (im neuen Modus)
+- Ausrüstung, Pakte, Seelen, Fusion, Ereignisse, Glücksrad, Schatzkammer, Talente.
+- Gegner-Druck, Brennen und Blutung als Zustände, Klassen.
+- Die 16 Salven-Figuren von v0.60. Ihre Grafiken werden für die 20 neuen Figuren weiterverwendet.
