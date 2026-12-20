@@ -2351,7 +2351,7 @@ func _move(from_index: int, to_index: int, asked := false) -> void:
 	var source: Variant = _run.row[from_index] if from_index < _run.row.size() else null
 	if not asked and target != null and source != null and merging_possible(target, source) \
 			and _run.figure_level(source) > _run.figure_level(target):
-		_confirm(tr("UI_MERGE_DOWN_TITLE"), tr("UI_MERGE_DOWN") % [
+		_confirm(tr("UI_MERGE_DOWN_TITLE"), tr("UI_MERGE_DOWN_SALVO" if _run.salvo else "UI_MERGE_DOWN") % [
 				MetaView.ROMAN[_run.figure_level(source)], MetaView.ROMAN[_run.figure_level(target)]],
 			tr("UI_MERGE_DOWN_OK"), func() -> void: _move(from_index, to_index, true))
 		return
@@ -4042,11 +4042,26 @@ func _show_merge(def_id: String, old_xp: int, new_xp: int) -> void:
 	bar.value = old_xp
 	info.add_child(bar)
 	var xp_label := _label(tr("UI_XP_GAIN") % [NumberFormat.decimal(old_xp / 3.0), NumberFormat.decimal(new_xp / 3.0)], 18, Palette.MUTED)
+	if _run.salvo:  # the core: copies, not experience
+		bar.visible = false
+		xp_label.text = tr("UI_SALVO_LEVEL_LINE") % [old_level, new_level]
+		xp_label.visible = not levelled  # the title already says the new level
 	info.add_child(xp_label)
 	var tween := create_tween()
 	tween.tween_property(bar, "value", float(mini(new_xp, int(bar.max_value))), 0.8).set_trans(Tween.TRANS_QUAD)
 
-	if levelled:
+	if levelled and _run.salvo:  # the core (owner 20.12.): only Summe and Mult
+		var core_details := RichTextLabel.new()
+		core_details.bbcode_enabled = true
+		core_details.fit_content = true
+		core_details.scroll_active = false
+		core_details.custom_minimum_size = Vector2(440, 0)
+		core_details.add_theme_font_size_override("normal_font_size", 22)
+		core_details.text = "[color=#6fb8ff]%s %d → %d[/color]     [color=#ff6a5a]%s +%d → +%d[/color]" % [
+			tr("UI_SALVO_KRAFT"), TrialSimulator.summe_of({}, definition, old_level), TrialSimulator.summe_of({}, definition, new_level),
+			tr("UI_SALVO_FAKTOR"), TrialSimulator.mult_of(definition, old_level), TrialSimulator.mult_of(definition, new_level)]
+		info.add_child(core_details)
+	elif levelled:
 		var old_unit := BattleUnit.from_definition(definition, 0, 0, old_level)
 		var new_unit := BattleUnit.from_definition(definition, 0, 0, new_level)
 		var details := RichTextLabel.new()
@@ -4163,6 +4178,11 @@ func _class_text(extra_def := "") -> String:
 	if extra_def != "" and _db.figures.has(extra_def):
 		var suit := String(_db.figures[extra_def].get("suit", ""))
 		counts[suit] = int(counts.get(suit, 0)) + 1
+	if "twilight_seal" in _run.relics:  # Zwielicht: twin families count together, as in the salvo
+		var merged := {}
+		for suit in TrialSimulator.SUITS:
+			merged[suit] = int(counts.get(suit, 0)) + int(counts.get(TrialSimulator.TWINS[suit], 0))
+		counts = merged
 	var levels: Dictionary = _run.flags.get("family_levels", {})
 	var parts: Array = []
 	for suit in TrialSimulator.SUITS:

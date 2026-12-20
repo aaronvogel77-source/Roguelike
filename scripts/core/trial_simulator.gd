@@ -181,8 +181,10 @@ func _salvo() -> void:
 				"total_summe": int(floor(float(_t["summe"]))), "total_mult": snappedf(float(_t["mult"]), 0.01)})
 			continue
 		var times := 1
-		if (i == 1 and "second_lance" in relics) or (i == 0 and ("vanguard_banner" in relics or mods.get("hero", "") == "forgemaster")):
-			times = 2  # Zweite Lanze, Vorhut, Ritterin: this figure counts twice
+		if i == 1 and "second_lance" in relics:
+			times = 2  # Zweite Lanze: the 2nd figure counts twice
+		if i == 0:  # Vorhut-Banner and the Schmiedemeister each add one more count
+			times += int("vanguard_banner" in relics) + int(mods.get("hero", "") == "forgemaster")
 		for repeat in times:
 			_figure(r, i)
 	_families_step()
@@ -225,6 +227,14 @@ func _muted() -> Array:
 				if (_row[i]["unit"] as BattleUnit).has_suit(suit):
 					muted.append(i)
 	return muted
+
+
+## How many different figures are muted (a figure can be muted twice).
+func _muted_count() -> int:
+	var seen := {}
+	for i in _muted():
+		seen[i] = true
+	return seen.size()
 
 
 ## One figure: its Summe, then its rule.
@@ -307,7 +317,7 @@ func _relic(id: String, index: int) -> void:
 		"war_chest":
 			_step(source, -1, 20.0, 0.0, 1.0)
 		"book_of_dead":
-			_step(source, -1, 3.0 * _row.size(), 0.0, 1.0)
+			_step(source, -1, 3.0 * (_row.size() - _muted_count()), 0.0, 1.0)
 		"empty_throne":
 			_step(source, -1, 15.0 * int(mods.get("empty", 0)), 0.0, 1.0)
 		"eternal_ember":

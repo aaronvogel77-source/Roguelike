@@ -267,6 +267,12 @@ func _core_start() -> void:
 
 
 ## Places in the row: 6, the Ritterin 5, the Asket 3 (§10.5).
+## The heroes whose rule is a hard place limit ("höchstens 3 Figuren",
+## "nur 5 Plätze"): no relic or Arkana opens a place beyond it.
+func core_hard_cap() -> bool:
+	return String(occultist.get("id", "")) in ["forgemaster", "gravedigger"]
+
+
 func core_max_slots() -> int:
 	match String(occultist.get("id", "")):
 		"forgemaster":
@@ -1509,7 +1515,7 @@ func _use_arkana(tarot_index: int, row_index: int, card: String) -> bool:
 				row[row_index] = null
 				run_stats["sold"] = int(run_stats.get("sold", 0)) + 1
 			"world":  # one more place, on top of the bosses' places
-				if int(flags.get("extra_slots", 0)) >= 2:
+				if int(flags.get("extra_slots", 0)) >= 2 or (core_hard_cap() and row.size() >= core_max_slots()):
 					return false
 				flags["extra_slots"] = int(flags.get("extra_slots", 0)) + 1
 				row.append(null)
@@ -1792,7 +1798,7 @@ func _core_after_win() -> Stage:
 	var boss := is_boss_fight()
 	if boss:
 		flags["bosses"] = int(flags.get("bosses", 0)) + 1
-		if row.size() < core_max_slots() + int(flags.get("extra_slots", 0)):
+		if row.size() < core_max_slots() + (0 if core_hard_cap() else int(flags.get("extra_slots", 0))):
 			row.append(null)
 			last_income["slot"] = true
 	fight += 1
@@ -2235,7 +2241,7 @@ func buy_offer(index: int) -> bool:
 ## A relic of the core; the Heiligenschein (core: "+1 place") opens a place at once.
 func _gain_core_relic(id: String) -> void:
 	relics.append(id)
-	if id == "halo":  # one more place, on top of the bosses' places
+	if id == "halo" and not (core_hard_cap() and row.size() >= core_max_slots()):  # one more place, on top of the bosses' places
 		flags["extra_slots"] = int(flags.get("extra_slots", 0)) + 1
 		row.append(null)
 

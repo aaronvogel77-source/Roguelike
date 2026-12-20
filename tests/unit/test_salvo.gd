@@ -224,3 +224,17 @@ func test_core_ignores_old_hero_values() -> void:
 	assert_eq(lucky.gold, RunState.START_GOLD)
 	assert_eq(lucky.row.size(), RunState.START_SLOTS)
 	assert_false(lucky.can_skip_boss())
+
+
+func test_forgemaster_and_banner_add_up() -> void:
+	var s := _first([_plain("a", 10)], 0, {"hero": "forgemaster", "relics": ["vanguard_banner"]})
+	assert_eq(s["summe"], 30, "front figure counts three times")
+	var book := _first([_plain("a", 1, "coins"), _plain("b", 1)], 0, {"relics": ["book_of_dead"]}, {"rules": ["mute_coins"]})
+	assert_eq(book["summe"], 1 + 3, "muted figures give no +3")
+
+
+func test_gravedigger_keeps_three_places() -> void:
+	var run := RunState.new_run(_db, 11, {"salvo": true, "occultist": "gravedigger"})
+	run.row.resize(3)
+	run._gain_core_relic("halo")
+	assert_eq(run.row.size(), 3, "the halo opens no fourth place")

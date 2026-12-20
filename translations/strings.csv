@@ -1698,3 +1698,5 @@ UI_BUY_OFFER,Kaufen (%d Gold),Buy (%d gold)
 FAMILY_COINS,Münzen,Coins
 FAMILY_WANDS,Stäbe,Wands
 UI_SUM_SOURCE_HERO,Held,Hero
+UI_SALVO_LEVEL_LINE,Stufe %d → %d,Level %d → %d
+UI_MERGE_DOWN_SALVO,Stufe %s auf Stufe %s legen?,Put level %s onto level %s?

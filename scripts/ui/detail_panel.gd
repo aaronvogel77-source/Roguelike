@@ -324,8 +324,9 @@ func show_unit(definition: Dictionary, snapshot: Dictionary, is_enemy: bool, ext
 	_keyword_text = _body.text + _details.text
 	_details.visible = false
 	_details_button.text = tr("UI_DETAILS_MORE")
-	_details_button.visible = true
-	_fill_stat_row(snapshot, definition.get("salvo", false) and not is_enemy)
+	# A core card: its Summe and Mult stand above; "Details" only when more is there.
+	_details_button.visible = not (core_card and details.size() <= 1)
+	_fill_stat_row(snapshot, core_card)
 	_fill_items_row(extras.get("figure", {}), extras.get("sources", []))
 	var portrait := FigureActor._trial_sprite("portrait_" + String(definition.get("id", ""))) if definition.get("hero", false) else null
 	if portrait != null:  # the hero: its big portrait instead of a card

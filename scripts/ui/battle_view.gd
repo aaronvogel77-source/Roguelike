@@ -887,7 +887,7 @@ func _animate_salvos(salvos: Array) -> void:
 func _animate_core_salvo(salvo: Dictionary) -> void:
 	_ensure_count_box()
 	_count_box.modulate.a = 1.0
-	_set_count(0, 1.0)
+	_set_count(0, 0.0)
 	_count_result.text = ""
 	var tone := 1.0
 	var relics: Array = _options.get("salvo_mods", {}).get("relics", [])
@@ -974,6 +974,10 @@ func _ensure_count_box() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var balance := Control.new()  # as wide as the result, so Summe × Mult sits in the middle
+	balance.custom_minimum_size = Vector2(150, 0)
+	balance.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(balance)
 	_count_summe = _count_cell(row, COUNT_BLUE)
 	var times := _make_label("×", 34, Color.WHITE)
 	times.add_theme_color_override("font_outline_color", Color.BLACK)
@@ -988,9 +992,9 @@ func _ensure_count_box() -> void:
 	_count_box = row
 	_fx_layer.add_child(row)
 	row.reset_size()
-	row.position = Vector2(view.x / 2.0 - 220.0, FLOAT_MIN_TOP + 46.0)
+	row.position = Vector2(view.x / 2.0 - row.size.x / 2.0, FLOAT_MIN_TOP + 46.0)
 	_count_summe.pivot_offset = _count_summe.size / 2
-	_float_rects.append([Rect2(row.position - Vector2(10, 4), Vector2(470, 70)), Time.get_ticks_msec() + 3600000])
+	_float_rects.append([Rect2(row.position - Vector2(10, 4), row.size + Vector2(20, 8)), Time.get_ticks_msec() + 3600000])
 
 
 ## A coloured box with a number (Summe blue, Mult red).
@@ -1509,6 +1513,8 @@ func _process(_delta: float) -> void:
 			# The core: figures show Summe (blue) and Mult (red), the enemy's life is the bar above.
 			var kraft_only := bool(snap.get("kraft_only", false))
 			if kraft_only:
+				for big in [entry[1], entry[2]]:  # the core's key numbers: larger
+					(big as Label).add_theme_font_size_override("font_size", 36)
 				(entry[1] as Label).add_theme_color_override("font_color", COUNT_BLUE)
 				(entry[2] as Label).add_theme_color_override("font_color", COUNT_RED)
 				(entry[2] as Label).text = "+%d" % maxi(int(snap.get("health", 0)), 0)
@@ -1527,7 +1533,8 @@ func _process(_delta: float) -> void:
 				if other == uid or other_unit == null or other_unit.dead:
 					continue
 				room = minf(room, absf(_stage.screen_center(other).x - _stage.screen_center(uid).x))
-			var fit := clampf((room - 6.0) / maxf(panel.size.x, 1.0), 0.55, 1.0)
+			# The core's Summe/Mult plates are its key numbers: they stay readable.
+			var fit := clampf((room - 6.0) / maxf(panel.size.x, 1.0), 0.85 if bool(unit.snapshot.get("kraft_only", false)) else 0.55, 1.0)
 			panel.scale = Vector2(fit, fit)
 			panel.position = feet + Vector2(-panel.size.x * fit / 2, 6)
 			# Zoomed (specials): a plate whose bottom leaves the stage hides.
